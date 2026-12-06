@@ -2,6 +2,18 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-05 — Batch A: FK-80, FK-85
+
+**Built:** v0.90.0 and v0.91.0.
+- FK-80 (v0.90.0): each match in a club's calendar has a second line for the opponent: its crest, its league place, its current run (for example "L1": one defeat in a row; hover it to see the games) and its windows before and after the match (free, league or cup). If a cell ever has no room for the line, the same facts show in the match's hover instead. At 1920 × 900 the month fits with no scroll bar.
+- FK-85 (v0.91.0): the header above a club's Calendar and List now says "1st in the Premier League" and "9-0-1 won-drew-lost". Clicking the place opens the Premier League table with that club's row outlined; clicking the record opens the club's List. The header is no taller than before.
+**Earlier try:** the saved half-done FK-80 was used. Its browser test had failed because the first played match it picked was Arsenal at Fleetwood (League One, so no league place to show), not because of the app; the test now picks opponents that are in a league table.
+**How I read the gaps (say if any is wrong):** an opponent outside the six league tables (Fleetwood, a European club) shows its crest and windows but no place, and a run only for clubs footykit follows. The address of an outlined table is `?view=table&league=eng.1&team=359`.
+**Checked automatically:** e2e for both items (places equal the league table's, the streak popup opens, no scroll bar, the outlined row, the List opens), unit tests for the record and the address. Full check passed: lint, typecheck, 644 unit tests, 134 e2e tests.
+**Blocked:** nothing. **Ideas added:** none.
+**Batches still waiting:** B (FK-81, FK-82), C (FK-84, FK-86, FK-91), D (FK-83), E (FK-87, FK-89), F (FK-88, FK-90).
+**Test by hand:** whether the opponent line reads well on the live calendar (feel only).
+
 ## 2026-12-05 — FK-78, FK-79 (run stopped by the owner after FK-79)
 
 **Built:** v0.88.0 and v0.89.0.
