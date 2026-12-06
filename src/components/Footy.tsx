@@ -2,7 +2,8 @@
 // (`model`), its size, optional `now` / `timeZone`, the page to show, and raises page changes; it never touches the
 // URL or history (App.tsx does).
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { compColorKey } from '../data/compColors';
 import { dayLabel } from '../data/model';
 import { DEFAULT_TRAILING } from '../data/trailing';
 import { localNotesStore } from '../slate/notes';
@@ -72,6 +73,7 @@ function Info({ model, timeZone, calendarKey }: { model: Model; timeZone?: strin
           <span data-testid="data-updated">Schedule data updated {when}; scores and odds of the day on screen refresh every minute while a match is live.</span>
           <span className="fk-pop-head">Key</span>
           <span><span className="fk-form-sq fk-form-W" /> <span className="fk-form-sq fk-form-D" /> <span className="fk-form-sq fk-form-L" /> last 5 results, all competitions (after a played match, going into one to come). Click: standings.</span>
+          <span data-testid="comp-colors-key">Slate last / next games: the square's colour is the result, its border the competition. <span className="fk-key-sq fk-fg-league" /> every league match (all six leagues the same grey) · {compColorKey().map((c) => <span key={c.slug} className="fk-key-comp" data-comp={c.slug}><span className="fk-key-sq fk-fg-cup" style={{ '--fk-cup': c.color } as CSSProperties} /> {c.name}</span>)}</span>
           <span><span className="fk-neutral-tag">N</span> neutral venue ("v" instead of "@").</span>
           <span><span className="fk-chip">2/3</span> meeting k of n this season — hover for the season series (click keeps it open).</span>
           <span><span className="fk-chip fk-fifa-chip">FIFA</span> inside a FIFA window (Brasileirão matches flagged).</span>

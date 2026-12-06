@@ -3448,3 +3448,31 @@ a.fk-lpop-btn {
   color: #06121f;
   border-color: #06121f;
 }
+
+/* ---------- FK-86: a strip square's border is its competition (config/compColors.ts) ---------- */
+/* every league match: the neutral grey that a match to come already had, on played squares too */
+.fk-fg-sq.fk-fg-league {
+  box-shadow: inset 0 0 0 1px var(--fk-muted);
+}
+/* a cup: its own colour, a thin border around the result fill, or in place of the grey outline of a match to come */
+.fk-fg-sq.fk-fg-cup {
+  box-shadow: inset 0 0 0 2px var(--fk-cup);
+}
+/* the ⓘ key's sample squares */
+.fk-key-sq {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: -2px;
+}
+.fk-key-sq.fk-fg-league {
+  box-shadow: inset 0 0 0 1px var(--fk-muted);
+}
+.fk-key-sq.fk-fg-cup {
+  box-shadow: inset 0 0 0 2px var(--fk-cup);
+}
+.fk-key-comp {
+  white-space: nowrap;
+  margin-right: 8px;
+}

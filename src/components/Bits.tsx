@@ -2,7 +2,8 @@
 // match ("time [comp] [form] logo AWAY 2 @ 1 HOME logo [form]"). Click rule: a team (name or logo) opens its Team
 // Calendar; the match (score, "@", time) opens a Google search for it in a new tab. Nothing with a pointer cursor is dead.
 
-import { useState, type MouseEvent, type ReactNode } from 'react';
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { compColor } from '../data/compColors';
 import { compLogoUrl, teamLogoUrl } from '../address';
 import { formAt, recordText, type FormLine } from '../data/form';
 import { emptyWindowText, stripWindows, windowLabel, type StripGame, type StripWindow } from '../data/strip';
@@ -137,7 +138,8 @@ export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
   const t = model.team(teamId);
   const line = formAt(model, teamId, m);
   const windows = stripWindows(model, teamId, m, shift);
-  const text = (g: StripGame) => `${g.now ? 'this match' : g.r ? `${g.r} ${g.gf}-${g.ga}` : 'next'} ${g.home ? 'vs' : '@'} ${model.team(g.opp).name} (${shortDay(g.day)})`;
+  // FK-86: the hover names each game's competition (its border colour says it too)
+  const text = (g: StripGame) => `${g.now ? 'this match' : g.r ? `${g.r} ${g.gf}-${g.ga}` : 'next'} ${g.home ? 'vs' : '@'} ${model.team(g.opp).name} (${shortDay(g.day)}, ${model.comp(g.c).name})`;
   const windowText = (w: StripWindow) => (w.games.length ? `${windowLabel(w)}: ${w.games.map(text).join(', ')}` : emptyWindowText(w));
   const tip = [
     shift ? `${t.name}: ${Math.abs(shift)} window${Math.abs(shift) > 1 ? 's' : ''} ${shift < 0 ? 'earlier' : 'later'} (click this match to centre)` : `${t.name}: the 2 windows before this match's, its own, the 2 after`,
@@ -146,11 +148,15 @@ export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
     line.streak && `Streak ${line.streak}`,
     onWindow ? "Click a window: its days on the club's calendar" : onStandings && 'Click: standings',
   ].filter(Boolean).join('\n');
-  const square = (g: StripGame, half: boolean) => (
-    <span key={g.id} className={`fk-fg-sq${half ? ' fk-fg-half' : ''}${g.now ? ' fk-fg-this' : g.r ? ` fk-form-${g.r}` : ' fk-fg-next'}`} data-testid="form-game" data-result={g.r} data-home={g.home || undefined} data-now={g.now || undefined}>
+  // FK-86: the border tells the competition: one grey for every league match, a colour per cup; this match keeps the accent
+  const square = (g: StripGame, half: boolean) => {
+    const cup = g.now ? undefined : compColor(g.c);
+    return (
+    <span key={g.id} className={`fk-fg-sq${half ? ' fk-fg-half' : ''}${g.now ? ' fk-fg-this' : g.r ? ` fk-form-${g.r}` : ' fk-fg-next'}${g.now ? '' : cup ? ' fk-fg-cup' : ' fk-fg-league'}`} style={cup ? ({ '--fk-cup': cup } as CSSProperties) : undefined} data-testid="form-game" data-comp={g.c} data-border={g.now ? undefined : (cup ?? 'league')} data-result={g.r} data-home={g.home || undefined} data-now={g.now || undefined}>
       {g.now ? <StripCompIcon slug={g.c} /> : <GameCrest id={g.opp} />}
     </span>
-  );
+    );
+  };
   const slots = windows.map((w) => {
     const now = w.games.some((g) => g.now);
     const side = w.offset < 0 ? 'before' : w.offset > 0 ? 'after' : 'now';
