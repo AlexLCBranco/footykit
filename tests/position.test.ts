@@ -12,7 +12,7 @@ const model = buildModel(snap, 'UTC');
 
 describe('leaguePosition', () => {
   it("a league club: its rank in its league's table", () => {
-    expect(leaguePosition(model, '359')).toEqual({ rank: 1, league: 'eng.1', teams: 20 }); // Arsenal top on the recorded day
+    expect(leaguePosition(model, '359')).toEqual({ rank: 1, league: 'eng.1', teams: 20, w: 9, d: 0, l: 1 }); // Arsenal top on the recorded day
     const bra = snap.tables['bra.1']![0]!.rows[4]!;
     expect(leaguePosition(model, bra.team)).toMatchObject({ rank: bra.rank, league: 'bra.1' });
   });
