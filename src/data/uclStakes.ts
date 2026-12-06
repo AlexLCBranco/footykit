@@ -80,3 +80,22 @@ export function stakeChips(table: UclTable, team: string, against = 'the next op
   }
   return chips;
 }
+
+/**
+ * FK-89: the best and worst place a team can still end the league phase in, by points only (the same sure bounds as
+ * the chips): best = 1 + the teams already on more points than it can reach; worst = 36 − the teams that can no longer
+ * reach its points. A team that could end level counts on either side (the tiebreakers might go either way), so the
+ * real range can be narrower, never wider. Agrees with the chips by construction: "Top 8 ✓" (fewer than 8 others can
+ * reach its points) means worst ≤ 8, "Out" (24 others already above its best) means best ≥ 25.
+ */
+export function finishRange(table: UclTable, team: string): { best: number; worst: number } {
+  const me = rangeOf(table.rows.find((r) => r.team === team)!);
+  let above = 0, below = 0;
+  for (const r of table.rows) {
+    if (r.team === team) continue;
+    const theirs = rangeOf(r);
+    if (theirs.min > me.max) above++;
+    if (theirs.max < me.min) below++;
+  }
+  return { best: 1 + above, worst: table.rows.length - below };
+}

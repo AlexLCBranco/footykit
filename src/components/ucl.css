@@ -755,3 +755,14 @@
   border: 1px solid var(--fk-zone-po);
   cursor: help;
 }
+
+/* FK-89: "Can finish" — in the zone's colour when the whole range is in one zone */
+.fk-ucl-range {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+.fk-range-r16 { color: var(--fk-zone-r16); }
+.fk-range-po-seeded { color: var(--fk-zone-po); }
+.fk-range-po-unseeded { color: #8fb4ff; }
+.fk-range-out { color: var(--fk-muted); }

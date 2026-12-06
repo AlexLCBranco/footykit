@@ -129,3 +129,50 @@ for (const [name, size] of [['1280 wide', { width: 1280, height: 800 }], ['a pho
     });
   });
 }
+
+test.describe('FK-89: "Can finish"', () => {
+  test.use({ viewport: { width: 1920, height: 900 } });
+
+  test('on from matchday 5: a range per team holding its place, the hover in plain words; off at matchday 4 and on the final table', async ({ page }) => {
+    let errors = await open(page, '?view=ucl');
+    await expect(page.getByTestId('ucl-matchday')).toHaveText('after matchday 4 of 8');
+    await expect(page.getByTestId('ucl-range-head')).toHaveCount(0);
+    await expect(page.getByTestId('ucl-range')).toHaveCount(0);
+    expect(errors).toEqual([]);
+
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    errors = await open(page, '?view=ucl', playedUntil('2026-11-27'));
+    await expect(page.getByTestId('ucl-matchday')).toHaveText('after matchday 5 of 8');
+    await expect(page.getByTestId('ucl-range-head')).toHaveText('Can finish');
+    const ranges = page.getByTestId('ucl-range');
+    await expect(ranges).toHaveCount(36);
+    const all = await ranges.evaluateAll((els) => els.map((e) => [Number(e.getAttribute('data-best')), Number(e.getAttribute('data-worst')), e.textContent]));
+    all.forEach(([best, worst, text], i) => {
+      expect(best as number).toBeLessThanOrEqual(i + 1);
+      expect(worst as number).toBeGreaterThanOrEqual(i + 1);
+      expect(text).toMatch(/^\d+(st|nd|rd|th)(–\d+(st|nd|rd|th))?$/);
+    });
+    await expect(ranges.first()).toHaveAttribute('title', /^Can (still finish anywhere from \d+\w+ to \d+\w+|only finish \d+\w+)\.\n(.*\n)?This counts points only, so the real range can be smaller, but never bigger\.$/);
+    expect(await noSideScroll(page)).toBe(true);
+    expect(errors).toEqual([]);
+
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    errors = await open(page, '?view=ucl', playedUntil('2027-02-01'));
+    await expect(page.getByTestId('ucl-matchday')).toHaveText('final table');
+    await expect(page.getByTestId('ucl-range')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('with the Stakes column too (eve of matchday 8): no sideways scroll bar; the rail beside the table or under it', async ({ page }) => {
+    const errors = await open(page, '?view=ucl', playedUntil('2027-01-25'));
+    await expect(page.getByTestId('ucl-range-head')).toBeVisible();
+    await expect(page.getByText('Stakes', { exact: true })).toBeVisible();
+    expect(await noSideScroll(page)).toBe(true);
+    const right = await page.getByTestId('ucl-split').locator('table').evaluateAll((ts) => Math.max(...ts.map((t) => t.getBoundingClientRect().right)));
+    const rail = page.getByTestId('ucl-rail');
+    if (await rail.count()) expect((await rail.boundingBox())!.x).toBeGreaterThan(right);
+    // a range wholly inside one zone is drawn in its colour
+    await expect(page.locator('[data-testid="ucl-range"][class*="fk-range-"]').first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});

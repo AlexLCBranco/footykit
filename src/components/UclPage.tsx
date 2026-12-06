@@ -7,7 +7,7 @@ import { UCL_KNOCKOUT_SOURCE, UCL_POTS, UCL_POTS_SOURCE, UCL_TIEBREAKERS, UCL_RE
 import { dayLabel, kickoffTime, shortDay } from '../data/model';
 import { matchUrl } from '../data/snapshot';
 import { positionPath, remaining, uclTable, zoneOf, type UclRow, type UclSlot } from '../data/ucl';
-import { stakeChips } from '../data/uclStakes';
+import { finishRange, stakeChips } from '../data/uclStakes';
 import { TeamLink } from './Bits';
 import { useFooty } from './ctx';
 import { useLvMark } from './markCtx';
@@ -20,6 +20,19 @@ import { SplitTable } from './SplitTable';
 const RESULT = { W: 'Won', D: 'Drew', L: 'Lost' } as const;
 /** Stakes chips from the eve of matchday 7 (Alex, 2026-11-15): earlier the sure bounds rarely settle anything. */
 const STAKES_FROM_MATCHDAY = 6;
+/** FK-89: the "Can finish" column from matchday 5 (owner, 2026-12-05) until the league phase is over. */
+const RANGE_FROM_MATCHDAY = 5;
+
+const ord = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
+
+/** FK-89: "3rd–19th", in the zone's colour when the whole range is in one zone. */
+function CanFinish({ best, worst }: { best: number; worst: number }) {
+  const zone = zoneOf(best).id === zoneOf(worst).id ? zoneOf(best) : undefined;
+  const text = best === worst ? ord(best) : `${ord(best)}–${ord(worst)}`;
+  const where = best === worst ? `Can only finish ${ord(best)}` : `Can still finish anywhere from ${ord(best)} to ${ord(worst)}`;
+  const tip = [`${where}.`, zone ? `Whatever happens: ${zone.label.toLowerCase()}.` : '', 'This counts points only, so the real range can be smaller, but never bigger.'].filter(Boolean).join('\n');
+  return <span className={`fk-ucl-range${zone ? ` fk-range-${zone.id}` : ''}`} title={tip} data-testid="ucl-range" data-best={best} data-worst={worst}>{text}</span>;
+}
 
 function Square({ s, team, today }: { s: UclSlot; team: string; today: string }) {
   const { model, timeZone } = useFooty();
@@ -88,6 +101,7 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
   const related = hover ? new Set(positionPath(hover).related) : undefined;
   const ranks = new Map(table.rows.map((r) => [r.team, r.rank]));
   const showStakes = !table.complete && table.matchday >= STAKES_FROM_MATCHDAY;
+  const showRange = !table.complete && table.matchday >= RANGE_FROM_MATCHDAY;
   const stakes = useMemo(() => new Map(showStakes ? table.rows.map((r) => { const next = remaining(r)[0]; return [r.team, stakeChips(table, r.team, next ? model.team(next.opp).name : undefined)]; }) : []), [table, showStakes, model]);
   // FK-87: the rail, until the real play-off ties exist
   const now = useMemo(() => ifEndedNow(table, uclBracketOf(table, model.snap.matches)), [table, model]);
@@ -111,6 +125,7 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
       <SplitTable className="fk-table fk-ucl-table" onMouseLeave={() => setHover(null)} testId="ucl-split" head={<tr>
             <th>#</th><th className="fk-tl">Team</th><th title="Points">Pts</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th>
             <th className="fk-tl">Last 5</th><th className="fk-tl" title="The 8 league-phase matches in date order (hover one for the opponent's pot)">Matches</th><th className="fk-tl" title="The opponents still to play (hover for their pots and places)">Left</th>
+            {showRange && <th title="The best and the worst place each team can still end the league phase in (counting points only)" data-testid="ucl-range-head">Can finish</th>}
             {showStakes && <th className="fk-tl" title="What is settled, and what the next match can settle (points only: a claim holds whatever else happens)">Stakes</th>}
           </tr>} rows={table.rows.map((r, i) => {
             const pos = i + 1;
@@ -131,6 +146,7 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
                 <td className="fk-tl"><span className="fk-form fk-form-plain" title="Last 5 league-phase results">{Array.from({ length: 5 }, (_, k) => { const x = r.last5[k - (5 - r.last5.length)]; return <span key={k} className={`fk-form-sq${x ? ` fk-form-${x}` : ''}`} />; })}</span></td>
                 <td className="fk-tl"><span className="fk-ucl-squares">{r.slots.map((s) => <Square key={s.m.id} s={s} team={r.team} today={today} />)}</span></td>
                 <td className="fk-tl"><Left row={r} ranks={ranks} /></td>
+                {showRange && <td><CanFinish {...finishRange(table, r.team)} /></td>}
                 {showStakes && <td className="fk-tl fk-ucl-stakes">{stakes.get(r.team)!.map((c) => <span key={c.text} className={`fk-stake fk-stake-${c.kind}`} title={c.tip} data-testid="ucl-stake">{c.text}</span>)}</td>}
               </tr>
             );

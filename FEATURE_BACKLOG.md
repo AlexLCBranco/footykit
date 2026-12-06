@@ -6,13 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### FK-89 — Champions League table: best and worst place each team can still finish
-**In short:** Each team in the Champions League table shows the highest and lowest place it can still end the league phase in (for example "1st–19th").
-**Batch:** E
-**What:** owner's OK (2026-12-05). A "Can finish" column on the UCL league-phase table, shown from matchday 5 until the league phase ends. Points only, the same standard as the stakes chips (`src/data/uclStakes.ts`): best = 1 + the number of teams already on more points than this team can reach; worst = 36 − the number of teams that can no longer reach this team's points. Teams that can end level on points count as able to finish either side. The hover says in one plain sentence that it counts points only, so the real range can be narrower but never wider. A range that sits wholly inside one zone is drawn in that zone's colour. It must never contradict a stakes chip: "Top 8 settled" means worst ≤ 8, "Out" means best ≥ 25.
-Clash rules: UCL table only (the six league tables are FK-81's and the relegation race's business). If FK-81's column-set switch is on the UCL table when this is built, the column belongs to Main. If FK-79 has turned the UCL stakes code into shared "certain" helpers by then, use them instead of a second copy. This column counts as part of the table in FK-87's width rule, so it can push the rail under the table; it never makes a scroll bar.
-**Tests:** unit on recorded snapshots: for every team best ≤ current place ≤ worst; the final place of every team in a finished season is inside every range shown for it at matchdays 5, 6 and 7; ranges agree with every stakes chip. e2e: the column is on at matchday 5 and absent at matchday 4 and on the final table; no horizontal scroll bar at 1920 × 900 with the Stakes column on.
-
 ### FK-88 — Champions League rail follows the team you hover
 **In short:** Hovering a team's row turns the rail into that team's picture: who it would face now, who waits after that, and its games left with each opponent's place and form.
 **Batch:** F
