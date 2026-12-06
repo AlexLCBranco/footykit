@@ -2,6 +2,18 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-06 — Batch B: FK-81, FK-82
+
+**Built:** v0.92.0, v0.93.0 and v0.93.1.
+- FK-81 (v0.92.0): league tables have a switch: Main (today's table), Home / Away, and vs top / bottom half (the top half is 1st–10th of the table shown, so it follows the ◀ ▶ round). Hovering a played, won, drawn or lost number (or a set's points) lists those games: date, opponent, result and score, each a Google link. A click keeps the list open until Escape or a click elsewhere.
+- FK-81 fix (v0.93.1): the switch first used the chip-row style, which the Leagues page must not have (a FK-75 test caught it in the full check before the push).
+- FK-82 (v0.93.0): hovering a match's competition icon shows the round as before and, under it, the league table or group with both teams lit (the Champions League's 36 teams in two columns), or the knockout tie: both legs, the score over the two games, who went through. It closes as soon as the pointer leaves. Clicking opens the League view with those two rows, or that tie, outlined.
+**How I read the gaps (say if any is wrong):** tables in the pop-up are ESPN's, like Quick standings. A competition phase with no table in the data (a state championship's first phase) shows only the round line, never a guess. The outline is not kept in the address.
+**Checked automatically:** unit tests (home + away and both halves add up to the Main record in every league, now and 3 rounds back; table / group / tie / super cup / no-table cases) and e2e for both items. Full check passed: lint, typecheck, 668 unit tests, 136 e2e tests.
+**Blocked:** nothing. **Ideas added:** none.
+**Batches still waiting:** C (FK-84, FK-86, FK-91), D (FK-83), E (FK-87, FK-89), F (FK-88, FK-90; blocked on FK-87).
+**Test by hand:** whether the pop-ups feel right live (feel only).
+
 ## 2026-12-05 — Batch A: FK-80, FK-85
 
 **Built:** v0.90.0 and v0.91.0.
