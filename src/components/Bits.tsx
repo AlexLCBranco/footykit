@@ -187,7 +187,7 @@ export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
 const WINDOW_CLICK = '\nClick: show it on the calendar';
 
 /** FK-47: the competition's icon in the middle slot (its code when there is no logo file). */
-function StripCompIcon({ slug }: { slug: string }) {
+export function StripCompIcon({ slug }: { slug: string }) {
   const { model } = useFooty();
   const [failed, setFailed] = useState(false);
   if (failed) return <span className="fk-fg-name">{model.comp(slug).code}</span>;

@@ -3144,3 +3144,82 @@ a.fk-lpop-btn {
   font-variant-numeric: tabular-nums;
   margin-bottom: 6px;
 }
+
+/* FK-78: the season series popup's ◀ season ▶, past knockout meetings in their own colour, the tie line */
+.fk-series-seasons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fk-text);
+  font-weight: 600;
+}
+.fk-series-step {
+  background: none;
+  border: 1px solid var(--fk-border);
+  border-radius: 4px;
+  color: inherit;
+  font-size: 10px;
+  line-height: 1;
+  padding: 3px 5px;
+  cursor: pointer;
+}
+.fk-series-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.fk-series-step:not(:disabled):hover {
+  border-color: var(--fk-accent);
+}
+.fk-series-season {
+  min-width: 54px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.fk-series-sq.fk-series-ko {
+  border-color: #c98bff;
+  background: rgba(201, 139, 255, 0.12);
+}
+.fk-series-tie {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+.fk-series-tie-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid #c98bff;
+  background: rgba(201, 139, 255, 0.35);
+}
+.fk-series-view {
+  background: none;
+  border: 1px solid var(--fk-border);
+  border-radius: 4px;
+  color: var(--fk-link);
+  font: inherit;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+.fk-series-view:hover {
+  border-color: var(--fk-link);
+}
+.fk-series-note {
+  margin: 6px 0 0;
+  max-width: 560px;
+  white-space: normal;
+}
+.fk-hist-tie-on {
+  outline: 2px solid #c98bff;
+  outline-offset: 2px;
+}
+/* FK-78: the header now holds ◀ season ▶ too: the popup grows to fit it (one row of cards up to 720 px) */
+.fk-pop.fk-series-pop {
+  width: max-content;
+  min-width: 360px;
+  max-width: min(calc(100vw - 16px), 720px);
+}
+.fk-pop.fk-series-pop .fk-series-tie {
+  white-space: normal;
+}

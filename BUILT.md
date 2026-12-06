@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-05
+- FK-78 — Season-series popup: past seasons, like calendarkit (v0.88.0) — The season series popup has ◀ season ▶ in its header: the same two clubs' meetings in the two seasons before (every competition with free past data), each a Google link; a past knockout tie's games are purple, with a line saying who went through and a "View tie" button that opens that season in History with the tie outlined; competitions without past data are named. The popup also no longer runs off the bottom of the window.
+
 ## 2026-11-24
 ### Internal
 - Vercel budget: new "Vercel requests are a budget" rule in CLAUDE.md; the Snapshot job's live check now looks at most 10 times (every 30 s) instead of up to 31 (every 10 s)

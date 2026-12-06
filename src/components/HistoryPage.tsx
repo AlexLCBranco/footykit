@@ -3,7 +3,7 @@
 // competition: champions by season and who usually goes far. Data: public/history/ (scripts/make-history.ts, ESPN).
 // Matches open a Google search; followed clubs open their calendar. Its own chunk.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { LEAGUES } from '../../config/leagues';
 import type { LeagueSlug } from '../../config/season';
 import { rankTable } from '../data/leagueTable';
@@ -83,13 +83,19 @@ function LeagueSeason({ s }: { s: HistSeason }) {
   );
 }
 
-function Tie({ s, t }: { s: HistSeason; t: CupTie }) {
+/** FK-78: the tie the season series popup's "View tie" opened is outlined and scrolled into view. */
+const tieKeyOf = (t: CupTie) => [t.a, t.b].sort().join('-');
+
+function Tie({ s, t, focus }: { s: HistSeason; t: CupTie; focus?: string }) {
   const { url, day, team } = useSeasonTools(s);
+  const on = !!focus && tieKeyOf(t) === focus;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (on) ref.current?.scrollIntoView({ block: 'center' }); }, [on]);
   const side = (id: string, g: number, p?: number) => (
     <div className={`fk-ko-side${t.winner ? (t.winner === id ? ' fk-ko-win' : ' fk-ko-lose') : ''}`}>{team(id)}<span className="fk-ko-agg">{g}{p !== undefined ? <small> ({p})</small> : null}</span></div>
   );
   return (
-    <div className="fk-ko-tie fk-wc-tie" data-testid="hist-tie">
+    <div ref={ref} className={`fk-ko-tie fk-wc-tie${on ? ' fk-hist-tie-on' : ''}`} data-testid="hist-tie" data-tie={tieKeyOf(t)} data-focus={on || undefined}>
       {side(t.a, t.goalsA, t.pensA)}
       {side(t.b, t.goalsB, t.pensB)}
       <div className="fk-ko-legs">{t.legs.map((m) => <a key={m.id} href={url(m)} target="_blank" rel="noopener noreferrer" title={`${day(m)} — search on Google`} data-testid="hist-match">{s.teams[m.h]?.abbr} {m.hs ?? ''}-{m.as ?? ''} {s.teams[m.a]?.abbr}</a>)}</div>
@@ -97,7 +103,7 @@ function Tie({ s, t }: { s: HistSeason; t: CupTie }) {
   );
 }
 
-function CupSeason({ s }: { s: HistSeason }) {
+function CupSeason({ s, tie }: { s: HistSeason; tie?: string }) {
   const { team } = useSeasonTools(s);
   const { bracket, earlier, cols } = useMemo(() => histBracket(s), [s]);
   return (
@@ -108,7 +114,7 @@ function CupSeason({ s }: { s: HistSeason }) {
             {bracket.map((r, i) => (
               <div key={r.round} className="fk-ko-col">
                 <div className="fk-ko-col-title">{r.round}{r.legs === 2 ? <span className="fk-muted"> two legs</span> : null}</div>
-                <div className="fk-ko-col-ties">{cols[i]!.map((t) => <Tie key={`${t.a}-${t.b}`} s={s} t={t} />)}</div>
+                <div className="fk-ko-col-ties">{cols[i]!.map((t) => <Tie key={`${t.a}-${t.b}`} s={s} t={t} focus={tie} />)}</div>
               </div>
             ))}
           </div>
@@ -132,9 +138,9 @@ function CupSeason({ s }: { s: HistSeason }) {
         <section className="fk-ko">
           <h3>Earlier rounds</h3>
           {earlier.map((r) => (
-            <details key={r.round} className="fk-cup-qual">
+            <details key={r.round} className="fk-cup-qual" open={!!tie && r.ties.some((t) => tieKeyOf(t) === tie) ? true : undefined}>
               <summary className="fk-ko-col-title">{r.round} <span className="fk-muted">{r.ties.length} ties{r.legs === 2 ? ', two legs' : ''}</span></summary>
-              <div className="fk-cup-qual-ties">{r.ties.map((t) => <Tie key={`${t.a}-${t.b}`} s={s} t={t} />)}</div>
+              <div className="fk-cup-qual-ties">{r.ties.map((t) => <Tie key={`${t.a}-${t.b}`} s={s} t={t} focus={tie} />)}</div>
             </details>
           ))}
         </section>
@@ -172,7 +178,7 @@ function Summary({ comp, idx, year, onSeason }: { comp: string; idx: HistIndex; 
 }
 
 /** FK-65: the competition is picked on the What row; FK-74: the season from the dropdown beside the title. */
-export default function HistoryPage({ comp, season, onPage }: { comp: string; season?: number; onPage: (comp: string, season?: number) => void }) {
+export default function HistoryPage({ comp, season, tie, onPage }: { comp: string; season?: number; /** FK-78: a tie to outline */ tie?: string; onPage: (comp: string, season?: number) => void }) {
   const idx = useLoad('index', loadHistIndex);
   const c = idx.v?.[comp];
   const years = c?.seasons.map((s) => s.year) ?? [];
@@ -192,7 +198,7 @@ export default function HistoryPage({ comp, season, onPage }: { comp: string; se
       {s.v && (
         <>
           <h3 className="fk-histpage-season" data-testid="hist-season-title">{c?.name} {s.v.label}{c?.seasons.find((x) => x.year === year)?.complete === false ? <span className="fk-muted"> · not complete in ESPN's data (matches missing, or the season was stopped early)</span> : null}</h3>
-          {c?.kind === 'league' ? <LeagueSeason s={s.v} /> : <CupSeason s={s.v} />}
+          {c?.kind === 'league' ? <LeagueSeason s={s.v} /> : <CupSeason s={s.v} tie={tie} />}
           <p className="fk-ucl-src">Source: ESPN's past scoreboards and standings. Seasons go back as far as ESPN's free data does.</p>
         </>
       )}

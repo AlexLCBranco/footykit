@@ -5,11 +5,6 @@ Specs are written here from Claude chat. Item IDs are FK-1, FK-2, ... (never reu
 
 ## Ready
 
-### FK-78 — Season-series popup: past seasons, like calendarkit
-**In short:** The season-series popup gets ◀ season ▶ to show the same two clubs' meetings in the two seasons before, every past meeting clickable, and past knockout ties with a "View tie" link.
-**What:** port of calendarkit's CK-17, CK-31 and CK-35 (read its `src/slate/series.tsx`). Today the popup (`src/components/Popups.tsx`, `seasonSeries` in `src/data/series`) only reads this season. Add ◀ season ▶ in the popup header for the two previous seasons, all competitions, with that season's count and who led, same card per meeting as today (home crest, "AWAY @ HOME", winner and score, date). Every past meeting is a Google link (FK-10's rule). A past meeting that was part of a knockout tie is drawn in its own colour and the popup has "View tie", opening that competition's season in History (FK-64) on that tie. Past-season data comes from the same free ESPN data FK-64 uses; if a competition has no free past data, the popup says so for that season instead of showing nothing. The site must not get slower: load past seasons only when ◀ is clicked.
-**Tests:** e2e: open the popup for two clubs that met last season, click ◀, last season's meetings show with scores and each is a Google link in a new tab; a knockout meeting has "View tie" and it opens History on that season; ▶ returns to this season; a pair with no earlier meetings says so.
-
 ### FK-79 — Stakes outside the Champions League: certain tags on the Slate, what today can settle
 **In short:** Slate cards and league pages say when something is mathematically settled (champion, relegated, a place in a competition secured) and which of today's matches can settle something.
 **From I-6** (the stakes part; the rest of I-6 stays in `IDEAS.md`).

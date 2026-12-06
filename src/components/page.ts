@@ -52,6 +52,8 @@ export interface Page {
   /** FK-64: the competition whose history is shown (view `history`) and the season (the latest when unset) */
   hcomp?: string;
   hseason?: number;
+  /** FK-78: the knockout tie outlined on the history page (the two team ids, sorted, joined by "-") */
+  htie?: string;
   /** the Champions League page's tab (view `ucl`); the table when unset */
   uclTab?: 'table' | 'pots';
   span: Span;
@@ -124,7 +126,7 @@ export function pageSearch(p: Page): string {
   if (p.view === 'cups') { q.set('cup', p.cup ?? DEFAULT_CUP); if (p.cupSim) q.set('sim', '1'); return `?${q}`; }
   if (p.view === 'trailing') { q.set('comp', p.comp ?? DEFAULT_TRAILING); return `?${q}`; }
   if (p.view === 'wc') { q.set('year', String(p.wcYear ?? WC_LATEST)); if (p.wcTeam) q.set('team', p.wcTeam); if (p.wcSim) q.set('sim', '1'); else if (p.wcHow) q.set('how', p.wcHow); if (p.wcAt) q.set('at', String(p.wcAt)); return `?${q}`; }
-  if (p.view === 'history') { q.set('comp', p.hcomp ?? DEFAULT_LEAGUE); if (p.hseason) q.set('season', String(p.hseason)); return `?${q}`; }
+  if (p.view === 'history') { q.set('comp', p.hcomp ?? DEFAULT_LEAGUE); if (p.hseason) q.set('season', String(p.hseason)); if (p.htie) q.set('tie', p.htie); return `?${q}`; }
   if (p.view === 'league') { q.set('comp', p.lcomp ?? DEFAULT_LEAGUE); if (p.lmode === 'cal') q.set('mode', 'cal'); }
   q.set('date', p.view === 'cal' ? (p.span === 'month' ? p.month : p.week) : p.view === 'list' ? p.month : p.day);
   return `?${q}`;
@@ -153,7 +155,7 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
     const y = Number(q.get('year')); const t = q.get('team');
     return { ...p, view: 'wc', cup: WC_SLUG, wcYear: WC_YEARS.includes(y) ? y : WC_LATEST, ...(t && /^[A-Z]{3}$/.test(t) ? { wcTeam: t } : {}), ...(q.get('sim') === '1' ? { wcSim: true } : {}), ...(q.get('how') === 'groups' || q.get('how') === 'bracket' ? { wcHow: q.get('how') as WcHow } : {}), ...(q.get('at') === '1' || q.get('at') === '2' ? { wcAt: Number(q.get('at')) } : {}) };
   }
-  if (view === 'history') { const c = q.get('comp'); const y = Number(q.get('season')); return { ...p, view, hcomp: c && /^[a-z]+.[a-z_]+$/.test(c) ? c : DEFAULT_LEAGUE, ...(y > 1900 ? { hseason: y } : {}) }; }
+  if (view === 'history') { const c = q.get('comp'); const y = Number(q.get('season')); return { ...p, view, hcomp: c && /^[a-z]+.[a-z_]+$/.test(c) ? c : DEFAULT_LEAGUE, ...(y > 1900 ? { hseason: y } : {}), ...(/^\d+-\d+$/.test(q.get('tie') ?? '') ? { htie: q.get('tie')! } : {}) }; }
   if (view === 'cups') { const c = q.get('cup'); if (c === UCL_SLUG) return { ...p, view: 'ucl', cup: UCL_SLUG }; return { ...p, view, cup: c && CUP_SLUGS.includes(c) ? c : DEFAULT_CUP, ...(q.get('sim') === '1' ? { cupSim: true } : {}) }; }
   if (view === 'trailing') { const c = q.get('comp'); return { ...p, view, comp: c && TRAILING_COMPS.includes(c) ? c : DEFAULT_TRAILING }; }
   if (view === 'league') { const c = q.get('comp'); return { ...p, view, lcomp: isLeagueViewComp(c) ? c : DEFAULT_LEAGUE, lmode: q.get('mode') === 'cal' ? 'cal' : undefined }; }
@@ -236,7 +238,7 @@ export function monthStep(p: Page, dir: 1 | -1, model: Model): Page | undefined 
 }
 
 /** FK-64: a competition's history page, and the way back to its live page. */
-export const historyPage = (p: Page, comp: string, season?: number): Page => ({ ...p, view: 'history', hcomp: comp, hseason: season });
+export const historyPage = (p: Page, comp: string, season?: number, tie?: string): Page => ({ ...p, view: 'history', hcomp: comp, hseason: season, htie: tie });
 export function liveCompPage(p: Page, comp: string): Page {
   if ((LEAGUE_SLUGS as string[]).includes(comp)) return { ...p, view: 'table', league: comp as LeagueSlug };
   return cupPage(p, comp);

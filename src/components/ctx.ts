@@ -23,6 +23,8 @@ export interface FootyCtx {
   onSeriesLeave?: () => void;
   /** FK-46: a competition icon was clicked: open the League view on `comp` and `day` (the app); unset = not clickable */
   onLeague?: (comp: string, day: string) => void;
+  /** FK-78: open a competition's past season in History, a knockout tie outlined (the app); unset = no "View tie" */
+  onHistory?: (comp: string, season: number, tie?: string) => void;
   /** a window slot on a Slate strip was clicked: open the club's Team Calendar with that window highlighted (the app) */
   onWindow?: (teamId: string, start: string) => void;
   /** open the quick standings popup on a team's league */

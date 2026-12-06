@@ -5,15 +5,18 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { shortDay } from '../data/model';
 import { neutralVenue } from '../data/neutral';
-import { meetingWinner, seasonSeries, seriesStatus } from '../data/series';
+import { meetingWinner, seasonSeries, seriesStatus, type Meeting } from '../data/series';
 import { matchUrl } from '../data/snapshot';
-import { CompMark, TeamLink, TeamLogo } from './Bits';
+import { CompMark, StripCompIcon, TeamLink, TeamLogo } from './Bits';
+import { PAST_SEASONS_BACK, pastSeason, pastTies, tieKey, tieLine, type PastMeeting } from '../data/pastSeries';
+import type { Model } from '../data/model';
+import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
 import { EDGES, useFloatBox } from './floatBox';
 import { SplitTable } from './SplitTable';
 
 /** The season series popup: where, the chip that opened it (its match outlined). */
-export interface SeriesOpen { a: string; b: string; x: number; y: number; current?: string; /** opened by hovering the chip (FK-37): closes when the pointer leaves */ hover?: boolean }
+export interface SeriesOpen { a: string; b: string; x: number; y: number; /** the chip's top: the popup goes above it when there is no room below */ top?: number; current?: string; /** opened by hovering the chip (FK-37): closes when the pointer leaves */ hover?: boolean }
 
 /** FK-37: how long the series popup stays after the pointer leaves the chip and the popup (calendarkit CK-6). */
 export const SERIES_CLOSE_MS = 100;
@@ -40,19 +43,67 @@ export function useSeriesPopup(): { onSeries: (a: string, b: string, el: HTMLEle
     if (byHover && open && !hover.current && open.a === a && open.b === b && open.current === current) return;
     hover.current = byHover;
     const r = el.getBoundingClientRect();
-    setOpen({ a, b, x: r.left, y: r.bottom, current, hover: byHover });
+    setOpen({ a, b, x: r.left, y: r.bottom, top: r.top, current, hover: byHover });
   }, [open]);
   useEffect(() => () => clearTimeout(timer.current), []);
   const node = useMemo(() => open && <SeriesPopup open={open} onClose={close} onEnter={stay} onLeave={leave} />, [open, close, stay, leave]);
   return { onSeries, onSeriesLeave: leave, node };
 }
 
+/** FK-78: an earlier season's meetings, loaded on the first ◀ (never before: the site must not get slower). */
+type PastState = { year: number; meetings: PastMeeting[]; missing: string[] } | 'loading' | 'failed';
+function usePastSeason(model: Model, a: string, b: string, back: number): PastState | undefined {
+  const [st, setSt] = useState<{ key: string; v: PastState }>();
+  const key = `${a}|${b}|${back}`;
+  useEffect(() => {
+    if (!back) return;
+    let live = true;
+    setSt({ key, v: 'loading' });
+    import('../data/pastSeriesLoad').then((x) => x.loadPastSeason(model, a, b, back)).then((v) => live && setSt({ key, v }), () => live && setSt({ key, v: 'failed' }));
+    return () => { live = false; };
+  }, [model, a, b, back, key]);
+  return back && st?.key === key ? st.v : back ? 'loading' : undefined;
+}
+
+/** One meeting's card: where (the home crest, "AWAY @ HOME"), the winner and score when played, the date, the
+ * competition's icon. The whole card searches the match on Google, in a new tab. */
+function MeetingCard({ m, current, tie, past, compName, year }: { m: Match; current?: boolean; tie?: Meeting['tie']; past?: boolean; compName: string; year?: boolean }) {
+  const { model } = useFooty();
+  const abbr = (id: string) => model.team(id).abbr;
+  const w = meetingWinner(m);
+  const day = model.dayOf(m);
+  const date = year ? `${shortDay(day)} ${day.slice(0, 4)}` : shortDay(day);
+  const where = `${abbr(m.a)} ${neutralVenue(m) ? 'v' : '@'} ${abbr(m.h)}`;
+  const hi = Math.max(m.hs ?? 0, m.as ?? 0), lo = Math.min(m.hs ?? 0, m.as ?? 0);
+  const pens = m.hp !== undefined && m.ap !== undefined ? ` (p ${Math.max(m.hp, m.ap)}–${Math.min(m.hp, m.ap)})` : '';
+  const comp = `${compName}${m.r ? ` · ${m.r}` : ''}${m.leg ? ` · leg ${m.leg}` : ''}`;
+  const label = w ? `${date}, ${where}: ${w === 'draw' ? `draw ${hi}–${lo}` : `${abbr(w)} won ${hi}–${lo}${pens}`}` : `${date}, ${where}: to come`;
+  return (
+    <a className={`fk-series-sq${w ? ' fk-series-played' : ' fk-series-next'}${current ? ' fk-series-current' : ''}${past ? ' fk-series-past' : ''}${past && tie ? ' fk-series-ko' : ''}`} href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer"
+      data-testid="series-square" data-current={current || undefined} data-ko={past && tie ? 'true' : undefined} aria-label={`${label}. Search on Google`}
+      title={`${comp}${tie ? `\nOver the two games: ${tie.agg[0]}-${tie.agg[1]}${tie.pens ? `, penalties ${tie.pens[0]}-${tie.pens[1]}` : ''}` : ''}\nSearch the match on Google`}>
+      <span className="fk-series-match" data-testid="series-match"><TeamLogo id={m.h} size={18} />{where}</span>
+      {w && <span className="fk-series-win">{w === 'draw' ? 'Draw' : abbr(w)}</span>}
+      {w && <span className="fk-series-score" data-testid="series-score">{hi}–{lo}{pens}</span>}
+      <span className="fk-series-date">{date}</span>
+      <span className="fk-series-comp">{past ? <StripCompIcon slug={m.c} /> : <CompMark m={m} />}</span>
+    </a>
+  );
+}
+
 /** FK-33: calendarkit's season series popup ("G2/4"): a header "A – B · N meetings" with the series' state on the
  * right, one card per meeting across all competitions, oldest first (where: the home crest and "AWAY @ HOME"; played:
- * the winner and score; the date; the match that opened it outlined). A card searches the match on Google. */
+ * the winner and score; the date; the match that opened it outlined). A card searches the match on Google.
+ * FK-78: ◀ season ▶ in the header shows the two seasons before (every competition with free past data, loaded on the
+ * first ◀); a past knockout meeting is drawn in its own colour, with its tie's line and "View tie" (History, FK-64). */
 export function SeriesPopup({ open, onClose, onEnter, onLeave }: { open: SeriesOpen; onClose: () => void; onEnter?: () => void; onLeave?: () => void }) {
-  const { model, onTeam } = useFooty();
+  const { model, onTeam, onHistory } = useFooty();
   const ref = useRef<HTMLDivElement>(null);
+  const [back, setBack] = useState(0);
+  // FK-78: never off the window: below the chip when it fits, else above it, else pinned to the window's bottom
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const past = usePastSeason(model, open.a, open.b, back);
+  useLayoutEffect(() => setSize({ w: ref.current?.offsetWidth ?? 0, h: ref.current?.offsetHeight ?? 0 }), [back, past, open]);
   useEffect(() => {
     const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) onClose(); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -61,43 +112,61 @@ export function SeriesPopup({ open, onClose, onEnter, onLeave }: { open: SeriesO
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
   }, [onClose]);
   const meetings = seasonSeries(model, open.a, open.b);
+  const pastList = typeof past === 'object' ? past.meetings : undefined;
   const ta = model.team(open.a), tb = model.team(open.b);
   const abbr = (id: string) => model.team(id).abbr;
-  const width = Math.min(innerWidth - 16, 24 + meetings.length * 96);
+  const shownCount = back ? pastList?.length : meetings.length;
+  const seasonName = back ? pastSeason(model, open.a, open.b, back).label : calendarThisSeason(model, open.a, open.b);
   const name = (id: string) => (onTeam && model.followed.has(id)
-    ? <button type="button" className="fk-series-team" onClick={() => { onTeam(id, model.dayOf(meetings[0]!.m)); onClose(); }} title={`${model.team(id).name}: open its calendar`}>{abbr(id)}</button>
+    ? <button type="button" className="fk-series-team" onClick={() => { onTeam(id, meetings[0] ? model.dayOf(meetings[0].m) : model.firstDay); onClose(); }} title={`${model.team(id).name}: open its calendar`}>{abbr(id)}</button>
     : <span title={model.team(id).name}>{abbr(id)}</span>);
+  const status = !back ? seriesStatus(meetings, open.a, open.b, abbr)
+    : past === 'failed' ? 'Could not load' : past === 'loading' || !pastList ? 'Loading…'
+      : pastList.length ? seriesStatus(pastList.map((p) => ({ m: p.m })), open.a, open.b, abbr) : 'They did not meet';
+  const ties = pastList ? pastTies(pastList) : [];
+  const compName = (slug: string) => model.comp(slug).name;
   return (
-    <div ref={ref} className="fk-pop fk-series-pop" role="dialog" aria-label={`${ta.abbr} – ${tb.abbr} this season`} data-testid="series-popup" data-hover={open.hover || undefined} onMouseEnter={onEnter} onMouseLeave={onLeave} style={{ left: Math.max(8, Math.min(open.x, innerWidth - width - 8)), top: open.y + 6 }}>
+    <div ref={ref} className="fk-pop fk-series-pop" role="dialog" aria-label={`${ta.abbr} – ${tb.abbr}, ${seasonName}`} data-testid="series-popup" data-hover={open.hover || undefined} onMouseEnter={onEnter} onMouseLeave={onLeave} style={{ left: Math.max(8, Math.min(open.x, innerWidth - size.w - 8)), top: popupTop(open, size.h) }}>
       <div className="fk-series-head">
-        <span className="fk-series-title">{name(open.a)} – {name(open.b)} · {meetings.length} meeting{meetings.length === 1 ? '' : 's'}</span>
-        <span className="fk-series-status" data-testid="series-status">{seriesStatus(meetings, open.a, open.b, abbr)}</span>
+        <span className="fk-series-title">{name(open.a)} – {name(open.b)}<span data-testid="series-count">{shownCount === undefined ? '' : ` · ${shownCount} meeting${shownCount === 1 ? '' : 's'}`}</span></span>
+        <span className="fk-series-seasons" role="group" aria-label="Season">
+          <button type="button" className="fk-series-step" disabled={back >= PAST_SEASONS_BACK} onClick={() => setBack(back + 1)} aria-label="Season before" title="The season before" data-testid="series-prev-season">◀</button>
+          <span className="fk-series-season" data-testid="series-season">{seasonName}</span>
+          <button type="button" className="fk-series-step" disabled={back === 0} onClick={() => setBack(back - 1)} aria-label="Season after" title="The season after" data-testid="series-next-season">▶</button>
+        </span>
+        <span className="fk-series-status" data-testid="series-status">{status}</span>
       </div>
       <div className="fk-series-row">
-        {meetings.map(({ m, tie }) => {
-          const w = meetingWinner(m);
-          const day = model.dayOf(m);
-          const where = `${abbr(m.a)} ${neutralVenue(m) ? 'v' : '@'} ${abbr(m.h)}`;
-          const hi = Math.max(m.hs ?? 0, m.as ?? 0), lo = Math.min(m.hs ?? 0, m.as ?? 0);
-          const pens = m.hp !== undefined && m.ap !== undefined ? ` (p ${Math.max(m.hp, m.ap)}–${Math.min(m.hp, m.ap)})` : '';
-          const comp = `${model.comp(m.c).name}${m.r ? ` · ${m.r}` : ''}${m.leg ? ` · leg ${m.leg}` : ''}`;
-          const label = w ? `${shortDay(day)}, ${where}: ${w === 'draw' ? `draw ${hi}–${lo}` : `${abbr(w)} won ${hi}–${lo}${pens}`}` : `${shortDay(day)}, ${where}: to come`;
-          return (
-            <a key={m.id} className={`fk-series-sq${w ? ' fk-series-played' : ' fk-series-next'}${m.id === open.current ? ' fk-series-current' : ''}`} href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer"
-              data-testid="series-square" data-current={m.id === open.current || undefined} aria-label={`${label}. Search on Google`}
-              title={`${comp}${tie ? `\nAggregate ${ta.abbr} ${tie.agg[0]}-${tie.agg[1]} ${tb.abbr}${tie.pens ? `, pens ${tie.pens[0]}-${tie.pens[1]}` : ''}` : ''}\nSearch the match on Google`}>
-              <span className="fk-series-match" data-testid="series-match"><TeamLogo id={m.h} size={18} />{where}</span>
-              {w && <span className="fk-series-win">{w === 'draw' ? 'Draw' : abbr(w)}</span>}
-              {w && <span className="fk-series-score">{hi}–{lo}{pens}</span>}
-              <span className="fk-series-date">{shortDay(day)}</span>
-              <span className="fk-series-comp"><CompMark m={m} /></span>
-            </a>
-          );
-        })}
+        {!back
+          ? meetings.map(({ m, tie }) => <MeetingCard key={m.id} m={m} tie={tie} current={m.id === open.current} compName={compName(m.c)} />)
+          : pastList?.map((p) => <MeetingCard key={p.m.id} m={p.m} past year compName={compName(p.comp)}
+            tie={p.tie && { agg: p.tie.a === open.a ? [p.tie.goalsA, p.tie.goalsB] : [p.tie.goalsB, p.tie.goalsA], pens: p.tie.pensA !== undefined && p.tie.pensB !== undefined ? (p.tie.a === open.a ? [p.tie.pensA, p.tie.pensB] : [p.tie.pensB, p.tie.pensA]) : undefined }} />)}
       </div>
+      {back > 0 && pastList && !pastList.length && <p className="fk-muted fk-series-note" data-testid="series-none">{ta.abbr} and {tb.abbr} did not play each other in {seasonName}{typeof past === 'object' && past.missing.length ? ' (in the competitions we have)' : ''}.</p>}
+      {ties.map(({ comp, tie }) => (
+        <div key={`${comp}-${tie.round}`} className="fk-series-tie" data-testid="series-tie">
+          <span className="fk-series-tie-dot" aria-hidden="true" />
+          <span data-testid="series-tie-line">{tieLine(tie, compName(comp), abbr)}</span>
+          {onHistory && <button type="button" className="fk-series-view" data-testid="series-view-tie" title={`Open ${compName(comp)} ${seasonName} in History, on this tie`}
+            onClick={() => { onHistory(comp, (past as { year: number }).year, tieKey(tie.a, tie.b)); onClose(); }}>View tie</button>}
+        </div>
+      ))}
+      {back > 0 && typeof past === 'object' && past.missing.length > 0 && (
+        <p className="fk-muted fk-series-note" data-testid="series-missing">No free past data for {past.missing.map(compName).join(', ')}: meetings there in {seasonName} are not shown.</p>
+      )}
     </div>
   );
 }
+
+/** Below the chip if it fits; else above it if that fits; else as low as the window allows (never above its top). */
+export const popupTop = (open: Pick<SeriesOpen, 'y' | 'top'>, height: number, winH = innerHeight): number => {
+  if (open.y + 6 + height <= winH - 8) return open.y + 6;
+  if (open.top !== undefined && open.top - 6 - height >= 8) return open.top - 6 - height;
+  return Math.max(8, winH - 8 - height);
+};
+
+/** This season's name, as the clubs' league says it ("2026" in Brazil, "2026-27" in Europe). */
+const calendarThisSeason = (model: Model, a: string, b: string) => pastSeason(model, a, b, 0).label;
 
 export const STANDINGS_BOX_KEY = 'fk:stpop:v1';
 const MIN = { w: 380, h: 220 };
