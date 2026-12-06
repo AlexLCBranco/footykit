@@ -5,8 +5,9 @@
 import { UCL_KO_DATES } from '../../config/ucl';
 import { shortDay } from '../data/model';
 import { matchUrl } from '../data/snapshot';
+import type { Match } from '../data/snapshot';
 import type { UclTable } from '../data/ucl';
-import { uclBracket, type Tie } from '../data/uclBracket';
+import { uclBracket, type Bracket, type Tie } from '../data/uclBracket';
 import { TeamLink } from './Bits';
 import { useFooty } from './ctx';
 import { useLvMark } from './markCtx';
@@ -52,13 +53,33 @@ function Projected({ title, holders, note }: { title: string; holders?: string; 
   );
 }
 
+/** The bracket with the league-phase places of `table` (the knockout section and FK-87's rail share it). */
+export function uclBracketOf(table: UclTable, matches: Match[]): Bracket {
+  const place = new Map(table.rows.map((r, i) => [r.team, i + 1]));
+  return uclBracket(matches.filter((m) => m.c === 'uefa.champions'), (team) => place.get(team) ?? 99);
+}
+
+/** "If the league phase ended now": each play-off section's places with the round-of-16 places its winners meet, and
+ * the team at each place. Empty once a real play-off tie exists (the section then shows the ties). */
+export function ifEndedNow(table: UclTable, b: Bracket): { id: string; seeded: [string, string]; unseeded: [string, string]; r16: [string, string]; places: { seeded: [number, number]; unseeded: [number, number]; r16: [number, number] } }[] {
+  if (table.complete || b.sections.some((s) => s.ties.length)) return [];
+  const at = (n: number) => table.rows[n - 1]!.team;
+  const two = (p: [number, number]): [string, string] => [at(p[0]), at(p[1])];
+  return b.sections.map((s) => {
+    const r16 = b.r16.find((g) => g.letter === s.r16)!.seeded;
+    return { id: s.id, seeded: two(s.seeded), unseeded: two(s.unseeded), r16: two(r16), places: { seeded: s.seeded, unseeded: s.unseeded, r16 } };
+  });
+}
+
 export function UclKnockout({ table, today }: { table: UclTable; today: string }) {
   const { model } = useFooty();
   const place = new Map(table.rows.map((r, i) => [r.team, i + 1]));
   const pos = (team: string) => place.get(team) ?? 99;
-  const b = uclBracket(model.snap.matches.filter((m) => m.c === 'uefa.champions'), pos);
+  const b = uclBracketOf(table, model.snap.matches);
+  const now = new Map(ifEndedNow(table, b).map((s) => [s.id, s]));
   const at = (n: number) => model.team(table.rows[n - 1]!.team).abbr;
   const pair = (p: [number, number]) => `${at(p[0])} / ${at(p[1])}`;
+  const abbrs = (p: [string, string]) => `${model.team(p[0]).abbr} / ${model.team(p[1]).abbr}`;
   const pairText = (p: [number, number]) => `${ord(p[0])}/${ord(p[1])}`;
   const projecting = !table.complete;
   const halves = b.halves;
@@ -72,7 +93,7 @@ export function UclKnockout({ table, today }: { table: UclTable; today: string }
           {b.sections.map((s) => (
             <div key={s.id} className="fk-ko-group">
               <div className="fk-ko-group-title">{s.id} · {pairText(s.seeded)} v {pairText(s.unseeded)} → {s.r16}</div>
-              {s.ties.length ? s.ties.map(t) : <Projected title="2 ties, drawn" holders={`${pair(s.seeded)} v ${pair(s.unseeded)}`} />}
+              {s.ties.length || !now.get(s.id) ? s.ties.map(t) : <Projected title="2 ties, drawn" holders={`${abbrs(now.get(s.id)!.seeded)} v ${abbrs(now.get(s.id)!.unseeded)}`} />}
             </div>
           ))}
         </div>

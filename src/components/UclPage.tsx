@@ -12,7 +12,8 @@ import { TeamLink } from './Bits';
 import { useFooty } from './ctx';
 import { useLvMark } from './markCtx';
 import { rowMarked } from '../data/compContext';
-import { UclKnockout } from './UclKnockout';
+import { ifEndedNow, uclBracketOf, UclKnockout } from './UclKnockout';
+import { UclRail, WithRail } from './UclRail';
 import './ucl.css';
 import { SplitTable } from './SplitTable';
 
@@ -88,6 +89,8 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
   const ranks = new Map(table.rows.map((r) => [r.team, r.rank]));
   const showStakes = !table.complete && table.matchday >= STAKES_FROM_MATCHDAY;
   const stakes = useMemo(() => new Map(showStakes ? table.rows.map((r) => { const next = remaining(r)[0]; return [r.team, stakeChips(table, r.team, next ? model.team(next.opp).name : undefined)]; }) : []), [table, showStakes, model]);
+  // FK-87: the rail, until the real play-off ties exist
+  const now = useMemo(() => ifEndedNow(table, uclBracketOf(table, model.snap.matches)), [table, model]);
   const levelText = table.complete ? 'level on criteria 1–8: decided by cards or club coefficient (not in the data)' : 'level on criteria 1–5 (the rest apply once the league phase is over)';
   return (
     <div className="fk-ucl" data-testid="ucl-page">
@@ -104,6 +107,7 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
         </span>}
       </div>
       {tab === 'pots' ? <Pots today={today} /> : <>
+      <WithRail rail={now.length ? <UclRail now={now} today={today} /> : null}>
       <SplitTable className="fk-table fk-ucl-table" onMouseLeave={() => setHover(null)} testId="ucl-split" head={<tr>
             <th>#</th><th className="fk-tl">Team</th><th title="Points">Pts</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th>
             <th className="fk-tl">Last 5</th><th className="fk-tl" title="The 8 league-phase matches in date order (hover one for the opponent's pot)">Matches</th><th className="fk-tl" title="The opponents still to play (hover for their pots and places)">Left</th>
@@ -131,6 +135,7 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
               </tr>
             );
           })} />
+      </WithRail>
       <UclKnockout table={table} today={today} />
       <div className="fk-ucl-rules" data-testid="ucl-rules">
         <section>

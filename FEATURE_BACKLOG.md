@@ -6,13 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### FK-87 — Champions League page: "if it ended now" in a rail on the right of the table
-**In short:** On a wide screen the empty space to the right of the Champions League table shows who would meet whom if the league phase ended now, and it stays in view while you scroll the 36 rows.
-**Batch:** E
-**What:** owner's ask (2026-12-05, with a screenshot: "a lot of dead space on the right side"). Today the "if the league phase ended now" pairings (`src/components/UclKnockout.tsx`) and the rules sit under the table, 36 rows down. Put a sticky rail to the right of the table (`src/components/UclPage.tsx`, `ucl.css`), League phase tab only, holding: the 8 play-off pairings as the places stand now (9th–24th, seeded side marked) and, beside each pair, the two places waiting in the round of 16 (1st–8th), from the same code the section below uses (no second copy of the logic). Team names are the usual links. Once the real ties exist (league phase over) the rail is gone and the page is as today. The rules sections stay under the table.
-Width rule (this is what keeps it from clashing with the rest of the backlog): the table's columns always come first. The rail shows only when the whole table, with the Stakes column (on from matchday 6) and FK-89's column if built, plus the rail fit side by side with no horizontal scroll bar and no column squeezed; otherwise the pairings stay under the table exactly as today. Never on a phone. Nothing may exist only in the rail. FK-82's table popups and the simulator's table get no rail. Nothing goes under the header line (FK-75).
-**Tests:** e2e at 1920 × 900 on a mid-phase snapshot: the rail is beside the table, lists 8 pairings that match the "if it ended now" section's, and is still visible after scrolling to row 36; with the Stakes column on (matchday 6+ snapshot) there is no horizontal scroll bar and the rail either fits or is under the table; at 1280 wide and at phone width the pairings are under the table and there is no rail; on a finished league phase there is no rail.
-
 ### FK-89 — Champions League table: best and worst place each team can still finish
 **In short:** Each team in the Champions League table shows the highest and lowest place it can still end the league phase in (for example "1st–19th").
 **Batch:** E

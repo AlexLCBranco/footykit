@@ -679,3 +679,71 @@
 .fk-lt-g-w { color: var(--fk-win); }
 .fk-lt-g-l { color: var(--fk-loss); }
 .fk-lt-g-d { color: var(--fk-draw); }
+
+/* FK-87: the "if it ended now" rail beside the table. It sits in a column placed over the free room right of the
+   tables (UclRail.tsx decides it fits), so it never narrows or re-splits the table; sticky below the pinned header. */
+.fk-ucl-body {
+  position: relative;
+}
+.fk-ucl-rail-col {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 360px;
+}
+.fk-ucl-rail {
+  position: sticky;
+  top: calc(var(--fk-header-h, 92px) + 12px);
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--fk-border);
+  border-radius: 8px;
+  background: var(--fk-surface);
+  font-size: 12.5px;
+}
+.fk-ucl-rail h3 {
+  font-size: 13px;
+  margin: 0 0 4px;
+}
+.fk-rail-help {
+  margin: 0 0 8px;
+  padding-left: 16px;
+  font-size: 12px;
+}
+.fk-rail-sec {
+  padding: 6px 0;
+  border-top: 1px solid var(--fk-border);
+}
+.fk-rail-pair,
+.fk-rail-next,
+.fk-rail-or,
+.fk-rail-team {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.fk-rail-pair {
+  line-height: 22px;
+}
+.fk-rail-next {
+  margin-top: 2px;
+  padding-left: 14px;
+  line-height: 22px;
+}
+.fk-rail-pos {
+  min-width: 16px;
+  text-align: right;
+  color: var(--fk-muted);
+  font-variant-numeric: tabular-nums;
+}
+.fk-rail-seed {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 0 3px;
+  border-radius: 3px;
+  color: var(--fk-zone-po);
+  border: 1px solid var(--fk-zone-po);
+  cursor: help;
+}
