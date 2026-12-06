@@ -12,6 +12,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - FK-81 — League tables: column sets, and hover a record to see its games (v0.92.0) — League tables have a switch between Main, Home / Away and vs top / bottom half columns; hovering a played, won, drawn or lost number lists those games (date, opponent, score), each a Google link, and a click keeps the list open.
 
 ### Internal
+- Tests: the club List's date has its own span, so a test reading the date isn't confused by FK-84's label; link tests expect FK-91's "-ai" (v0.96.1)
 - League tables fix: the new column switch no longer counts as a row of chip buttons, which the Leagues page must not have (v0.93.1)
 ## 2026-12-05
 - FK-85 — Club header shows league place and record, each clickable (v0.91.0) — The header above a club's Calendar and List now says its league place ("1st in the Premier League") and its league record ("9-0-1 won-drew-lost"); clicking the place opens that league's table with the club's row outlined, clicking the record opens the club's List.

@@ -647,14 +647,14 @@ test('Team List rest days: a Rest row for each day without a match, on by defaul
   const errors = await open(page, '?view=list&team=359');
   await expect(page).toHaveTitle(/^ARS list · Nov 2026/);
   await expect(page.getByTestId('show-rest')).toBeChecked();
-  const matchDays = new Set(await page.getByTestId('team-row').locator('.fk-tl-date').allTextContents());
+  const matchDays = new Set(await page.getByTestId('team-row').locator('.fk-tl-day').allTextContents());
   const rest = page.getByTestId('rest-row');
   // Arsenal play before and after November: every November day without a match is a Rest row
   await expect(rest).toHaveCount(30 - matchDays.size);
   await expect(rest.first()).toContainText('Rest');
-  for (const d of await rest.locator('.fk-tl-date').allTextContents()) expect(matchDays.has(d)).toBe(false);
+  for (const d of await rest.locator('.fk-tl-day').allTextContents()) expect(matchDays.has(d)).toBe(false);
   // rows in date order, matches and rest days mixed
-  const order = await page.locator('[data-testid="team-list"] .fk-tl-month').last().locator('[data-testid="rest-row"], [data-testid="team-row"]').evaluateAll((els) => els.map((e) => Number(e.querySelector('.fk-tl-date')!.textContent!.replace(/\D/g, ''))));
+  const order = await page.locator('[data-testid="team-list"] .fk-tl-month').last().locator('[data-testid="rest-row"], [data-testid="team-row"]').evaluateAll((els) => els.map((e) => Number(e.querySelector('.fk-tl-day')!.textContent!.replace(/\D/g, ''))));
   expect(order).toEqual([...order].sort((a, b) => a - b));
   // the November break (FIFA window) is just a run of Rest rows, no label
   await expect(page.getByTestId('team-list')).not.toContainText(/international break/i);
@@ -668,7 +668,7 @@ test('Team List rest days: a Rest row for each day without a match, on by defaul
   expect(errors).toEqual([]);
 });
 
-test('match links search Google ("Home vs Away Mon D YYYY", new tab), never ESPN, on every page', async ({ page, context }) => {
+test('match links search Google ("Home vs Away Mon D YYYY -ai", new tab), never ESPN, on every page', async ({ page, context }) => {
   // never actually load Google in a test
   await context.route(/google\.com/, (r) => r.fulfill({ status: 200, body: 'ok' }));
   const errors: string[] = [];
@@ -681,7 +681,7 @@ test('match links search Google ("Home vs Away Mon D YYYY", new tab), never ESPN
     expect(google.length, search).toBeGreaterThan(0);
     for (const l of google) {
       expect(l.target).toBe('_blank');
-      expect(new URL(l.href).searchParams.get('q')).toMatch(/^.+ vs .+ (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2} 20\d\d$/);
+      expect(new URL(l.href).searchParams.get('q')).toMatch(/^.+ vs .+ (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2} 20\d\d -ai$/);
     }
   }
   // the "@" of a day-list row opens the search in a new tab
@@ -689,6 +689,6 @@ test('match links search Google ("Home vs Away Mon D YYYY", new tab), never ESPN
   const popup = context.waitForEvent('page');
   await page.locator('.fk-at').first().click();
   const q = new URL((await popup).url()).searchParams.get('q');
-  expect(q).toMatch(/ vs .+ Nov 21 2026$/);
+  expect(q).toMatch(/ vs .+ Nov 21 2026 -ai$/);
   expect(errors).toEqual([]);
 });

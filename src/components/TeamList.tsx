@@ -35,7 +35,7 @@ function LineDate({ day, today }: { day: string; today?: boolean }) {
   const fifa = fifaWindowOn(day);
   return (
     <span className="fk-tl-date">
-      {dayLabel(day)}
+      <span className="fk-tl-day">{dayLabel(day)}</span>
       {today && <span className="fk-today-pill" data-testid="today-mark">Today</span>}
       {fifa && <span className="fk-fifa-dot" title={fifa.label} data-testid="fifa-mark">FIFA</span>}
       <BigDayLabel day={day} className="fk-bigday-line" />
