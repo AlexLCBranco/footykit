@@ -2,6 +2,22 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-05 — FK-78, FK-79 (run stopped by the owner after FK-79)
+
+**Built:** v0.88.0 and v0.89.0.
+- FK-78 (v0.88.0): the season series popup has ◀ season ▶ in its header. ◀ shows the same two clubs' meetings in each of the two seasons before, in every competition that has free past data (League, Copa do Brasil, Libertadores...). Every card searches that match on Google in a new tab. Games from a past knockout tie are purple, with a line saying who went through and a "View tie" button. It opens that season in History with the tie outlined. A pair that didn't meet says so. Competitions both clubs play this season that have no past data (for example a state championship) are named. Past seasons load only on the first ◀, so the site is no slower.
+- FK-78 fix: the popup could open past the bottom of the window, so its lower part could not be reached. It now goes above the chip when there is no room below.
+- FK-79 (v0.89.0): in the six leagues a team gets a tag only when something is settled for sure: Champions, Top 4 ✓ (or another zone), Safe ✓, Relegated, "16th or lower", or "No top 5" when a place can't be reached any more. Slate cards show short words (Champs, Top 4, Safe, Down, No 5) beside the team, and the hover says it in a full sentence. League tables show the full words. A league match whose result can settle something for its two teams has a yellow ⚑ chip, and the hover says which result settles what ("If Liverpool win: Liverpool are the champions..."). The League view has a "Today in the <league>" strip listing those matches; when nothing is at stake there is no strip. The ⓘ key explains the tags.
+**How I read the gaps (say if any is wrong):**
+- Points only. A team that could end level on points counts as a risk, so a tag shows only when even a tie can't change it. No "must win" chips.
+- Zones marked "only with some outcomes" (for example England's 5th place) get no "secured" tag. Brazil's "Top 11" means a Sudamericana place or better.
+- The chip on a match counts only what that match settles for its own two teams. When other teams' fates were counted too, almost every Brasileirão match had a chip.
+- A card's tags describe the match going in: results from the league's earlier days count, and the same day's results don't.
+**Checked automatically:** FK-79 gets the real 2024-25 Premier League dates right to the day: Southampton relegated 6 April, Leicester 20 April, Ipswich 26 April, Liverpool champions 27 April (a win or a draw against Spurs; a defeat would not have done it). Across 7 recorded seasons (England, Spain, Italy, Germany, France, Brazil), every tag shown on any day held at the real end of the season and in 20 random finishes from that day. e2e: tags and chips on the Slate and the table, the card still 561 × 96, the strip lists exactly the matches with a chip, and there is no strip when nothing is at stake. FK-78: unit tests on the real history files, and e2e for ◀ ▶, Google links, "View tie" opening History on the tie, and "did not meet". The full suite passed for both (one World Cup timing test was 102 ms against its 100 ms limit in the full parallel run, and 63 ms when run alone).
+**Not built (owner's change of plan, 2026-12-05):** FK-80 to FK-91 stay in the backlog untouched. FK-80 was half built when the run stopped, and nothing of it is committed.
+**Blocked:** nothing new. **Ideas added:** none.
+**Test by hand:** whether the tag and chip words read well on the live Slate (feel only).
+
 ## 2026-11-21 — FK-76, FK-77 (added on GitHub during the same run)
 
 **Built:** v0.87.0. Nothing changes on screen in footykit.
