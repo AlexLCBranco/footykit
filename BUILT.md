@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-06
+- FK-81 — League tables: column sets, and hover a record to see its games (v0.92.0) — League tables have a switch between Main, Home / Away and vs top / bottom half columns; hovering a played, won, drawn or lost number lists those games (date, opponent, score), each a Google link, and a click keeps the list open.
+
 ## 2026-12-05
 - FK-85 — Club header shows league place and record, each clickable (v0.91.0) — The header above a club's Calendar and List now says its league place ("1st in the Premier League") and its league record ("9-0-1 won-drew-lost"); clicking the place opens that league's table with the club's row outlined, clicking the record opens the club's List.
 - FK-80 — Team Calendar cells show the opponent's situation (v0.90.0) — Each match in a club's calendar has a second line for the opponent: its crest, its league place, its current win / draw / defeat run (hover it for the games) and its windows before and after (free, league or cup); if a cell ever has no room for it, the same facts show in the match's hover.

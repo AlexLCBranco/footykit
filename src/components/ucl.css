@@ -611,3 +611,68 @@
 .fk-lt-move-up { color: #4caf6a; }
 .fk-lt-move-down { color: #e0605a; }
 .fk-lt-move-same { color: var(--fk-muted, #8a8f98); }
+
+/* FK-81: a league table's column sets (Main · Home / Away · vs top / bottom half) */
+.fk-lt-sets {
+  display: inline-flex;
+}
+.fk-lt-groups th {
+  font-weight: 600;
+  color: var(--fk-muted);
+  text-align: center;
+}
+.fk-ucl-table .fk-lt-gstart {
+  border-left: 1px solid var(--fk-border);
+}
+/* the numbers that list their games on hover (a click pins the list), calendarkit CK-18 */
+.fk-lt-rec {
+  cursor: pointer;
+  border-bottom: 1px dotted var(--fk-muted);
+}
+.fk-lt-rec:hover,
+.fk-lt-rec:focus-visible {
+  color: var(--fk-accent);
+  outline: none;
+}
+.fk-hover-pop {
+  position: fixed;
+  z-index: 60;
+}
+.fk-lt-games-pop {
+  padding: 8px 10px;
+  gap: 6px;
+  font-size: 12px;
+  min-width: 220px;
+}
+.fk-lt-games-head {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  color: var(--fk-text);
+}
+.fk-lt-games {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fk-lt-g {
+  display: grid;
+  grid-template-columns: 64px 64px auto;
+  gap: 8px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--fk-text);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fk-lt-g:hover,
+.fk-lt-g:focus-visible {
+  background: var(--fk-surface-2);
+}
+.fk-lt-g-date {
+  color: var(--fk-muted);
+}
+.fk-lt-g-w { color: var(--fk-win); }
+.fk-lt-g-l { color: var(--fk-loss); }
+.fk-lt-g-d { color: var(--fk-draw); }

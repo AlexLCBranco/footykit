@@ -3,7 +3,7 @@
 // only some outcomes give the place), the rules and sources under it. The Brasileirão also lists the finals that can
 // still open Libertadores places. Its own chunk, like the UCL page.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BRA_CONTINENTAL, BRA_CUP, LEAGUES, type LeagueZone } from '../../config/leagues';
 import type { LeagueSlug } from '../../config/season';
 import { braRowZones, finalOf, type Finals, type RowZone } from '../data/braPlaces';
@@ -17,6 +17,66 @@ import { StakeTagsNow } from './Stakes';
 import { useFooty } from './ctx';
 import './ucl.css';
 import { SplitTable } from './SplitTable';
+import { countedMatches, LEAGUE_SETS, resultOf, setRecords, splitGames, topHalf, type LeagueSet, type Rec, type ResKey, type SplitKey } from '../data/leagueSplits';
+import { useHoverPopup } from './hoverPopup';
+
+/** FK-81: the attribute a record cell carries: "<team>:<which games>:<which result>". */
+const GAMES_ATTR = 'data-lt-games';
+const REC_TIP = 'Hover to see these games, click to keep the list open';
+
+const GROUP_WORDS: Record<SplitKey, string> = { all: 'league games', home: 'home games', away: 'away games', top: 'games against the top half', bottom: 'games against the bottom half' };
+const RES_WORDS: Record<ResKey, string> = { p: '', w: 'won', d: 'drawn', l: 'lost' };
+
+/** FK-81 (calendarkit CK-18): the games behind a record, one line each (date, opponent, result), each a Google link. */
+function RecordGames({ team, games, group, res }: { team: string; games: Match[]; group: SplitKey; res: ResKey }) {
+  const { model } = useFooty();
+  const t = model.team(team);
+  return (
+    <>
+      <div className="fk-pop-head fk-lt-games-head" data-testid="lt-games-title">
+        {t.short.trim()} · {GROUP_WORDS[group]}{res !== 'p' ? ` they ${RES_WORDS[res]}` : ''} · {games.length}
+      </div>
+      {games.length ? (
+        <ul className="fk-lt-games" data-testid="lt-games">
+          {games.map((m) => {
+            const home = m.h === team;
+            const r = resultOf(team, m);
+            const gf = home ? m.hs! : m.as!, ga = home ? m.as! : m.hs!;
+            return (
+              <li key={m.id}>
+                <a className="fk-lt-g" href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" title="Search the match on Google" data-testid="lt-game" data-home={home || undefined} data-match={m.id}>
+                  <span className="fk-lt-g-date">{shortDay(model.dayOf(m))}</span>
+                  <span className="fk-lt-g-opp">{home ? 'vs' : '@'} {model.team(home ? m.a : m.h).abbr}</span>
+                  <span className={`fk-lt-g-res fk-lt-g-${r}`}>{r.toUpperCase()} {gf}-{ga}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : <p className="fk-muted">No games here yet.</p>}
+    </>
+  );
+}
+
+/** A number that lists its games on hover (a click pins the list). */
+function RecNum({ team, group, res, children, title }: { team: string; group: SplitKey; res: ResKey; children: ReactNode; title?: string }) {
+  return <span className="fk-lt-rec" {...{ [GAMES_ATTR]: `${team}:${group}:${res}` }} tabIndex={0} role="button" title={title ?? REC_TIP} data-testid="lt-rec" data-group={group} data-res={res}>{children}</span>;
+}
+
+/** A record's seven cells (P W D L GF GA Pts), the first of them starting a group. */
+function RecCells({ team, group, r }: { team: string; group: SplitKey; r: Rec }) {
+  return (
+    <>
+      <td className="fk-lt-gstart"><RecNum team={team} group={group} res="p">{r.p}</RecNum></td>
+      <td><RecNum team={team} group={group} res="w">{r.w}</RecNum></td>
+      <td><RecNum team={team} group={group} res="d">{r.d}</RecNum></td>
+      <td><RecNum team={team} group={group} res="l">{r.l}</RecNum></td>
+      <td>{r.gf}</td><td>{r.ga}</td>
+      <td className="fk-pts"><RecNum team={team} group={group} res="p">{r.pts}</RecNum></td>
+    </>
+  );
+}
+const REC_HEAD = (start: boolean) => <><th className={start ? 'fk-lt-gstart' : undefined} title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th><th title="Goals scored">GF</th><th title="Goals let in">GA</th><th title="Points">Pts</th></>;
 
 export function Square({ m, team, today }: { m: Match; team: string; today: string }) {
   const { model, timeZone } = useFooty();
@@ -111,8 +171,27 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
     const cfg = zoneAt(rules.zones, i + 1);
     return cfg && { kind: cfg.kind, open: !!cfg.maybe, tip: `${cfg.label}${cfg.maybe ? `\nOnly ${cfg.maybe}` : ''}` };
   });
+  // FK-81: the column set, and every record counted from the same matches as the table shown (rounds 1..n)
+  const [set, setSet] = useState<LeagueSet>('main');
+  const played = useMemo(() => countedMatches(model.snap, league, n, latest), [model, league, n, latest]);
+  const order = useMemo(() => table.rows.map((r) => r.team), [table]);
+  const top = useMemo(() => topHalf(order), [order]);
+  const recs = useMemo(() => (set === 'main' ? undefined : setRecords(order, played, set)), [order, played, set]);
+  const half = Math.ceil(order.length / 2);
+  const groups: [SplitKey, SplitKey] = set === 'halves' ? ['top', 'bottom'] : ['home', 'away'];
+  const groupHead: Record<SplitKey, { label: string; tip: string }> = {
+    all: { label: '', tip: '' },
+    home: { label: 'Home', tip: 'Games at its own ground' },
+    away: { label: 'Away', tip: 'Games at the other team\'s ground' },
+    top: { label: `vs top half (1st–${ordinal(half)})`, tip: `Games against the teams 1st to ${ordinal(half)} in this table` },
+    bottom: { label: `vs bottom half (${ordinal(half + 1)}–${ordinal(order.length)})`, tip: `Games against the teams ${ordinal(half + 1)} to ${ordinal(order.length)} in this table` },
+  };
+  const gamesPop = useHoverPopup(GAMES_ATTR, (v) => {
+    const [team, group, res] = v.split(':') as [string, SplitKey, ResKey];
+    return <RecordGames team={team} group={group} res={res} games={splitGames(team, played, group, top, res)} />;
+  }, { className: 'fk-lt-games-pop', label: 'Games', testId: 'lt-games-popup', pin: true });
   return (
-    <div className="fk-ucl fk-lt" data-testid="league-page" data-league={league}>
+    <div className="fk-ucl fk-lt" data-testid="league-page" data-league={league} data-set={set} {...gamesPop.handlers}>
       <div className="fk-ucl-head">
         <h2>{comp.name}</h2>
         <span className="fk-lt-nav" data-testid="lt-nav">
@@ -122,16 +201,22 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
           </span>
           <button type="button" className="fk-lt-arrow" disabled={n >= latest} aria-label="The table a round later" title="A round later (→)" onClick={() => step(1)} data-testid="lt-next">▶</button>
         </span>
+        <span className="fk-chips fk-lt-sets" role="radiogroup" aria-label="Columns" data-testid="lt-sets">
+          {LEAGUE_SETS.map((s) => <button key={s.key} type="button" role="radio" aria-checked={s.key === set} className={s.key === set ? 'fk-chip-btn fk-chip-on' : 'fk-chip-btn'} title={s.tip} data-value={s.key} data-text={s.label} onClick={() => setSet(s.key)} data-testid="lt-set">{s.label}</button>)}
+        </span>
         {onRace && <button type="button" className="fk-btn" onClick={onRace} title="Who is in the drop zone, who is close, and the games left" data-testid="lt-race">Relegation race</button>}
         <span className="fk-ucl-key">
           {legend.map((z) => <span key={z.kind} className={`fk-ucl-zone-key fk-lz-${z.kind}`}>{z.label}</span>)}
           {rules.zones.some((z) => z.maybe) && <span className="fk-ucl-zone-key fk-lz-maybe-key">hatched: only with some outcomes</span>}
         </span>
       </div>
-      <SplitTable className="fk-table fk-ucl-table" testId="league-split" head={<tr>
-            <th>#</th><th className="fk-lt-move" title="Places moved since the round before"></th><th className="fk-tl">Team</th><th title="Points">Pts</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th>
+      <SplitTable key={set} className="fk-table fk-ucl-table" testId="league-split" head={set === 'main' ? <tr>
+            <th>#</th><th className="fk-lt-move" title="Places moved since the round before"></th><th className="fk-tl">Team</th><th title="Points">Pts</th><th title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th><th title="Goals scored">GF</th><th title="Goals let in">GA</th><th title="Goal difference: scored minus let in">GD</th>
             <th className="fk-tl" title="The last 5 league results and the next 3 league matches">Last 5 · next 3</th>
-          </tr>} rows={table.rows.map((r, i) => {
+          </tr> : <>
+            <tr className="fk-lt-groups"><th colSpan={3} />{groups.map((g) => <th key={g} colSpan={7} className="fk-lt-gstart" title={groupHead[g].tip} data-testid="lt-group">{groupHead[g].label}</th>)}</tr>
+            <tr><th>#</th><th className="fk-lt-move" title="Places moved since the round before"></th><th className="fk-tl">Team</th>{REC_HEAD(true)}{REC_HEAD(true)}</tr>
+          </>} rows={table.rows.map((r, i) => {
             const z = zones[i];
             const end = !!z && zones[i + 1]?.kind !== z.kind;
             const tip = [z?.tip ?? '', r.level ? 'Level with another team on every rule the data allows (shared place)' : ''].filter(Boolean).join('\n');
@@ -140,19 +225,30 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
                 <td className="fk-rank" title={tip || undefined}>{r.rank}{r.level && <span className="fk-ucl-eq">=</span>}</td>
                 <MoveCell mv={mvs?.get(r.team)} n={n} />
                 <td className="fk-tl fk-ucl-team"><TeamLink id={r.team} day={today} label="short" />{n >= latest && <StakeTagsNow league={league} team={r.team} />}</td>
-                <td className="fk-pts" data-testid="pts">{r.pts}</td><td>{r.p}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td><td>{r.gf}</td><td>{r.ga}</td>
-                <td>{r.gd > 0 ? `+${r.gd}` : r.gd < 0 ? `−${-r.gd}` : 0}</td>
-                <td className="fk-tl">
-                  <span className="fk-lt-squares">
-                    {Array.from({ length: 5 - r.last.length }, (_, k) => <span key={`e${k}`} />)}
-                    {r.last.map((m) => <Square key={m.id} m={m} team={r.team} today={today} />)}
-                    <span className="fk-lt-gap" />
-                    {r.next.map((m) => <Square key={m.id} m={m} team={r.team} today={today} />)}
-                  </span>
-                </td>
+                {recs ? <>
+                  <RecCells team={r.team} group={groups[0]} r={recs.get(r.team)![0]} />
+                  <RecCells team={r.team} group={groups[1]} r={recs.get(r.team)![1]} />
+                </> : <>
+                  <td className="fk-pts" data-testid="pts">{r.pts}</td>
+                  <td><RecNum team={r.team} group="all" res="p">{r.p}</RecNum></td>
+                  <td><RecNum team={r.team} group="all" res="w">{r.w}</RecNum></td>
+                  <td><RecNum team={r.team} group="all" res="d">{r.d}</RecNum></td>
+                  <td><RecNum team={r.team} group="all" res="l">{r.l}</RecNum></td>
+                  <td>{r.gf}</td><td>{r.ga}</td>
+                  <td>{r.gd > 0 ? `+${r.gd}` : r.gd < 0 ? `−${-r.gd}` : 0}</td>
+                  <td className="fk-tl">
+                    <span className="fk-lt-squares">
+                      {Array.from({ length: 5 - r.last.length }, (_, k) => <span key={`e${k}`} />)}
+                      {r.last.map((m) => <Square key={m.id} m={m} team={r.team} today={today} />)}
+                      <span className="fk-lt-gap" />
+                      {r.next.map((m) => <Square key={m.id} m={m} team={r.team} today={today} />)}
+                    </span>
+                  </td>
+                </>}
               </tr>
             );
           })} />
+      {gamesPop.node}
       {bra && <BraFinals finals={bra.finals} />}
       <div className="fk-ucl-rules" data-testid="league-rules">
         <section>

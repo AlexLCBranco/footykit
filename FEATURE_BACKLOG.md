@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### FK-81 — League tables: column sets, and hover a record to see its games
-**In short:** League tables get a switch between column sets (Main, Home / Away, vs top half / bottom half), and hovering any record lists those games, each one clickable.
-**Batch:** B
-**What:** port of calendarkit's v1.38.0 column sets, v1.68.0 "Extended" and CK-18. Main is today's table unchanged (# · Team · Pts · P · W · D · L · GF · GA · GD, last 5, next 3). New sets: Home / Away (P W D L GF GA Pts for each) and Halves (record against sides in the top half and in the bottom half of the table as it stands). Hovering a record in any set lists the games behind it (date, opponent, score), each a Google link; a click pins the pop-up. Works with the ◀ ▶ round stepper (FK-43). No scroll bars inside tables (FK-5).
-**Tests:** unit: home / away and halves records add up to the Main record for every team on a recorded snapshot. e2e: switch sets, hover a Home record, the listed games are that club's home games and each is a link; a click pins it; stepping a round back updates the set.
-
 ### FK-82 — Hovering a match's competition icon shows its table or tie
 **In short:** Hovering a match's competition icon pops up the league table, group or knockout tie that match belongs to, with the two teams highlighted.
 **Batch:** B
