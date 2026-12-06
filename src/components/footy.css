@@ -3397,3 +3397,54 @@ a.fk-lpop-btn {
   outline: 2px solid #c98bff;
   outline-offset: 2px;
 }
+
+/* ---------- FK-84: big days (BigDay.tsx), calendarkit's pill ---------- */
+.fk-bigday {
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 6px;
+  border: 1px solid var(--fk-bigday, #e0a458);
+  border-radius: 999px;
+  background: none;
+  color: var(--fk-bigday, #e0a458);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  cursor: help;
+}
+.fk-bigday-link {
+  cursor: pointer;
+}
+.fk-bigday-link:hover {
+  background: color-mix(in srgb, var(--fk-bigday, #e0a458) 22%, transparent);
+}
+.fk-bigday-cell {
+  margin-left: auto;
+  font-size: 10px;
+  line-height: 13px;
+  flex: 0 1 auto;
+}
+.fk-bigday-line,
+.fk-bigday-head {
+  margin-left: 8px;
+}
+.fk-bigday-col {
+  align-self: flex-start;
+  font-size: 10px;
+}
+.fk-bigday-strip {
+  font-size: 9px;
+  line-height: 12px;
+  padding: 0 3px;
+  max-width: calc(100% - 4px);
+}
+.fk-strip-day.fk-on .fk-bigday {
+  color: #06121f;
+  border-color: #06121f;
+}

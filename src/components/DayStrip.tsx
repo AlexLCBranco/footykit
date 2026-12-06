@@ -3,6 +3,7 @@
 
 import { addDays, mondayOf, shortDay, weekdayShort } from '../data/model';
 import { fifaWindowOn } from '../data/windows';
+import { BigDayLabel } from './BigDay';
 import { useFooty } from './ctx';
 
 export function DayStrip({ day, today, onDay }: { day: string; today: string; onDay: (d: string) => void }) {
@@ -19,6 +20,7 @@ export function DayStrip({ day, today, onDay }: { day: string; today: string; on
             <span className="fk-strip-wd">{weekdayShort(d)}</span>
             <span className="fk-strip-d">{Number(d.slice(8, 10))}</span>
             <span className="fk-strip-n">{n || '–'}</span>
+            <BigDayLabel day={d} className="fk-bigday-strip" inButton />
           </button>
         );
       })}

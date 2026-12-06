@@ -32,6 +32,8 @@ export interface FootyCtx {
   onStandings?: (teamId: string) => void;
   /** FK-85: a club header's league place: that league's table with the club's row outlined */
   onLeagueTable?: (league: string, teamId: string) => void;
+  /** FK-84: a big day's label was clicked: open that day's Slate (the app); unset = the label is plain text */
+  onBigDay?: (day: string) => void;
   /** FK-85: a club header's record: the club's List */
   onTeamList?: (teamId: string) => void;
   /** how the context tags are drawn; none (a host like the gauntlet's Slate part) = no tags */

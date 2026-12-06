@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import { addMonths, daysBetween, dayLabel, monthLabel, monthOf, restDays, resultFor } from '../data/model';
 import { formAt, recordText } from '../data/form';
 import { withLive } from '../data/live';
+import { BigDayLabel } from './BigDay';
 import { fifaWindowOn, isFreeWindowDay, windowOf } from '../data/windows';
 import type { Match } from '../data/snapshot';
 import { CompMark, MatchLink, MatchTime, Scoreline, SeriesChip } from './Bits';
@@ -37,6 +38,7 @@ function LineDate({ day, today }: { day: string; today?: boolean }) {
       {dayLabel(day)}
       {today && <span className="fk-today-pill" data-testid="today-mark">Today</span>}
       {fifa && <span className="fk-fifa-dot" title={fifa.label} data-testid="fifa-mark">FIFA</span>}
+      <BigDayLabel day={day} className="fk-bigday-line" />
     </span>
   );
 }

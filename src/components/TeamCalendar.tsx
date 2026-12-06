@@ -5,6 +5,7 @@
 import { addDays, addMonths, isPlayed, kickoffTime, monthLabel, monthOf, mondayOf, resultFor, shortDay, weekdayShort, type Model } from '../data/model';
 import { formAt } from '../data/form';
 import { neutralVenue } from '../data/neutral';
+import { BigDayLabel } from './BigDay';
 import { fifaWindowOn, isFreeWindowDay, windowOf } from '../data/windows';
 import { matchUrl, type Match } from '../data/snapshot';
 import { withLive } from '../data/live';
@@ -204,6 +205,7 @@ export function TeamCalendar({ team, span, week, month, today, showFree = true, 
               <div className="fk-cal-date">
                 <span className="fk-daynum">{num}</span>
                 {matches.length > 0 && <span className="fk-cal-runs">{matches.map((x) => <RunLabel key={x.id} m={x} team={team} />)}</span>}
+                <BigDayLabel day={d} className="fk-bigday-cell" />
                 {fifa && <span className="fk-fifa-dot" aria-label={fifa.label}>FIFA</span>}
               </div>
               <div className="fk-cell-body">{matches.map((x) => <CellMatch key={x.id} m={x} team={team} day={d} oppLine={oppLine} />)}</div>
@@ -220,7 +222,7 @@ export function WindowLegend({ team, today, what }: { team: string; today: strin
   return (
     <p className="fk-legend" data-capture-exclude="true" data-testid="window-legend">
       {what === 'list' && <><span className="fk-key fk-key-band fk-band-mid" /> midweek Tue–Thu · <span className="fk-key fk-key-band fk-band-wkd" /> weekend Fri–Mon · </>}
-      <span className="fk-key fk-key-free" /> free window (no match that midweek Tue–Thu / weekend Fri–Mon) · <span className="fk-key fk-key-fifa">FIFA</span> FIFA window · <TeamLink id={team} day={today} label="name" /> {what}
+      <span className="fk-key fk-key-free" /> free window (no match that midweek Tue–Thu / weekend Fri–Mon) · <span className="fk-key fk-key-fifa">FIFA</span> FIFA window · <span className="fk-bigday fk-key-bigday">Big day</span> a big football day (point at it to see why, click it for that day's games) · <TeamLink id={team} day={today} label="name" /> {what}
     </p>
   );
 }

@@ -19,6 +19,7 @@ import LeagueTablePage from './LeagueTablePage';
 import UclPage from './UclPage';
 import { isLeague, UCL_SLUG, type LeagueMode } from './page';
 import { MarkContext } from './markCtx';
+import { BigDayLabel } from './BigDay';
 import type { LvMark } from '../data/compContext';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -28,6 +29,7 @@ function DayGames({ day, list }: { day: string; list: Match[] }) {
     <section className="fk-daylist fk-lv-day" data-testid="league-day" data-day={day} aria-label={`Games on ${dayLabel(day)}`}>
       <header className="fk-day-head">
         <h2>{dayLabel(day)}</h2>
+        <BigDayLabel day={day} className="fk-bigday-head" />
         <span className="fk-muted">{list.length ? `${list.length} game${list.length > 1 ? 's' : ''}` : ''}</span>
       </header>
       {list.length === 0
@@ -63,6 +65,7 @@ function WeekGames({ day, today, byDay, onDay }: { day: string; today: string; b
             <button type="button" className="fk-lv-colhead" title={`Open ${dayLabel(d)} in the List`} onClick={() => onDay(d)}>
               <span>{w}</span> <span className="fk-muted">{shortDay(d)}</span>
             </button>
+            <BigDayLabel day={d} className="fk-bigday-col" />
             {list.length ? list.map((m) => <CalGame key={m.id} m={m} />) : <span className="fk-lv-none fk-muted">No games</span>}
           </div>
         );

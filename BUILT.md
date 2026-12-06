@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-06
+- FK-84 — Big dates marked, and the label opens that day's Slate (v0.94.0) — Club calendars and lists, the League view and the day strip mark cup finals, each league's last round, Champions League matchdays and transfer deadline days with a small orange label; pointing at it says why in a sentence, clicking it opens that day's Slate (back returns).
 - FK-82 — Hovering a match's competition icon shows its table or tie (v0.93.0) — Hovering a competition icon still names the round, and now also shows the league table or group with both teams lit, or the knockout tie (both legs, the score over the two games, who is through); clicking it opens the League view with those two rows or that tie outlined.
 - FK-81 — League tables: column sets, and hover a record to see its games (v0.92.0) — League tables have a switch between Main, Home / Away and vs top / bottom half columns; hovering a played, won, drawn or lost number lists those games (date, opponent, score), each a Google link, and a click keeps the list open.
 

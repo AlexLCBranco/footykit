@@ -141,6 +141,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     onStandings: (team) => setStandings({ team }),
     onLeagueTable: (league, team) => onPage({ ...page, view: 'table', league: league as LeagueSlug, mark: team }),
     onTeamList: (team) => onPage(teamPage(page, team, today, 'list')),
+    onBigDay: (day) => onPage({ ...page, view: 'slate', day, hl: undefined }),
   }), [model, now, timeZone, live, tags, hiddenTags, page, onPage, today, series.onSeries, series.onSeriesLeave]);
 
   // FK-49: a month back / forward beside every calendar view (disabled at the data's first / last month)

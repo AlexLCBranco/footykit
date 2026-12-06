@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### FK-84 — Big dates marked, and the label opens that day's Slate
-**In short:** Calendars and lists mark football's big dates (cup finals, each league's last round, Champions League matchdays, transfer deadline day) with a small label, and clicking the label opens that day's Slate.
-**Batch:** C
-**What:** port of calendarkit's CK-32 and CK-36 (its `src/slate/bigDay.tsx`). Today only FIFA windows are marked (FK-14). Add a small label on the day with a one-sentence reason on hover, in the club Calendar, the club List, the League view and the date picker. Finals, last rounds and Champions League matchdays come from the schedule data; transfer deadline days from a small config file with sources. Clicking a label opens the Slate for that day, pushed to history so back returns. FIFA windows stay as they are.
-**Tests:** unit: every label's date comes from the snapshot or the config, with its source. e2e: a club calendar shows a final's label; clicking it opens that day's Slate; back returns to the calendar; the label is never in a copied image's way.
-
 ### FK-86 — Form strip: each cup has its own border colour, league matches all share one
 **In short:** On the Slate's last / next games squares, every cup has its own border colour (Libertadores one, Sudamericana another, Copa do Brasil another...) and every domestic league match has the same one border shade, so you can tell them apart without hovering.
 **Batch:** C
