@@ -2,6 +2,19 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-06 — Batch C: FK-84, FK-86, FK-91
+
+**Built:** v0.94.0, v0.95.0, v0.96.0 and v0.96.1.
+- FK-84 (v0.94.0): a small orange label marks big days in the club Calendar and List, the League view (List and Calendar) and the day strip: cup finals (super cups too), each league's last round, the 8 Champions League matchdays and transfer deadline days. Pointing at it says why in one sentence; a click opens that day's Slate, and back returns. A day with several reasons shows the first and "+2". The label is left out of copied images. FIFA windows are as before.
+- FK-86 (v0.95.0): the border of each last / next games square on the Slate says the competition: one grey for every league match (played or to come), a colour per cup (Libertadores gold, Sudamericana pink, Copa do Brasil turquoise, state championships violet...). This match keeps its blue. The hover names each game's competition; the ⓘ key lists every colour with its cup. Cards stay 561 × 96, copies and the gauntlet's Slate kit show the same borders.
+- FK-91 (v0.96.0): every match link searches Google for "Home vs Away Mon D YYYY -ai". History and the World Cup pages had their own copies of the link; they now use the same one.
+- v0.96.1: two old tests updated (a List test read the new label as part of the date; link tests expected the old text).
+**How I read the gaps (say if any is wrong):** transfer deadlines are in `config/transferDeadlines.ts`, for you to confirm: Sep 1 2026 (all five European leagues, from premierleague.com; one tracker says the Bundesliga closed Aug 31), Feb 1 2027 (Premier League, Serie A, Bundesliga, Ligue 1; not official sources), Mar 2 2027 (Brasileirão, CBF calendar via CNN Brasil). Left out: LaLiga's January close (sources say Feb 1 or 2) and the Brasileirão's 2026 windows (not found). A league's last round shows once its whole season is fixtured. "Playoffs - Final" counts as the competition's final ("Mineiro final"); "Taça Guanabara - Final" keeps its own name. The cup colours are a first try for you to judge.
+**Checked automatically:** unit tests (every big day's date comes from a match or the config with its source; every cup has its own colour, none close to the result / blue / league grey colours, a Brazilian club's cups far apart; the exact "-ai" search and a scan that no other code builds a Google search) and e2e for all three. Full check passed: lint, typecheck, 686 unit tests, 139 e2e tests.
+**Blocked:** nothing. **Ideas added:** none.
+**Batches still waiting:** D (FK-83), E (FK-87, FK-89), F (FK-88, FK-90; blocked on FK-87).
+**Test by hand:** click one match link and check that Google shows the match on top (Google's page can't be tested automatically); judge the cup colours live (feel only).
+
 ## 2026-12-06 — Batch B: FK-81, FK-82
 
 **Built:** v0.92.0, v0.93.0 and v0.93.1.
