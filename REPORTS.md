@@ -2,6 +2,18 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-06 — Batch E: FK-87, FK-89
+
+**Built:** v0.98.0, v0.98.1 and v0.99.0.
+- FK-87 (v0.98.0, fix v0.98.1): on a wide screen a rail right of the Champions League table shows "if the league phase ended now": for each play-off section, each seeded team (marked S) v the two teams it could draw, then the two top-8 teams waiting. A few plain lines on top explain it. It stays in view below the header while the 36 rows scroll. It is the same data as the knockout section under the table (one function feeds both). It shows only when the whole table and the rail fit side by side; otherwise (1280 wide, phones) nothing changes. No rail on Pots or once the league phase is over.
+- FK-89 (v0.99.0): a "Can finish" column (for example "1st–19th") from matchday 5 until the league phase ends, by points only, in the zone's colour when the whole range is in one zone. The hover says it in sentences.
+**Fixed before release (v0.98.1):** if a rail line was wider than the rail, the page went blank (at the eve of matchday 8). Lines now wrap, and the rail uses the free room up to 460 px.
+**How I read the gaps (say if any is wrong):** 9th–16th v 23rd/24th is drawn, so each rail line shows "v X or Y", not one guessed opponent. The column counts as part of the table, so it can push the rail under the table.
+**Checked automatically:** unit tests (rail data matches the table's places; every 2025-26 final place inside every range shown after matchdays 5, 6 and 7; ranges agree with every stakes chip; 500 random finishes) and e2e (rail beside the table and in view at row 36, 1280 / phone / final table / Pots without it, no sideways scroll with Stakes and "Can finish" on). Full check passed: lint, typecheck, 715 unit tests, 152 e2e tests.
+**Blocked:** nothing. **Ideas added:** none.
+**Batches still waiting:** F (FK-88, FK-90; their wait on FK-87 is over: they unblock when Batch F is built).
+**Test by hand:** whether the rail feels right beside the table (feel only).
+
 ## 2026-12-06 — Batch D: FK-83
 
 **Built:** v0.97.0.
