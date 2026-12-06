@@ -4,10 +4,13 @@
 // Starts from the real results; "Reset to real results" and "Clear all". Picks per edition in `fk:wcsim:v1`.
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { peekVideos, scoreText, wcMatchUrl, type Result, type WcEdition, type WcMatch } from '../data/worldcup';
+import { peekVenues, peekVideos, scoreText, wcMatchUrl, type Result, type WcEdition, type WcMatch } from '../data/worldcup';
 import { clearAll, fastOf, fastResult, hasPicks, koSlots, loadPicks, savePicks, simulate, sourceText, type Picks, type SimTie } from '../data/wcSim';
 import { matchdays, picksFrom, race, raceEdition } from '../data/wcRace';
 import { MatchupsPanel, StatusChip, WhoButton } from './WcRace';
+import { RestLine } from './WcBracket';
+import { appearances, hasRestData, tiePreps, type Appearances } from '../data/wcRest';
+import type { WcVenues } from '../data/wcVenues';
 import { matchTip, Play, rowClick, STAGE_TIP, Team, Th } from './WorldCupPage';
 
 export type SimMode = 'fast' | 'detail';
@@ -75,8 +78,10 @@ function GroupMatch({ ed, m, r, mode, changed, onSet, onTeam }: { ed: WcEdition;
   );
 }
 
-function SimTieCard({ ed, t, mode, onSet, onTeam }: { ed: WcEdition; t: SimTie; mode: SimMode; onSet: (r: Result | null) => void; onTeam: (c: string) => void }) {
+function SimTieCard({ ed, t, mode, onSet, onTeam, rest }: { ed: WcEdition; t: SimTie; mode: SimMode; onSet: (r: Result | null) => void; onTeam: (c: string) => void; rest?: { venues: WcVenues; apps: Appearances } }) {
   const n = (c?: string) => (c ? ed.teams[c] ?? c : undefined);
+  // FK-83: rest and travel of the teams as picked, from their previous match (picked too) in the schedule
+  const tp = rest && (t.h || t.a) ? tiePreps(rest.apps, rest.venues, t.slot.real, [t.h, t.a]) : undefined;
   const side = (i: 0 | 1) => {
     const code = i ? t.a : t.h;
     const won = t.winner && t.winner === code;
@@ -97,7 +102,9 @@ function SimTieCard({ ed, t, mode, onSet, onTeam }: { ed: WcEdition; t: SimTie; 
   return (
     <div className={`fk-ko-tie fk-wc-tie${t.changed ? ' fk-wc-changed' : ''}`} data-testid="wc-sim-tie" data-n={t.slot.n} data-stage={t.slot.stage} data-changed={t.changed || undefined}>
       {side(0)}
+      {rest && <RestLine ed={ed} venues={rest.venues} tp={tp} side={0} />}
       {side(1)}
+      {rest && <RestLine ed={ed} venues={rest.venues} tp={tp} side={1} />}
       <div className="fk-ko-legs">
         {mode === 'detail' && t.h && t.a ? <ScoreInputs r={t.r} ko onSet={onSet} names={[n(t.h)!, n(t.a)!]} />
           : <a className="fk-muted" href={wcMatchUrl(ed, t.slot.real)} target="_blank" rel="noopener noreferrer" title={`Match ${t.slot.n} of the tournament${t.r ? ` · this pick: ${scoreText(t.r)}` : ''}
@@ -119,6 +126,8 @@ export default function WorldCupSim({ ed, mode, extra, onTeam, at }: { ed: WcEdi
   const v = useMemo(() => simulate(ed, picks, slots, !!at), [ed, picks, slots, at]);
   const rc = useMemo(() => (at && raceEdition(ed) ? race(ed, v.res) : undefined), [ed, at, v]);
   const [who, setWho] = useState<string>();
+  const venues = peekVenues(ed.year);
+  const rest = useMemo(() => (hasRestData(venues) ? { venues, apps: appearances(ed, v.ties.map((t) => ({ m: t.slot.real, h: t.h, a: t.a }))) } : undefined), [ed, venues, v]);
   const setGroup = (m: WcMatch) => (r: Result | null) => {
     const p = { ...picks };
     // back to the real result: no pick
@@ -195,9 +204,9 @@ export default function WorldCupSim({ ed, mode, extra, onTeam, at }: { ed: WcEdi
               <div key={st} className="fk-ko-col">
                 <div className="fk-ko-col-title" title={STAGE_TIP[st]}>{st}</div>
                 <div className="fk-ko-col-ties">
-                  {v.ties.filter((t) => t.slot.stage === st).sort((a, b) => order(slots, a.slot.n) - order(slots, b.slot.n)).map((t) => <SimTieCard key={t.slot.n} ed={ed} t={t} mode={mode} onSet={setKo(t)} onTeam={onTeam} />)}
+                  {v.ties.filter((t) => t.slot.stage === st).sort((a, b) => order(slots, a.slot.n) - order(slots, b.slot.n)).map((t) => <SimTieCard key={t.slot.n} ed={ed} t={t} mode={mode} onSet={setKo(t)} onTeam={onTeam} rest={rest} />)}
                   {st === 'Final' && v.ties.filter((t) => t.slot.stage === 'Third place').map((t) => (
-                    <div key={t.slot.n} className="fk-wc-third"><div className="fk-ko-col-title" title={STAGE_TIP['Third place']}>Third place</div><SimTieCard ed={ed} t={t} mode={mode} onSet={setKo(t)} onTeam={onTeam} /></div>
+                    <div key={t.slot.n} className="fk-wc-third"><div className="fk-ko-col-title" title={STAGE_TIP['Third place']}>Third place</div><SimTieCard ed={ed} t={t} mode={mode} onSet={setKo(t)} onTeam={onTeam} rest={rest} /></div>
                   ))}
                 </div>
               </div>

@@ -7,7 +7,8 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { peekVenues, peekVideos, scoreText, wcMatchUrl, wcVideoTip, wcVideoUrl, type KoColumn, type KoTie, type WcEdition } from '../data/worldcup';
 import { feeds, onChampionPath, posterColumns, posterFeeds, slotId, type PosterTile, type Slot } from '../data/wcBracket';
 import { flagOf, flagUrl } from '../data/wcFlags';
-import { cardWeather, ROOF_TIP, roofTag, weatherText, weatherTip } from '../data/wcVenues';
+import { cardWeather, ROOF_TIP, roofTag, weatherText, weatherTip, type WcVenues } from '../data/wcVenues';
+import { hasRestData, kmText, realAppearances, restText, tiePreps, type TiePreps } from '../data/wcRest';
 import { CopyButton } from './Copy';
 import { matchTip, STAGE_TIP, Team } from './WorldCupPage';
 import './wcBracket.css';
@@ -21,6 +22,33 @@ export function Flag({ ed, code }: { ed: Pick<WcEdition, 'teams' | 'fifa'>; code
   const file = flagOf(code, name);
   if (file) return <img className="fk-bk-flag" src={flagUrl(file)} alt="" draggable={false} data-testid="wc-flag" data-flag={file} />;
   return <span className="fk-bk-flag fk-bk-noflag" title={`${name}: no flag shown (the free flag set has none for it)`} data-testid="wc-noflag">{ed.fifa?.[code] ?? code}</span>;
+}
+
+/**
+ * FK-83: one team's rest and travel before a knockout match, "4 days' rest · 1,974 km", with "+1 day" on the team that
+ * had at least a full day more rest than its opponent. The hover says it all in plain words. Nothing without data.
+ */
+export function RestLine({ ed, venues, tp, side }: { ed: Pick<WcEdition, 'teams'>; venues: WcVenues; tp: TiePreps | undefined; side: 0 | 1 }) {
+  const p = tp?.preps[side];
+  if (!p) return null;
+  const n = (c?: string) => (c ? ed.teams[c] ?? c : '');
+  const more = tp!.more?.side === side ? tp!.more.days : undefined;
+  const other = tp!.preps[side ? 0 : 1]?.team;
+  const st = p.prev.city ? venues.stadiums[p.prev.city] : undefined;
+  const where = st ? `${st.name} (${p.prev.city})` : p.prev.city;
+  const tip = [
+    `Rest and travel before this match.`,
+    `${n(p.team)} last played on ${dateText(p.prev.date)}${p.prevVs ? `, against ${n(p.prevVs)}` : ''}${where ? `, at ${where}` : ''}.`,
+    `That was ${p.days} ${p.days === 1 ? 'day' : 'days'} before this match.`,
+    p.km === 0 ? 'It plays in the same stadium again: no travel.' : p.km !== undefined ? `From that stadium to this one is ${kmText(p.km)} in a straight line.` : 'The distance is not known (a stadium is missing from the data).',
+    ...(more && other ? [`${n(p.team)} had ${more} more ${more === 1 ? 'day' : 'days'} of rest than ${n(other)}.`] : []),
+  ].join('\n');
+  return (
+    <span className="fk-bk-rest" title={tip} data-testid="wc-rest" data-team={p.team} data-days={p.days} data-km={p.km} data-more={more}>
+      {restText(p.days)}{p.km !== undefined && <> · {p.km === 0 ? 'same stadium' : kmText(p.km)}</>}
+      {more && <span className="fk-bk-tag fk-bk-more" data-testid="wc-rest-more">+{more} {more === 1 ? 'day' : 'days'}</span>}
+    </span>
+  );
 }
 
 interface Line { d: string; champ: boolean }
@@ -80,6 +108,8 @@ export function MatchCard({ ed, t, onTeam, big, wiring }: { ed: WcEdition; t: Ko
   const video = peekVideos(ed.year)?.[m.n];
   const f = m.et ?? m.s;
   const n = (c: string) => ed.teams[c] ?? c;
+  // FK-83: each team's rest and travel since its previous match (an edition with stadium data only)
+  const tp = hasRestData(venues) ? tiePreps(realAppearances(ed), venues, m, [m.h, m.a]) : undefined;
   const side = (code: string) => {
     const i = m.h === code ? 0 : 1;
     return (
@@ -90,6 +120,7 @@ export function MatchCard({ ed, t, onTeam, big, wiring }: { ed: WcEdition; t: Ko
         <a className="fk-bk-score fk-wc-score" href={wcMatchUrl(ed, m)} target="_blank" rel="noopener noreferrer" title={`${m.p ? `${f[i]} goals, ${m.p[i]} in the penalty shootout (in brackets)` : `${f[i]} goals`}${m.et ? ' after extra time' : ''}\n\n${matchTip(ed, m)}`} data-testid="wc-score">
           {f[i]}{m.p ? <span className="fk-bk-pens"> ({m.p[i]})</span> : null}
         </a>
+        {tp && venues && <RestLine ed={ed} venues={venues} tp={tp} side={i} />}
       </div>
     );
   };

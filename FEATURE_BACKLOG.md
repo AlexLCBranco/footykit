@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### FK-83 — World Cup bracket: rest and travel before each knockout match
-**In short:** Every knockout card in the World Cup bracket shows each team's days of rest since its last match and how far it travelled, so an uneven rest is obvious at a glance.
-**Batch:** D
-**What:** port of calendarkit's v1.52.0 and CK-43's full-screen bracket. On the World Cup bracket cards (FK-69) add per team: days since its previous match and the distance from that match's stadium to this one, with the difference between the two teams marked when one had at least a full day more. In the Simulator and the thirds race (FK-71) it follows the picked teams. Only for editions whose data has dates and venues; others show nothing rather than a guess. World Cup only: clubs keep the windows rule (no day counts for clubs).
-**Tests:** unit: rest days and km for the 2026 knockout matches match hand-checked values for at least four ties. e2e: a 2026 round-of-16 card shows both teams' rest and travel; an edition without venue data shows none; the bracket still fits one screen.
-
 ### FK-87 — Champions League page: "if it ended now" in a rail on the right of the table
 **In short:** On a wide screen the empty space to the right of the Champions League table shows who would meet whom if the league phase ended now, and it stays in view while you scroll the 36 rows.
 **Batch:** E

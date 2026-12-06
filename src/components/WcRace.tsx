@@ -6,8 +6,9 @@
 import type { ReactNode } from 'react';
 import { CERTAIN_LABEL, CERTAIN_TIP, matchups, pairingRow, thirdsExample, tieExample, type Certain, type Matchup, type Race, type Standing } from '../data/wcRace';
 import type { Slot, Source } from '../data/wcSim';
-import { groupTables, THIRDS_THROUGH, thirdsRanking, type WcEdition, type WcMatch } from '../data/worldcup';
-import { Flag } from './WcBracket';
+import { groupTables, peekVenues, THIRDS_THROUGH, thirdsRanking, type WcEdition, type WcMatch } from '../data/worldcup';
+import { Flag, RestLine } from './WcBracket';
+import { appearances, hasRestData, tiePreps } from '../data/wcRest';
 import { rowClick, Team, Th } from './WorldCupPage';
 import './wcRace.css';
 
@@ -80,17 +81,21 @@ const sourcePlain = (s: Source, vs?: Record<string, string>) => (s.kind === 'pla
 /** The round of 32 if the group stage ended right now: not real fixtures. */
 export function StandingBracket({ ed, r, st, onTeam }: { ed: WcEdition; r: Race; st: Standing[]; onTeam: (c: string) => void }) {
   const vs = pairingRow(ed, r.thirdsIn)?.vs;
-  const side = (code: string | undefined, s: Source) => (
+  // FK-83: rest and travel from each team's last group match (the schedule's) to this round's match
+  const venues = peekVenues(ed.year);
+  const apps = hasRestData(venues) ? appearances(ed, []) : undefined;
+  const side = (code: string | undefined, s: Source, x: Standing, i: 0 | 1) => (
     <div className="fk-race-pair-side">
       {code ? <><Flag ed={ed} code={code} /><Team ed={ed} code={code} onTeam={onTeam} squad={false} /></> : <span className="fk-muted">not known yet</span>}
       <span className="fk-muted fk-race-pair-from">{sourcePlain(s, vs)}</span>
+      {apps && venues && <RestLine ed={ed} venues={venues} tp={tiePreps(apps, venues, x.slot.real, [x.h, x.a])} side={i} />}
     </div>
   );
   return (
     <section className="fk-race-now" data-testid="wc-standing">
       <h3>{st[0]?.slot.stage ?? 'Round of 32'} as it stands <span className="fk-muted">{r.complete ? 'the group stage is over: these are the matches' : 'if the group stage ended right now, these would be the matches. They are not real fixtures.'}</span></h3>
       <div className="fk-race-pairs">
-        {st.map((x) => <div key={x.slot.n} className="fk-race-pair" data-testid="wc-standing-tie" data-n={x.slot.n} data-h={x.h} data-a={x.a}>{side(x.h, x.slot.from[0])}{side(x.a, x.slot.from[1])}</div>)}
+        {st.map((x) => <div key={x.slot.n} className="fk-race-pair" data-testid="wc-standing-tie" data-n={x.slot.n} data-h={x.h} data-a={x.a}>{side(x.h, x.slot.from[0], x, 0)}{side(x.a, x.slot.from[1], x, 1)}</div>)}
       </div>
     </section>
   );

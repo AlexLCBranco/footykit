@@ -312,3 +312,28 @@ a.fk-bk-line2:hover {
   line-height: 1;
   margin-bottom: 6px;
 }
+
+/* FK-83: each team's rest and travel before the match, under its name; "+1 day" on the better-rested team */
+.fk-bk-rest {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 4px;
+  margin-top: -2px;
+  color: var(--fk-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.fk-bk-more {
+  padding: 0 4px;
+  color: var(--fk-accent);
+  border-color: var(--fk-accent);
+}
+/* the simulator's and the race's cards: the line under the team's row */
+.fk-ko-tie .fk-bk-rest,
+.fk-race-pair .fk-bk-rest {
+  display: flex;
+  padding-left: 2px;
+  margin-top: 0;
+}

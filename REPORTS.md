@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-06 — Batch D: FK-83
+
+**Built:** v0.97.0.
+- FK-83 (v0.97.0): every 2026 World Cup knockout card shows, under each team, its days since its last match and the straight-line distance from that stadium ("4 days' rest · 2,171 km", or "same stadium"). The team with at least one more day of rest gets an orange "+1 day"; the hover says it all in plain sentences (last match, opponent, stadium, days, km). The Simulator follows the picked teams, and the thirds race's "round of 32 as it stands" shows each team's rest from its last group match. Editions without stadium data (all before 2026) show nothing.
+**How I read the gaps (say if any is wrong):** a day of rest is counted from the dates (match on the 30th, next on the 4th = 5 days), not from kick-off hours; "+1 day" means at least one calendar day more. Distances are in a straight line between stadiums, not by road. The cards got taller (the bracket already scrolled down before); it still fits the width at 1920 with no sideways scroll.
+**Checked automatically:** unit tests (rest and km for six 2026 knockout matches against hand-checked dates and great-circle distances, every knockout match has both lines, the simulator's picked teams, no data = nothing) and e2e (a round-of-16 card, 2022 shows none, a simulator pick moves the line, the race's round of 32, no sideways scroll). Full check passed: lint, typecheck, 698 unit tests, 143 e2e tests.
+**Blocked:** nothing. **Ideas added:** none.
+**Batches still waiting:** E (FK-87, FK-89), F (FK-88, FK-90; blocked on FK-87).
+**Test by hand:** whether the taller cards feel right on the bracket (feel only).
+
 ## 2026-12-06 — Batch C: FK-84, FK-86, FK-91
 
 **Built:** v0.94.0, v0.95.0, v0.96.0 and v0.96.1.
