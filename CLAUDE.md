@@ -88,6 +88,8 @@ costs the owner far more usage. Short sessions are cheaper and make fewer mistak
   running then, stop it, find out why, and say so in the report.
 - Closeout, once per batch: full check, one push, one live version check (see the Vercel budget), lists and
   `REPORTS.md` as in the section above, then a report of at most ten lines.
+- The report's heading in `REPORTS.md` names the batch: `## <YYYY-MM-DD> — Batch A: <the IDs built>` (backlogkit
+  reads it).
 
 ## backlogkit formats (owner's rule, 2026-11-19; same text in every repo)
 
