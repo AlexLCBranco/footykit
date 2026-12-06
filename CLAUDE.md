@@ -81,6 +81,8 @@ costs the owner far more usage. Short sessions are cheaper and make fewer mistak
   finish the item in hand, close out what is finished, stop, and say which items of the batch are left.
 - One item at a time: finish an item and commit it (code, version bump, lists) before touching the next. Never
   leave edits of the next item in the tree while testing or pushing the one before.
+- After editing a list file (`FEATURE_BACKLOG.md`, `BUILT.md`, `IDEAS.md`, `REPORTS.md`), check with `git diff --stat`
+  that it really changed before you commit: an edit can fail silently (it has, on Windows line endings).
 - Tests while building an item: only that item's own tests (`npx vitest run <its test files>`,
   `npx playwright test <its spec>`). The full check (lint, typecheck, `npm test`, `npm run e2e`,
   `npm run check-version`) runs once per batch, on a clean tree, before the push.
