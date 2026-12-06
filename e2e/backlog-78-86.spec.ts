@@ -101,3 +101,35 @@ test('FK-79: certain tags on Slate cards and the league table; the League view\'
   await expect(page.getByTestId('today-strip')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('FK-80: a club\'s month shows the opponent line (place, streak, windows) on played and unplayed matches; no scroll bar', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 900 });
+  // Arsenal, November 2026 (the fixture's "now" is Nov 21: matches before and after it)
+  const errors = await open(page, '?view=cal&team=359&span=month&on=2026-11-21');
+  await expect(page.locator('.fk-cal-grid')).toHaveAttribute('data-opp', 'true');
+  // opponents in a league table (Fleetwood, in the EFL Cup, has no place: its line keeps the crest and windows)
+  const withPlace = '[data-testid="cal-opp"]:has([data-testid="league-pos"])';
+  const played = page.locator(`.fk-cell-past ${withPlace}`).first();
+  const toCome = page.locator(`.fk-cal-cell:not(.fk-cell-past) ${withPlace}`).first();
+  const seen: { abbr: string; place: string }[] = [];
+  for (const opp of [played, toCome]) {
+    await expect(opp).toBeVisible();
+    await expect(opp.locator('img').first()).toBeVisible();
+    await expect(opp.getByTestId('streak')).toHaveText(/^[WDL]\d+$/);
+    await expect(opp.locator('[data-tag="prev"], [data-tag="next"]').first()).toBeVisible();
+    seen.push({ abbr: (await opp.getAttribute('data-team'))!, place: (await opp.getByTestId('league-pos').textContent())! });
+  }
+  // hovering the opponent's streak opens its popup
+  await played.getByTestId('streak').hover();
+  await expect(page.getByTestId('streak-popup')).toBeVisible();
+  // no vertical scroll bar on the month view
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
+  // the places are the league table's
+  await page.goto('/football/?view=table&league=eng.1');
+  const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+  for (const { abbr, place } of seen) {
+    const rank = Number((await page.locator(`[data-testid="league-row"][data-team="${abbr}"] .fk-rank`).first().textContent())!.replace('=', ''));
+    expect(place).toBe(ord(rank));
+  }
+  expect(errors).toEqual([]);
+});

@@ -8,9 +8,13 @@ import { neutralVenue } from '../data/neutral';
 import { fifaWindowOn, isFreeWindowDay, windowOf } from '../data/windows';
 import { matchUrl, type Match } from '../data/snapshot';
 import { withLive } from '../data/live';
-import { CompMark, FormSquares, MatchTime, SeriesChip, TeamLink, tieNote } from './Bits';
+import { CompMark, FormSquares, LeaguePos, MatchTime, SeriesChip, TeamLink, TeamLogo, tieNote } from './Bits';
+import { StreakChip } from './Streak';
+import { leaguePosition } from '../data/position';
+import { streakAt } from '../data/streak';
+import { ordinal } from '../data/tags';
 import { useFooty } from './ctx';
-import { DerbyTag, TeamTags } from './Tags';
+import { DerbyTag, TeamTags, windowWords } from './Tags';
 import { RunLabel } from './Runs';
 import { fmtRange, TeamHeader } from './TeamHeader';
 import type { Span } from './page';
@@ -31,7 +35,7 @@ export function calendarDays(span: Span, week: string, month: string): { days: s
 /** A cell's match as calendarkit's compact GameCard (FK-24): the one-line matchup with logos
  * (FK-20: the club first, the winner bright, the loser muted); the kickoff above it, played or not, then the chips where calendarkit puts its streak, series,
  * fatigue chips and game marker: W/D/L and form, the season series, the context tags, the competition, a derby. */
-function CellMatch({ m, team, day }: { m: Match; team: string; day: string }) {
+function CellMatch({ m, team, day, oppLine }: { m: Match; team: string; day: string; /** FK-80: the opponent's line (else its words in the match's hover) */ oppLine: boolean }) {
   const { model, timeZone } = useFooty();
   const home = m.h === team;
   const opp = home ? m.a : m.h;
@@ -47,7 +51,7 @@ function CellMatch({ m, team, day }: { m: Match; team: string; day: string }) {
   const link = { href: matchUrl(m, model), target: '_blank', rel: 'noopener noreferrer' };
   const c = model.comp(m.c);
   return (
-    <article className={`fk-cell-match${r ? ` fk-res-${r}` : ''}${neutral ? ' fk-neutral' : ''}${scored ? ' fk-cell-final' : ''}`} data-testid="cal-match" data-game-id={m.id}>
+    <article className={`fk-cell-match${r ? ` fk-res-${r}` : ''}${neutral ? ' fk-neutral' : ''}${scored ? ' fk-cell-final' : ''}`} data-testid="cal-match" data-game-id={m.id} title={oppLine ? undefined : oppWords(model, m, opp, home ? 'a' : 'h').join('\n')}>
       {/* the kickoff on top, played or not (calendarkit's .ck-time); a live / off match shows its state */}
       <a className="fk-cell-time" {...link} title="Search the match on Google">{isPlayed(m) ? <span className="fk-time">{m.tbd ? 'TBD' : kickoffTime(m.t, timeZone)}</span> : <MatchTime m={m} />}</a>
       <div className="fk-cell-line" data-testid="cal-line">
@@ -72,8 +76,29 @@ function CellMatch({ m, team, day }: { m: Match; team: string; day: string }) {
         <span className={`fk-cell-comp fk-comp-pill-${c.kind}`} title={`${c.name}${m.r ? ` · ${m.r}` : ''}`} data-testid="cal-comp"><CompMark m={m} />{c.code}</span>
         <DerbyTag m={m} />
       </div>
+      {oppLine && (
+        // FK-80 (calendarkit CK-29): the opponent's situation: crest, league place, result streak (its popup), windows
+        <div className="fk-cell-opp" data-testid="cal-opp" data-team={model.team(opp).abbr}>
+          <TeamLogo id={opp} size={14} />
+          <LeaguePos id={opp} />
+          <StreakChip teamId={opp} m={m} />
+          <TeamTags m={m} side={home ? 'a' : 'h'} only={['prev', 'next']} />
+        </div>
+      )}
     </article>
   );
+}
+
+/** FK-80: the opponent line in words, for a span whose cells have no room for it. */
+function oppWords(model: Model, m: Match, opp: string, side: 'a' | 'h'): string[] {
+  const p = leaguePosition(model, opp);
+  const s = model.followed.has(opp) ? streakAt(model, opp, m) : undefined;
+  return [
+    `Opponent: ${model.team(opp).name}`,
+    ...(p ? [`${ordinal(p.rank)} in the ${model.comp(p.league).name}`] : []),
+    ...(s ? [`${s.n} ${s.kind === 'W' ? 'win' : s.kind === 'D' ? 'draw' : 'defeat'}${s.n > 1 ? 's' : ''} in a row`] : []),
+    ...windowWords(model, m, side),
+  ];
 }
 
 export function byDayFor(model: Model, team: string, live: ReturnType<typeof useFooty>['live']): Map<string, Match[]> {
@@ -115,7 +140,7 @@ export const TEAM_WEEK_SCALE_MAX = 3;
 export const TEAM_SCALE_MIN = 0.8;
 export const TEAM_SCALE_FILL = 0.9;
 function useCellScale(grid: React.RefObject<HTMLDivElement | null>, height: number | undefined, weeks: number, weekView: boolean, key: string) {
-  const [scale, setScale] = useState({ key: '', s: 1 });
+  const [scale, setScale] = useState({ key: '', s: 1, fits: true });
   const k = `${key}|${height}|${window.innerWidth}`;
   useLayoutEffect(() => {
     const g = grid.current;
@@ -138,9 +163,11 @@ function useCellScale(grid: React.RefObject<HTMLDivElement | null>, height: numb
     }
     s = Math.max(TEAM_SCALE_MIN, s);
     g.style.setProperty('--fk-cal-scale', String(s));
-    setScale({ key: k, s });
+    // FK-80: even the smallest scale may not fit (the opponent lines then go to the hover instead)
+    const fits = bodies.every((b) => b.getBoundingClientRect().height <= room / TEAM_SCALE_FILL && b.scrollWidth <= b.clientWidth);
+    setScale({ key: k, s, fits });
   }, [grid, height, scale.key, k, weeks, weekView]);
-  return scale.s;
+  return scale;
 }
 
 /** `highlight`: the first day of a window picked on a Slate strip; its days get their own colour (today keeps its own). */
@@ -150,11 +177,16 @@ export function TeamCalendar({ team, span, week, month, today, showFree = true, 
   const weeks = days.length / 7;
   const fill = useFillHeight(weeks);
   const byDay = byDayFor(model, team, live);
-  const scale = useCellScale(fill.ref, fill.height, weeks, span !== 'month', `${team}|${span}|${days[0]}|${now}|${tags}|${[...(hiddenTags ?? [])].join()}`);
+  // FK-80: the opponent line in every cell, unless a cell of this span can't hold it at the smallest scale
+  const spanKey = `${team}|${span}|${days[0]}|${now}|${tags}|${[...(hiddenTags ?? [])].join()}|${fill.height}`;
+  const [noOpp, setNoOpp] = useState<string>();
+  const oppLine = noOpp !== spanKey;
+  const { s: scale, fits } = useCellScale(fill.ref, fill.height, weeks, span !== 'month', `${spanKey}|${oppLine}`);
+  useLayoutEffect(() => { if (!fits && oppLine) setNoOpp(spanKey); }, [fits, oppLine, spanKey]);
   return (
     <section className={`fk-cal fk-cal-${span}`} data-testid="team-calendar">
       <TeamHeader team={team} period={span === 'month' ? monthLabel(month) : fmtRange(days[0]!, days[days.length - 1]!)} />
-      <SideHost side={side}><div className="fk-cal-grid" ref={fill.ref} data-weeks={weeks} data-scale={scale}
+      <SideHost side={side}><div className="fk-cal-grid" ref={fill.ref} data-weeks={weeks} data-scale={scale} data-opp={oppLine || undefined}
         style={{ ...(fill.height ? { minHeight: fill.height } : {}), gridTemplateRows: `auto repeat(${weeks}, minmax(${TEAM_CELL_MIN_HEIGHT}px, 1fr))`, '--fk-cal-scale': scale } as CSSProperties}>
         {days.slice(0, 7).map((d) => <div key={`h${d}`} className="fk-cal-wd" role="columnheader">{weekdayShort(d)}</div>)}
         {days.map((d) => {
@@ -174,7 +206,7 @@ export function TeamCalendar({ team, span, week, month, today, showFree = true, 
                 {matches.length > 0 && <span className="fk-cal-runs">{matches.map((x) => <RunLabel key={x.id} m={x} team={team} />)}</span>}
                 {fifa && <span className="fk-fifa-dot" aria-label={fifa.label}>FIFA</span>}
               </div>
-              <div className="fk-cell-body">{matches.map((x) => <CellMatch key={x.id} m={x} team={team} day={d} />)}</div>
+              <div className="fk-cell-body">{matches.map((x) => <CellMatch key={x.id} m={x} team={team} day={d} oppLine={oppLine} />)}</div>
             </div>
           );
         })}

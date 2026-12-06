@@ -6,13 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### FK-80 — Team Calendar cells show the opponent's situation
-**In short:** Each match cell in a club's calendar gets a line for the opponent: its league place, its current W/D/L run and its window situation.
-**Batch:** A
-**What:** port of calendarkit's CK-29. In `src/components/TeamCalendar.tsx` add one line for the opponent, starting with its crest: league place (FK-28's), result streak (FK-50's chip, same popup) and the window tags footykit already has (free window before / after, cup tie in the previous or next window). Football fatigue is windows only, never days or hours (owner's rule). No scrolling may appear on the month view; if the line doesn't fit a span, show it in that span's hover instead.
-Earlier try: a half-done FK-80 from 2026-12-05 (its browser test failed, cause not looked into) was saved outside the repo on the owner's PC at `C:\Users\alexc\AppData\Local\Temp\claude\s\263094938793\scratchpad\fk80-wip.patch`. If the file is still there, read it before starting and use it or drop it; if it is gone, start over.
-**Tests:** e2e: a club's month shows the opponent line on a played and an unplayed match with the right place and streak; hovering the streak opens its popup; the month view at 1920 × 900 has no vertical scroll bar.
-
 ### FK-85 — Club header shows league place and record, each clickable
 **In short:** The header above a club's Calendar and List adds the club's league place and its record, and clicking either opens the league table or the club's list.
 **Batch:** A

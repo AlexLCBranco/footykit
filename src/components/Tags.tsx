@@ -9,7 +9,7 @@ import { compInfo } from '../../config/competitions';
 import { RELEGATION, Z4R_RULE } from '../../config/relegation';
 import { isPlayed, resultFor, shortDay, type Model } from '../data/model';
 import type { Match } from '../data/snapshot';
-import { aliveCount, firstLegScore, matchTags, ordinal, slotKind, slotMatch, STREAK_TAG_MIN, type SideTags } from '../data/tags';
+import { aliveCount, firstLegScore, matchTags, ordinal, slotKind, slotMatch, STREAK_TAG_MIN, type SideTags, type SlotKind } from '../data/tags';
 import { windowEnd, type WindowSlot } from '../data/windows';
 import { z4Text } from '../data/z4r';
 import { useFooty } from './ctx';
@@ -194,16 +194,16 @@ function Popup({ model, m, s, opp, at }: { model: Model; m: Match; s: SideTags; 
 
 /** One team's tags in the chosen variant, with the detailed popup on hover. `compact` (the Slate card's narrow track,
  * FK-35): All tags shows the highlights only; the popup still has everything. */
-export function TeamTags({ m, side, align = 'start', compact = false }: { m: Match; side: 'a' | 'h'; align?: 'start' | 'end'; compact?: boolean }) {
+export function TeamTags({ m, side, align = 'start', compact = false, only }: { m: Match; side: 'a' | 'h'; align?: 'start' | 'end'; compact?: boolean; /** FK-80: only these tags (as chips, whatever the variant) */ only?: TagKey[] }) {
   const { model, tags: variant, hiddenTags: hidden = DEFAULT_HIDDEN } = useFooty();
   const [at, setAt] = useState<DOMRect>();
   if (!variant || variant === 'off') return null;
   const all = matchTags(model, m);
   const s = side === 'a' ? all.a : all.h, opp = side === 'a' ? all.h : all.a;
   let body: ReactNode;
-  if (variant === 'rail') body = <Rail s={s} hidden={hidden} />;
+  if (variant === 'rail' && !only) body = <Rail s={s} hidden={hidden} />;
   else {
-    const list = tokens(model, s).filter((t) => !hidden.has(t.key) && (variant === 'alerts' || compact ? ALERT(t) : true));
+    const list = tokens(model, s).filter((t) => !hidden.has(t.key) && (only ? only.includes(t.key) : variant === 'alerts' || compact ? ALERT(t) : true));
     if (!list.length) return null;
     body = list.map((t) => <span key={t.key} className={`fk-tag ${t.cls}`} data-tag={t.key}>{t.text}</span>);
   }
@@ -247,4 +247,11 @@ export function TagMenu({ hidden, onChange }: { hidden: ReadonlySet<TagKey>; onC
       )}
     </span>
   );
+}
+
+/** FK-80: the opponent line's window tags in words, for a cell too small for the line (its hover). */
+export function windowWords(model: Model, m: Match, side: 'a' | 'h'): string[] {
+  const s = side === 'a' ? matchTags(model, m).a : matchTags(model, m).h;
+  const word = (k: SlotKind) => (k === 'free' ? 'free' : k === 'league' ? 'a league match' : k === 'cup' ? 'a cup match' : k === 'none' ? 'nothing' : 'not known');
+  return [`Window before: ${word(slotKind(s.prev))}`, `Window after: ${word(slotKind(s.next))}`];
 }

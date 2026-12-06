@@ -3282,3 +3282,22 @@ a.fk-lpop-btn {
   align-items: center;
   gap: 6px;
 }
+
+/* FK-80: the opponent's line in a Team Calendar cell (calendarkit CK-29): crest, league place, streak, windows */
+.fk-cal .fk-cell-opp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 4px;
+  min-width: 0;
+  padding-top: 2px;
+  border-top: 1px dashed var(--fk-border);
+  font-size: 10px;
+  color: var(--fk-muted);
+}
+.fk-cal .fk-cell-opp .fk-tags {
+  flex-wrap: wrap;
+}
+.fk-cal .fk-cell-opp .fk-streak-none {
+  display: none;
+}
