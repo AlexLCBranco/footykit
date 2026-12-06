@@ -133,3 +133,36 @@ test('FK-80: a club\'s month shows the opponent line (place, streak, windows) on
   }
   expect(errors).toEqual([]);
 });
+
+test('FK-85: the club header shows the league place and record; the place opens the table with the row outlined, the record opens the List', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 900 });
+  const errors = await open(page, '?view=cal&team=359&span=month&on=2026-11-21');
+  const header = page.getByTestId('team-header');
+  const headerHeight = (await header.boundingBox())!.height;
+  const place = page.getByTestId('team-header-place');
+  const record = page.getByTestId('team-header-record');
+  await expect(place).toHaveText(/^\d+(st|nd|rd|th) in the Premier League$/);
+  await expect(record).toHaveText(/^\d+-\d+-\d+ won-drew-lost$/);
+  // nothing under the header line (FK-75): the header is no taller than the logo disc, and the month still fits
+  expect(headerHeight).toBeLessThanOrEqual(48);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
+  const placeText = (await place.textContent())!;
+  const [w, d, l] = (await record.textContent())!.split(' ')[0]!.split('-');
+  // the place opens the Premier League table: Arsenal's row outlined, with the same place and record
+  await place.click();
+  await expect(page).toHaveURL(/view=table&league=eng\.1&team=359/);
+  const row = page.locator('[data-testid="league-row"][data-mark]');
+  await expect(row).toHaveCount(1);
+  await expect(row).toHaveAttribute('data-team', 'ARS');
+  await expect(row).toHaveClass(/fk-row-mark/);
+  const cells = await row.locator('td').allTextContents();
+  expect(placeText.startsWith(cells[0]!.replace('=', ''))).toBe(true);
+  // # · move · Team · Pts · P · W · D · L
+  expect(cells.slice(5, 8)).toEqual([w, d, l]);
+  // the record opens Arsenal's List
+  await page.goBack();
+  await page.getByTestId('team-header-record').click();
+  await expect(page).toHaveURL(/view=list&team=359/);
+  await expect(page.getByTestId('team-header-name')).toHaveText('Arsenal');
+  expect(errors).toEqual([]);
+});

@@ -71,8 +71,10 @@ function MoveCell({ mv, n }: { mv?: Move; n: number }) {
 
 const zoneAt = (zones: LeagueZone[], pos: number) => zones.find((z) => pos >= z.from && pos <= z.to);
 
-export default function LeagueTablePage({ league, today, onRace }: { league: LeagueSlug; today: string; /** FK-72: open this league's relegation race */ onRace?: () => void }) {
+export default function LeagueTablePage({ league, today, onRace, mark }: { league: LeagueSlug; today: string; /** FK-72: open this league's relegation race */ onRace?: () => void; /** FK-85: the club whose row is outlined */ mark?: string }) {
   const { model } = useFooty();
+  // FK-85: the outlined row (a club header's place opened the table) is brought into view once
+  useEffect(() => { if (mark) document.querySelector('[data-testid="league-row"][data-mark]')?.scrollIntoView({ block: 'nearest' }); }, [mark, league]);
   const rules = LEAGUES[league];
   // FK-43: the table as it stood after round N (◀ ▶ beside the label, or ← →); it opens on the latest played round
   const { days } = useMemo(() => leagueMatchdays(model.snap, league), [model, league]);
@@ -134,7 +136,7 @@ export default function LeagueTablePage({ league, today, onRace }: { league: Lea
             const end = !!z && zones[i + 1]?.kind !== z.kind;
             const tip = [z?.tip ?? '', r.level ? 'Level with another team on every rule the data allows (shared place)' : ''].filter(Boolean).join('\n');
             return (
-              <tr key={r.team} className={`${z ? `fk-lz-${z.kind}` : ''}${z?.open ? ' fk-lz-maybe' : ''}${end ? ' fk-zone-end' : ''}`} data-testid="league-row" data-team={model.team(r.team).abbr}>
+              <tr key={r.team} className={`${z ? `fk-lz-${z.kind}` : ''}${z?.open ? ' fk-lz-maybe' : ''}${end ? ' fk-zone-end' : ''}${r.team === mark ? ' fk-row-mark' : ''}`} data-testid="league-row" data-team={model.team(r.team).abbr} data-mark={r.team === mark || undefined}>
                 <td className="fk-rank" title={tip || undefined}>{r.rank}{r.level && <span className="fk-ucl-eq">=</span>}</td>
                 <MoveCell mv={mvs?.get(r.team)} n={n} />
                 <td className="fk-tl fk-ucl-team"><TeamLink id={r.team} day={today} label="short" />{n >= latest && <StakeTagsNow league={league} team={r.team} />}</td>

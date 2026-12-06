@@ -29,6 +29,10 @@ export interface FootyCtx {
   onWindow?: (teamId: string, start: string) => void;
   /** open the quick standings popup on a team's league */
   onStandings?: (teamId: string) => void;
+  /** FK-85: a club header's league place: that league's table with the club's row outlined */
+  onLeagueTable?: (league: string, teamId: string) => void;
+  /** FK-85: a club header's record: the club's List */
+  onTeamList?: (teamId: string) => void;
   /** how the context tags are drawn; none (a host like the gauntlet's Slate part) = no tags */
   tags?: TagVariant;
   /** FK-40: the Slate cards' game button (links: injuries, odds and props); off in a host that doesn't ask for it */

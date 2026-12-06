@@ -12,7 +12,8 @@ import { CopyButton } from './Copy';
 import { DayList, dayMatches } from './DayList';
 import { PopoutPortal, usePopout } from './LivePopout';
 import { DayStrip } from './DayStrip';
-import { WC_LATEST, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, monthStep, simLeague, stepPage, teamClickPage, type Page } from './page';
+import { WC_LATEST, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, monthStep, simLeague, stepPage, teamClickPage, teamPage, type Page } from './page';
+import type { LeagueSlug } from '../../config/season';
 import { ClubsPage } from './ClubsPage';
 import { Header, type History } from './Header';
 import { controlsInHeader } from './nav';
@@ -138,6 +139,8 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     onSeries: series.onSeries,
     onSeriesLeave: series.onSeriesLeave,
     onStandings: (team) => setStandings({ team }),
+    onLeagueTable: (league, team) => onPage({ ...page, view: 'table', league: league as LeagueSlug, mark: team }),
+    onTeamList: (team) => onPage(teamPage(page, team, today, 'list')),
   }), [model, now, timeZone, live, tags, hiddenTags, page, onPage, today, series.onSeries, series.onSeriesLeave]);
 
   // FK-49: a month back / forward beside every calendar view (disabled at the data's first / last month)
@@ -149,7 +152,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'ucl') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><UclPage today={today} tab={page.uclTab ?? 'table'} /></Suspense>;
   else if (page.view === 'whatif' && simLeague(page)) view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueWhatIfPage key={simLeague(page)} league={simLeague(page)!} today={today} /></Suspense>;
   else if (page.view === 'whatif') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><WhatIfPage today={today} /></Suspense>;
-  else if (page.view === 'table') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueTablePage league={page.league ?? DEFAULT_LEAGUE} today={today} onRace={() => onPage({ ...page, view: 'relegation' })} /></Suspense>;
+  else if (page.view === 'table') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueTablePage league={page.league ?? DEFAULT_LEAGUE} today={today} mark={page.mark} onRace={() => onPage({ ...page, view: 'relegation' })} /></Suspense>;
   else if (page.view === 'relegation') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><RelegationPage league={page.league ?? DEFAULT_LEAGUE} today={today} onTable={() => onPage({ ...page, view: 'table' })} /></Suspense>;
   else if (page.view === 'cups') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><CupsPage cup={page.cup ?? DEFAULT_CUP} today={today} fit simOn={!!page.cupSim} /></Suspense>;
   else if (page.view === 'history') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><HistoryPage comp={page.hcomp ?? DEFAULT_LEAGUE} season={page.hseason} tie={page.htie} onPage={(c, y) => onPage(historyPage(page, c, y))} /></Suspense>;

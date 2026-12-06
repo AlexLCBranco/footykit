@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### FK-85 — Club header shows league place and record, each clickable
-**In short:** The header above a club's Calendar and List adds the club's league place and its record, and clicking either opens the league table or the club's list.
-**Batch:** A
-**What:** port of calendarkit's CK-38 and CK-28. `src/components/TeamHeader.tsx` shows the logo, the full name and the period (FK-23). Add the domestic league place ("2nd in the Premier League") and the W-D-L record in that league. The place opens that league's table with the club's row outlined; the record opens the club's List. The header keeps its height (nothing under the header line, FK-75).
-**Tests:** e2e: a club's header shows the place and record that the league table shows; clicking the place opens the table with the row outlined, clicking the record opens the List; the calendar still fits without scrolling.
-
 ### FK-81 — League tables: column sets, and hover a record to see its games
 **In short:** League tables get a switch between column sets (Main, Home / Away, vs top half / bottom half), and hovering any record lists those games, each one clickable.
 **Batch:** B

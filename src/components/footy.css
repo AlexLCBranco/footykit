@@ -3301,3 +3301,39 @@ a.fk-lpop-btn {
 .fk-cal .fk-cell-opp .fk-streak-none {
   display: none;
 }
+
+/* FK-85: the club header's league place and record, on the name's line (the header keeps its height) */
+.fk-team-header-league {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fk-team-header-chip {
+  padding: 3px 10px;
+  border: 1px solid var(--fk-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fk-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fk-team-header-chip:hover {
+  border-color: var(--fk-accent, #4c9aff);
+}
+.fk-team-header-key {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fk-muted);
+}
+.fk-row-mark td {
+  box-shadow: inset 0 2px 0 #c98bff, inset 0 -2px 0 #c98bff;
+}
+.fk-row-mark td:first-child {
+  box-shadow: inset 2px 2px 0 #c98bff, inset 0 -2px 0 #c98bff;
+}
+.fk-row-mark td:last-child {
+  box-shadow: inset -2px 2px 0 #c98bff, inset 0 -2px 0 #c98bff;
+}

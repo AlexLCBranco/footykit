@@ -7,7 +7,8 @@ import { LEAGUE_SEASON_YEAR, type LeagueSlug } from '../../config/season.ts';
 const LEAGUES = Object.keys(LEAGUE_SEASON_YEAR) as LeagueSlug[];
 import type { Model } from './model.ts';
 
-export interface LeaguePlace { rank: number; league: string; teams: number }
+/** w / d / l: the club's league record (FK-85) */
+export interface LeaguePlace { rank: number; league: string; teams: number; w: number; d: number; l: number }
 
 const cache = new WeakMap<Model, Map<string, LeaguePlace>>();
 
@@ -17,7 +18,7 @@ export function leaguePosition(model: Model, teamId: string): LeaguePlace | unde
     places = new Map();
     for (const league of LEAGUES) {
       for (const t of model.snap.tables[league] ?? []) {
-        for (const r of t.rows) if (r.rank && !places.has(r.team)) places.set(r.team, { rank: r.rank, league, teams: t.rows.length });
+        for (const r of t.rows) if (r.rank && !places.has(r.team)) places.set(r.team, { rank: r.rank, league, teams: t.rows.length, w: r.w, d: r.d, l: r.l });
       }
     }
     cache.set(model, places);

@@ -54,6 +54,8 @@ export interface Page {
   hseason?: number;
   /** FK-78: the knockout tie outlined on the history page (the two team ids, sorted, joined by "-") */
   htie?: string;
+  /** FK-85: the club whose row a league table outlines (view `table`; from a club header's place) */
+  mark?: string;
   /** the Champions League page's tab (view `ucl`); the table when unset */
   uclTab?: 'table' | 'pots';
   span: Span;
@@ -121,7 +123,7 @@ export function pageSearch(p: Page): string {
   if (p.view === 'whatif' && simLeague(p)) { q.set('league', simLeague(p)!); return `?${q}`; }
   if (p.view === 'ucl' && p.uclTab === 'pots') q.set('tab', 'pots');
   if (p.view === 'ucl' || p.view === 'whatif') return `?${q}`;
-  if (p.view === 'table' || p.view === 'relegation') { q.set('league', p.league ?? DEFAULT_LEAGUE); return `?${q}`; }
+  if (p.view === 'table' || p.view === 'relegation') { q.set('league', p.league ?? DEFAULT_LEAGUE); if (p.view === 'table' && p.mark) q.set('team', p.mark); return `?${q}`; }
   if (p.view === 'clubs') return `?${q}`;
   if (p.view === 'cups') { q.set('cup', p.cup ?? DEFAULT_CUP); if (p.cupSim) q.set('sim', '1'); return `?${q}`; }
   if (p.view === 'trailing') { q.set('comp', p.comp ?? DEFAULT_TRAILING); return `?${q}`; }
@@ -159,7 +161,7 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
   if (view === 'cups') { const c = q.get('cup'); if (c === UCL_SLUG) return { ...p, view: 'ucl', cup: UCL_SLUG }; return { ...p, view, cup: c && CUP_SLUGS.includes(c) ? c : DEFAULT_CUP, ...(q.get('sim') === '1' ? { cupSim: true } : {}) }; }
   if (view === 'trailing') { const c = q.get('comp'); return { ...p, view, comp: c && TRAILING_COMPS.includes(c) ? c : DEFAULT_TRAILING }; }
   if (view === 'league') { const c = q.get('comp'); return { ...p, view, lcomp: isLeagueViewComp(c) ? c : DEFAULT_LEAGUE, lmode: q.get('mode') === 'cal' ? 'cal' : undefined }; }
-  if (view === 'table' || view === 'relegation') { const l = q.get('league'); return { ...p, view, league: isLeague(l) ? l : DEFAULT_LEAGUE }; }
+  if (view === 'table' || view === 'relegation') { const l = q.get('league'); return { ...p, view, league: isLeague(l) ? l : DEFAULT_LEAGUE, ...(view === 'table' && team && /^\d+$/.test(team) ? { mark: team } : {}) }; }
   return p;
 }
 
