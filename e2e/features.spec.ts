@@ -1282,7 +1282,7 @@ test('FK-59: World Cup history: pick 2014 from the edition strip, group tables, 
   expect(tip).toContain('São Paulo');
   expect(tip).toContain('90 minutes: 3–1');
   expect(tip).toContain('Neymar');
-  expect(await sq.getAttribute('href')).toBe('https://www.google.com/search?q=Brazil%20vs%20Croatia%20Jun%2012%202014');
+  expect(await sq.getAttribute('href')).toBe('https://www.google.com/search?q=Brazil%20vs%20Croatia%20Jun%2012%202014%20-ai');
   // the final: 1-0 after extra time (the Bracket)
   await how(page, 'Bracket');
   // FK-69: the card writes the score once (1 and 0, an a.e.t. tag); the 90 minutes are in the hover

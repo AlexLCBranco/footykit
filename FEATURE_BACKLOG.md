@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### FK-91 — Match links: Google shows the match first, not an AI answer
-**In short:** Clicking a match opens Google with the match itself (score, teams, date) at the top instead of an AI-written summary.
-**Batch:** C
-**What:** owner's report (2026-12-05, with a screenshot): the link from `matchUrl` (`src/data/snapshot.ts`, FK-10), "Real Madrid vs Internazionale Sep 8 2026", opened on Google's AI overview. The owner tested three links by hand and all three put the match on top: the same search with ` -ai` at the end, the teams with ` -ai` and no date, and the teams alone. Use the first, because it keeps the exact date (clubs can meet more than once): the search text becomes `Home vs Away Mon D YYYY -ai`, the `-ai` as the last word, URL-encoded like the rest. No `udm=14` (it would remove the match box as well). Every other place that builds a Google match search must go through `matchUrl` or get the same ending, so no link is left on the old text. CazéTV and FIFA links are untouched.
-**Tests:** unit: `matchUrl` for Arsenal v Borussia Dortmund on 2026-11-24 gives a google.com/search link whose decoded `q` is exactly "Arsenal vs Borussia Dortmund Nov 24 2026 -ai" and has no `udm`; a search of the source finds no Google match search built outside `matchUrl`. What Google shows can't be tested automatically: the owner checks one link by hand after it ships.
-
 ### FK-83 — World Cup bracket: rest and travel before each knockout match
 **In short:** Every knockout card in the World Cup bracket shows each team's days of rest since its last match and how far it travelled, so an uneven rest is obvious at a glance.
 **Batch:** D

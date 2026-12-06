@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-06
+- FK-91 — Match links: Google shows the match first, not an AI answer (v0.96.0) — Every match link's Google search now ends in "-ai" (for example "Arsenal vs Borussia Dortmund Nov 24 2026 -ai"), so Google puts the match itself at the top.
 - FK-86 — Form strip: each cup has its own border colour, league matches all share one (v0.95.0) — On the Slate's last / next games squares the border now says the competition: every league match has the same grey border, every cup its own colour (Libertadores gold, Sudamericana pink, Copa do Brasil turquoise...); the hover names the competition and the ⓘ key lists every colour.
 - FK-84 — Big dates marked, and the label opens that day's Slate (v0.94.0) — Club calendars and lists, the League view and the day strip mark cup finals, each league's last round, Champions League matchdays and transfer deadline days with a small orange label; pointing at it says why in a sentence, clicking it opens that day's Slate (back returns).
 - FK-82 — Hovering a match's competition icon shows its table or tie (v0.93.0) — Hovering a competition icon still names the round, and now also shows the league table or group with both teams lit, or the knockout tie (both legs, the score over the two games, who is through); clicking it opens the League view with those two rows or that tie outlined.

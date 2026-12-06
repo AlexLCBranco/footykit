@@ -5,6 +5,7 @@
 // edition's rules (config: WC_RULES, each with its source).
 
 import type { WcVenues } from './wcVenues.ts';
+import { googleMatchUrl } from './snapshot.ts';
 
 export type Pair = [number, number];
 export type Goal = [side: 0 | 1, name: string, minute: string, kind?: 'og' | 'pen'];
@@ -263,11 +264,9 @@ export const reachedRank = (r: string) => {
 };
 
 // ---- links ----
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-/** The owner's rule: every match link is a Google search "Home vs Away Mon D YYYY". */
+/** The owner's rule: every match link is a Google search (googleMatchUrl, FK-91's "-ai" included). */
 export function wcMatchUrl(ed: Pick<WcEdition, 'teams'>, m: WcMatch): string {
-  const [y, mo, d] = m.date.split('-');
-  return `https://www.google.com/search?q=${encodeURIComponent(`${ed.teams[m.h]} vs ${ed.teams[m.a]} ${MON[Number(mo) - 1]} ${Number(d)} ${y}`)}`;
+  return googleMatchUrl(ed.teams[m.h]!, ed.teams[m.a]!, m.date);
 }
 /** The team's section on Wikipedia's "<year> FIFA World Cup squads" page. */
 export const squadUrl = (year: number, name: string) => `https://en.wikipedia.org/wiki/${year}_FIFA_World_Cup_squads#${encodeURIComponent(name.replace(/ /g, '_'))}`;

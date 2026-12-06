@@ -160,7 +160,7 @@ describe('history and links', () => {
   it('a match is a Google search "Home vs Away Mon D YYYY"; a team links to its squad section', () => {
     const e = ed(2014);
     const m = e.matches.find((x) => x.stage === 'Semi-finals' && e.teams[x.h] === 'Brazil')!;
-    expect(decodeURIComponent(wcMatchUrl(e, m))).toBe('https://www.google.com/search?q=Brazil vs Germany Jul 8 2014');
+    expect(decodeURIComponent(wcMatchUrl(e, m))).toBe('https://www.google.com/search?q=Brazil vs Germany Jul 8 2014 -ai');
     expect(squadUrl(2014, 'Ivory Coast')).toBe('https://en.wikipedia.org/wiki/2014_FIFA_World_Cup_squads#Ivory_Coast');
   });
   it('every edition from 1930 to 2026 is there, with scorers', () => {

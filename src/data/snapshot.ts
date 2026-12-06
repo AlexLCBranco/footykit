@@ -101,11 +101,19 @@ export interface Snapshot {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** Where a click on a match goes (Alex): a Google search for "Home vs Away Mon D YYYY", full team names, e.g.
- * "Arsenal vs Borussia Dortmund Nov 24 2026". ESPN stays the data source only. `at` gives the teams' names and the
- * match's local day (the Model). */
-export function matchUrl(m: Match, at: { team: (id: string) => Team; dayOf: (m: Match) => string }): string {
-  const [y, mo, d] = at.dayOf(m).split('-');
-  const q = `${at.team(m.h).name} vs ${at.team(m.a).name} ${MONTHS[Number(mo) - 1]} ${Number(d)} ${y}`;
+/** Every match link's Google search (the one place that builds it: History and the World Cup use it too). The text is
+ * "Home vs Away Mon D YYYY -ai": FK-91, the owner's test (2026-12-05): without the last word Google opened on its AI
+ * overview; with " -ai" the match itself (score, teams, date) is on top, and the date stays (clubs can meet twice).
+ * No `udm=14`: it would remove the match box as well. */
+export function googleMatchUrl(home: string, away: string, day: string): string {
+  const [y, mo, d] = day.split('-');
+  const q = `${home} vs ${away} ${MONTHS[Number(mo) - 1]} ${Number(d)} ${y} -ai`;
   return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+}
+
+/** Where a click on a match goes (Alex): a Google search for "Home vs Away Mon D YYYY -ai", full team names, e.g.
+ * "Arsenal vs Borussia Dortmund Nov 24 2026 -ai". ESPN stays the data source only. `at` gives the teams' names and
+ * the match's local day (the Model). */
+export function matchUrl(m: Match, at: { team: (id: string) => Team; dayOf: (m: Match) => string }): string {
+  return googleMatchUrl(at.team(m.h).name, at.team(m.a).name, at.dayOf(m));
 }

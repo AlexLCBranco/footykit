@@ -9,13 +9,12 @@ import type { LeagueSlug } from '../../config/season';
 import { rankTable } from '../data/leagueTable';
 import { histBracket, loadHistIndex, loadHistSeason, records, type HistIndex, type HistSeason, type HistSummary } from '../data/history';
 import type { CupTie } from '../data/cups';
-import type { Match } from '../data/snapshot';
+import { googleMatchUrl, type Match } from '../data/snapshot';
 import { useFooty } from './ctx';
 import { EditionPicker } from './EditionPicker';
 import './ucl.css';
 import './wc.css';
 
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function useLoad<T>(key: string, f: () => Promise<T>) {
   const [s, setS] = useState<{ key: string; v?: T; err?: string }>({ key });
@@ -27,7 +26,7 @@ function useSeasonTools(s: HistSeason) {
   const { model, timeZone, onTeam } = useFooty();
   const name = (id: string) => s.teams[id]?.short ?? s.teams[id]?.name ?? id;
   const day = (m: Match) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(m.t));
-  const url = (m: Match) => { const [y, mo, d] = day(m).split('-'); return `https://www.google.com/search?q=${encodeURIComponent(`${s.teams[m.h]?.name ?? name(m.h)} vs ${s.teams[m.a]?.name ?? name(m.a)} ${MON[Number(mo) - 1]} ${Number(d)} ${y}`)}`; };
+  const url = (m: Match) => googleMatchUrl(s.teams[m.h]?.name ?? name(m.h), s.teams[m.a]?.name ?? name(m.a), day(m));
   const team = (id: string) => (model.followed.has(id) && onTeam
     ? <button type="button" className="fk-wc-name" onClick={() => onTeam(id, day(s.matches[s.matches.length - 1]!))} title={`${s.teams[id]?.name}: open the club's calendar`} data-testid="hist-team">{name(id)}</button>
     : <span data-testid="hist-team">{name(id)}</span>);
