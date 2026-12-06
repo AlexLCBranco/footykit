@@ -78,3 +78,63 @@ test('FK-81: switch column sets, hover a home record to list its games as links,
   expect(overflow).toBe(false);
   expect(errors).toEqual([]);
 });
+
+/** Hover a Team List row's competition icon (Palmeiras' list) and return the pop-up. */
+async function hoverComp(page: Page, gameId: string) {
+  const icon = page.locator(`[data-testid="team-row"][data-game-id="${gameId}"]`).getByTestId('comp-link');
+  await icon.hover();
+  const pop = page.getByTestId('comp-popup');
+  await expect(pop).toBeVisible();
+  return { icon, pop };
+}
+
+test('FK-82: a competition icon\'s hover shows the league table, the group or the tie, both teams lit; a click outlines them in the League view', async ({ page }) => {
+  // a league match: Man City v Fulham on the Slate
+  const errors = await open(page, '?view=slate');
+  const icon = page.locator('[data-testid="slate-card"][data-match-id="401879233"]').getByTestId('comp-link');
+  await icon.hover();
+  const pop = page.getByTestId('comp-popup');
+  await expect(pop.getByTestId('comp-popup-label')).toHaveText(/^Premier League · Round \d+$/);
+  await expect(pop).toContainText('Click: Premier League in the League view');
+  await expect(pop.getByTestId('cc-row')).toHaveCount(20);
+  await expect(pop.locator('[data-testid="cc-row"][data-lit]')).toHaveCount(2);
+  const lit = (await pop.locator('[data-testid="cc-row"][data-lit]').evaluateAll((els) => els.map((e) => e.getAttribute('data-team')))).sort();
+  const card = await page.locator('[data-testid="slate-card"][data-match-id="401879233"]').textContent();
+  expect(card).toMatch(/Man(chester)? City/);
+  expect(card).toContain('Fulham');
+  // it closes as soon as the pointer leaves
+  await page.mouse.move(5, 5);
+  await expect(pop).toHaveCount(0);
+  // the click: the League view on that day, the two rows outlined
+  await icon.click();
+  await expect(page).toHaveURL(/view=league&comp=eng\.1/);
+  await expect(page.getByTestId('comp-popup')).toHaveCount(0);
+  const outlined = page.locator('[data-testid="league-row"][data-outline]');
+  await expect(outlined).toHaveCount(2);
+  expect((await outlined.evaluateAll((els) => els.map((e) => e.getAttribute('data-team')))).sort()).toEqual(lit);
+
+  // a group match: Palmeiras v Junior, Libertadores group stage
+  await page.goto('/football/?view=list&team=2029&on=2026-05-28');
+  let h = await hoverComp(page, '401865557');
+  await expect(h.pop.getByTestId('comp-popup-label')).toHaveText('Libertadores · Group stage');
+  await expect(h.pop.getByTestId('cc-table')).toHaveCount(1);
+  await expect(h.pop.getByTestId('cc-row')).toHaveCount(4);
+  await expect(h.pop.locator('[data-testid="cc-row"][data-lit]')).toHaveCount(2);
+  await h.icon.click();
+  await expect(page).toHaveURL(/view=league&comp=conmebol\.libertadores/);
+  await expect(page.locator('[data-testid="cup-group"] tr[data-outline]')).toHaveCount(2);
+
+  // a second leg: Palmeiras v Fluminense, Libertadores semi-final
+  await page.goto('/football/?view=list&team=2029&on=2026-10-22');
+  h = await hoverComp(page, '401912520');
+  await expect(h.pop.getByTestId('comp-popup-label')).toHaveText('Libertadores · Semi-final, 2nd leg');
+  await expect(h.pop.getByTestId('cc-leg')).toHaveCount(2);
+  await expect(h.pop.getByTestId('cc-agg')).toContainText('Over the two games');
+  await expect(h.pop.getByTestId('cc-through')).toHaveText(/go through|Nobody is through yet/);
+  await h.icon.click();
+  await expect(page).toHaveURL(/view=league&comp=conmebol\.libertadores/);
+  await expect(page.locator('[data-testid="cup-tie"][data-outline]')).toHaveCount(1);
+  await expect(page.locator('[data-testid="cup-tie"][data-outline]')).toContainText('Palmeiras');
+  await expect(page.locator('[data-testid="cup-group"] tr[data-outline]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

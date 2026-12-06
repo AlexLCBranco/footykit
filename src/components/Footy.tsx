@@ -133,7 +133,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const ctx: FootyCtx = useMemo(() => ({
     model, now, timeZone, live, tags, hiddenTags, gameMenu: true, weather: pageWeatherStore(),
     onTeam: (id, day) => onPage(teamClickPage(page, id, day, today)),
-    onLeague: (comp, day) => onPage(leagueViewPage(page, comp, day)),
+    onLeague: (comp, day, mark) => onPage({ ...leagueViewPage(page, comp, day), lmark: mark && { comp, mark } }),
     onWindow: (id, start) => onPage(windowClickPage(page, id, start)),
     onHistory: (comp, season, tie) => onPage(historyPage(page, comp, season, tie)),
     onSeries: series.onSeries,
@@ -158,7 +158,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'history') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><HistoryPage comp={page.hcomp ?? DEFAULT_LEAGUE} season={page.hseason} tie={page.htie} onPage={(c, y) => onPage(historyPage(page, c, y))} /></Suspense>;
   else if (page.view === 'wc') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><WorldCupPage year={page.wcYear ?? WC_LATEST} team={page.wcTeam} sim={!!page.wcSim} how={page.wcHow} at={page.wcAt} onAt={(at, how) => onPage({ ...page, view: 'wc', wcAt: at, ...(how ? { wcSim: undefined, wcHow: how } : {}) })} onPage={(year, team) => onPage({ ...page, view: 'wc', wcYear: year, wcTeam: team })} /></Suspense>;
   else if (page.view === 'trailing') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><TrailingPage comp={page.comp ?? DEFAULT_TRAILING} today={today} /></Suspense>;
-  else if (page.view === 'league') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueView comp={page.lcomp ?? DEFAULT_LEAGUE} mode={page.lmode ?? 'list'} day={page.day} today={today} onList={(d) => onPage({ ...page, day: d, lmode: undefined })} side={side} /></Suspense>;
+  else if (page.view === 'league') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueView comp={page.lcomp ?? DEFAULT_LEAGUE} mode={page.lmode ?? 'list'} day={page.day} today={today} mark={page.lmark?.comp === page.lcomp ? page.lmark?.mark : undefined} onList={(d) => onPage({ ...page, day: d, lmode: undefined })} side={side} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;
   else if (page.view === 'slate') view = <Slate day={page.day} notes={notes} showNotes={showNotes} popout={popCtl} />;
   else view = <DayList key={page.day} day={page.day} width={width} />;

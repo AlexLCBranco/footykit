@@ -3337,3 +3337,63 @@ a.fk-lpop-btn {
 .fk-row-mark td:last-child {
   box-shadow: inset -2px 2px 0 #c98bff, inset 0 -2px 0 #c98bff;
 }
+
+/* FK-82: the competition icon's pop-up: FK-46's label, then the match's table (both rows lit) or its tie */
+.fk-pop.fk-cc-pop {
+  position: fixed;
+  z-index: 70;
+  pointer-events: none;
+  padding: 8px 10px;
+  gap: 6px;
+  font-size: 12px;
+  max-width: calc(100vw - 16px);
+}
+.fk-cc-label {
+  font-weight: 600;
+}
+.fk-cc-hint {
+  margin-top: -4px;
+}
+.fk-cc-tables {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.fk-table.fk-cc-table {
+  width: auto;
+  font-size: 12px;
+  margin: 0;
+}
+.fk-table.fk-cc-table th,
+.fk-table.fk-cc-table td {
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+.fk-cc-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.fk-table tr.fk-cc-lit td {
+  background: rgb(78 161 255 / 0.2);
+  font-weight: 700;
+}
+.fk-cc-tie ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fk-cc-this {
+  color: var(--fk-accent);
+}
+.fk-cc-through {
+  font-weight: 600;
+}
+/* FK-82: a tie the League view outlines (the icon that opened it) */
+.fk-ko-tie.fk-tie-mark {
+  outline: 2px solid #c98bff;
+  outline-offset: 2px;
+}

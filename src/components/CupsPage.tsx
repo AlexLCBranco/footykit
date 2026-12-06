@@ -13,6 +13,8 @@ import { TeamLink } from './Bits';
 import { CupSimBar, CupSimCtx, CupSimWaiting, simTieOf, useCupSim, useCupSimState } from './CupSim';
 import type { SimRound } from '../data/cupSim';
 import { useFooty } from './ctx';
+import { useLvMark } from './markCtx';
+import { rowMarked, tieMarked } from '../data/compContext';
 import './ucl.css';
 
 const ROUND_TEXT: Record<string, string> = { 'Knockout Round Playoffs': 'Play-offs', Quarterfinals: 'Quarter-finals', Semifinals: 'Semi-finals', 'Qualifying Round': 'Preliminary round' };
@@ -21,6 +23,7 @@ const legsOf = (cfg: CupConfig, round: string) => (round === cfg.knockout[cfg.kn
 
 function TieCard({ t, today }: { t: CupTie; today: string }) {
   const { model } = useFooty();
+  const lit = tieMarked(useLvMark(), t.a, t.b);
   const sim = useCupSimState();
   const st = simTieOf(sim, t);
   const started = t.legs.some(isPlayed);
@@ -44,7 +47,7 @@ function TieCard({ t, today }: { t: CupTie; today: string }) {
     return <div className={cls}><TeamLink id={team} day={today} label="short" />{score}</div>;
   };
   return (
-    <div className={`fk-ko-tie${pickable ? ' fk-cupsim-open' : ''}`} data-testid="cup-tie" data-picked={st?.picked ? model.team(st.picked).abbr : undefined}>
+    <div className={`fk-ko-tie${pickable ? ' fk-cupsim-open' : ''}${lit ? ' fk-tie-mark' : ''}`} data-testid="cup-tie" data-outline={lit || undefined} data-picked={st?.picked ? model.team(st.picked).abbr : undefined}>
       {side(t.a, t.goalsA, t.pensA)}
       {side(t.b, t.goalsB, t.pensB)}
       <div className="fk-ko-legs">
@@ -76,6 +79,7 @@ function Square({ m, team, today }: { m: Match; team: string; today: string }) {
 }
 
 function GroupTable({ g, cfg, today }: { g: CupGroup; cfg: CupConfig; today: string }) {
+  const lvMark = useLvMark();
   return (
     <table className="fk-table fk-ucl-table fk-cup-group" data-testid="cup-group">
       <caption>{g.name}</caption>
@@ -84,7 +88,7 @@ function GroupTable({ g, cfg, today }: { g: CupGroup; cfg: CupConfig; today: str
           const z = cfg.groupZones.find((x) => x.place === i + 1);
           const mine = g.matches.filter((m) => m.h === r.team || m.a === r.team);
           return (
-            <tr key={r.team} className={z ? `fk-lz-${z.kind}` : ''}>
+            <tr key={r.team} className={`${z ? `fk-lz-${z.kind}` : ''}${rowMarked(lvMark, r.team) ? ' fk-row-mark' : ''}`} data-team={r.team} data-outline={rowMarked(lvMark, r.team) || undefined}>
               <td className="fk-rank" title={[z?.label, r.level ? 'Level on every rule the data allows (shared place)' : ''].filter(Boolean).join('\n') || undefined}>{r.rank}{r.level && <span className="fk-ucl-eq">=</span>}</td>
               <td className="fk-tl fk-ucl-team"><TeamLink id={r.team} day={today} label="short" /></td>
               <td>{r.p}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td>

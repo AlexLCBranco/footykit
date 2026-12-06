@@ -9,12 +9,15 @@ import type { UclTable } from '../data/ucl';
 import { uclBracket, type Tie } from '../data/uclBracket';
 import { TeamLink } from './Bits';
 import { useFooty } from './ctx';
+import { useLvMark } from './markCtx';
+import { tieMarked } from '../data/compContext';
 
 const ord = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 const DATE = (d: string) => `${shortDay(d)} ${d.slice(0, 4)}`;
 
 function TieCard({ t, pos, today }: { t: Tie; pos: (team: string) => number; today: string }) {
   const { model } = useFooty();
+  const lit = tieMarked(useLvMark(), t.a, t.b);
   const side = (team: string, goals: number, pens?: number) => (
     <div className={`fk-ko-side${t.winner === team ? ' fk-ko-win' : t.winner ? ' fk-ko-lose' : ''}`}>
       <span className="fk-ko-pos">{pos(team) < 99 ? pos(team) : ''}</span>
@@ -23,7 +26,7 @@ function TieCard({ t, pos, today }: { t: Tie; pos: (team: string) => number; tod
     </div>
   );
   return (
-    <div className="fk-ko-tie" data-testid="ko-tie">
+    <div className={`fk-ko-tie${lit ? ' fk-tie-mark' : ''}`} data-testid="ko-tie" data-outline={lit || undefined}>
       {side(t.a, t.goalsA, t.pensA)}
       {side(t.b, t.goalsB, t.pensB)}
       <div className="fk-ko-legs">

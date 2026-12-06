@@ -6,12 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### FK-82 — Hovering a match's competition icon shows its table or tie
-**In short:** Hovering a match's competition icon pops up the league table, group or knockout tie that match belongs to, with the two teams highlighted.
-**Batch:** B
-**What:** port of calendarkit's CK-27 and CK-26. Today the hover only names the round (FK-46). Keep that line and add under it: a league match → the table with both teams' rows highlighted (the Quick standings layout); a group match → that group's table; a knockout match → the tie (both legs, aggregate, who is through). The click stays as in FK-46 (opens the League view on that competition and day), and the table or bracket under it outlines the two teams' rows or the tie. Popups close as soon as the pointer leaves, as today.
-**Tests:** e2e: hover the icon of a league match, a group match and a second-leg match; each popup shows the right table / tie with both teams highlighted; click opens the League view with the same rows or tie outlined.
-
 ### FK-84 — Big dates marked, and the label opens that day's Slate
 **In short:** Calendars and lists mark football's big dates (cup finals, each league's last round, Champions League matchdays, transfer deadline day) with a small label, and clicking the label opens that day's Slate.
 **Batch:** C

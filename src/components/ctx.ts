@@ -2,6 +2,7 @@
 // widget's events (team link, season series, standings).
 
 import { createContext, useContext } from 'react';
+import type { LvMark } from '../data/compContext';
 import type { LiveLayer } from '../data/live';
 import type { Model } from '../data/model';
 import type { TagKey, TagVariant } from './Tags';
@@ -22,7 +23,7 @@ export interface FootyCtx {
   /** FK-37: the pointer left the chip (a hover-opened popup closes shortly unless the pointer is in it) */
   onSeriesLeave?: () => void;
   /** FK-46: a competition icon was clicked: open the League view on `comp` and `day` (the app); unset = not clickable */
-  onLeague?: (comp: string, day: string) => void;
+  onLeague?: (comp: string, day: string, /** FK-82: the rows or tie the League view outlines */ mark?: LvMark) => void;
   /** FK-78: open a competition's past season in History, a knockout tie outlined (the app); unset = no "View tie" */
   onHistory?: (comp: string, season: number, tie?: string) => void;
   /** a window slot on a Slate strip was clicked: open the club's Team Calendar with that window highlighted (the app) */

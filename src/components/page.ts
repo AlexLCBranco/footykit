@@ -3,6 +3,7 @@
 
 import type { LeagueSlug } from '../../config/season';
 import { DEFAULT_TRAILING, TRAILING_COMPS } from '../data/trailing';
+import type { LvMark } from '../data/compContext';
 import { addDays, addMonths, monthLabel, monthOf, mondayOf, shortDay, type Model } from '../data/model';
 
 /** day = the day's matches (list), slate = the day as cards, cal = Team Calendar, list = Team List, ucl = the Champions
@@ -40,6 +41,8 @@ export interface Page {
   /** FK-45: the competition the League view shows, and its mode (List when unset); its day is `day` */
   lcomp?: string;
   lmode?: LeagueMode;
+  /** FK-82: the rows or tie the League view outlines (a competition icon's click), for that competition only; not in the address */
+  lmark?: { comp: string; mark: LvMark };
   /** a window picked on a Slate strip: its first day, highlighted on that club's Team Calendar (not in the address) */
   hl?: { team: string; start: string };
   /** FK-59: the World Cup edition shown (view `wc`; the latest when unset) and the team whose World Cup history is open */
@@ -85,7 +88,7 @@ export const WC_LATEST = WC_YEARS[WC_YEARS.length - 1]!;
 export const LEAGUE_VIEW_COMPS = [...LEAGUE_SLUGS, UCL_SLUG, ...CUP_SLUGS];
 export const isLeagueViewComp = (c: string | null | undefined): c is string => !!c && LEAGUE_VIEW_COMPS.includes(c);
 /** FK-45 / FK-46: the League view of competition `comp` on `day` (List mode unless the page was already in Calendar). */
-export const leagueViewPage = (p: Page, comp: string, day: string): Page => ({ ...p, view: 'league', team: undefined, lcomp: comp, day, lmode: p.view === 'league' ? p.lmode : undefined });
+export const leagueViewPage = (p: Page, comp: string, day: string): Page => ({ ...p, view: 'league', team: undefined, lcomp: comp, day, lmode: p.view === 'league' ? p.lmode : undefined, lmark: undefined });
 export const isLeague = (x: unknown): x is LeagueSlug => LEAGUE_SLUGS.includes(x as LeagueSlug);
 
 /** The league a `whatif` page simulates, or undefined for the UCL's simulator. */

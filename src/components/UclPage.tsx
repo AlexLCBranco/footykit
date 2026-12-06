@@ -10,6 +10,8 @@ import { positionPath, remaining, uclTable, zoneOf, type UclRow, type UclSlot } 
 import { stakeChips } from '../data/uclStakes';
 import { TeamLink } from './Bits';
 import { useFooty } from './ctx';
+import { useLvMark } from './markCtx';
+import { rowMarked } from '../data/compContext';
 import { UclKnockout } from './UclKnockout';
 import './ucl.css';
 import { SplitTable } from './SplitTable';
@@ -79,6 +81,7 @@ export type UclTab = 'table' | 'pots';
  * `onTab` and keeps its own tabs. */
 export default function UclPage({ today, tab = 'table', onTab }: { today: string; tab?: UclTab; onTab?: (t: UclTab) => void }) {
   const { model } = useFooty();
+  const lvMark = useLvMark();
   const table = useMemo(() => uclTable(model.snap, (id) => model.team(id).name), [model]);
   const [hover, setHover] = useState<number | null>(null);
   const related = hover ? new Set(positionPath(hover).related) : undefined;
@@ -109,9 +112,10 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
             const pos = i + 1;
             const zone = zoneOf(pos);
             const path = positionPath(pos).text;
-            const cls = `fk-zone-${zone.id}${zone.to === pos ? ' fk-zone-end' : ''}${hover === pos ? ' fk-ucl-hover' : ''}${related?.has(pos) ? ' fk-ucl-related' : ''}`;
+            const lit = rowMarked(lvMark, r.team);
+            const cls = `fk-zone-${zone.id}${zone.to === pos ? ' fk-zone-end' : ''}${hover === pos ? ' fk-ucl-hover' : ''}${related?.has(pos) ? ' fk-ucl-related' : ''}${lit ? ' fk-row-mark' : ''}`;
             return (
-              <tr key={r.team} className={cls} data-testid="ucl-row" data-team={model.team(r.team).abbr}>
+              <tr key={r.team} className={cls} data-testid="ucl-row" data-team={model.team(r.team).abbr} data-outline={lit || undefined}>
                 <td className="fk-rank" title={`${path}${r.level ? `\nShared place: ${levelText}` : ''}`} onMouseEnter={() => setHover(pos)} data-testid="ucl-rank">
                   {r.rank}{r.level && <span className="fk-ucl-eq">=</span>}
                 </td>

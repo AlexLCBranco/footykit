@@ -18,6 +18,8 @@ import CupsPage from './CupsPage';
 import LeagueTablePage from './LeagueTablePage';
 import UclPage from './UclPage';
 import { isLeague, UCL_SLUG, type LeagueMode } from './page';
+import { MarkContext } from './markCtx';
+import type { LvMark } from '../data/compContext';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -70,7 +72,7 @@ function WeekGames({ day, today, byDay, onDay }: { day: string; today: string; b
 }
 
 /** `onList`: a Calendar day header opens that day in List mode. */
-export default function LeagueView({ comp, mode, day, today, onList, side }: { comp: string; mode: LeagueMode; day: string; today: string; onList: (d: string) => void; /** FK-49: the side arrows (Calendar mode) */ side?: ReactNode }) {
+export default function LeagueView({ comp, mode, day, today, onList, side, mark }: { comp: string; mode: LeagueMode; day: string; today: string; onList: (d: string) => void; /** FK-49: the side arrows (Calendar mode) */ side?: ReactNode; /** FK-82: the rows or tie its standings outline */ mark?: LvMark }) {
   const { model } = useFooty();
   const byDay = useMemo(() => compDays(model.snap.matches, comp, model.dayOf), [model, comp]);
   const teams = useMemo(() => compTeams(model.snap.matches, comp, (id) => model.team(id).short), [model, comp]);
@@ -87,8 +89,8 @@ export default function LeagueView({ comp, mode, day, today, onList, side }: { c
           {teams.map((id) => <span key={id} className="fk-lv-team" data-testid="league-team" data-team={model.team(id).abbr}><TeamLink id={id} day={today} label="short" /></span>)}
         </div>
       </section>
-      <section className="fk-lv-standings" data-testid="league-standings">
-        {isLeague(comp) ? <LeagueTablePage key={comp} league={comp} today={today} /> : comp === UCL_SLUG ? <UclPage today={today} tab={uclTab} onTab={setUclTab} /> : <CupsPage cup={comp} today={today} />}
+      <section className="fk-lv-standings" data-testid="league-standings"><MarkContext.Provider value={mark}>
+        {isLeague(comp) ? <LeagueTablePage key={comp} league={comp} today={today} /> : comp === UCL_SLUG ? <UclPage today={today} tab={uclTab} onTab={setUclTab} /> : <CupsPage cup={comp} today={today} />}</MarkContext.Provider>
       </section>
     </div>
   );

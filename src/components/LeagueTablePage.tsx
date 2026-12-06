@@ -19,6 +19,8 @@ import './ucl.css';
 import { SplitTable } from './SplitTable';
 import { countedMatches, LEAGUE_SETS, resultOf, setRecords, splitGames, topHalf, type LeagueSet, type Rec, type ResKey, type SplitKey } from '../data/leagueSplits';
 import { useHoverPopup } from './hoverPopup';
+import { useLvMark } from './markCtx';
+import { rowMarked } from '../data/compContext';
 
 /** FK-81: the attribute a record cell carries: "<team>:<which games>:<which result>". */
 const GAMES_ATTR = 'data-lt-games';
@@ -133,6 +135,8 @@ const zoneAt = (zones: LeagueZone[], pos: number) => zones.find((z) => pos >= z.
 
 export default function LeagueTablePage({ league, today, onRace, mark }: { league: LeagueSlug; today: string; /** FK-72: open this league's relegation race */ onRace?: () => void; /** FK-85: the club whose row is outlined */ mark?: string }) {
   const { model } = useFooty();
+  // FK-82: the League view's outline (a competition icon's click)
+  const lvMark = useLvMark();
   // FK-85: the outlined row (a club header's place opened the table) is brought into view once
   useEffect(() => { if (mark) document.querySelector('[data-testid="league-row"][data-mark]')?.scrollIntoView({ block: 'nearest' }); }, [mark, league]);
   const rules = LEAGUES[league];
@@ -221,7 +225,7 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
             const end = !!z && zones[i + 1]?.kind !== z.kind;
             const tip = [z?.tip ?? '', r.level ? 'Level with another team on every rule the data allows (shared place)' : ''].filter(Boolean).join('\n');
             return (
-              <tr key={r.team} className={`${z ? `fk-lz-${z.kind}` : ''}${z?.open ? ' fk-lz-maybe' : ''}${end ? ' fk-zone-end' : ''}${r.team === mark ? ' fk-row-mark' : ''}`} data-testid="league-row" data-team={model.team(r.team).abbr} data-mark={r.team === mark || undefined}>
+              <tr key={r.team} className={`${z ? `fk-lz-${z.kind}` : ''}${z?.open ? ' fk-lz-maybe' : ''}${end ? ' fk-zone-end' : ''}${r.team === mark || rowMarked(lvMark, r.team) ? ' fk-row-mark' : ''}`} data-testid="league-row" data-team={model.team(r.team).abbr} data-mark={r.team === mark || undefined} data-outline={rowMarked(lvMark, r.team) || undefined}>
                 <td className="fk-rank" title={tip || undefined}>{r.rank}{r.level && <span className="fk-ucl-eq">=</span>}</td>
                 <MoveCell mv={mvs?.get(r.team)} n={n} />
                 <td className="fk-tl fk-ucl-team"><TeamLink id={r.team} day={today} label="short" />{n >= latest && <StakeTagsNow league={league} team={r.team} />}</td>

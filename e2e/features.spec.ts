@@ -789,7 +789,9 @@ test('FK-45: the League view — a league\'s games for a day and its table; a cu
 test('FK-46: a competition icon says the round on hover and opens the League view on its competition and day', async ({ page }) => {
   const errors = await open(page, '?view=slate');
   const icon = page.locator('[data-testid="slate-card"][data-match-id="401879233"]').getByTestId('comp-link'); // Man City v Fulham
-  await expect(icon).toHaveAttribute('title', /^Premier League · Round \d+\n/);
+  // FK-82: the label is the hover pop-up's first line (no browser tooltip any more)
+  await icon.hover();
+  await expect(page.getByTestId('comp-popup-label')).toHaveText(/^Premier League · Round \d+$/);
   await icon.click();
   await expect(page).toHaveURL(/view=league&comp=eng\.1/);
   await expect(page.getByTestId('league-day')).toHaveAttribute('data-day', '2026-11-21');

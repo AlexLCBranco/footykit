@@ -13,6 +13,8 @@ import { ordinal } from '../data/tags';
 import { seasonSeries } from '../data/series';
 import { matchUrl, type Match } from '../data/snapshot';
 import { compLabel } from '../data/compLabel';
+import { markFor } from '../data/compContext';
+import { CompPopup } from './CompPopup';
 import { isLeagueViewComp } from './page';
 import { useFooty } from './ctx';
 import { DerbyTag, TeamTags } from './Tags';
@@ -69,24 +71,31 @@ export function CompMark({ m, showName = false }: { m: Match; showName?: boolean
   // FK-46: the competition and the match's round or stage ("Brasileirão · ~Round 35", "Copa do Brasil · Semi-final, 1st leg")
   const label = compLabel(model.snap, m, c.name);
   // FK-46: a click opens the League view on this competition and the match's day (competitions it has)
-  const open = onLeague && isLeagueViewComp(slug) ? (e: MouseEvent) => { e.stopPropagation(); onLeague(slug, model.dayOf(m)); } : undefined;
-  const title = open ? `${label}
-Click: ${c.name} in the League view` : label;
+  // FK-82: the hover pop-up (label, then the table or tie) instead of the browser's tooltip; gone as the pointer leaves
+  const [hover, setHover] = useState<DOMRect>();
+  // FK-82: a click also tells the League view which rows or tie to outline
+  const open = onLeague && isLeagueViewComp(slug) ? (e: MouseEvent) => { e.stopPropagation(); setHover(undefined); onLeague(slug, model.dayOf(m), markFor(model.snap, m)); } : undefined;
+  const hint = open ? `Click: ${c.name} in the League view` : undefined;
+  const title = hint ? `${label}\n${hint}` : label;
+  const hoverProps = { onMouseEnter: (e: MouseEvent<HTMLElement>) => setHover(e.currentTarget.getBoundingClientRect()), onMouseLeave: () => setHover(undefined) };
+  const pop = hover && <CompPopup m={m} at={hover} label={label} hint={hint} />;
   const mark = (
-    <span className={`fk-comp fk-comp-${c.kind}`} title={showName ? undefined : title} data-comp={showName ? undefined : c.code} data-testid={showName ? undefined : 'comp-mark'}>
+    <span className={`fk-comp fk-comp-${c.kind}`} data-comp={showName ? undefined : c.code} data-testid={showName ? undefined : 'comp-mark'} {...(showName || open ? {} : hoverProps)}>
       {failed ? <span className="fk-comp-code">{c.code}</span> : <img src={compLogoUrl(slug)} alt={c.code} width={16} height={16} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
+      {!showName && !open && pop}
     </span>
   );
   const inner = showName ? <>{mark}<span className="fk-comp-name" data-testid="comp-name">{c.name}</span></> : mark;
   if (open) {
     return (
-      <button type="button" className={`fk-comp-btn${showName ? ' fk-comp-named' : ''}`} title={title} aria-label={title} data-comp={c.code} data-testid="comp-link" onClick={open}>
+      <button type="button" className={`fk-comp-btn${showName ? ' fk-comp-named' : ''}`} aria-label={title} data-comp={c.code} data-testid="comp-link" onClick={open} {...hoverProps}>
         {inner}
+        {pop}
       </button>
     );
   }
   if (!showName) return mark;
-  return <span className="fk-comp-named" title={title} data-comp={c.code}>{inner}</span>;
+  return <span className="fk-comp-named" aria-label={title} data-comp={c.code} {...hoverProps}>{inner}{pop}</span>;
 }
 
 const RESULT_TEXT = { W: 'win', D: 'draw', L: 'defeat' } as const;
