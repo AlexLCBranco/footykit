@@ -205,7 +205,7 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
           </span>
           <button type="button" className="fk-lt-arrow" disabled={n >= latest} aria-label="The table a round later" title="A round later (→)" onClick={() => step(1)} data-testid="lt-next">▶</button>
         </span>
-        <span className="fk-chips fk-lt-sets" role="radiogroup" aria-label="Columns" data-testid="lt-sets">
+        <span className="fk-lt-sets" role="radiogroup" aria-label="Columns" data-testid="lt-sets">
           {LEAGUE_SETS.map((s) => <button key={s.key} type="button" role="radio" aria-checked={s.key === set} className={s.key === set ? 'fk-chip-btn fk-chip-on' : 'fk-chip-btn'} title={s.tip} data-value={s.key} data-text={s.label} onClick={() => setSet(s.key)} data-testid="lt-set">{s.label}</button>)}
         </span>
         {onRace && <button type="button" className="fk-btn" onClick={onRace} title="Who is in the drop zone, who is close, and the games left" data-testid="lt-race">Relegation race</button>}

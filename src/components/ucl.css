@@ -613,8 +613,11 @@
 .fk-lt-move-same { color: var(--fk-muted, #8a8f98); }
 
 /* FK-81: a league table's column sets (Main · Home / Away · vs top / bottom half) */
+/* its own class, not .fk-chips: the Leagues page keeps no row of chips (FK-75) */
 .fk-lt-sets {
   display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .fk-lt-groups th {
   font-weight: 600;
