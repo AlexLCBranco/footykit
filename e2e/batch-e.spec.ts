@@ -92,6 +92,17 @@ test.describe('FK-87: the rail', () => {
     expect(errors).toEqual([]);
   });
 
+  test('long team names (eve of matchday 8): the page shows, the rail\'s lines stay inside it, nothing scrolls sideways', async ({ page }) => {
+    // the rail's lines were once wider than the rail: the page grew a sideways scroll bar, the fit check hid the rail,
+    // the bar went, the rail came back… a loop that left the page blank
+    const errors = await open(page, '?view=ucl', playedUntil('2027-01-25'));
+    const rail = page.getByTestId('ucl-rail');
+    await expect(rail).toBeVisible();
+    expect(await rail.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    expect(await noSideScroll(page)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test('a finished league phase: no rail', async ({ page }) => {
     const errors = await open(page, '?view=ucl', playedUntil('2027-02-01'));
     await expect(page.getByTestId('ucl-matchday')).toHaveText('final table');

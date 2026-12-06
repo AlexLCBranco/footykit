@@ -8,8 +8,9 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { TeamLink } from './Bits';
 import type { ifEndedNow } from './UclKnockout';
 
-/** The rail's width and the gap to the table, px (ucl.css uses the same numbers). */
+/** The rail's least and most width and its gap to the table, px: it takes the free room right of the tables, up to RAIL_MAX. */
 export const RAIL_W = 360;
+export const RAIL_MAX = 460;
 export const RAIL_GAP = 28;
 
 const ord = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
@@ -22,7 +23,8 @@ export function railFits(holderW: number, tablesW: number): boolean {
 /** Holds the table and, when it fits, the rail beside it. */
 export function WithRail({ rail, children }: { rail: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [fits, setFits] = useState(false);
+  // the rail's width, 0 when it doesn't fit
+  const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !rail) return;
@@ -33,9 +35,10 @@ export function WithRail({ rail, children }: { rail: ReactNode; children: ReactN
       // the tables' right edge, not the split box's (it spans the whole width)
       const right = Math.max(...tables.map((t) => t.getBoundingClientRect().right));
       const box = el.getBoundingClientRect();
-      // a page wider than the window means something already scrolls sideways: never add to it
-      const scrolls = document.documentElement.scrollWidth > document.documentElement.clientWidth;
-      setFits(!scrolls && railFits(box.width, right - box.left));
+      // only the tables and the holder: never anything the rail itself changes (the page's scroll width once made it
+      // show, widen the page, hide, and show again, a loop that blanked the page). Tables wider than the holder fail here.
+      const w = railFits(box.width, right - box.left) ? Math.min(RAIL_MAX, Math.floor(box.width - (right - box.left) - RAIL_GAP)) : 0;
+      setWidth(w);
     };
     check();
     const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(check);
@@ -47,7 +50,7 @@ export function WithRail({ rail, children }: { rail: ReactNode; children: ReactN
   return (
     <div ref={ref} className="fk-ucl-body">
       {children}
-      {rail && fits && <div className="fk-ucl-rail-col">{rail}</div>}
+      {rail && width > 0 && <div className="fk-ucl-rail-col" style={{ width }}>{rail}</div>}
     </div>
   );
 }

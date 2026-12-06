@@ -681,7 +681,7 @@
 .fk-lt-g-d { color: var(--fk-draw); }
 
 /* FK-87: the "if it ended now" rail beside the table. It sits in a column placed over the free room right of the
-   tables (UclRail.tsx decides it fits), so it never narrows or re-splits the table; sticky below the pinned header. */
+   tables (UclRail.tsx decides it fits and sets its width), so it never narrows or re-splits the table; sticky below the pinned header. */
 .fk-ucl-body {
   position: relative;
 }
@@ -690,10 +690,11 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 360px;
 }
 .fk-ucl-rail {
   position: sticky;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   top: calc(var(--fk-header-h, 92px) + 12px);
   box-sizing: border-box;
   padding: 10px 12px;
@@ -723,6 +724,13 @@
   align-items: center;
   gap: 5px;
   white-space: nowrap;
+}
+/* a line wider than the rail wraps (never widens the page) */
+.fk-rail-pair,
+.fk-rail-next,
+.fk-rail-or {
+  flex-wrap: wrap;
+  white-space: normal;
 }
 .fk-rail-pair {
   line-height: 22px;
