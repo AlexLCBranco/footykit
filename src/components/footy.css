@@ -3223,3 +3223,62 @@ a.fk-lpop-btn {
 .fk-pop.fk-series-pop .fk-series-tie {
   white-space: normal;
 }
+
+/* FK-79: certain tags (green: good news secured; red: a place lost) and the "can settle" chip */
+.fk-stake {
+  display: inline-flex;
+  align-items: center;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex: none;
+  cursor: help;
+}
+.fk-stake-good {
+  color: #0b2414;
+  background: #5fd38b;
+}
+.fk-stake-bad {
+  color: #fff;
+  background: #c8434b;
+}
+.fk-card-tags .fk-stake {
+  font-size: 9px;
+  padding: 0 3px;
+  margin-right: 2px;
+}
+.fk-stake-tags {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.fk-chip.fk-settle {
+  color: #1a1300;
+  background: #f2c14e;
+  border-color: #f2c14e;
+  font-weight: 700;
+  cursor: help;
+}
+.fk-today-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--fk-border);
+  border-radius: 8px;
+  background: var(--fk-surface-2);
+}
+.fk-today-title {
+  font-weight: 700;
+}
+.fk-today-game {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

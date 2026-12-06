@@ -13,6 +13,7 @@ import { ordinal } from '../data/tags';
 import { dayLabel, isPlayed, kickoffTime, shortDay } from '../data/model';
 import { matchUrl, type Match } from '../data/snapshot';
 import { TeamLink } from './Bits';
+import { StakeTagsNow } from './Stakes';
 import { useFooty } from './ctx';
 import './ucl.css';
 import { SplitTable } from './SplitTable';
@@ -136,7 +137,7 @@ export default function LeagueTablePage({ league, today, onRace }: { league: Lea
               <tr key={r.team} className={`${z ? `fk-lz-${z.kind}` : ''}${z?.open ? ' fk-lz-maybe' : ''}${end ? ' fk-zone-end' : ''}`} data-testid="league-row" data-team={model.team(r.team).abbr}>
                 <td className="fk-rank" title={tip || undefined}>{r.rank}{r.level && <span className="fk-ucl-eq">=</span>}</td>
                 <MoveCell mv={mvs?.get(r.team)} n={n} />
-                <td className="fk-tl fk-ucl-team"><TeamLink id={r.team} day={today} label="short" /></td>
+                <td className="fk-tl fk-ucl-team"><TeamLink id={r.team} day={today} label="short" />{n >= latest && <StakeTagsNow league={league} team={r.team} />}</td>
                 <td className="fk-pts" data-testid="pts">{r.pts}</td><td>{r.p}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td><td>{r.gf}</td><td>{r.ga}</td>
                 <td>{r.gd > 0 ? `+${r.gd}` : r.gd < 0 ? `−${-r.gd}` : 0}</td>
                 <td className="fk-tl">

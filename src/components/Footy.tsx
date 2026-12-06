@@ -84,6 +84,9 @@ function Info({ model, timeZone, calendarKey }: { model: Model; timeZone?: strin
               <span><span className="fk-run-label" data-run="road">Road trip · 2/4</span> <span className="fk-run-label" data-run="home">Homestand · 1/3</span> 3+ matches in a row away / at home</span>
             </div>
           )}
+          <span className="fk-pop-head">Settled for sure (leagues)</span>
+          <span data-testid="stakes-key"><span className="fk-stake fk-stake-good">Champs</span> <span className="fk-stake fk-stake-good">Top 4</span> <span className="fk-stake fk-stake-good">Safe</span> good news that can't change any more · <span className="fk-stake fk-stake-bad">Down</span> <span className="fk-stake fk-stake-bad">No 4</span> relegated, or a place the team can't reach any more. Only when it is sure whatever happens.</span>
+          <span><span className="fk-chip fk-settle">⚑ Title</span> this match can settle something: hover it to see which result settles what.</span>
           <span className="fk-pop-head">Tags (hover them for details)</span>
           <span><span className="fk-tag fk-tag-cup">◂UCL</span> <span className="fk-tag fk-tag-free">free▸</span> previous / next window (midweek Tue–Thu, weekend Fri–Mon): free, league or cup / continental; a second leg shows the first-leg score.</span>
           <span><span className="fk-tag fk-tag-streak">5th</span> straight window with a match · <span className="fk-tag fk-tag-rest">REST</span> had the previous window free while the opponent played · <span className="fk-tag fk-tag-alive">3C</span> competitions still alive · <span className="fk-tag fk-tag-z4">Z4R</span> relegation race · <span className="fk-chip fk-derby">DERBY</span> rivalry.</span>

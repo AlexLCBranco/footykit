@@ -13,6 +13,7 @@ import { compDays, compTeams } from '../data/leagueView';
 import { TeamLink } from './Bits';
 import { useFooty } from './ctx';
 import { MatchRow } from './DayList';
+import { TodayStrip } from './Stakes';
 import CupsPage from './CupsPage';
 import LeagueTablePage from './LeagueTablePage';
 import UclPage from './UclPage';
@@ -77,6 +78,8 @@ export default function LeagueView({ comp, mode, day, today, onList, side }: { c
   const [uclTab, setUclTab] = useState<'table' | 'pots'>('table');
   return (
     <div className="fk-lv" data-testid="league-view" data-comp={comp}>
+      {/* FK-79: the day's matches that can settle something (nothing when none can) */}
+      {isLeague(comp) && <TodayStrip league={comp} list={byDay.get(mode === 'cal' ? today : day) ?? []} day={mode === 'cal' ? today : day} />}
       {mode === 'cal' ? <SideHost side={side}><WeekGames day={day} today={today} byDay={byDay} onDay={onList} /></SideHost> : <DayGames day={day} list={byDay.get(day) ?? []} />}
       <section className="fk-lv-teams-box" data-testid="league-teams" aria-label="Teams">
         <h3>Teams <span className="fk-muted">{teams.length}</span></h3>

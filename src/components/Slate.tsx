@@ -19,6 +19,7 @@ import type { SlateNotes } from '../slate/notes';
 import { slateHeaderLabel, slateVars } from '../slate/layout';
 import { CompMark, FormGames, LeaguePos, MatchLink, MatchTime, SeriesChip, TeamLink, tieNote } from './Bits';
 import { DerbyTag, TeamTags } from './Tags';
+import { SettleChip, StakeTags } from './Stakes';
 import { useFooty } from './ctx';
 import { dayMatches } from './DayList';
 import { GameMenu } from './GameLinks';
@@ -72,7 +73,8 @@ function SideRow({ m, side, day, odds, wx }: { m: Match; side: 'a' | 'h'; day: s
       </span>
       {/* FK-50: the result streak, where calendarkit's Slate has it (after the name and score) */}
       <StreakChip teamId={id} m={m} className="fk-card-streak" />
-      <span className="fk-card-tags"><TeamTags m={m} side={side} compact /></span>
+      {/* FK-79: a certain tag (champion, relegated, a place secured or lost) comes first, then the context tags */}
+      <span className="fk-card-tags"><StakeTags m={m} team={id} compact /><TeamTags m={m} side={side} compact /></span>
       {model.followed.has(id) ? <FormGames m={m} teamId={id} /> : <span className="fk-form-gap" />}
       <span className="fk-card-odds" data-testid="card-odds" title={odds ? `${model.team(id).name} to win (decimal)` : undefined}>{odds?.toFixed(2) ?? ''}</span>
     </div>
@@ -110,6 +112,7 @@ export function SlateCard({ m, day, notes, wx }: { m: Match; day: string; notes?
             <MatchLink m={m} />
             <SeriesChip m={m} />
             <DerbyTag m={m} />
+            <SettleChip m={m} />
             {neutral && <span className="fk-neutral-tag" title={`Neutral venue (${neutral.why})`}>N</span>}
             {tie && <span className="fk-chip fk-card-tie" title={tie}>{tie.split(' · ')[0]}</span>}
           </span>

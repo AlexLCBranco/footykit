@@ -69,3 +69,35 @@ test('FK-78: a pair that did not meet in an earlier season says so', async ({ pa
   await expect(pop.getByTestId('series-square')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('FK-79: certain tags on Slate cards and the league table; the League view\'s strip lists only matches with a chip', async ({ page }) => {
+  // Sat Nov 21 2026 (the fixture's day), Brasileirão round 35: Chapecoense are already down, Palmeiras and Flamengo top 4
+  const errors = await open(page, '?view=slate');
+  const card = (abbr: string) => page.locator(`[data-testid="slate-card"]:has([data-team="${abbr}"])`).first();
+  const row = (abbr: string) => card(abbr).locator(`.fk-card-row:has([data-team="${abbr}"])`);
+  await expect(row('CHA').getByTestId('stake-tag')).toHaveText('Down');
+  await expect(row('CHA').getByTestId('stake-tag')).toHaveAttribute('title', /Chapecoense are relegated: even winning every match left/);
+  await expect(row('PAL').getByTestId('stake-tag')).toHaveText('Top 4');
+  // a card whose result settles something carries the chip, the hover says with which result
+  const chip = card('BAH').getByTestId('settle-chip');
+  await expect(chip).toBeVisible();
+  await expect(chip).toHaveAttribute('title', /If Bahia win: Bahia will finish in the top 11 for sure/);
+  // Slate card size unchanged
+  const box = (await card('BAH').boundingBox())!;
+  expect([Math.round(box.width), Math.round(box.height)]).toEqual([561, 96]);
+  // the league table says the same in full words
+  await page.goto('/football/?view=table&league=bra.1');
+  await expect(page.locator('[data-testid="league-row"][data-team="CHA"] [data-testid="stake-tag"]')).toHaveText('Relegated');
+  // League view, Sun Nov 22: the strip lists exactly the day's matches that carry a chip
+  await page.goto('/football/?view=league&comp=bra.1&date=2026-11-22');
+  const strip = page.getByTestId('today-strip');
+  await expect(strip).toContainText('Today in the Brasileirão');
+  const withChip = await page.locator('[data-testid="league-day"] [data-testid="match-row"]:has([data-testid="settle-chip"])').evaluateAll((els) => els.map((e) => e.getAttribute('data-game-id')));
+  expect(withChip.length).toBeGreaterThan(0);
+  expect(await strip.getByTestId('today-game').evaluateAll((els) => els.map((e) => e.getAttribute('data-game-id')))).toEqual(withChip);
+  // nothing at stake (the Premier League in November): no strip
+  await page.goto('/football/?view=league&comp=eng.1&date=2026-11-21');
+  await expect(page.getByTestId('league-day')).toBeVisible();
+  await expect(page.getByTestId('today-strip')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

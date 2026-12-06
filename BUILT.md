@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-05
+- FK-79 — Stakes outside the Champions League: certain tags on the Slate, what today can settle (v0.89.0) — In the six leagues, Slate cards and league tables now tag a team when something is settled for sure (Champions, Top 4, Safe, Relegated, No top 5...; the hover says it in a sentence), a league match whose result can settle something has a yellow ⚑ chip whose hover says which result settles what, and the League view shows a "Today in the <league>" strip with those matches (no strip when nothing is at stake). Only what is mathematically certain: a team that could end level on points counts as a risk.
 - FK-78 — Season-series popup: past seasons, like calendarkit (v0.88.0) — The season series popup has ◀ season ▶ in its header: the same two clubs' meetings in the two seasons before (every competition with free past data), each a Google link; a past knockout tie's games are purple, with a line saying who went through and a "View tie" button that opens that season in History with the tie outlined; competitions without past data are named. The popup also no longer runs off the bottom of the window.
 
 ## 2026-11-24

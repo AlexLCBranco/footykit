@@ -5,12 +5,6 @@ Specs are written here from Claude chat. Item IDs are FK-1, FK-2, ... (never reu
 
 ## Ready
 
-### FK-79 — Stakes outside the Champions League: certain tags on the Slate, what today can settle
-**In short:** Slate cards and league pages say when something is mathematically settled (champion, relegated, a place in a competition secured) and which of today's matches can settle something.
-**From I-6** (the stakes part; the rest of I-6 stays in `IDEAS.md`).
-**What:** port of calendarkit's v1.48.0 (IN / OUT tags, only when mathematically certain), v1.49.0 (stakes chips: what tonight can settle) and v1.50.0 ("Tonight in the Cup" strip). footykit has this only on the UCL page (v0.8.0). Extend it to the six leagues, using each league's own rules and zones already in the tables, the relegation race (FK-72) and the simulators: (1) a tag beside the team on Slate cards, only when certain: champion, relegated, and each zone secured or lost, in plain words; (2) a chip on a match that can settle something today, with the hover saying what and with which result; (3) a "Today in <league>" strip on the League view listing those matches. Never a guess: no "must win", no tag unless the maths is certain (owner's rule). The Z4 race rule already agreed (rounds 1–8 only in the Z4 or 1 pt from it, from round 9 up to 3 pts) is unchanged.
-**Tests:** unit: on recorded end-of-season snapshots, each tag appears exactly at the round where it became certain and never earlier; a match that can settle the title gets the chip with the right result in its hover. e2e: the strip lists only matches with a chip; with nothing at stake there is no strip.
-
 ### FK-80 — Team Calendar cells show the opponent's situation
 **In short:** Each match cell in a club's calendar gets a line for the opponent: its league place, its current W/D/L run and its window situation.
 **What:** port of calendarkit's CK-29. In `src/components/TeamCalendar.tsx` add one line for the opponent, starting with its crest: league place (FK-28's), result streak (FK-50's chip, same popup) and the window tags footykit already has (free window before / after, cup tie in the previous or next window). Football fatigue is windows only, never days or hours (owner's rule). No scrolling may appear on the month view; if the line doesn't fit a span, show it in that span's hover instead.

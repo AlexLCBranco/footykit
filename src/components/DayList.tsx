@@ -10,6 +10,7 @@ import { dayLabel, isPlayed } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { CompMark, MatchLink, MatchTime, Scoreline, SeriesChip } from './Bits';
 import { useFooty } from './ctx';
+import { SettleChip } from './Stakes';
 
 export function dayMatches(model: ReturnType<typeof useFooty>['model'], day: string, live: ReturnType<typeof useFooty>['live']): Match[] {
   return withLive(model.byDay.get(day) ?? [], live);
@@ -32,6 +33,7 @@ export function MatchRow({ m, day, flagFifa, pinned, onHover, onPin }: { m: Matc
       <Scoreline m={m} day={day} />
       <span className="fk-row-end">
         {fifa && <span className="fk-chip fk-fifa-chip" title={`${fifa.label}: clubs may be missing internationals`}>FIFA</span>}
+        <SettleChip m={m} />
         <SeriesChip m={m} />
         <MatchLink m={m} />
       </span>
