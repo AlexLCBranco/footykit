@@ -11,6 +11,7 @@ Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built lis
 **Needs your attention:** 2 e2e tests fail on this computer, both speed limits on the World Cup page (opening its groups took 120–143 ms, the limit is 100 ms): "fast: on 2026…" in wc-quality.spec.ts every time, "click to screen in under 100 ms" in nav.spec.ts once in two runs. They fail the same way on yesterday's commit without FK-92 (I ran it), so this batch did not cause them; I have not found the cause and did not change the tests.
 **Blocked:** nothing. **Ideas added:** none. **Batches still waiting:** none, the backlog is empty.
 **Test by hand:** nothing.
+**Later the same day (owner said yes):** the cause of the 2 failing speed tests is the computer, not the app. The same click took 59 to 145 ms six times in a row, and 43 to 49 ms once the processor was awake; most of the time is the browser laying out the 1,900 parts of the Groups view. Both tests now time each click three times and count the fastest, limit still 100 ms (`e2e/timing.ts`). They passed 10 runs out of 10 after that. A slowdown that only shows on a cold first click would no longer fail them.
 
 ## 2026-12-06 — Batch F: FK-88, FK-90
 

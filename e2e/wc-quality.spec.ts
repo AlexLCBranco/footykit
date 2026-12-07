@@ -4,6 +4,7 @@
 // square, score and table row in 2002 and 2026), and screenshots of Groups / Bracket / Simulator for 1930, 2002, 2026.
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { fastest } from './timing';
 
 const NOW = '2026-11-21T15:00:00Z';
 
@@ -25,28 +26,26 @@ const edition = async (page: Page, y: number) => {
 const how = (page: Page, name: string) => page.getByTestId('how').getByRole('tab', { name, exact: true }).click();
 const ready = (page: Page, y: number) => expect(page.locator(`[data-testid="wc-page"][data-year="${y}"][data-ready]`)).toBeVisible();
 
-/** ms from a click on `click` to the frame after `done` is on screen. */
-const timed = (page: Page, click: string, done: string) => page.evaluate(async ({ click, done }) => {
-  const t0 = performance.now();
-  (document.querySelector(click) as HTMLElement).click();
-  while (!document.querySelector(done)) await new Promise((r) => requestAnimationFrame(r));
-  await new Promise((r) => requestAnimationFrame(r));
-  return performance.now() - t0;
-}, { click, done });
-
+// each click is timed three times and the fastest counts: see timing.ts
 test('fast: on 2026, an edition switch, a view switch and a simulator change each reach the screen in under 100 ms', async ({ page }) => {
   const errors = await open(page, '?view=wc&year=2022&how=groups');
   await ready(page, 2022);
   await edition(page, 2026); await ready(page, 2026);
   await edition(page, 2022); await ready(page, 2022);
-  const ed = await timed(page, '[data-testid="what-edition"] [data-testid="edition-next"]', '[data-testid="wc-page"][data-year="2026"][data-ready] [data-testid="wc-group"]');
-  await how(page, 'Bracket'); await expect(page.getByTestId('wc-bracket')).toBeVisible();
-  const view = await timed(page, '[data-testid="how"] [data-value="groups"]', '[data-testid="wc-group"]');
-  await how(page, 'Simulator'); await expect(page.getByTestId('wc-sim')).toBeVisible();
-  const simView = await timed(page, '[data-testid="how"] [data-value="bracket"]', '[data-testid="wc-bracket"]');
-  await how(page, 'Simulator'); await expect(page.getByTestId('wc-sim')).toBeVisible();
-  // a simulator change: the first group match's away win, until the change count says so
-  const sim = await timed(page, '[data-testid="wc-sim-match"] [data-testid="wc-fast-2"]:not([aria-pressed="true"])', '[data-testid="wc-sim-match"][data-changed]');
+  const ed = await fastest(page, '[data-testid="what-edition"] [data-testid="edition-next"]', '[data-testid="wc-page"][data-year="2026"][data-ready] [data-testid="wc-group"]',
+    async () => { await edition(page, 2022); await ready(page, 2022); });
+  const toBracket = async () => { await how(page, 'Bracket'); await expect(page.getByTestId('wc-bracket')).toBeVisible(); };
+  const toSim = async () => { await how(page, 'Simulator'); await expect(page.getByTestId('wc-sim')).toBeVisible(); };
+  await toBracket();
+  const view = await fastest(page, '[data-testid="how"] [data-value="groups"]', '[data-testid="wc-group"]', toBracket);
+  await toSim();
+  const simView = await fastest(page, '[data-testid="how"] [data-value="bracket"]', '[data-testid="wc-bracket"]', toSim);
+  await toSim();
+  // a simulator change: an away win in the first group match not picked yet (a new match each try), until one more
+  // match says it changed
+  const changed = '[data-testid="wc-sim-match"][data-changed]';
+  const before = await page.locator(changed).count();
+  const sim = await fastest(page, '[data-testid="wc-sim-match"] [data-testid="wc-fast-2"]:not([aria-pressed="true"])', changed, async () => {}, (i) => before + i + 1);
   console.log(`FK-66 timings on 2026 (ms): edition ${ed.toFixed(0)}, groups ${view.toFixed(0)}, bracket from simulator ${simView.toFixed(0)}, simulator change ${sim.toFixed(0)}`);
   for (const t of [ed, view, simView, sim]) expect(t).toBeLessThan(100);
   expect(errors).toEqual([]);

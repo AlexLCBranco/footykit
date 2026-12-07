@@ -7,6 +7,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 ## 2026-12-07
 - FK-92 — Champions League table: drop the "Left" column (v0.102.0) — The "Left" column is gone from the Champions League table; the match boxes are wider instead, and pointing at a box now also tells you the other team’s pot and its place in the table now.
 
+### Internal
+- Tests: the two click-to-screen speed tests time each click three times and count the fastest, still against 100 ms; one click alone took 59 to 145 ms on the same code, by the computer’s state
+
 ## 2026-12-06
 - FK-90 — Champions League rail: the points 8th and 24th place ended on in past seasons (v0.101.0) — The bottom of the rail lists each past season with the 36-team league phase ("2025-26 8th ended on 16 pts · 24th ended on 9 pts"), worked out from the History data; clicking a line opens that season in History.
 - FK-88 — Champions League rail follows the team you hover (v0.100.0) — Pointing at a team's row turns the rail into that team's picture: its place in plain words, who it would play in the play-off and who waits after (or, if it is out, how many points it is behind 24th place), and its games left with each opponent's place and last 5; it stays when the pointer leaves the table, and × brings the 8 pairings back.

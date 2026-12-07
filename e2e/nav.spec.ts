@@ -3,6 +3,7 @@
 // <select> for What, named icon buttons, the phone width, and "Go anywhere". Same setup as smoke.spec.ts.
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { fastest } from './timing';
 
 const NOW = '2026-11-21T15:00:00Z';
 
@@ -173,31 +174,31 @@ test('Go anywhere (Ctrl+K): "brazil 2002" opens Brazil\'s 2002 World Cup; a club
 
 test('click to screen in under 100 ms on loaded data (Leagues, the World Cup 2026, Today)', async ({ page }) => {
   const errors = await open(page, '?view=wc&year=2026');
-  /** ms from a click to the frame after the screen shows `done` (both states visited first, so their data is loaded). */
-  const timed = (click: string, done: string) => page.evaluate(async ({ click, done }) => {
-    const t0 = performance.now();
-    (document.querySelector(click) as HTMLElement).click();
-    while (!document.querySelector(done)) await new Promise((r) => requestAnimationFrame(r));
-    await new Promise((r) => requestAnimationFrame(r));
-    return performance.now() - t0;
-  }, { click, done });
+  // ms from a click to the frame after the screen shows the new state (both states visited first, so their data is
+  // loaded); each click is timed three times and the fastest counts: see timing.ts
   const sel = (row: string, v: string) => `[data-testid="${row}"] [data-value="${v}"]`;
   // World Cup 2026, Bracket ↔ Groups (the biggest edition)
-  await how(page, 'Groups'); await expect(page.getByTestId('wc-group')).toHaveCount(12);
-  await how(page, 'Bracket'); await expect(page.getByTestId('wc-bracket')).toBeVisible();
-  const wcGroups = await timed(sel('how', 'groups'), '[data-testid="wc-group"]');
-  const wcBracket = await timed(sel('how', 'bracket'), '[data-testid="wc-bracket"]');
+  const toGroups = async () => { await how(page, 'Groups'); await expect(page.getByTestId('wc-group')).toHaveCount(12); };
+  const toBracket = async () => { await how(page, 'Bracket'); await expect(page.getByTestId('wc-bracket')).toBeVisible(); };
+  await toGroups();
+  await toBracket();
+  const wcGroups = await fastest(page, sel('how', 'groups'), '[data-testid="wc-group"]', toBracket);
+  const wcBracket = await fastest(page, sel('how', 'bracket'), '[data-testid="wc-bracket"]', toGroups);
   // a league chip
   await page.goto('/football/?view=table&league=eng.1');
   await what(page, 'what-league', 'bra.1'); await expect(page.getByTestId('league-page')).toHaveAttribute('data-league', 'bra.1');
-  await what(page, 'what-league', 'eng.1'); await expect(page.getByTestId('league-page')).toHaveAttribute('data-league', 'eng.1');
-  await page.getByTestId('what-league').getByTestId('comp-picker').click(); // the box open: the click timed is the pick
-  const league = await timed(sel('what-league', 'bra.1'), '[data-testid="league-page"][data-league="bra.1"]');
+  const toPremier = async () => {
+    await what(page, 'what-league', 'eng.1'); await expect(page.getByTestId('league-page')).toHaveAttribute('data-league', 'eng.1');
+    await page.getByTestId('what-league').getByTestId('comp-picker').click(); // the box open: the click timed is the pick
+  };
+  await toPremier();
+  const league = await fastest(page, sel('what-league', 'bra.1'), '[data-testid="league-page"][data-league="bra.1"]', toPremier);
   // Today: List → Slate
   await page.goto('/football/');
   await how(page, 'Slate'); await expect(page.getByTestId('slate-card').first()).toBeVisible();
-  await how(page, 'List');
-  const slate = await timed(sel('how', 'slate'), '[data-testid="slate-card"]');
+  const toList = async () => { await how(page, 'List'); await expect(page.getByTestId('slate-card')).toHaveCount(0); };
+  await toList();
+  const slate = await fastest(page, sel('how', 'slate'), '[data-testid="slate-card"]', toList);
   console.log(`FK-65 timings (ms): WC groups ${wcGroups.toFixed(0)}, WC bracket ${wcBracket.toFixed(0)}, league chip ${league.toFixed(0)}, Slate ${slate.toFixed(0)}`);
   for (const t of [wcGroups, wcBracket, league, slate]) expect(t).toBeLessThan(100);
   expect(errors).toEqual([]);
