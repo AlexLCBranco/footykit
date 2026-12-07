@@ -2,11 +2,11 @@
 // matches as squares (calendarkit's Cup squares, with draws and pots), zones, where each position leads, the remaining
 // opponents, and the rules it follows (config/ucl.ts). Its own chunk: the day views never download it.
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { UCL_KNOCKOUT_SOURCE, UCL_POTS, UCL_POTS_SOURCE, UCL_TIEBREAKERS, UCL_REGS, UCL_TIEBREAKERS_SOURCE, UCL_ZONES } from '../../config/ucl';
 import { dayLabel, kickoffTime, shortDay } from '../data/model';
 import { matchUrl } from '../data/snapshot';
-import { positionPath, remaining, uclTable, zoneOf, type UclRow, type UclSlot } from '../data/ucl';
+import { positionPath, remaining, uclBoxWidth, uclTable, zoneOf, type UclSlot } from '../data/ucl';
 import { finishRange, stakeChips } from '../data/uclStakes';
 import { TeamLink } from './Bits';
 import { useFooty } from './ctx';
@@ -38,7 +38,8 @@ function CanFinish({ best, worst }: { best: number; worst: number }) {
   return <span className={`fk-ucl-range${zone ? ` fk-range-${zone.id}` : ''}`} title={tip} data-testid="ucl-range" data-best={best} data-worst={worst}>{text}</span>;
 }
 
-function Square({ s, team, today }: { s: UclSlot; team: string; today: string }) {
+/** One match box. Its hover gives the opponent's pot and place now (FK-92: the "Left" column that had them is gone). */
+function Square({ s, team, today, place }: { s: UclSlot; team: string; today: string; place?: number }) {
   const { model, timeZone } = useFooty();
   const opp = model.team(s.opp);
   const day = model.dayOf(s.m);
@@ -47,7 +48,7 @@ function Square({ s, team, today }: { s: UclSlot; team: string; today: string })
   const venue = [s.m.v, s.m.city].filter(Boolean).join(', ');
   const tip = [
     s.played ? `${RESULT[s.res!]} ${s.gf}-${s.ga} ${where} ${opp.name}` : `${model.team(team).short} ${where} ${opp.name}`,
-    `${opp.name}: pot ${s.pot}`,
+    `${opp.name}: pot ${s.pot}${place ? `, ${ord(place)} in the table now` : ''}`,
     when + (venue ? ` · ${venue}` : ''),
     s.m.st === 'ppd' ? 'Postponed' : '',
     'Search the match on Google',
@@ -58,18 +59,6 @@ function Square({ s, team, today }: { s: UclSlot; team: string; today: string })
       <span className="fk-usq-opp"><span className="fk-usq-at">{s.home ? 'vs' : '@'}</span>{opp.abbr}</span>
       <span className="fk-usq-res">{s.played ? `${s.gf}-${s.ga}` : shortDay(day)}</span>
     </a>
-  );
-}
-
-function Left({ row, ranks }: { row: UclRow; ranks: Map<string, number> }) {
-  const { model } = useFooty();
-  const left = remaining(row);
-  if (!left.length) return <span className="fk-muted">—</span>;
-  const tip = ['Still to play (pot, place now):', ...left.map((s) => `${s.home ? 'vs' : '@'} ${model.team(s.opp).name} — pot ${s.pot}, ${ranks.get(s.opp)}`)].join('\n');
-  return (
-    <span className="fk-ucl-left" title={tip}>
-      {left.map((s) => <span key={s.m.id} className="fk-ucl-left-opp">{s.home ? '' : '@'}{model.team(s.opp).abbr}</span>)}
-    </span>
   );
 }
 
@@ -117,6 +106,7 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
   };
   const leaveTable = () => { setOver(null); clearTimeout(railTimer.current); };
   const ranks = new Map(table.rows.map((r) => [r.team, r.rank]));
+  const boxW = uclBoxWidth(Math.max(...table.rows.map((r) => remaining(r).length)));
   const showStakes = !table.complete && table.matchday >= STAKES_FROM_MATCHDAY;
   const showRange = !table.complete && table.matchday >= RANGE_FROM_MATCHDAY;
   const stakes = useMemo(() => new Map(showStakes ? table.rows.map((r) => { const next = remaining(r)[0]; return [r.team, stakeChips(table, r.team, next ? model.team(next.opp).name : undefined)]; }) : []), [table, showStakes, model]);
@@ -125,7 +115,7 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
   const pic = useMemo(() => (railTeam ? teamPicture(table, now, railTeam) : undefined), [table, now, railTeam]);
   const levelText = table.complete ? 'level on criteria 1–8: decided by cards or club coefficient (not in the data)' : 'level on criteria 1–5 (the rest apply once the league phase is over)';
   return (
-    <div className="fk-ucl" data-testid="ucl-page">
+    <div className="fk-ucl" data-testid="ucl-page" style={{ '--fk-usq-w': `${boxW}px` } as CSSProperties}>
       <div className="fk-ucl-head">
         <h2>Champions League <span className="fk-muted">· {tab === 'pots' ? 'pots' : 'league phase'}</span></h2>
         <span className="fk-muted" data-testid="ucl-matchday">{table.complete ? 'final table' : `after matchday ${table.matchday} of 8`}</span>
@@ -142,7 +132,7 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
       <WithRail rail={now.length ? <UclRail now={now} today={today} pic={pic} onClose={() => setRailTeam(null)} /> : null}>
       <SplitTable className="fk-table fk-ucl-table" onMouseLeave={leaveTable} testId="ucl-split" head={<tr>
             <th>#</th><th className="fk-tl">Team</th><th title="Points">Pts</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th>
-            <th className="fk-tl">Last 5</th><th className="fk-tl" title="The 8 league-phase matches in date order (hover one for the opponent's pot)">Matches</th><th className="fk-tl" title="The opponents still to play (hover for their pots and places)">Left</th>
+            <th className="fk-tl">Last 5</th><th className="fk-tl" title="Each team's 8 games, first to last. A box with a date is a game still to play. Hover a box to see the other team's pot and its place now.">Matches</th>
             {showRange && <th title="The best and the worst place each team can still end the league phase in (counting points only)" data-testid="ucl-range-head">Can finish</th>}
             {showStakes && <th className="fk-tl" title="What is settled, and what the next match can settle (points only: a claim holds whatever else happens)">Stakes</th>}
           </tr>} rows={table.rows.map((r, i) => {
@@ -162,8 +152,7 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
                 <td className="fk-pts" data-testid="pts">{r.pts}</td><td>{r.p}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td><td>{r.gf}</td><td>{r.ga}</td>
                 <td>{r.gd > 0 ? `+${r.gd}` : r.gd < 0 ? `−${-r.gd}` : 0}</td>
                 <td className="fk-tl"><span className="fk-form fk-form-plain" title="Last 5 league-phase results">{Array.from({ length: 5 }, (_, k) => { const x = r.last5[k - (5 - r.last5.length)]; return <span key={k} className={`fk-form-sq${x ? ` fk-form-${x}` : ''}`} />; })}</span></td>
-                <td className="fk-tl"><span className="fk-ucl-squares">{r.slots.map((s) => <Square key={s.m.id} s={s} team={r.team} today={today} />)}</span></td>
-                <td className="fk-tl"><Left row={r} ranks={ranks} /></td>
+                <td className="fk-tl"><span className="fk-ucl-squares">{r.slots.map((s) => <Square key={s.m.id} s={s} team={r.team} today={today} place={ranks.get(s.opp)} />)}</span></td>
                 {showRange && <td><CanFinish {...finishRange(table, r.team)} /></td>}
                 {showStakes && <td className="fk-tl fk-ucl-stakes">{stakes.get(r.team)!.map((c) => <span key={c.text} className={`fk-stake fk-stake-${c.kind}`} title={c.tip} data-testid="ucl-stake">{c.text}</span>)}</td>}
               </tr>

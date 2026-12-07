@@ -7,7 +7,25 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { UCL_PLAYOFF_PAIRS, UCL_POTS, UCL_ZONES } from '../config/ucl';
 import type { Match, Snapshot } from '../src/data/snapshot';
-import { leaguePhaseMatches, positionPath, remaining, uclTable, zoneOf } from '../src/data/ucl';
+import { leaguePhaseMatches, positionPath, remaining, UCL_BOX_MIN, uclBoxWidth, uclTable, zoneOf } from '../src/data/ucl';
+
+describe('FK-92: the match boxes take the width the "Left" column had', () => {
+  it('8 boxes together never take more than that column did, and at most 7px less', () => {
+    for (let left = 0; left <= 8; left++) {
+      const column = 16 + 41 * left;
+      const extra = 8 * (uclBoxWidth(left) - UCL_BOX_MIN);
+      expect(extra).toBeLessThanOrEqual(column);
+      expect(column - extra).toBeLessThan(8);
+    }
+  });
+  it('wider the more games are left; odd counts stay in range', () => {
+    expect(uclBoxWidth(4)).toBe(78);
+    expect(uclBoxWidth(3)).toBe(73);
+    expect(uclBoxWidth(0)).toBe(58);
+    expect(uclBoxWidth(-1)).toBe(uclBoxWidth(0));
+    expect(uclBoxWidth(12)).toBe(uclBoxWidth(8));
+  });
+});
 
 const snap = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/snapshot.json'), 'utf8')) as Snapshot;
 const table = uclTable(snap);

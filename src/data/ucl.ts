@@ -134,3 +134,9 @@ export function positionPath(pos: number): { text: string; related: number[] } {
 
 /** The matches a team has left, in kickoff order. */
 export const remaining = (row: UclRow) => row.slots.filter((s) => !s.played);
+
+/** FK-92: a match box's width, px. The 8 boxes share the width the "Left" column had before it went (measured: about 41px per
+ * opponent still to play, plus the cell's 16px), so the table is as wide as it was at every matchday: no new empty
+ * strip beside it, and the rail fits exactly when it did. `left` is the most games any team still has to play. */
+export const UCL_BOX_MIN = 56;
+export const uclBoxWidth = (left: number) => UCL_BOX_MIN + Math.floor((16 + 41 * Math.max(0, Math.min(8, left))) / 8);
