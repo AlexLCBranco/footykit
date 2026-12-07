@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-06 — Batch F: FK-88, FK-90
+
+**Built:** v0.100.0 and v0.101.0.
+- FK-88 (v0.100.0): pointing at any part of a team's row turns the rail into that team's picture: its place and points in a plain sentence; for 9th–24th the two teams it could play in the play-off and the two top-8 teams after; for 1st–8th the two play-offs it waits for; for 25th–36th "Out as it stands" and how many points it is behind 24th place; then its games left (date, home or away, opponent, the opponent's place and last 5). It stays when the pointer leaves the table; × brings the 8 pairings back. Both were waiting only for FK-87, which shipped (v0.98.0), so they unblocked in this run.
+- FK-90 (v0.101.0): the bottom of the rail lists 2025-26 (8th ended on 16 pts · 24th on 9) and 2024-25 (16 and 11), worked out from the History files; a click opens that season in History. A season whose league phase is not whole in the data shows no line; with none, no block.
+**How I read the gaps (say if any is wrong):** the related places still light up only while the pointer is on the #, not on the rest of the row (one row handler feeds both). The rail follows a row after the pointer rests on it for a tenth of a second, so crossing other rows on the way to the rail does not change the team. The play-off opponent is drawn, so the rail shows "X or Y". The past-seasons block also shows under a team's picture. The dates of the games left are Google links, like the squares.
+**Checked automatically:** unit tests (every team's picture against the table; the past points equal the 8th and 24th rows of ESPN's final tables for both seasons; broken data gives nothing) and e2e at 1920 × 900 (10th, 5th and 30th rows, pointer into the rail, a link, ×, 1280 without rail, History data missing). Full check passed: lint, typecheck, 728 unit tests, 158 e2e tests.
+**Blocked:** nothing. **Ideas added:** none. **Batches still waiting:** none, the backlog is empty.
+**Test by hand:** whether moving from a row to the rail feels right (feel only).
+
 ## 2026-12-06 — Batch E: FK-87, FK-89
 
 **Built:** v0.98.0, v0.98.1 and v0.99.0.
