@@ -2,7 +2,7 @@
 // matches as squares (calendarkit's Cup squares, with draws and pots), zones, where each position leads, the remaining
 // opponents, and the rules it follows (config/ucl.ts). Its own chunk: the day views never download it.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { UCL_KNOCKOUT_SOURCE, UCL_POTS, UCL_POTS_SOURCE, UCL_TIEBREAKERS, UCL_REGS, UCL_TIEBREAKERS_SOURCE, UCL_ZONES } from '../../config/ucl';
 import { dayLabel, kickoffTime, shortDay } from '../data/model';
 import { matchUrl } from '../data/snapshot';
@@ -13,7 +13,7 @@ import { useFooty } from './ctx';
 import { useLvMark } from './markCtx';
 import { rowMarked } from '../data/compContext';
 import { ifEndedNow, uclBracketOf, UclKnockout } from './UclKnockout';
-import { UclRail, WithRail } from './UclRail';
+import { teamPicture, UclRail, WithRail } from './UclRail';
 import './ucl.css';
 import { SplitTable } from './SplitTable';
 
@@ -22,6 +22,10 @@ const RESULT = { W: 'Won', D: 'Drew', L: 'Lost' } as const;
 const STAKES_FROM_MATCHDAY = 6;
 /** FK-89: the "Can finish" column from matchday 5 (owner, 2026-12-05) until the league phase is over. */
 const RANGE_FROM_MATCHDAY = 5;
+
+/** FK-88: how long the pointer rests on a row before the rail follows it, ms. Without it the rail would change team
+ * on every row the pointer crosses on its way from the table to the rail, and its links could never be reached. */
+const RAIL_HOVER_MS = 100;
 
 const ord = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 
@@ -97,14 +101,28 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
   const { model } = useFooty();
   const lvMark = useLvMark();
   const table = useMemo(() => uclTable(model.snap, (id) => model.team(id).name), [model]);
-  const [hover, setHover] = useState<number | null>(null);
+  // FK-88: one row hover feeds both the lit places (while the pointer is on the #) and the rail's team
+  const [over, setOver] = useState<{ pos: number; onPlace: boolean } | null>(null);
+  const hover = over?.onPlace ? over.pos : null;
   const related = hover ? new Set(positionPath(hover).related) : undefined;
+  // the rail keeps the last hovered team after the pointer leaves the table, until its × is clicked
+  const [railTeam, setRailTeam] = useState<string | null>(null);
+  const railTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(railTimer.current), []);
+  const overRow = (pos: number, team: string, e: MouseEvent) => {
+    const onPlace = !!(e.target as Element).closest('.fk-rank');
+    setOver((o) => (o && o.pos === pos && o.onPlace === onPlace ? o : { pos, onPlace }));
+    clearTimeout(railTimer.current);
+    railTimer.current = setTimeout(() => setRailTeam(team), RAIL_HOVER_MS);
+  };
+  const leaveTable = () => { setOver(null); clearTimeout(railTimer.current); };
   const ranks = new Map(table.rows.map((r) => [r.team, r.rank]));
   const showStakes = !table.complete && table.matchday >= STAKES_FROM_MATCHDAY;
   const showRange = !table.complete && table.matchday >= RANGE_FROM_MATCHDAY;
   const stakes = useMemo(() => new Map(showStakes ? table.rows.map((r) => { const next = remaining(r)[0]; return [r.team, stakeChips(table, r.team, next ? model.team(next.opp).name : undefined)]; }) : []), [table, showStakes, model]);
   // FK-87: the rail, until the real play-off ties exist
   const now = useMemo(() => ifEndedNow(table, uclBracketOf(table, model.snap.matches)), [table, model]);
+  const pic = useMemo(() => (railTeam ? teamPicture(table, now, railTeam) : undefined), [table, now, railTeam]);
   const levelText = table.complete ? 'level on criteria 1–8: decided by cards or club coefficient (not in the data)' : 'level on criteria 1–5 (the rest apply once the league phase is over)';
   return (
     <div className="fk-ucl" data-testid="ucl-page">
@@ -121,8 +139,8 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
         </span>}
       </div>
       {tab === 'pots' ? <Pots today={today} /> : <>
-      <WithRail rail={now.length ? <UclRail now={now} today={today} /> : null}>
-      <SplitTable className="fk-table fk-ucl-table" onMouseLeave={() => setHover(null)} testId="ucl-split" head={<tr>
+      <WithRail rail={now.length ? <UclRail now={now} today={today} pic={pic} onClose={() => setRailTeam(null)} /> : null}>
+      <SplitTable className="fk-table fk-ucl-table" onMouseLeave={leaveTable} testId="ucl-split" head={<tr>
             <th>#</th><th className="fk-tl">Team</th><th title="Points">Pts</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th>
             <th className="fk-tl">Last 5</th><th className="fk-tl" title="The 8 league-phase matches in date order (hover one for the opponent's pot)">Matches</th><th className="fk-tl" title="The opponents still to play (hover for their pots and places)">Left</th>
             {showRange && <th title="The best and the worst place each team can still end the league phase in (counting points only)" data-testid="ucl-range-head">Can finish</th>}
@@ -134,8 +152,8 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
             const lit = rowMarked(lvMark, r.team);
             const cls = `fk-zone-${zone.id}${zone.to === pos ? ' fk-zone-end' : ''}${hover === pos ? ' fk-ucl-hover' : ''}${related?.has(pos) ? ' fk-ucl-related' : ''}${lit ? ' fk-row-mark' : ''}`;
             return (
-              <tr key={r.team} className={cls} data-testid="ucl-row" data-team={model.team(r.team).abbr} data-outline={lit || undefined}>
-                <td className="fk-rank" title={`${path}${r.level ? `\nShared place: ${levelText}` : ''}`} onMouseEnter={() => setHover(pos)} data-testid="ucl-rank">
+              <tr key={r.team} className={cls} data-testid="ucl-row" data-team={model.team(r.team).abbr} data-outline={lit || undefined} onMouseOver={(e) => overRow(pos, r.team, e)}>
+                <td className="fk-rank" title={`${path}${r.level ? `\nShared place: ${levelText}` : ''}`} data-testid="ucl-rank">
                   {r.rank}{r.level && <span className="fk-ucl-eq">=</span>}
                 </td>
                 <td className="fk-tl fk-ucl-team" title={`${model.team(r.team).name} · pot ${r.pot}`}>
