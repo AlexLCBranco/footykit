@@ -815,3 +815,24 @@
 .fk-rail-ha {
   min-width: 34px;
 }
+
+/* FK-90: past seasons' points for 8th and 24th place, at the bottom of the rail; each line opens that season in History */
+.fk-rail-past-line {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  padding: 1px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+button.fk-rail-past-line {
+  cursor: pointer;
+}
+button.fk-rail-past-line:hover {
+  color: var(--fk-link);
+}

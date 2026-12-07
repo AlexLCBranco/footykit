@@ -1,6 +1,8 @@
 // Batch F on the Champions League page: FK-88 the rail follows the hovered team, FK-90 the points 8th and 24th place
 // ended on in past seasons. Same setup as batch-e.spec.ts: "now" fixed at 2026-11-21 12:00 Brazil time, the recorded
 // snapshot (after matchday 4), nothing from ESPN.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 const NOW = '2026-11-21T15:00:00Z';
@@ -125,5 +127,52 @@ test.describe('FK-88: 1280 wide', () => {
     await rows.nth(9).getByTestId('ucl-rank').hover();
     await expect(page.locator('tr.fk-ucl-related')).toHaveCount(5);
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('FK-90: past seasons at the bottom of the rail', () => {
+  test.use({ viewport: { width: 1920, height: 900 } });
+  type Season = { label: string; tables: { rows: { rank: number; pts: number }[] }[] };
+  const season = (year: number) => JSON.parse(readFileSync(join(import.meta.dirname, `../public/history/uefa.champions/${year}.json`), 'utf8')) as Season;
+
+  test('one line per edition with a league phase, the points of its table\'s 8th and 24th rows; a click opens that season in History', async ({ page }) => {
+    const errors = await open(page, '?view=ucl');
+    const rail = page.getByTestId('ucl-rail');
+    const lines = rail.getByTestId('ucl-past-line');
+    await expect(lines).toHaveCount(2);
+    for (const [i, year] of [2025, 2024].entries()) {
+      const s = season(year);
+      const rows = [...s.tables[0]!.rows].sort((a, b) => a.rank - b.rank);
+      await expect(lines.nth(i)).toHaveText(`${s.label} 8th ended on ${rows[7]!.pts} pts · 24th ended on ${rows[23]!.pts} pts`);
+    }
+    // the block is the last thing in the rail, inside it, and stays when the rail shows one team
+    expect(await rail.evaluate((e) => e.lastElementChild?.getAttribute('data-testid'))).toBe('ucl-rail-past');
+    await page.getByTestId('ucl-row').nth(9).hover();
+    await expect(rail).toHaveAttribute('data-team', /./);
+    await expect(lines).toHaveCount(2);
+    await expect(rail).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+    await lines.nth(1).click();
+    await expect(page).toHaveURL(/view=history&comp=uefa\.champions&season=2024/);
+    await expect(page.getByTestId('page-history')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('History data missing: no block, the rail is as before', async ({ page }) => {
+    await page.route(/\/history\//, (r) => r.fulfill({ status: 404, body: 'not found' }));
+    await open(page, '?view=ucl');
+    const rail = page.getByTestId('ucl-rail');
+    await expect(rail.getByTestId('ucl-rail-pair')).toHaveCount(8);
+    await page.waitForTimeout(500);
+    await expect(rail.getByTestId('ucl-rail-past')).toHaveCount(0);
+  });
+
+  test('one season\'s file missing: only the other season\'s line', async ({ page }) => {
+    await page.route(/\/history\/uefa\.champions\/2024\.json/, (r) => r.fulfill({ status: 404, body: 'not found' }));
+    await open(page, '?view=ucl');
+    const lines = page.getByTestId('ucl-rail').getByTestId('ucl-past-line');
+    await expect(lines).toHaveCount(1);
+    await expect(lines).toHaveAttribute('data-year', '2025');
   });
 });

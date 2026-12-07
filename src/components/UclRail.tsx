@@ -4,10 +4,11 @@
 // width and its split into columns (SplitTable) come first, so the rail sits in an absolutely placed column that takes
 // no room from them, and is left out when the room beside them is too small.
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { shortDay } from '../data/model';
 import { matchUrl } from '../data/snapshot';
-import { remaining, type UclRow, type UclSlot, type UclTable } from '../data/ucl';
+import { remaining, UCL, type UclRow, type UclSlot, type UclTable } from '../data/ucl';
+import { loadPastCuts, type PastCut } from '../data/uclPast';
 import { TeamLink } from './Bits';
 import { useFooty } from './ctx';
 import type { ifEndedNow } from './UclKnockout';
@@ -90,11 +91,40 @@ export function WithRail({ rail, children }: { rail: ReactNode; children: ReactN
   );
 }
 
+/** FK-90: the points 8th and 24th place ended each past league phase on, at the bottom of the rail. Nothing until the
+ * History data has arrived, and nothing at all when no past season can be rebuilt from it. */
+export function PastCuts({ cuts }: { cuts: PastCut[] }) {
+  const { onHistory } = useFooty();
+  if (!cuts.length) return null;
+  return (
+    <section className="fk-rail-sec fk-rail-past" data-testid="ucl-rail-past">
+      <div className="fk-rail-label">Past seasons</div>
+      <div className="fk-muted">8th place is the last one that goes straight to the round of 16. 24th place is the last one that goes on at all. These are the points (pts) they finished with.</div>
+      {cuts.map((c) => {
+        const text = <><b>{c.label}</b> <span data-testid="ucl-past-8th">8th ended on {c.eighth} pts</span> · <span data-testid="ucl-past-24th">24th ended on {c.twentyFourth} pts</span></>;
+        return onHistory
+          ? <button key={c.year} type="button" className="fk-rail-past-line" data-testid="ucl-past-line" data-year={c.year} title={`Open the ${c.label} season in History`} onClick={() => onHistory(UCL, c.year)}>{text}</button>
+          : <div key={c.year} className="fk-rail-past-line" data-testid="ucl-past-line" data-year={c.year}>{text}</div>;
+      })}
+    </section>
+  );
+}
+
+function usePastCuts(): PastCut[] {
+  const [cuts, setCuts] = useState<PastCut[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void loadPastCuts().then((c) => { if (alive) setCuts(c); });
+    return () => { alive = false; };
+  }, []);
+  return cuts;
+}
+
 const RESULT_WORD = { W: 'won', D: 'drew', L: 'lost' } as const;
 const pts = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
 
 /** FK-88: the rail as one team's picture: its place in plain words, who it would face, and its games left. */
-function TeamRail({ pic, today, onClose }: { pic: TeamPicture; today: string; onClose: () => void }) {
+function TeamRail({ pic, today, onClose, past }: { pic: TeamPicture; today: string; onClose: () => void; past: ReactNode }) {
   const { model } = useFooty();
   const { row, place, role, section: s, cut } = pic;
   const t = model.team(row.team);
@@ -161,6 +191,7 @@ function TeamRail({ pic, today, onClose }: { pic: TeamPicture; today: string; on
           );
         })}
       </section>
+      {past}
     </aside>
   );
 }
@@ -174,7 +205,8 @@ export function UclRail({ now, today, pic, onClose }: { now: Now; today: string;
       {seeded && <span className="fk-rail-seed" title="Seeded: plays the 2nd leg at home">S</span>}
     </span>
   );
-  if (pic && onClose) return <TeamRail pic={pic} today={today} onClose={onClose} />;
+  const past = <PastCuts cuts={usePastCuts()} />;
+  if (pic && onClose) return <TeamRail pic={pic} today={today} onClose={onClose} past={past} />;
   return (
     <aside className="fk-ucl-rail" data-testid="ucl-rail" aria-label="If the league phase ended now">
       <h3>If the league phase ended now</h3>
@@ -204,6 +236,7 @@ export function UclRail({ now, today, pic, onClose }: { now: Now; today: string;
           </div>
         </section>
       ))}
+      {past}
     </aside>
   );
 }
