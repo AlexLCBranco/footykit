@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-07 — Batch A: FK-92
+
+**Built:** v0.102.0.
+- FK-92: the "Left" column is gone from the Champions League table. Pointing at a match box now also says the other team's place ("Shakhtar Donetsk: pot 3, 26th in the table now"), so nothing the old column told you is lost. The simulator never had this column, so nothing changed there.
+**How I read the gaps (say if any is wrong):** the freed width went to the match boxes, not to the number columns: the 8 boxes share exactly the width the old column had (it got narrower as games ran out, so the boxes do too: 78px wide with 4 games left, 73px with 3, 58px at the end). The table is as wide as before at every matchday, so the rail shows exactly when it did. The place is on every box's hover, also for games already played.
+**Checked automatically:** e2e at 1920 × 900 (no "Left" heading, the rail still beside the table at full width, each of the leader's 8 boxes names the other team's pot and its real place in the table) and a unit test on the box width. Full check: lint, typecheck, 730 unit tests and the version check passed; e2e 158 of 160.
+**Needs your attention:** 2 e2e tests fail on this computer, both speed limits on the World Cup page (opening its groups took 120–143 ms, the limit is 100 ms): "fast: on 2026…" in wc-quality.spec.ts every time, "click to screen in under 100 ms" in nav.spec.ts once in two runs. They fail the same way on yesterday's commit without FK-92 (I ran it), so this batch did not cause them; I have not found the cause and did not change the tests.
+**Blocked:** nothing. **Ideas added:** none. **Batches still waiting:** none, the backlog is empty.
+**Test by hand:** nothing.
+
 ## 2026-12-06 — Batch F: FK-88, FK-90
 
 **Built:** v0.100.0 and v0.101.0.
