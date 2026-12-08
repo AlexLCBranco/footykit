@@ -2,6 +2,18 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-08 — Batch B: FK-95, FK-97, FK-98
+
+**Built:** v0.109.0, v0.110.0 and v0.111.0.
+- FK-95 (v0.109.0): the menu line is Today · All matches · Clubs · Leagues · Cups · Tools. "All matches" opens the Slate with every match of the day from any page; Today is the list only. Every league and cup has a "Slate" button beside Calendar: only its matches, same cards, and its arrows jump to the next day it plays.
+- FK-97 (v0.110.0): every Slate card has a star beside the time. "My Slate" is a button beside "All matches" (All matches | My Slate): only the picked matches of the day; its arrows jump between days with a pick; a day without one says "No matches picked for this day. Click the star on a card."
+- FK-98 (v0.111.0): above the cards of every Slate: "Notes · Switch all: PRE LIVE POST · Show notes / Hide all notes", calendarkit's words and rules (notes hidden when the page opens, never remembered, hiding deletes nothing).
+**How I read the gaps (say if any is wrong):** FK-95: a league's or cup's Slate shows every match of that competition, also clubs you do not follow (like its Calendar); "All matches" is unchanged (followed clubs). The World Cup has no Slate (its page shows past editions, the app has no matches of it). A competition's Slate opens on today; if it has no match that day it says so and offers two buttons to the nearest days that do. To fit the sixth entry on the header line at 1912 px the date label and the competition box got narrower (nothing is cut; 49 px spare at the tightest page). FK-97: "My Slate" is a switch inside "All matches", not a seventh menu entry (no room on the line); unpicking on "My Slate" removes the card at once; picks are kept in this browser under . FK-98: the "Hide notes" tick in the header is gone, the bar replaces it; the bar is also there on a day without matches, with Switch all off. On a competition's Slate and "My Slate" the row of days under the header is not shown (its counts are of all matches).
+**Checked automatically:** unit tests for the day stepping, which matches each Slate shows, the menu and addresses, the picks store, and Switch all (only that day's matches, every text kept); e2e for every bullet of the three specs (menu entry on 14 pages, league and cup Slates, arrows skipping empty days, a note on both Slates, pick / unpick / reload, a pick re-draws only its star, card still 561 × 96, the bar on all four kinds of Slate, Switch all across Slates and a reload, the copy without the bar, header 92 px with nothing cut on 23 pages). Full check: lint, typecheck, 777 unit tests, 176 of 176 e2e, version check.
+**Needs your attention:** (1) I did not open the gauntlet's backup code: the picks are "in the same backup as the notes" only because PROJECT.md says that backup saves every localStorage key. (2) The first full e2e run had 3 failures, all older tests whose expectations had to follow the change (the menu has six entries; the kit-against-site comparison now ignores the star, which the gauntlet's cards do not have); fixed, re-run green. (3) Older tests that clicked Today › Slate or the "Hide notes" tick now click "All matches" and "Show notes".
+**Blocked:** nothing. **Ideas added:** none. **Batches still waiting:** none, the backlog is empty.
+**Test by hand:** nothing that a script could do. Only taste: is "All matches" the right name, and is the star easy enough to see and hit beside the time?
+
 ## 2026-12-08 — Batch A: FK-93, FK-94, FK-96
 
 **Built:** v0.103.0, v0.104.0 and v0.105.0.

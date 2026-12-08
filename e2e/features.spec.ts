@@ -150,9 +150,9 @@ test('FK-15: Z4R and 1C/2C/3C are off by default; turned on they show and surviv
 test('FK-16 / FK-65: from a team page, one click on a Where tab or the × leaves the club', async ({ page }) => {
   const errors = await open(page, '?view=cal&team=359&span=month');
   await expect(page).toHaveTitle(/^ARS /);
-  // the five places stay, Clubs is the current one; the club's Calendar / List is its How
+  // the six places stay (FK-95: All matches), Clubs is the current one; the club's Calendar / List is its How
   const tabs = page.getByTestId('where-tabs');
-  await expect(tabs.getByRole('button')).toHaveText(['Today', 'Clubs', 'Leagues', 'Cups', 'Tools']);
+  await expect(tabs.getByRole('button')).toHaveText(['Today', 'All matches', 'Clubs', 'Leagues', 'Cups', 'Tools']);
   await expect(tabs.locator('[aria-current="page"]')).toHaveText('Clubs');
   await expect(page.getByTestId('team-views')).toBeVisible();
   await where(page, 'all');

@@ -28,7 +28,8 @@ interface Card { id: string; label: string; w: number; h: number; text: string }
 const cards = (page: Page, scope: string) => page.locator(`${scope} [data-testid="slate-card"]`).evaluateAll((els) => els.map((e) => {
   const r = e.getBoundingClientRect();
   // the time, the two team rows and the stadium line: what the card says
-  const text = [...e.querySelectorAll('.fk-card-time, .fk-card-rows, .fk-card-venue')].map((x) => x.textContent!.trim()).join(' | ');
+  // FK-97: the site's own cards also carry the My Slate star (☆ / ★); the kit's cards have none, the rest is the same
+  const text = [...e.querySelectorAll('.fk-card-time, .fk-card-rows, .fk-card-venue')].map((x) => x.textContent!.replace(/[☆★]/g, '').trim()).join(' | ');
   return { id: e.getAttribute('data-match-id')!, label: e.getAttribute('aria-label')!, w: Math.round(r.width), h: Math.round(r.height), text };
 }));
 
