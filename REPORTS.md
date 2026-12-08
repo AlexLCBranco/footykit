@@ -2,6 +2,18 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-08 — Batch A: FK-93, FK-94, FK-96
+
+**Built:** v0.103.0, v0.104.0 and v0.105.0.
+- FK-93 (v0.103.0): on the Slate's last / next games squares a played game shows its result all the time. "Results: Score · Bar · Colour" on the Slate's top line switches between the three looks: the score under the badge in green / grey / red; a thin coloured bar under the badge (score on hover); the whole square coloured with the score. The border still says the competition. The hover now says it in words ("won 2-1 vs Inter").
+- FK-94 (v0.104.0): on a Slate card the small place beside a team is its place in the match's own competition, with that competition's small icon in front (Arsenal in a Champions League match: "3rd", not "1st"). "Place: this competition · home league" on the Slate's top line switches it. The hover says both ("Arsenal: 1st in the Premier League · 3rd in the Champions League") and which one the number is; a click opens that table with the team's row outlined.
+- FK-96 (v0.105.0): the Champions League table's match boxes show the other team's logo instead of its three letters; same box size, full name in the hover.
+**How I read the gaps (say if any is wrong):** FK-93: a first visit sees "Score" (the first look in the spec); the old solid colour fill is gone, "Colour" is a softer tint so the score reads on it; the square of the card's own match shows its score too once played; a game decided on penalties stays a draw (as on the form line) and the hover adds "then won 4-3 on penalties"; two games in one window share the slot with a smaller score. FK-94: only Slate cards changed (list rows and the club calendar keep the home league place); the switch is remembered in this browser; a cup group match shows the place in the team's group; the place is the table's place now, as before. FK-96: only the Champions League table (league, cup, History and World Cup boxes keep letters).
+**Checked automatically:** unit tests for the result and score per square (home, away, penalties) and for which place a match shows in each switch position (league, Champions League league phase, cup group, knockout, team with no table); e2e for each look on a played square and not on a future one, the card size (561 × 96 in every look), the Place switch, hover and click, and all 288 boxes (logo with the team's name, no code, same size). Full check: lint, typecheck, 743 unit tests, 169 of 169 e2e, version check.
+**Needs your attention:** two older tests had to change with FK-93 (the square is 27 px tall in the Score and Colour looks, was 21; the fill-by-result check now runs in the Colour look). On a window narrow enough for one column of cards the two switches wrap the Slate's top line onto a second line (not tested; the app is for a full-size window).
+**Blocked:** nothing. **Ideas added:** none. **Batches still waiting:** Batch B (FK-95, FK-97, FK-98).
+**Test by hand:** FK-93: open the Slate on a day with results behind it, click Score, Bar and Colour and tell me which look to keep (which one reads best is a matter of taste, a script can't judge it); the other two are then deleted.
+
 ## 2026-12-07 — Batch A: FK-92
 
 **Built:** v0.102.0.
