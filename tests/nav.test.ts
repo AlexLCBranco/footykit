@@ -18,7 +18,10 @@ const open = (search: string) => pageFromSearch(search, today, model);
 describe('every old address form lands on the right page (FK-65 redirects)', () => {
   const cases: [string, string, Partial<Page>, string][] = [
     ['', 'today', { view: 'day' }, '?date=2026-11-20'],
-    ['?view=slate', 'today', { view: 'slate' }, '?view=slate&date=2026-11-20'],
+    ['?view=slate', 'all', { view: 'slate' }, '?view=slate&date=2026-11-20'],
+    ['?view=slate&comp=eng.1', 'leagues', { view: 'slate', scomp: 'eng.1' }, '?view=slate&comp=eng.1&date=2026-11-20'],
+    ['?view=slate&comp=uefa.champions', 'cups', { view: 'slate', scomp: 'uefa.champions' }, '?view=slate&comp=uefa.champions&date=2026-11-20'],
+    ['?view=slate&comp=nope', 'all', { view: 'slate' }, '?view=slate&date=2026-11-20'],
     [`?view=cal&team=${team}&span=2`, 'clubs', { view: 'cal', team, span: 2 }, ''],
     [`?view=list&team=${team}`, 'clubs', { view: 'list', team }, ''],
     [`?view=cal&team=${team}&on=2026-12-03`, 'clubs', { view: 'cal', team, span: 'month' }, ''],
@@ -91,7 +94,7 @@ describe('breadcrumb', () => {
     const p = open('?view=wc&year=2002');
     const c = crumbs(p, model, today);
     expect(c.map((x) => x.label)).toEqual(['Cups', 'World Cup', '2002', 'Bracket']);
-    expect(c[0]!.items.map((x) => x.label)).toEqual(['Today', 'Clubs', 'Leagues', 'Cups', 'Tools']);
+    expect(c[0]!.items.map((x) => x.label)).toEqual(['Today', 'All matches', 'Clubs', 'Leagues', 'Cups', 'Tools']);
     expect(c[1]!.items.find((x) => x.on)?.label).toBe('World Cup');
     expect(c[2]!.items).toHaveLength(23);
     const y1998 = c[2]!.items.find((x) => x.label === '1998')!.page;
@@ -107,7 +110,7 @@ describe('breadcrumb', () => {
     expect(c[1]!.items.every((x) => x.page.view === 'list')).toBe(true);
   });
   it('every place and How has a breadcrumb that ends on the page itself', () => {
-    for (const s of ['', '?view=slate', '?view=clubs', '?view=table&league=eng.1', '?view=whatif', '?view=cups&cup=eng.fa&sim=1', '?view=trailing', '?view=history&comp=eng.1']) {
+    for (const s of ['', '?view=slate', '?view=slate&comp=eng.1', '?view=slate&comp=eng.fa', '?view=clubs', '?view=table&league=eng.1', '?view=whatif', '?view=cups&cup=eng.fa&sim=1', '?view=trailing', '?view=history&comp=eng.1']) {
       const p = open(s);
       const c = crumbs(p, model, today);
       const last = c[c.length - 1]!;
@@ -138,13 +141,13 @@ describe('Go anywhere', () => {
     expect(pageSearch(searchFind(entries, 'fa cup simulator')[0]!.page)).toBe('?view=cups&cup=eng.fa&sim=1');
   });
   it('nothing typed: the places', () => {
-    expect(searchFind(entries, '').map((e) => e.label)).toEqual(['Today', 'Clubs', 'Leagues', 'Cups', 'Tools']);
+    expect(searchFind(entries, '').map((e) => e.label)).toEqual(['Today', 'All matches', 'Clubs', 'Leagues', 'Cups', 'Tools']);
   });
 });
 
 describe("FK-75: whose controls sit in the header's tabs row", () => {
   const at = (search: string, width = 1840) => controlsInHeader(open(search), width);
-  const EVERY = ['', '?view=slate', '?view=clubs', `?view=cal&team=${team}`, `?view=list&team=${team}`, '?view=table&league=eng.1', '?view=league&comp=eng.1', '?view=relegation&league=eng.1',
+  const EVERY = ['', '?view=slate', '?view=slate&comp=eng.1', '?view=slate&comp=uefa.champions', '?view=clubs', `?view=cal&team=${team}`, `?view=list&team=${team}`, '?view=table&league=eng.1', '?view=league&comp=eng.1', '?view=relegation&league=eng.1',
     '?view=whatif&league=eng.1', '?view=history&comp=eng.1', '?view=ucl', '?view=cups&cup=eng.fa', '?view=wc&year=2022', '?view=trailing'];
   it('every place at a full-size window (the widget is 1840 px wide in a 1912 px window)', () => {
     for (const s of EVERY) expect(at(s), s).toBe(true);
@@ -155,8 +158,8 @@ describe("FK-75: whose controls sit in the header's tabs row", () => {
   });
   it('one answer per place, whatever its view: the controls never jump when a view is picked', () => {
     for (const w of [1300, 1550, 1700, 1840]) {
-      expect(new Set(['?view=table&league=eng.1', '?view=league&comp=eng.1', '?view=relegation&league=eng.1', '?view=whatif&league=eng.1', '?view=history&comp=eng.1'].map((s) => at(s, w))).size, `Leagues at ${w}`).toBe(1);
-      expect(new Set(['?view=ucl', '?view=cups&cup=eng.fa', '?view=wc&year=2022', '?view=wc&year=2022&sim=1'].map((s) => at(s, w))).size, `Cups at ${w}`).toBe(1);
+      expect(new Set(['?view=table&league=eng.1', '?view=slate&comp=eng.1', '?view=league&comp=eng.1', '?view=relegation&league=eng.1', '?view=whatif&league=eng.1', '?view=history&comp=eng.1'].map((s) => at(s, w))).size, `Leagues at ${w}`).toBe(1);
+      expect(new Set(['?view=ucl', '?view=slate&comp=eng.fa', '?view=cups&cup=eng.fa', '?view=wc&year=2022', '?view=wc&year=2022&sim=1'].map((s) => at(s, w))).size, `Cups at ${w}`).toBe(1);
       expect(new Set(['?view=clubs', `?view=cal&team=${team}`, `?view=list&team=${team}`].map((s) => at(s, w))).size, `Clubs at ${w}`).toBe(1);
     }
     expect(Math.max(...Object.values(HEADER_CONTROLS_MIN))).toBeLessThanOrEqual(1840);

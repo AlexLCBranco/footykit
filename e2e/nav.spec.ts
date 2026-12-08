@@ -27,7 +27,7 @@ const how = (page: Page, name: string) => page.getByTestId('how').getByRole('tab
 
 /** One page of each place and each How. */
 const MAIN: [string, string][] = [
-  ['Today · List', ''], ['Today · Slate', '?view=slate'], ['Clubs', '?view=clubs'], ['Club calendar', '?view=cal&team=359&span=month'],
+  ['Today · List', ''], ['All matches', '?view=slate'], ['League Slate', '?view=slate&comp=eng.1'], ['Cup Slate', '?view=slate&comp=uefa.champions'], ['Clubs', '?view=clubs'], ['Club calendar', '?view=cal&team=359&span=month'],
   ['Club list', '?view=list&team=359'], ['League table', '?view=table&league=eng.1'], ['League relegation', '?view=relegation&league=eng.1'], ['League calendar', '?view=league&comp=eng.1'],
   ['League simulator', '?view=whatif&league=eng.1'], ['League history', '?view=history&comp=eng.1'], ['Champions League', '?view=ucl'],
   ['UCL pots', '?view=ucl&tab=pots'], ['UCL simulator', '?view=whatif'], ['Cup', '?view=cups&cup=conmebol.libertadores'],
@@ -41,7 +41,7 @@ test('every main page: the same pinned header (92 px), still on screen after scr
     await page.goto(`/football/${search}`);
     const header = page.getByTestId('top-bar');
     await expect(header, name).toBeVisible();
-    await expect(page.getByTestId('where-tabs').getByRole('button'), name).toHaveCount(5);
+    await expect(page.getByTestId('where-tabs').getByRole('button'), name).toHaveCount(6);
     await expect(page.getByTestId('go-anywhere'), name).toBeVisible();
     expect(Math.round((await header.boundingBox())!.height), name).toBe(92);
     await page.mouse.wheel(0, 2000);
@@ -103,10 +103,9 @@ test('every Where tab, What chip and How option navigates; the address round-tri
     await how(page, h);
     await reloadSame();
   }
-  // Today's and a club's How
-  await page.getByTestId('where-today').click();
-  await how(page, 'Slate'); await expect(page).toHaveTitle(/^Slate/); await reloadSame();
-  await how(page, 'List'); await expect(page).toHaveTitle(/^Day/);
+  // Today's list and the "All matches" Slate (FK-95: each its own tab)
+  await page.getByTestId('where-all').click(); await expect(page).toHaveTitle(/^All matches/); await reloadSame();
+  await page.getByTestId('where-today').click(); await expect(page).toHaveTitle(/^Day/);
   expect(errors).toEqual([]);
 });
 
@@ -193,12 +192,12 @@ test('click to screen in under 100 ms on loaded data (Leagues, the World Cup 202
   };
   await toPremier();
   const league = await fastest(page, sel('what-league', 'bra.1'), '[data-testid="league-page"][data-league="bra.1"]', toPremier);
-  // Today: List → Slate
+  // Today's list → the "All matches" Slate
   await page.goto('/football/');
-  await how(page, 'Slate'); await expect(page.getByTestId('slate-card').first()).toBeVisible();
-  const toList = async () => { await how(page, 'List'); await expect(page.getByTestId('slate-card')).toHaveCount(0); };
+  await page.getByTestId('where-all').click(); await expect(page.getByTestId('slate-card').first()).toBeVisible();
+  const toList = async () => { await page.getByTestId('where-today').click(); await expect(page.getByTestId('slate-card')).toHaveCount(0); };
   await toList();
-  const slate = await fastest(page, sel('how', 'slate'), '[data-testid="slate-card"]', toList);
+  const slate = await fastest(page, '[data-testid="where-all"]', '[data-testid="slate-card"]', toList);
   console.log(`FK-65 timings (ms): WC groups ${wcGroups.toFixed(0)}, WC bracket ${wcBracket.toFixed(0)}, league chip ${league.toFixed(0)}, Slate ${slate.toFixed(0)}`);
   for (const t of [wcGroups, wcBracket, league, slate]) expect(t).toBeLessThan(100);
   expect(errors).toEqual([]);

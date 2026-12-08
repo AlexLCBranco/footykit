@@ -1752,7 +1752,8 @@ button.fk-chip:hover {
 }
 
 .fk-comp-pick {
-  width: 250px;
+  /* FK-95: 230 (was 250): the room went to the header's sixth tab; "Champions League" still shows whole */
+  width: 230px;
   flex: none;
 }
 .fk-comp-pick-logo {
@@ -1957,9 +1958,10 @@ button.fk-chip:hover {
   opacity: 0.35;
   cursor: default;
 }
-/* the date: calendarkit's .ck-nav-title, a fixed width so the arrows never move */
+/* the date: calendarkit's .ck-nav-title, a fixed width so the arrows never move. 9em holds the longest text
+   ("September 2026", "Sep 28 – Oct 4"); FK-95: it was 16.5em, the room went to the sixth tab and the Slate button */
 .fk-date-text {
-  width: 16.5em;
+  width: 9em;
   min-width: 0;
   font-size: 14px;
   font-weight: 600;
@@ -3588,4 +3590,14 @@ button.fk-pos-btn:focus-visible {
 .fk-pos-code {
   font-size: 8px;
   font-weight: 800;
+}
+
+/* FK-95: a competition's Slate on a day without a match: the words, then the buttons to the nearest days with one */
+.fk-slate-empty p {
+  margin: 0 0 10px;
+}
+.fk-slate-empty-go {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
 }

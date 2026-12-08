@@ -10,10 +10,12 @@ import { localNotesStore } from '../slate/notes';
 import { pageWeatherStore } from '../slate/weather';
 import { Ctx, type FootyCtx } from './ctx';
 import { CopyButton } from './Copy';
-import { DayList, dayMatches } from './DayList';
+import { DayList } from './DayList';
+import { withLive } from '../data/live';
+import { slateMatchesOn } from '../data/slateDays';
 import { PopoutPortal, usePopout } from './LivePopout';
 import { DayStrip } from './DayStrip';
-import { WC_LATEST, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, monthStep, simLeague, stepPage, teamClickPage, teamPage, type Page } from './page';
+import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, monthStep, simLeague, stepPage, teamClickPage, teamPage, type Page } from './page';
 import type { LeagueSlug } from '../../config/season';
 import { ClubsPage } from './ClubsPage';
 import { Header, type History } from './Header';
@@ -103,13 +105,15 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const dayView = page.view === 'day' || page.view === 'slate';
   // FK-62: the live scores window: opened from the Slate on its day, it stays open (and fed) while you browse
   const pop = usePopout();
-  const [popDay, setPopDay] = useState<string>();
+  // FK-95: the window shows the Slate it was opened from: that day, and that competition's matches if it was one's
+  const [popOf, setPopOf] = useState<{ day: string; comp?: string }>();
+  const popDay = popOf?.day;
   const popOn = !!pop.target && !!popDay;
   const popHere = popOn && dayView && popDay === page.day;
   const live = useLive(page.day, timeZone, liveOn && dayView, popHere);
   const popLive = useLive(popDay ?? page.day, timeZone, liveOn && popOn && !popHere, true);
-  const popList = useMemo(() => (popOn ? dayMatches(model, popDay!, popHere ? live : popLive) : []), [popOn, model, popDay, popHere, live, popLive]);
-  const popCtl = { on: popOn, toggle: () => { if (popOn) pop.close(); else { setPopDay(page.day); void pop.open(dayMatches(model, page.day, live).length); } } };
+  const popList = useMemo(() => (popOn ? withLive(slateMatchesOn(model, popDay!, popOf?.comp), popHere ? live : popLive) : []), [popOn, model, popDay, popOf?.comp, popHere, live, popLive]);
+  const popCtl = { on: popOn, toggle: () => { if (popOn) pop.close(); else { setPopOf({ day: page.day, comp: page.scomp }); void pop.open(slateMatchesOn(model, page.day, page.scomp).length); } } };
   const series = useSeriesPopup();
   const streak = useStreakPopup();
   const [standings, setStandings] = useState<{ team?: string } | null>(null);
@@ -123,7 +127,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const [selection] = useState(createSelectionStore);
   const marquee = useRef<HTMLDivElement>(null);
   const onMarquee = useMarqueeSelection(selection, marquee);
-  const viewKey = `${page.view}|${page.lcomp}|${page.lmode}|${page.league}|${page.cup}|${page.comp}|${page.uclTab}|${page.wcYear}|${page.wcTeam}|${page.wcSim}|${page.wcAt}|${page.hcomp}|${page.hseason}|${page.day}|${page.team}|${page.span}|${page.week}|${page.month}`;
+  const viewKey = `${page.view}|${page.scomp}|${page.lcomp}|${page.lmode}|${page.league}|${page.cup}|${page.comp}|${page.uclTab}|${page.wcYear}|${page.wcTeam}|${page.wcSim}|${page.wcAt}|${page.hcomp}|${page.hseason}|${page.day}|${page.team}|${page.span}|${page.week}|${page.month}`;
   useEffect(() => selection.clear(), [viewKey, selection]);
   // What a copy takes: the Slate's cards, the day's list (not the map column beside it: the map is never in a copy, and
   // its space shouldn't be either), else the whole view.
@@ -143,7 +147,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     onStandings: (team) => setStandings({ team }),
     onLeagueTable: (league, team) => onPage({ ...page, view: 'table', league: league as LeagueSlug, mark: team }),
     onTeamList: (team) => onPage(teamPage(page, team, today, 'list')),
-    onBigDay: (day) => onPage({ ...page, view: 'slate', day, hl: undefined }),
+    onBigDay: (day) => onPage(allMatchesPage(page, day)),
   }), [model, now, timeZone, live, tags, hiddenTags, page, onPage, today, series.onSeries, series.onSeriesLeave]);
 
   // FK-49: a month back / forward beside every calendar view (disabled at the data's first / last month)
@@ -163,13 +167,13 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'trailing') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><TrailingPage comp={page.comp ?? DEFAULT_TRAILING} today={today} /></Suspense>;
   else if (page.view === 'league') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueView comp={page.lcomp ?? DEFAULT_LEAGUE} mode={page.lmode ?? 'list'} day={page.day} today={today} mark={page.lmark?.comp === page.lcomp ? page.lmark?.mark : undefined} onList={(d) => onPage({ ...page, day: d, lmode: undefined })} side={side} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;
-  else if (page.view === 'slate') view = <Slate day={page.day} notes={notes} showNotes={showNotes} popout={popCtl} lookSwitch />;
+  else if (page.view === 'slate') view = <Slate key={page.scomp ?? ''} day={page.day} comp={page.scomp} notes={notes} showNotes={showNotes} popout={popCtl} lookSwitch onDay={(d) => onPage({ ...page, day: d })} />;
   else view = <DayList key={page.day} day={page.day} width={width} />;
 
   // FK-75: Today's and Clubs' controls sit in the header's tabs row; the other places keep their rows under the header
   const inHeader = controlsInHeader(page, width);
   const rows = (
-    <PageRows page={page} today={today} onPage={onPage} onStep={(d) => onPage(stepPage(page, d, model))} inHeader={inHeader} extra={<>
+    <PageRows page={page} today={today} onPage={onPage} stepTo={(d) => stepPage(page, d, model)} inHeader={inHeader} extra={<>
       {page.view === 'list' && page.team && (
         <label className="fk-check" title="A quiet row for each day without a match between the club's first and last match (until a reload)"><input type="checkbox" checked={showRest} onChange={(e) => setShowRest(e.target.checked)} data-testid="show-rest" aria-label="Rest days" /> Rest days</label>
       )}
@@ -192,7 +196,8 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
             <Info model={model} timeZone={timeZone} calendarKey={page.view === 'cal' && !!page.team} />
           </>} />
         {!inHeader && rows}
-        {dayView && <DayStrip day={page.day} today={today} onDay={(d) => onPage({ ...page, day: d })} />}
+        {/* the strip counts every followed club's matches: not shown on one competition's Slate (FK-95) */}
+        {dayView && !(page.view === 'slate' && page.scomp) && <DayStrip day={page.day} today={today} onDay={(d) => onPage({ ...page, day: d })} />}
         <div className="fk-capture fk-select-area" key={page.view} onPointerDown={onMarquee}>{view}</div>
         <div ref={marquee} className="fk-marquee" aria-hidden="true" data-testid="marquee" />
         <SelectionStyle store={selection} />

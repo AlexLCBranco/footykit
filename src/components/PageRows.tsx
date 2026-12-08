@@ -11,7 +11,7 @@ import { CompPicker } from './CompPicker';
 import { EditionPicker } from './EditionPicker';
 import { useFooty } from './ctx';
 import {
-  CLUB_HOWS, cupHowOf, cupHowPage, cupHows, cupOf, cupOptions, LEAGUE_HOWS, leagueHowOf, leagueOf, leagueOptions, leaguePage, TODAY_HOWS, toolCompOptions, TOOLS,
+  CLUB_HOWS, cupHowOf, cupHowPage, cupHows, cupOf, cupOptions, LEAGUE_HOWS, leagueHowOf, leagueOf, leagueOptions, leaguePage, toolCompOptions, TOOLS,
   wcEditionPage, wcYearOf, whereOf,
 } from './nav';
 import { WC_SLUG, WC_YEARS, type LeagueMode, type Page, type Span } from './page';
@@ -46,7 +46,11 @@ const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="fk-prow"><span className="fk-prow-label">{label}</span>{children}</div>
 );
 
-function DateBlock({ page, today, onPage, onStep }: { page: Page; today: string; onPage: (p: Page) => void; onStep: (dir: 1 | -1) => void }) {
+/** `stepTo`: the page one step back / forward; the same page = nowhere to go, and that arrow is off. */
+function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: string; onPage: (p: Page) => void; stepTo: (dir: 1 | -1) => Page }) {
+  const prev = stepTo(-1), next = stepTo(1);
+  // FK-95: a Slate that shows only some matches (one competition's) steps to the nearest day that has one
+  const jumps = page.view === 'slate' && !!page.scomp;
   const leagueWeek = page.view === 'league' && page.lmode === 'cal' ? mondayOf(page.day) : undefined;
   const dateText = leagueWeek ? `${shortDay(leagueWeek)} – ${shortDay(addDays(leagueWeek, 6))}` : page.view === 'cal'
     ? page.span === 'month' ? monthLabel(page.month) : `${shortDay(page.week)} – ${shortDay(addDays(page.week, 7 * page.span - 1))}`
@@ -55,9 +59,9 @@ function DateBlock({ page, today, onPage, onStep }: { page: Page; today: string;
   const goToday = () => onPage({ ...page, day: today, week: mondayOf(today), month: today.slice(0, 7), listFrom: today.slice(0, 7) });
   return (
     <span className="fk-date-block">
-      <button type="button" className="fk-step" aria-label="Previous" title="Previous" onClick={() => onStep(-1)}>‹</button>
+      <button type="button" className="fk-step" aria-label="Previous" disabled={prev === page} title={prev === page ? (jumps ? 'No earlier day with matches' : 'Nothing earlier') : jumps ? `The day before with matches: ${dayLabel(prev.day)}` : 'Previous'} onClick={() => onPage(prev)}>‹</button>
       <span className="fk-date-text" data-testid="date-text">{dateText}</span>
-      <button type="button" className="fk-step" aria-label="Next" title="Next" onClick={() => onStep(1)}>›</button>
+      <button type="button" className="fk-step" aria-label="Next" disabled={next === page} title={next === page ? (jumps ? 'No later day with matches' : 'Nothing later') : jumps ? `The next day with matches: ${dayLabel(next.day)}` : 'Next'} onClick={() => onPage(next)}>›</button>
       {/* calendarkit's date block order: ‹ date › · date picker · Today (PeriodNav.tsx) */}
       {(page.view === 'day' || page.view === 'slate' || page.view === 'league') && (
         <input type="date" className="fk-date-input" value={page.day} aria-label="Pick a date" title="Pick a date" onChange={(e) => e.target.value && onPage({ ...page, day: e.target.value })} />
@@ -67,14 +71,14 @@ function DateBlock({ page, today, onPage, onStep }: { page: Page; today: string;
   );
 }
 
-export function PageRows({ page, today, onPage, onStep, extra, inHeader = false }: { page: Page; today: string; onPage: (p: Page) => void; onStep: (dir: 1 | -1) => void; /** the page's own checkboxes */ extra?: ReactNode; /** drawn inside the header's tabs row (FK-75) */ inHeader?: boolean }) {
+export function PageRows({ page, today, onPage, stepTo, extra, inHeader = false }: { page: Page; today: string; onPage: (p: Page) => void; /** the page one step back / forward (the same page when there is none) */ stepTo: (dir: 1 | -1) => Page; /** the page's own checkboxes */ extra?: ReactNode; /** drawn inside the header's tabs row (FK-75) */ inHeader?: boolean }) {
   const { model } = useFooty();
   const where = whereOf(page);
   let what: ReactNode = null, what2: ReactNode = null, how: ReactNode = null, more: ReactNode = null;
 
-  if (where === 'today') {
-    how = <Switch label="How" testId="how" value={page.view === 'slate' ? 'slate' : 'day'} options={TODAY_HOWS} onChange={(v) => onPage({ ...page, view: v })} />;
-    more = <DateBlock page={page} today={today} onPage={onPage} onStep={onStep} />;
+  if (where === 'today' || where === 'all') {
+    // FK-95: one view each (Today: the list; All matches: the Slate), so no How switch
+    more = <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />;
   } else if (where === 'clubs') {
     const team = page.view === 'cal' || page.view === 'list' ? page.team : undefined;
     // FK-75: "All clubs" is always on screen beside the club box: one click goes back to every club; lit while no club is open
@@ -90,7 +94,7 @@ export function PageRows({ page, today, onPage, onStep, extra, inHeader = false 
       more = (
         <>
           {page.view === 'cal' && <Switch<Span> label="Span" testId="span" value={page.span} options={[[1, '1 week'], [2, '2 weeks'], ['month', 'Month']]} onChange={(s) => onPage({ ...page, span: s, week: page.span === 'month' && s !== 'month' ? mondayOf(today.slice(0, 7) === page.month ? today : `${page.month}-01`) : page.week, month: s === 'month' && page.span !== 'month' ? addDays(page.week, 3).slice(0, 7) : page.month })} />}
-          <DateBlock page={page} today={today} onPage={onPage} onStep={onStep} />
+          <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />
         </>
       );
     }
@@ -113,10 +117,12 @@ export function PageRows({ page, today, onPage, onStep, extra, inHeader = false 
     more = (
       <>
         <Switch<LeagueMode> label="League mode" testId="league-modes" value={page.lmode ?? 'list'} options={[['list', 'Day', 'One day'], ['cal', 'Week', 'A week of days']]} onChange={(m) => onPage({ ...page, lmode: m === 'list' ? undefined : m })} />
-        <DateBlock page={page} today={today} onPage={onPage} onStep={onStep} />
+        <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />
       </>
     );
   }
+  // FK-95: a league's or a cup's Slate: its dates (the arrows stop only on days with matches)
+  if (page.view === 'slate' && page.scomp) more = <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />;
   // the World Cup's year box sits between the competition box and the views
   if (inHeader) return <div className="fk-head-controls" data-testid="page-rows">{what}{what2}{how}{more}{extra}</div>;
   // a window too narrow for the tabs row: the same controls in rows under the header

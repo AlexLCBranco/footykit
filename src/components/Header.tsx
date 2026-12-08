@@ -1,6 +1,6 @@
 // FK-65: the pinned header (backlogkit's NAV_PATTERN.md §1), the same on every page: back / forward and the breadcrumb
 // (each part opens its siblings), "Go anywhere" (Ctrl+K) and the icon buttons on the right, and under them the five
-// Where tabs. It never changes height and never hides on scroll. FK-75: the tabs row also holds the page's controls
+// Where tabs (six since FK-95: "All matches" is always there). It never changes height and never hides on scroll. FK-75: the tabs row also holds the page's controls
 // (`controls`) where they fit beside the tabs; a page whose controls don't fit keeps them in rows under the header.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -14,6 +14,8 @@ export interface History { back?: string; forward?: string; onBack: () => void; 
 
 const ICONS: Record<Where, ReactNode> = {
   today: <><rect x="2" y="3.5" width="12" height="10.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M2 6.5h12M5 2v3M11 2v3" stroke="currentColor" strokeWidth="1.5" /><rect x="5" y="8.5" width="3" height="3" fill="currentColor" /></>,
+  // FK-95: four cards, the Slate with every match
+  all: <><rect x="2" y="2.5" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="9" y="2.5" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="2" y="9" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="9" y="9" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /></>,
   clubs: <path d="M8 1.8l5.2 2v4c0 3.2-2.3 5.4-5.2 6.4C5.1 13.2 2.8 11 2.8 7.8v-4z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />,
   leagues: <><path d="M2 3h12M2 6.3h12M2 9.6h12M2 12.9h12" stroke="currentColor" strokeWidth="1.4" /><path d="M5 2v12" stroke="currentColor" strokeWidth="1.4" opacity=".6" /></>,
   cups: <><path d="M4.5 2h7v3.5a3.5 3.5 0 01-7 0z" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M4.5 3.5H2.3c0 2 1 3 2.4 3M11.5 3.5h2.2c0 2-1 3-2.4 3M8 9v3M5.3 14h5.4" fill="none" stroke="currentColor" strokeWidth="1.5" /></>,

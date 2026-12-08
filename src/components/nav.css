@@ -111,19 +111,19 @@
 .fk-where-row {
   display: flex;
   align-items: stretch;
-  gap: 16px;
+  gap: 12px;
   height: 38px;
   min-width: 0;
 }
 .fk-where {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   flex: none;
 }
 .fk-head-controls {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   flex: none;
   white-space: nowrap;
 }
@@ -136,7 +136,8 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 0 14px;
+  /* FK-95: six tabs (9 px each side, was 14) */
+  padding: 0 9px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;

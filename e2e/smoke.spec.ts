@@ -16,7 +16,7 @@ async function stubWeather(page: Page) {
 const NOW = '2026-11-21T15:00:00Z';
 
 /** FK-65: the header's Where tabs, the page rows' What chips and How switch. */
-const where = (page: Page, w: 'today' | 'clubs' | 'leagues' | 'cups' | 'tools') => page.getByTestId(`where-${w}`).click();
+const where = (page: Page, w: 'today' | 'all' | 'clubs' | 'leagues' | 'cups' | 'tools') => page.getByTestId(`where-${w}`).click();
 /** FK-74: the edition is a dropdown: open it, then pick. */
 const what = async (page: Page, row: string, v: string | number) => {
   if (row === 'what-edition') await page.getByTestId(row).getByTestId('edition-btn').click();
@@ -218,7 +218,7 @@ test('context tags: hovering a team\'s tags opens the detailed popup; the Slate 
   await expect(pop).toContainText('Relegation race');
   await page.mouse.move(5, 5);
   await expect(pop).toHaveCount(0);
-  await how(page, 'Slate');
+  await where(page, 'all');
   await expect(page.getByTestId('slate-card').first().getByTestId('team-tags').first()).toBeVisible();
   expect(errors).toEqual([]);
 });

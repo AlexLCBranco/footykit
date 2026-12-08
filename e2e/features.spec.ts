@@ -16,7 +16,7 @@ async function stubWeather(page: Page) {
 const NOW = '2026-11-21T15:00:00Z';
 
 /** FK-65: the header's Where tabs, the page rows' What chips and How switch. */
-const where = (page: Page, w: 'today' | 'clubs' | 'leagues' | 'cups' | 'tools') => page.getByTestId(`where-${w}`).click();
+const where = (page: Page, w: 'today' | 'all' | 'clubs' | 'leagues' | 'cups' | 'tools') => page.getByTestId(`where-${w}`).click();
 /** FK-74: the edition is a dropdown: open it, then pick. */
 const what = async (page: Page, row: string, v: string | number) => {
   if (row === 'what-edition') await page.getByTestId(row).getByTestId('edition-btn').click();
@@ -155,8 +155,8 @@ test('FK-16 / FK-65: from a team page, one click on a Where tab or the × leaves
   await expect(tabs.getByRole('button')).toHaveText(['Today', 'Clubs', 'Leagues', 'Cups', 'Tools']);
   await expect(tabs.locator('[aria-current="page"]')).toHaveText('Clubs');
   await expect(page.getByTestId('team-views')).toBeVisible();
-  await where(page, 'today'); await how(page, 'Slate');
-  await expect(page).toHaveTitle(/^Slate · /);
+  await where(page, 'all');
+  await expect(page).toHaveTitle(/^All matches · /);
   await expect(page.getByTestId('all-clubs')).toHaveCount(0);
   // "All clubs" goes back to every club; a club there opens its calendar
   await page.goto('/football/?view=list&team=359');
@@ -217,8 +217,8 @@ test('FK-19: the tab title follows every navigation, worded like calendarkit', a
   await page.getByLabel('Next').click(); await title('Day · Nov 22');
   await page.getByTestId('today').click(); await title('Day · Nov 21');
   await page.getByLabel('Pick a date').fill('2026-11-25'); await title('Day · Nov 25');
-  await how(page, 'Slate'); await title('Slate · Nov 25');
-  await page.getByLabel('Previous').click(); await title('Slate · Nov 24');
+  await where(page, 'all'); await title('All matches · Nov 25'); // FK-95: the same day's Slate, one click away
+  await page.getByLabel('Previous').click(); await title('All matches · Nov 24');
   // club pick → its calendar, span changes, steps, its list, unpick
   await where(page, 'clubs'); await title('Clubs');
   const picker = page.getByTestId('scope-picker');
@@ -245,7 +245,7 @@ test('FK-19: the tab title follows every navigation, worded like calendarkit', a
   await page.goForward(); await expect(page).toHaveTitle(/goals while trailing/);
   await page.getByTestId('page-history').getByLabel('Back').click(); await title('FA Cup');
   await page.goto('/football/?view=list&team=359'); await title('ARS list · Nov 2026');
-  await page.goto('/football/?view=slate'); await title('Slate · Nov 21');
+  await page.goto('/football/?view=slate'); await title('All matches · Nov 21');
   expect(errors).toEqual([]);
 });
 
@@ -286,7 +286,7 @@ test('FK-21: road trip and homestand labels on the team Calendar and List, count
 });
 
 test('FK-22 / FK-65: the header and rows keep calendarkit\'s metrics and blue accent', async ({ page }) => {
-  const errors = await open(page);
+  const errors = await open(page, '?view=league&comp=eng.1'); // a page with a How switch and the dates (Today has no switch since FK-95)
   const bar = await page.evaluate(() => {
     const h = (s: string) => Math.round(document.querySelector(s)!.getBoundingClientRect().height);
     const on = getComputedStyle(document.querySelector('[data-testid="how"] .fk-tab-on')!);
@@ -528,7 +528,7 @@ test('FK-28: each team\'s domestic league place beside its name on list rows and
   await page.goto('/football/?view=list&team=359');
   await expect(page.getByTestId('team-row').first().locator('[data-testid="league-pos"]').first()).toBeVisible();
   // Slate cards: both teams
-  await where(page, 'today'); await how(page, 'Slate');
+  await where(page, 'all');
   await expect(page.getByTestId('slate-card').first().getByTestId('league-pos')).toHaveCount(2);
   expect(errors).toEqual([]);
 });
@@ -1416,7 +1416,7 @@ test('FK-62: the live scores pop-out: one line per match from the live data, LIV
   // the window stays open while you browse elsewhere
   await where(page, 'leagues');
   await expect(pop.getByTestId('popout-line')).toHaveCount(slateCards);
-  await where(page, 'today'); await how(page, 'Slate');
+  await where(page, 'all');
   await expect(page.getByTestId('popout-button')).toHaveText('Close live scores');
   await page.getByTestId('popout-button').click();
   await expect(pop).toHaveCount(0);

@@ -76,7 +76,7 @@ test('FK-75: on every page of every place the controls sit in the tabs row; the 
   const errors = await open(page);
   mkdirSync('test-output/fk75', { recursive: true });
   const pages: [string, string][] = [
-    ['today-list', ''], ['today-slate', '?view=slate'], ['clubs', '?view=clubs'],
+    ['today-list', ''], ['all-matches', '?view=slate'], ['league-slate', '?view=slate&comp=eng.1'], ['cup-slate', '?view=slate&comp=uefa.champions'], ['clubs', '?view=clubs'],
     ['club-month', `?view=cal&team=${PALMEIRAS}&span=month`], ['club-2-weeks', `?view=cal&team=${PALMEIRAS}&span=2`], ['club-list', `?view=list&team=${PALMEIRAS}`],
     ['league-table', '?view=table&league=eng.1'], ['league-relegation', '?view=relegation&league=bra.1'], ['league-calendar', '?view=league&comp=eng.1'], ['league-calendar-week', '?view=league&comp=bra.1&mode=cal'],
     ['league-simulator', '?view=whatif&league=eng.1'], ['league-history', '?view=history&comp=eng.1'],
@@ -109,9 +109,8 @@ test('FK-75: the controls work from the header (dates, span, List, Slate, Hide n
   await header.getByTestId('team-views').getByRole('tab', { name: 'List' }).click();
   await expect(page).toHaveTitle(/^PAL list/);
   await expect(header.getByTestId('show-rest')).toBeVisible();
-  await page.getByTestId('where-today').click();
-  await header.getByTestId('how').getByRole('tab', { name: 'Slate' }).click();
-  await expect(page).toHaveTitle(/^Slate · /);
+  await page.getByTestId('where-all').click();
+  await expect(page).toHaveTitle(/^All matches · /);
   await expect(header.getByTestId('hide-notes')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -140,7 +139,7 @@ test('FK-75: Leagues on its Calendar: header 92 px, nothing under the line, the 
   // the order in the tabs row: league box · Table / Relegation / Calendar / Simulator / History · Day / Week · the dates
   const order = await page.getByTestId('page-rows').evaluate((el) => ['what-league', 'how', 'league-modes', 'date-text', 'today'].map((t) => el.querySelector(`[data-testid="${t}"]`)!.getBoundingClientRect().left));
   expect(order).toEqual([...order].sort((a, b) => a - b));
-  await expect(page.getByTestId('how').getByRole('tab')).toHaveText(['Table', 'Relegation', 'Calendar', 'Simulator', 'History']);
+  await expect(page.getByTestId('how').getByRole('tab')).toHaveText(['Table', 'Relegation', 'Calendar', 'Slate', 'Simulator', 'History']);
   // the box looks like the club box: same height, the open league in it
   const box = page.getByTestId('what-league');
   await expect(box.getByTestId('comp-picker')).toHaveValue('Premier League');

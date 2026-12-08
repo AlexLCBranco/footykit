@@ -8,24 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-95 — A Slate for each league and cup, and the all-matches Slate always in the menu
-**In short:** Every league and cup gets its own Slate, and the Slate with every match of the day is one click away from anywhere, under a clearer name.
-**Batch:** B
-From the owner, 2026-12-08 (screenshot of the menu: Today · Clubs · Leagues · Cups · Tools, and Champions League ›
-League phase · Pots · Calendar · Simulator · History): "i need different slates for different leagues or cups and i
-need the current global slate always clickable on the main menu somewhere global slate isnt a good name".
-- Each league's and each cup's page gets a "Slate" entry in its own row of views: the same cards as today's Slate
-  (notes, odds, hovers, copy, all of it), only that competition's matches. Its arrows jump to the previous / next day
-  that competition has matches, never to an empty day.
-- The Slate with every competition gets its own entry in the main menu line, always visible and always clickable,
-  whatever page is open. It no longer hides under Today › Slate (Today keeps its List).
-- Its name on screen: "All matches" (Claude's pick, 2026-12-08; the owner may rename it). "Global Slate" is used
-  nowhere on screen.
-- A note belongs to the match, so it is the same text on a competition's Slate and on "All matches".
-- The header rules hold (FK-75): nothing crosses the header line and the line does not get taller.
-- Tests: e2e that the menu entry is on every page and opens the day's full Slate; that a league's and a cup's Slate
-  show only their matches; that the arrows skip empty days; that a note typed on one shows on the other.
-
 ### FK-97 — My Slate: a Slate with only the matches you pick
 **In short:** You mark the matches you care about and a "My Slate" view shows only those.
 **Batch:** B

@@ -10,7 +10,9 @@
 
 import { useEffect, useMemo, type CSSProperties } from 'react';
 import { countdownLink } from '../data/countdownLink';
-import { isPlayed } from '../data/model';
+import { dayLabel, isPlayed } from '../data/model';
+import { withLive } from '../data/live';
+import { compMatchDays, slateMatchesOn, stepDay } from '../data/slateDays';
 import { groundChip, groundNote, groundText, groundTip, snapshotGrounds } from '../data/homeGround';
 import { neutralVenue } from '../data/neutral';
 import type { Match } from '../data/snapshot';
@@ -22,7 +24,6 @@ import { CompMark, FormGames, MatchPos, MatchLink, MatchTime, SeriesChip, TeamLi
 import { DerbyTag, TeamTags } from './Tags';
 import { SettleChip, StakeTags } from './Stakes';
 import { useFooty } from './ctx';
-import { dayMatches } from './DayList';
 import { GameMenu } from './GameLinks';
 import { StreakChip } from './Streak';
 import { useMatchWeather } from '../slate/weather';
@@ -103,7 +104,7 @@ export function SlateCard({ m, day, notes, wx }: { m: Match; day: string; notes?
   const neutral = neutralVenue(m);
   const label = `${model.team(m.h).name} vs ${model.team(m.a).name}`;
   return (
-    <article className={`fk-card${neutral ? ' fk-neutral' : ''}${m.st === 'in' ? ' fk-card-live' : ''}`} data-match-id={m.id} data-game-id={m.id} data-testid="slate-card" aria-label={label}>
+    <article className={`fk-card${neutral ? ' fk-neutral' : ''}${m.st === 'in' ? ' fk-card-live' : ''}`} data-match-id={m.id} data-game-id={m.id} data-comp={m.c} data-testid="slate-card" aria-label={label}>
       <div className="fk-card-main">
         <div className="fk-card-strip">
           {/* FK-51: no per-card copy button; the day's copy and the marquee copy cover it */}
@@ -162,16 +163,36 @@ function PlaceSwitch() {
   );
 }
 
-export function Slate({ day, notes, showNotes, popout, lookSwitch }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-62 */ popout?: PopoutCtl; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean }) {
+/** FK-95: a competition's Slate on a day it has no match: say so, and offer the nearest days that have one. */
+function NoCompMatches({ comp, day, onDay }: { comp: string; day: string; onDay?: (d: string) => void }) {
+  const { model } = useFooty();
+  const days = compMatchDays(model, comp);
+  const before = stepDay(days, day, -1), after = stepDay(days, day, 1);
+  const name = model.comp(comp).name;
+  return (
+    <div className="fk-empty fk-slate-empty" data-testid="no-matches">
+      <p>No {name} matches on {dayLabel(day)}.</p>
+      {!before && !after && <p>There are no {name} matches to show yet.</p>}
+      {onDay && (before || after) && (
+        <p className="fk-slate-empty-go">
+          {before && <button type="button" className="fk-btn" data-testid="slate-go-prev" onClick={() => onDay(before)}>‹ The day before with matches: {dayLabel(before)}</button>}
+          {after && <button type="button" className="fk-btn" data-testid="slate-go-next" onClick={() => onDay(after)}>The next day with matches: {dayLabel(after)} ›</button>}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, onDay }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-62 */ popout?: PopoutCtl; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void }) {
   const { model, live, weather, now } = useFooty();
   // while note boxes are shown, the store follows other tabs (a note typed in the gauntlet shows here at once)
   useEffect(() => (showNotes ? notes.listen?.() : undefined), [notes, showNotes]);
-  const list = useMemo(() => dayMatches(model, day, live), [model, day, live]);
+  const list = useMemo(() => withLive(slateMatchesOn(model, day, comp), live), [model, day, live, comp]);
   const wx = useMatchWeather(list, weather, now);
-  if (!list.length) return <p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>;
+  if (!list.length) return comp ? <NoCompMatches comp={comp} day={day} onDay={onDay} /> : <p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>;
   return (
-    <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" style={SLATE_VARS}>
-      <div className="fk-slate-header"><span data-testid="slate-header">{slateHeaderLabel(day)}</span><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <PlaceSwitch />}</div>
+    <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" data-comp={comp} style={SLATE_VARS}>
+      <div className="fk-slate-header"><span data-testid="slate-header">{slateHeaderLabel(day, comp ? [model.comp(comp).name] : undefined)}</span><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <PlaceSwitch />}</div>
       {list.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} wx={wx.get(m.id)} />)}
     </div>
   );
