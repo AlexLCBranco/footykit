@@ -97,7 +97,7 @@ test('FK-75: on every page of every place the controls sit in the tabs row; the 
   expect(errors).toEqual([]);
 });
 
-test('FK-75: the controls work from the header (dates, span, List, Slate, Hide notes)', async ({ page }) => {
+test('FK-75: the controls work from the header (dates, span, List, the Slate); FK-98: the notes switch is on the bar under it', async ({ page }) => {
   const errors = await open(page, `?view=cal&team=${PALMEIRAS}&span=month`);
   const header = page.getByTestId('top-bar');
   await header.getByLabel('Next').click();
@@ -111,7 +111,10 @@ test('FK-75: the controls work from the header (dates, span, List, Slate, Hide n
   await expect(header.getByTestId('show-rest')).toBeVisible();
   await page.getByTestId('where-all').click();
   await expect(page).toHaveTitle(/^All matches · /);
-  await expect(header.getByTestId('hide-notes')).toBeVisible();
+  // FK-98: showing / hiding the notes moved to the notes bar above the cards: nothing of it is in the header
+  await expect(header.getByTestId('notes-hide')).toHaveCount(0);
+  await expect(page.getByTestId('notes-tools').getByTestId('notes-hide')).toBeVisible();
+  expect(Math.round((await header.boundingBox())!.height)).toBe(92);
   expect(errors).toEqual([]);
 });
 

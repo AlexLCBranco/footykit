@@ -108,7 +108,7 @@ test("FK-95: the arrows of a competition's Slate jump to the next day with match
 
 test('FK-95: a note belongs to the match: typed on one Slate, it is on the other', async ({ page }) => {
   const errors = await open(page, '?view=slate&comp=eng.1');
-  await page.getByTestId('hide-notes').uncheck();
+  await page.getByTestId('notes-hide').click();
   const card = page.getByTestId('slate-card').first();
   const id = (await card.getAttribute('data-match-id'))!;
   await card.getByTestId('note-text').fill('typed on the league Slate');
@@ -120,7 +120,7 @@ test('FK-95: a note belongs to the match: typed on one Slate, it is on the other
   await same.getByTestId('note-text').fill('changed on All matches');
   await same.getByTestId('note-text').blur();
   await page.goto('/football/?view=slate&comp=eng.1');
-  await page.getByTestId('hide-notes').uncheck();
+  await page.getByTestId('notes-hide').click();
   await expect(page.locator(`[data-testid="slate-card"][data-match-id="${id}"]`).getByTestId('note-text')).toHaveValue('changed on All matches');
   await page.evaluate(() => localStorage.removeItem('fk:notes:v1'));
   expect(errors).toEqual([]);

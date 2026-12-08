@@ -89,7 +89,7 @@ test('slate: cards, notes hidden at first, a note is kept in fk:notes:v1', async
   const errors = await open(page, '?view=slate');
   await expect(page.getByTestId('slate-card')).toHaveCount(20);
   await expect(page.getByTestId('note-text')).toHaveCount(0);
-  await page.getByTestId('hide-notes').uncheck();
+  await page.getByTestId('notes-hide').click(); // FK-98: 'Show notes' on the notes bar
   const card = page.getByTestId('slate-card').first();
   await card.getByTestId('note-text').fill('rotation likely');
   await card.getByTestId('note-switch').click();

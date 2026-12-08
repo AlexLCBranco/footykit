@@ -8,7 +8,7 @@
 // Weather (FK-39): the sky at kick-off in the second line's empty cell, the full forecast in the game pop-up.
 // Odds: ESPN's DraftKings lines (decimal), free, Slate only.
 
-import { useEffect, useMemo, type CSSProperties } from 'react';
+import { useEffect, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { countdownLink } from '../data/countdownLink';
 import { dayLabel, isPlayed } from '../data/model';
 import { withLive } from '../data/live';
@@ -18,7 +18,7 @@ import { groundChip, groundNote, groundText, groundTip, snapshotGrounds } from '
 import { neutralVenue } from '../data/neutral';
 import type { Match } from '../data/snapshot';
 import { NoteBox } from '../slate/NoteBox';
-import type { SlateNotes } from '../slate/notes';
+import { SLOT_LABEL, SLOTS, type NotesStore, type SlateNotes, type Slot } from '../slate/notes';
 import { slateHeaderLabel, slateVars } from '../slate/layout';
 import { PLACE_MODES, setPlaceMode, usePlaceMode } from '../data/position';
 import { CompMark, FormGames, MatchPos, MatchLink, MatchTime, SeriesChip, TeamLink, tieNote } from './Bits';
@@ -177,6 +177,37 @@ function PlaceSwitch() {
   );
 }
 
+const SLOT_WORDS: Record<Slot, string> = { pre: 'before the match', live: 'during the match', post: 'after the match' };
+
+/** FK-98: what footykit's own Slates pass to get the notes bar: the store (it has "Switch all") and the show / hide switch. */
+export interface NotesBarCtl { store: NotesStore; onShow: (show: boolean) => void }
+
+/**
+ * FK-98: the notes bar above the cards, calendarkit's (NotesTools in its SlateView.tsx) without Export / Import:
+ * "Switch all" puts the note of every card on show (this Slate, this day) on one slot, saved at once like a card's own
+ * switch, no text lost; one button shows or hides every note box (hidden when the page opens, never remembered, never
+ * deletes a note). Never in a copy or a capture (it sits outside the grid a copy takes, and is marked).
+ */
+function NotesBar({ ctl, ids, hidden }: { ctl: NotesBarCtl; ids: readonly string[]; hidden: boolean }) {
+  const off = hidden ? 'Show the notes first: click "Show notes".' : !ids.length ? 'No matches on this day.' : undefined;
+  return (
+    <div className="fk-slate-tools" data-testid="notes-tools" data-capture-exclude="true">
+      <span className="fk-slate-tools-label">Notes</span>
+      <span className="fk-slate-switch-all" role="group" aria-label="Switch all notes to">
+        <span title="Each card has three notes: PRE (before the match), LIVE (during it), POST (after it). These buttons switch every card at once.">Switch all:</span>
+        {SLOTS.map((slot) => (
+          <button key={slot} type="button" className="fk-tool" disabled={!!off} data-testid={`notes-all-${slot}`}
+            title={off ?? `Show the ${SLOT_LABEL[slot]} note (the one for ${SLOT_WORDS[slot]}) on every card of this day. No text is lost.`}
+            onClick={() => ctl.store.showAll(ids, slot)}>{SLOT_LABEL[slot]}</button>
+        ))}
+      </span>
+      <button type="button" className="fk-tool" aria-pressed={hidden} data-testid="notes-hide"
+        title={hidden ? 'Show the note box under every card.' : 'Hide every note box. Your notes are kept.'}
+        onClick={() => ctl.onShow(hidden)}>{hidden ? 'Show notes' : 'Hide all notes'}</button>
+    </div>
+  );
+}
+
 /** FK-95 / FK-97: a Slate that shows only some matches (one competition's, or the picked ones) on a day without one:
  * say so, and offer the nearest days that have one (`days`: every day it has a match, in order). */
 function NoneOnDay({ lines, what, days, day, onDay }: { lines: string[]; /** "matches" / "picked matches" */ what: string; days: readonly string[]; day: string; onDay?: (d: string) => void }) {
@@ -194,7 +225,7 @@ function NoneOnDay({ lines, what, days, day, onDay }: { lines: string[]; /** "ma
   );
 }
 
-export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, mine, onDay }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-62 */ popout?: PopoutCtl; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-97: "My Slate": only the picked matches, any competition */ mine?: boolean; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void }) {
+export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, mine, onDay, notesBar }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-62 */ popout?: PopoutCtl; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-97: "My Slate": only the picked matches, any competition */ mine?: boolean; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void; /** FK-98: the notes bar above the cards (footykit's own Slates) */ notesBar?: NotesBarCtl }) {
   const { model, live, weather, now, picks } = useFooty();
   // only "My Slate" follows the picks: on the other Slates a pick re-draws its star alone
   const picked = usePicks(picks, !!mine);
@@ -202,13 +233,17 @@ export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, mine, o
   useEffect(() => (showNotes ? notes.listen?.() : undefined), [notes, showNotes]);
   const list = useMemo(() => withLive(slateMatchesOn(model, day, comp, mine ? picked : undefined), live), [model, day, live, comp, mine, picked]);
   const wx = useMatchWeather(list, weather, now);
-  if (!list.length && mine) return <NoneOnDay what="picked matches" days={pickedDays(model, picked)} day={day} onDay={onDay} lines={['No matches picked for this day. Click the star on a card.', `The cards are on "${ALL_MATCHES}" and on each league's and cup's Slate.`]} />;
-  if (!list.length && comp) { const name = model.comp(comp).name; const days = compMatchDays(model, comp); return <NoneOnDay what="matches" days={days} day={day} onDay={onDay} lines={[`No ${name} matches on ${dayLabel(day)}.`, ...(days.length ? [] : [`There are no ${name} matches to show yet.`])]} />; }
-  if (!list.length) return <p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>;
-  return (
+  const ids = useMemo(() => list.map((m) => m.id), [list]);
+  // the bar is there on a day without matches too (its "Switch all" is then off)
+  const bar = notesBar && <NotesBar ctl={notesBar} ids={ids} hidden={!showNotes} />;
+  const withBar = (body: ReactNode) => (bar ? <>{bar}{body}</> : body);
+  if (!list.length && mine) return withBar(<NoneOnDay what="picked matches" days={pickedDays(model, picked)} day={day} onDay={onDay} lines={['No matches picked for this day. Click the star on a card.', `The cards are on "${ALL_MATCHES}" and on each league's and cup's Slate.`]} />);
+  if (!list.length && comp) { const name = model.comp(comp).name; const days = compMatchDays(model, comp); return withBar(<NoneOnDay what="matches" days={days} day={day} onDay={onDay} lines={[`No ${name} matches on ${dayLabel(day)}.`, ...(days.length ? [] : [`There are no ${name} matches to show yet.`])]} />); }
+  if (!list.length) return withBar(<p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>);
+  return withBar(
     <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" data-comp={comp} data-mine={mine || undefined} style={SLATE_VARS}>
       <div className="fk-slate-header"><span data-testid="slate-header">{slateHeaderLabel(day, mine ? [MY_SLATE] : comp ? [model.comp(comp).name] : undefined)}</span><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <PlaceSwitch />}</div>
       {list.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} wx={wx.get(m.id)} />)}
-    </div>
+    </div>,
   );
 }

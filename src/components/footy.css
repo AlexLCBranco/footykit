@@ -3621,3 +3621,44 @@ button.fk-pos-btn:focus-visible {
 .fk-root .fk-pick-star.fk-pick-on {
   color: #f5c542;
 }
+
+/* FK-98: the Slate's notes bar above the cards (calendarkit's .ck-slate-tools and .ck-tool) */
+.fk-slate-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 2px 0 6px;
+  font-size: 13px;
+  color: var(--fk-muted);
+}
+.fk-slate-tools-label {
+  font-weight: 700;
+  color: var(--fk-text);
+}
+.fk-slate-switch-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.fk-root .fk-tool {
+  height: 28px;
+  padding: 0 10px;
+  background: var(--fk-surface);
+  color: var(--fk-text);
+  border: 1px solid var(--fk-border);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fk-root .fk-tool:hover:not(:disabled),
+.fk-root .fk-tool:focus-visible,
+.fk-root .fk-tool[aria-pressed='true'] {
+  border-color: var(--fk-accent);
+}
+.fk-root .fk-tool:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

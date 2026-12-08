@@ -122,12 +122,14 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const series = useSeriesPopup();
   const streak = useStreakPopup();
   const [standings, setStandings] = useState<{ team?: string } | null>(null);
+  const notes = useMemo(() => localNotesStore(), []);
+  // FK-98: the Slates' note boxes: hidden when the page opens, shown / hidden from the notes bar, never remembered (calendarkit's rule)
   const [showNotes, setShowNotes] = useState(false);
+  const notesBar = useMemo(() => ({ store: notes, onShow: setShowNotes }), [notes]);
   // Team List rest rows: on at every load, unchecking lasts until a reload (calendarkit's rule; not in the address)
   const [showRest, setShowRest] = useState(true);
   const [tags, setTags] = useState<TagVariant>(savedTagVariant);
   const [hiddenTags, setHiddenTags] = useState(savedHiddenTags);
-  const notes = useMemo(() => localNotesStore(), []);
   // Marquee selection (mouse): only to copy several matches as one image. A new view or day starts with none.
   const [selection] = useState(createSelectionStore);
   const marquee = useRef<HTMLDivElement>(null);
@@ -172,7 +174,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'trailing') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><TrailingPage comp={page.comp ?? DEFAULT_TRAILING} today={today} /></Suspense>;
   else if (page.view === 'league') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueView comp={page.lcomp ?? DEFAULT_LEAGUE} mode={page.lmode ?? 'list'} day={page.day} today={today} mark={page.lmark?.comp === page.lcomp ? page.lmark?.mark : undefined} onList={(d) => onPage({ ...page, day: d, lmode: undefined })} side={side} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;
-  else if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} popout={popCtl} lookSwitch onDay={(d) => onPage({ ...page, day: d })} />;
+  else if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} popout={popCtl} lookSwitch onDay={(d) => onPage({ ...page, day: d })} notesBar={notesBar} />;
   else view = <DayList key={page.day} day={page.day} width={width} />;
 
   // FK-97: "My Slate" steps to the nearest day with a picked match (no such day: the same page, the arrow is off)
@@ -183,9 +185,6 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     <PageRows page={page} today={today} onPage={onPage} stepTo={stepTo} inHeader={inHeader} extra={<>
       {page.view === 'list' && page.team && (
         <label className="fk-check" title="A quiet row for each day without a match between the club's first and last match (until a reload)"><input type="checkbox" checked={showRest} onChange={(e) => setShowRest(e.target.checked)} data-testid="show-rest" aria-label="Rest days" /> Rest days</label>
-      )}
-      {page.view === 'slate' && (
-        <label className="fk-check" title="Note boxes under each card (PRE / LIVE / POST)"><input type="checkbox" checked={!showNotes} onChange={(e) => setShowNotes(!e.target.checked)} data-testid="hide-notes" aria-label="Hide notes" /> Hide notes</label>
       )}
     </>} />
   );
