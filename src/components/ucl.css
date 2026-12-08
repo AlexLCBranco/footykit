@@ -142,6 +142,29 @@
   opacity: 0.7;
   margin-right: 1px;
 }
+/* FK-96: the opponent's logo in place of its three letters, on the light disc every logo sits on (dark logos stay
+   readable on a red or green box); the box is as wide and as tall as before */
+.fk-usq-crest {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+}
+.fk-usq-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f1f3f6;
+  overflow: hidden;
+}
+.fk-usq-logo img {
+  display: block;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
 .fk-usq-res {
   font-weight: 800;
 }

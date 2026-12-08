@@ -8,16 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-96 — Champions League table: team logos in the match boxes
-**In short:** The match boxes in the Champions League table show the other team's logo instead of its three letters.
-**Batch:** A
-From the owner, 2026-12-08 (screenshot of the boxes "vs INT 2-1", "@ ROMA 4-3"): "maybe showing team logos here makes
-more sense".
-- Each box: "vs" or "@", the opponent's logo, the score (or the date when not played). The three letters go; the full
-  team name is in the hover with what is there today (pot and place).
-- The boxes do not get wider or taller, and the page keeps its speed (logos already loaded elsewhere are reused).
-- Tests: e2e that every box has a logo with the team's name as its alt text, and no three-letter code.
-
 ### FK-95 — A Slate for each league and cup, and the all-matches Slate always in the menu
 **In short:** Every league and cup gets its own Slate, and the Slate with every match of the day is one click away from anywhere, under a clearer name.
 **Batch:** B
