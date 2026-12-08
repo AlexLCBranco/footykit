@@ -12,7 +12,8 @@ import { useEffect, useMemo, type CSSProperties } from 'react';
 import { countdownLink } from '../data/countdownLink';
 import { dayLabel, isPlayed } from '../data/model';
 import { withLive } from '../data/live';
-import { compMatchDays, slateMatchesOn, stepDay } from '../data/slateDays';
+import { compMatchDays, pickedDays, slateMatchesOn, stepDay } from '../data/slateDays';
+import { usePicked, usePicks, type PicksStore } from '../slate/picks';
 import { groundChip, groundNote, groundText, groundTip, snapshotGrounds } from '../data/homeGround';
 import { neutralVenue } from '../data/neutral';
 import type { Match } from '../data/snapshot';
@@ -24,6 +25,7 @@ import { CompMark, FormGames, MatchPos, MatchLink, MatchTime, SeriesChip, TeamLi
 import { DerbyTag, TeamTags } from './Tags';
 import { SettleChip, StakeTags } from './Stakes';
 import { useFooty } from './ctx';
+import { ALL_MATCHES, MY_SLATE } from '../slate/names';
 import { GameMenu } from './GameLinks';
 import { StreakChip } from './Streak';
 import { useMatchWeather } from '../slate/weather';
@@ -97,8 +99,20 @@ function VenueLine({ m }: { m: Match }) {
   );
 }
 
+/** FK-97: the card's star: one click picks the match for "My Slate", one more unpicks it. It alone listens to this
+ * match's pick, so a click re-draws the star and nothing else. Never in a copy. */
+function PickStar({ store, m, label }: { store: PicksStore; m: Match; label: string }) {
+  const on = usePicked(store, m.id);
+  return (
+    <button type="button" className={`fk-pick-star${on ? ' fk-pick-on' : ''}`} aria-pressed={on} data-capture-exclude="true" data-testid="pick-star"
+      aria-label={on ? `Take ${label} off My Slate` : `Put ${label} on My Slate`}
+      title={on ? 'This match is on My Slate. Click to take it off.' : 'Click to put this match on My Slate.'}
+      onClick={(e) => { e.stopPropagation(); store.toggle(m.id); }}>{on ? '★' : '☆'}</button>
+  );
+}
+
 export function SlateCard({ m, day, notes, wx }: { m: Match; day: string; notes?: SlateNotes; /** FK-39: the weather at kick-off */ wx?: Weather }) {
-  const { model, live } = useFooty();
+  const { model, live, picks } = useFooty();
   const o = live.odds.get(m.id);
   const tie = tieNote(m);
   const neutral = neutralVenue(m);
@@ -108,7 +122,7 @@ export function SlateCard({ m, day, notes, wx }: { m: Match; day: string; notes?
       <div className="fk-card-main">
         <div className="fk-card-strip">
           {/* FK-51: no per-card copy button; the day's copy and the marquee copy cover it */}
-          <span className="fk-card-time"><MatchTime m={m} /></span>
+          <span className="fk-card-time"><MatchTime m={m} />{picks && <PickStar store={picks} m={m} label={label} />}</span>
           <span className="fk-card-chips">
             <CompMark m={m} />
             <MatchLink m={m} />
@@ -163,36 +177,37 @@ function PlaceSwitch() {
   );
 }
 
-/** FK-95: a competition's Slate on a day it has no match: say so, and offer the nearest days that have one. */
-function NoCompMatches({ comp, day, onDay }: { comp: string; day: string; onDay?: (d: string) => void }) {
-  const { model } = useFooty();
-  const days = compMatchDays(model, comp);
+/** FK-95 / FK-97: a Slate that shows only some matches (one competition's, or the picked ones) on a day without one:
+ * say so, and offer the nearest days that have one (`days`: every day it has a match, in order). */
+function NoneOnDay({ lines, what, days, day, onDay }: { lines: string[]; /** "matches" / "picked matches" */ what: string; days: readonly string[]; day: string; onDay?: (d: string) => void }) {
   const before = stepDay(days, day, -1), after = stepDay(days, day, 1);
-  const name = model.comp(comp).name;
   return (
     <div className="fk-empty fk-slate-empty" data-testid="no-matches">
-      <p>No {name} matches on {dayLabel(day)}.</p>
-      {!before && !after && <p>There are no {name} matches to show yet.</p>}
+      {lines.map((l) => <p key={l}>{l}</p>)}
       {onDay && (before || after) && (
         <p className="fk-slate-empty-go">
-          {before && <button type="button" className="fk-btn" data-testid="slate-go-prev" onClick={() => onDay(before)}>‹ The day before with matches: {dayLabel(before)}</button>}
-          {after && <button type="button" className="fk-btn" data-testid="slate-go-next" onClick={() => onDay(after)}>The next day with matches: {dayLabel(after)} ›</button>}
+          {before && <button type="button" className="fk-btn" data-testid="slate-go-prev" onClick={() => onDay(before)}>‹ The day before with {what}: {dayLabel(before)}</button>}
+          {after && <button type="button" className="fk-btn" data-testid="slate-go-next" onClick={() => onDay(after)}>The next day with {what}: {dayLabel(after)} ›</button>}
         </p>
       )}
     </div>
   );
 }
 
-export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, onDay }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-62 */ popout?: PopoutCtl; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void }) {
-  const { model, live, weather, now } = useFooty();
+export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, mine, onDay }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-62 */ popout?: PopoutCtl; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-97: "My Slate": only the picked matches, any competition */ mine?: boolean; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void }) {
+  const { model, live, weather, now, picks } = useFooty();
+  // only "My Slate" follows the picks: on the other Slates a pick re-draws its star alone
+  const picked = usePicks(picks, !!mine);
   // while note boxes are shown, the store follows other tabs (a note typed in the gauntlet shows here at once)
   useEffect(() => (showNotes ? notes.listen?.() : undefined), [notes, showNotes]);
-  const list = useMemo(() => withLive(slateMatchesOn(model, day, comp), live), [model, day, live, comp]);
+  const list = useMemo(() => withLive(slateMatchesOn(model, day, comp, mine ? picked : undefined), live), [model, day, live, comp, mine, picked]);
   const wx = useMatchWeather(list, weather, now);
-  if (!list.length) return comp ? <NoCompMatches comp={comp} day={day} onDay={onDay} /> : <p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>;
+  if (!list.length && mine) return <NoneOnDay what="picked matches" days={pickedDays(model, picked)} day={day} onDay={onDay} lines={['No matches picked for this day. Click the star on a card.', `The cards are on "${ALL_MATCHES}" and on each league's and cup's Slate.`]} />;
+  if (!list.length && comp) { const name = model.comp(comp).name; const days = compMatchDays(model, comp); return <NoneOnDay what="matches" days={days} day={day} onDay={onDay} lines={[`No ${name} matches on ${dayLabel(day)}.`, ...(days.length ? [] : [`There are no ${name} matches to show yet.`])]} />; }
+  if (!list.length) return <p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>;
   return (
-    <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" data-comp={comp} style={SLATE_VARS}>
-      <div className="fk-slate-header"><span data-testid="slate-header">{slateHeaderLabel(day, comp ? [model.comp(comp).name] : undefined)}</span><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <PlaceSwitch />}</div>
+    <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" data-comp={comp} data-mine={mine || undefined} style={SLATE_VARS}>
+      <div className="fk-slate-header"><span data-testid="slate-header">{slateHeaderLabel(day, mine ? [MY_SLATE] : comp ? [model.comp(comp).name] : undefined)}</span><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <PlaceSwitch />}</div>
       {list.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} wx={wx.get(m.id)} />)}
     </div>
   );

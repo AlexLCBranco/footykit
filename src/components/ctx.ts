@@ -7,6 +7,7 @@ import type { LiveLayer } from '../data/live';
 import type { Model } from '../data/model';
 import type { TagKey, TagVariant } from './Tags';
 import type { WeatherStore } from '../slate/weather';
+import type { PicksStore } from '../slate/picks';
 
 export interface FootyCtx {
   model: Model;
@@ -42,6 +43,8 @@ export interface FootyCtx {
   gameMenu?: boolean;
   /** FK-39: the weather at kick-off on the Slate (Open-Meteo); none = no request, no weather */
   weather?: WeatherStore;
+  /** FK-97: the matches picked for "My Slate"; set = every Slate card has its star (the app); none = no star */
+  picks?: PicksStore;
   /** tag types turned off (the bar's Tags menu); unset = the defaults (Z4R and 1C/2C/3C off) */
   hiddenTags?: ReadonlySet<TagKey>;
 }

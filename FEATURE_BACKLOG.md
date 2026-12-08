@@ -8,21 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-97 — My Slate: a Slate with only the matches you pick
-**In short:** You mark the matches you care about and a "My Slate" view shows only those.
-**Batch:** B
-From the owner, 2026-12-08: "i also want the option of having a custom slate where i pick only some of the games on
-the slate like a favorites tab or something". After FK-95 (it sits beside the Slates made there).
-- Every Slate card (on "All matches" and on each league's and cup's Slate) gets a small star. One click picks the
-  match, one more unpicks it. The pick belongs to the match, so it shows on every Slate that has that match.
-- "My Slate" is a view next to "All matches": the same cards with everything they do (notes, odds, hovers, copy),
-  only the picked matches of the day on show. Its arrows jump to the previous / next day with a picked match.
-- A day with no pick says in plain words how to pick ("No matches picked for this day. Click the star on a card.").
-- Picks are the owner's content: kept in this browser like the notes, and in the same backup as the notes.
-- The star does not change the card's size, and picking re-draws that card only (the Slate stays fast).
-- Tests: unit for the picks store; e2e: pick on one Slate and see it on "My Slate" and on the other Slates, unpick,
-  arrows skip days without picks, picks survive a reload.
-
 ### FK-98 — Slate: the notes bar from calendarkit (Switch all, Show / Hide notes)
 **In short:** Above the Slate's cards there is a notes bar: one click puts every card's note on PRE, LIVE or POST, and one button hides or shows all the notes.
 **Batch:** B

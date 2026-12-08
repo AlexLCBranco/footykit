@@ -3601,3 +3601,23 @@ button.fk-pos-btn:focus-visible {
   gap: 10px;
   flex-wrap: wrap;
 }
+
+/* FK-97: the card's star (pick the match for "My Slate"): in the time's line, so the card keeps its size */
+.fk-root .fk-pick-star {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fk-muted);
+  font-size: 15px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.fk-root .fk-pick-star:hover {
+  color: var(--fk-text);
+}
+.fk-root .fk-pick-star.fk-pick-on {
+  color: #f5c542;
+}

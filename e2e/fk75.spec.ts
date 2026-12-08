@@ -76,7 +76,7 @@ test('FK-75: on every page of every place the controls sit in the tabs row; the 
   const errors = await open(page);
   mkdirSync('test-output/fk75', { recursive: true });
   const pages: [string, string][] = [
-    ['today-list', ''], ['all-matches', '?view=slate'], ['league-slate', '?view=slate&comp=eng.1'], ['cup-slate', '?view=slate&comp=uefa.champions'], ['clubs', '?view=clubs'],
+    ['today-list', ''], ['all-matches', '?view=slate'], ['my-slate', '?view=slate&mine=1'], ['league-slate', '?view=slate&comp=eng.1'], ['cup-slate', '?view=slate&comp=uefa.champions'], ['clubs', '?view=clubs'],
     ['club-month', `?view=cal&team=${PALMEIRAS}&span=month`], ['club-2-weeks', `?view=cal&team=${PALMEIRAS}&span=2`], ['club-list', `?view=list&team=${PALMEIRAS}`],
     ['league-table', '?view=table&league=eng.1'], ['league-relegation', '?view=relegation&league=bra.1'], ['league-calendar', '?view=league&comp=eng.1'], ['league-calendar-week', '?view=league&comp=bra.1&mode=cal'],
     ['league-simulator', '?view=whatif&league=eng.1'], ['league-history', '?view=history&comp=eng.1'],

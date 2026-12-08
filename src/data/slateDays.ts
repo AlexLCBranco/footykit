@@ -19,9 +19,37 @@ export function compDayIndex(model: Model, comp: string): Map<string, Match[]> {
   return idx;
 }
 
-/** The matches on a Slate: `comp`'s on `day`, or (no `comp`) every followed club's. Before the live layer. */
-export function slateMatchesOn(model: Model, day: string, comp?: string): Match[] {
+// FK-97: every match of the snapshot per local day (a pick can be on a match of a club that is not followed)
+const everyDay = new WeakMap<Model, Map<string, Match[]>>();
+function everyDayIndex(model: Model): Map<string, Match[]> {
+  let idx = everyDay.get(model);
+  if (!idx) {
+    idx = new Map();
+    for (const m of model.snap.matches) {
+      const d = model.dayOf(m);
+      let l = idx.get(d);
+      if (!l) idx.set(d, (l = []));
+      l.push(m);
+    }
+    for (const l of idx.values()) l.sort((a, b) => a.t.localeCompare(b.t) || a.id.localeCompare(b.id));
+    everyDay.set(model, idx);
+  }
+  return idx;
+}
+
+/** The matches on a Slate on `day`: `picked` ("My Slate": only those matches, any competition), else `comp`'s, else
+ * every followed club's ("All matches"). Before the live layer. */
+export function slateMatchesOn(model: Model, day: string, comp?: string, picked?: ReadonlySet<string>): Match[] {
+  if (picked) return picked.size ? (everyDayIndex(model).get(day) ?? []).filter((m) => picked.has(m.id)) : [];
   return (comp ? compDayIndex(model, comp).get(day) : model.byDay.get(day)) ?? [];
+}
+
+/** FK-97: the days with a picked match, in order (a pick on a match the snapshot no longer has counts for nothing). */
+export function pickedDays(model: Model, picked: ReadonlySet<string>): string[] {
+  if (!picked.size) return [];
+  const days = new Set<string>();
+  for (const m of model.snap.matches) if (picked.has(m.id)) days.add(model.dayOf(m));
+  return [...days].sort();
 }
 
 /** The days a competition has matches, in order. */

@@ -6,6 +6,7 @@ import { DEFAULT_TRAILING, TRAILING_COMPS } from '../data/trailing';
 import type { LvMark } from '../data/compContext';
 import { addDays, addMonths, monthLabel, monthOf, mondayOf, shortDay, type Model } from '../data/model';
 import { compMatchDays, stepDay } from '../data/slateDays';
+import { ALL_MATCHES, MY_SLATE } from '../slate/names';
 
 /** day = the day's matches (list), slate = the day as cards, cal = Team Calendar, list = Team List, ucl = the Champions
  * League page, whatif = a what-if simulator (the UCL's, or with `league` a league's), table = a league table, cups = the
@@ -44,6 +45,8 @@ export interface Page {
   lmode?: LeagueMode;
   /** FK-95: the competition whose Slate is shown (view `slate`); unset = "All matches", every followed club's match of the day */
   scomp?: string;
+  /** FK-97: view `slate` shows "My Slate": only the matches the person picked (never together with `scomp`) */
+  smine?: boolean;
   /** FK-82: the rows or tie the League view outlines (a competition icon's click), for that competition only; not in the address */
   lmark?: { comp: string; mark: LvMark };
   /** a window picked on a Slate strip: its first day, highlighted on that club's Team Calendar (not in the address) */
@@ -74,12 +77,13 @@ export interface Page {
 }
 
 export const SITE_NAME = 'footykit';
-/** FK-95: the on-screen name of the Slate with every competition (the owner may rename it; one place to change). */
-export const ALL_MATCHES = 'All matches';
+export { ALL_MATCHES, MY_SLATE };
 /** FK-95: the Slate with every followed club's match of `day`. */
-export const allMatchesPage = (p: Page, day: string): Page => ({ ...p, view: 'slate', scomp: undefined, team: undefined, day, hl: undefined });
+export const allMatchesPage = (p: Page, day: string): Page => ({ ...p, view: 'slate', scomp: undefined, smine: undefined, team: undefined, day, hl: undefined });
+/** FK-97: the Slate with only the picked matches. */
+export const mySlatePage = (p: Page, day: string): Page => ({ ...allMatchesPage(p, day), smine: true });
 /** FK-95: one competition's Slate on `day`. */
-export const compSlatePage = (p: Page, comp: string, day: string): Page => ({ ...p, view: 'slate', scomp: comp, team: undefined, day, hl: undefined });
+export const compSlatePage = (p: Page, comp: string, day: string): Page => ({ ...p, view: 'slate', scomp: comp, smine: undefined, team: undefined, day, hl: undefined });
 
 // the tables' order; a plain list so the main chunk doesn't carry the league rules (config/leagues.ts, lazy page)
 export const LEAGUE_SLUGS: LeagueSlug[] = ['eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'bra.1'];
@@ -143,6 +147,7 @@ export function pageSearch(p: Page): string {
   if (p.view === 'history') { q.set('comp', p.hcomp ?? DEFAULT_LEAGUE); if (p.hseason) q.set('season', String(p.hseason)); if (p.htie) q.set('tie', p.htie); return `?${q}`; }
   if (p.view === 'league') { q.set('comp', p.lcomp ?? DEFAULT_LEAGUE); if (p.lmode === 'cal') q.set('mode', 'cal'); }
   if (p.view === 'slate' && p.scomp) q.set('comp', p.scomp);
+  else if (p.view === 'slate' && p.smine) q.set('mine', '1');
   q.set('date', p.view === 'cal' ? (p.span === 'month' ? p.month : p.week) : p.view === 'list' ? p.month : p.day);
   return `?${q}`;
 }
@@ -165,7 +170,7 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
   }
   if (view === 'whatif') { const l = q.get('league'); return isLeague(l) ? { ...p, view, league: l } : { ...p, view }; }
   if (view === 'ucl') return q.get('tab') === 'pots' ? { ...p, view, cup: UCL_SLUG, uclTab: 'pots' } : { ...p, view, cup: UCL_SLUG };
-  if (view === 'slate') { const c = q.get('comp'); return isLeagueViewComp(c) ? { ...p, view, scomp: c } : { ...p, view }; }
+  if (view === 'slate') { const c = q.get('comp'); return isLeagueViewComp(c) ? { ...p, view, scomp: c } : q.get('mine') === '1' ? { ...p, view, smine: true } : { ...p, view }; }
   if (view === 'clubs') return { ...p, view };
   if (view === 'wc' || (view === 'cups' && q.get('cup') === WC_SLUG)) {
     const y = Number(q.get('year')); const t = q.get('team');
@@ -196,7 +201,7 @@ export function pagePart(p: Page, model: Model): string {
   const abbr = p.team ? model.team(p.team).abbr : '';
   if (p.view === 'cal') return `${abbr} schedule · ${p.span === 'month' ? monthLabel(p.month, false) : dayRange(p.week, addDays(p.week, 7 * p.span - 1))}`;
   if (p.view === 'list') return `${abbr} list · ${monthRange(p.listFrom, p.month)}`;
-  if (p.view === 'slate') return `${p.scomp ? `${model.comp(p.scomp).name} Slate` : ALL_MATCHES} · ${shortDay(p.day)}`;
+  if (p.view === 'slate') return `${p.scomp ? `${model.comp(p.scomp).name} Slate` : p.smine ? MY_SLATE : ALL_MATCHES} · ${shortDay(p.day)}`;
   if (p.view === 'clubs') return 'Clubs';
   if (p.view === 'ucl') return p.uclTab === 'pots' ? 'Champions League pots' : 'Champions League';
   if (p.view === 'whatif') { const l = simLeague(p); return `${l ? model.comp(l).name : 'UCL'} simulator`; }
@@ -222,6 +227,8 @@ export function stepPage(p: Page, dir: 1 | -1, model: Model): Page {
   if (p.view === 'league') return { ...p, day: addDays(p.day, p.lmode === 'cal' ? 7 * dir : dir) };
   // FK-95: a competition's Slate jumps to the nearest day that competition has matches, never to an empty day
   if (p.view === 'slate' && p.scomp) { const d = stepDay(compMatchDays(model, p.scomp), p.day, dir); return d ? { ...p, day: d } : p; }
+  // FK-97: "My Slate" jumps between the days with a picked match; the widget does that step (it holds the picks)
+  if (p.view === 'slate' && p.smine) return p;
   // day and "All matches": every day, "no matches" days included (never skipped), within the season
   const day = addDays(p.day, dir);
   if (day < addDays(model.firstDay, -7) || day > addDays(model.lastDay, 7)) return p;

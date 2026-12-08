@@ -8,7 +8,7 @@ import { DEFAULT_TRAILING, TRAILING_COMPS } from '../data/trailing';
 import { fold } from '../data/fold';
 import {
   CUP_SLUGS, DEFAULT_CUP, DEFAULT_LEAGUE, LEAGUE_SLUGS, UCL_SLUG, WC_LATEST, WC_NO_BRACKET, WC_SLUG, WC_YEARS, cupPage, historyPage, isLeague,
-  ALL_MATCHES, allMatchesPage, compSlatePage, simLeague, teamClickPage, type Page,
+  ALL_MATCHES, allMatchesPage, compSlatePage, MY_SLATE, mySlatePage, simLeague, teamClickPage, type Page,
 } from './page';
 
 export type Where = 'today' | 'all' | 'clubs' | 'leagues' | 'cups' | 'tools';
@@ -51,7 +51,7 @@ export function whereOf(p: Page): Where {
  * Narrower than that, the place's controls go back under the header rather than being cut off. One number per place,
  * not per view, so the controls never jump between views.
  */
-export const HEADER_CONTROLS_MIN: Record<Where, number> = { today: 1030, all: 1140, clubs: 1590, leagues: 1815, cups: 1830, tools: 905 };
+export const HEADER_CONTROLS_MIN: Record<Where, number> = { today: 1030, all: 1310, clubs: 1590, leagues: 1815, cups: 1830, tools: 905 };
 export const controlsInHeader = (p: Page, width: number): boolean => width >= HEADER_CONTROLS_MIN[whereOf(p)];
 
 /** FK-75: what the league / competition boxes list, in the order the buttons they replaced had. */
@@ -148,7 +148,12 @@ export function cupHowPage(p: Page, cup: string, how: CupHow, today: string): Pa
 /** Another World Cup edition, the How kept. */
 export const wcEditionPage = (p: Page, year: number): Page => ({ ...p, view: 'wc', cup: WC_SLUG, wcYear: year, wcAt: undefined });
 
-// ---------- Today, Clubs, Tools ----------
+// ---------- Today, All matches, Clubs, Tools ----------
+/** FK-97: the two Slates of the "All matches" place: every match of the day, or only the picked ones. */
+export type AllHow = 'all' | 'mine';
+export const ALL_HOWS: [AllHow, string, string][] = [['all', ALL_MATCHES, 'Every match of the day as cards'], ['mine', MY_SLATE, 'Only the matches you picked: click the star on a card to pick it']];
+export const allHowOf = (p: Page): AllHow => (p.view === 'slate' && p.smine ? 'mine' : 'all');
+export const allHowPage = (p: Page, how: AllHow, today: string): Page => (how === 'mine' ? mySlatePage(p, shownDay(p, today)) : allMatchesPage(p, shownDay(p, today)));
 export const CLUB_HOWS: ['cal' | 'list', string, string][] = [['cal', 'Calendar', "The club's matches on a calendar"], ['list', 'List', "The club's matches as a list"]];
 export const TOOLS: ['trailing', string, string][] = [['trailing', 'Trailing', 'Goals scored while trailing, per competition']];
 export const trailingComps = (model: Model) => TRAILING_COMPS.filter((c) => model.snap.comps[c]);
@@ -172,8 +177,11 @@ export interface Crumb { label: string; items: CrumbItem[] }
 export function crumbs(p: Page, model: Model, today: string): Crumb[] {
   const w = whereOf(p);
   const out: Crumb[] = [{ label: WHERE.find(([x]) => x === w)![1], items: WHERE.map(([x, label]) => ({ label, page: whereTarget(p, x, today), on: x === w })) }];
-  if (w === 'today' || w === 'all') {
-    // one view each (Today: the list; All matches: the Slate): the place's name says it all
+  if (w === 'today') {
+    // one view (the list): the place's name says it all
+  } else if (w === 'all') {
+    const how = allHowOf(p);
+    out.push({ label: ALL_HOWS.find(([h]) => h === how)![1], items: ALL_HOWS.map(([h, label]) => ({ label, page: allHowPage(p, h, today), on: h === how })) });
   } else if (w === 'clubs') {
     if (p.team && (p.view === 'cal' || p.view === 'list')) {
       const club = model.clubById.get(p.team);
@@ -214,6 +222,7 @@ const entry = (label: string, kind: string, extra: string, page: Page, rank: num
 export function searchEntries(p: Page, model: Model, today: string, wc: WcTeamEdition[] = []): SearchEntry[] {
   const out: SearchEntry[] = [];
   for (const [w, label, tip] of WHERE) out.push(entry(label, 'Place', w === 'all' ? `${tip} slate` : tip, w === 'all' ? allMatchesPage(p, today) : whereTarget(p, w, today), 0));
+  out.push(entry(MY_SLATE, ALL_MATCHES, 'picked starred favourites favorites slate', mySlatePage(p, today), 1));
   out.push(entry('Trailing', 'Tools', 'goals while trailing', { ...p, view: 'trailing', team: undefined }, 1));
   for (const l of LEAGUE_SLUGS) {
     const c = model.comp(l);

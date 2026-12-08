@@ -11,7 +11,7 @@ import { CompPicker } from './CompPicker';
 import { EditionPicker } from './EditionPicker';
 import { useFooty } from './ctx';
 import {
-  CLUB_HOWS, cupHowOf, cupHowPage, cupHows, cupOf, cupOptions, LEAGUE_HOWS, leagueHowOf, leagueOf, leagueOptions, leaguePage, toolCompOptions, TOOLS,
+  ALL_HOWS, allHowOf, allHowPage, CLUB_HOWS, cupHowOf, cupHowPage, cupHows, cupOf, cupOptions, LEAGUE_HOWS, leagueHowOf, leagueOf, leagueOptions, leaguePage, toolCompOptions, TOOLS,
   wcEditionPage, wcYearOf, whereOf,
 } from './nav';
 import { WC_SLUG, WC_YEARS, type LeagueMode, type Page, type Span } from './page';
@@ -50,7 +50,8 @@ const Row = ({ label, children }: { label: string; children: ReactNode }) => (
 function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: string; onPage: (p: Page) => void; stepTo: (dir: 1 | -1) => Page }) {
   const prev = stepTo(-1), next = stepTo(1);
   // FK-95: a Slate that shows only some matches (one competition's) steps to the nearest day that has one
-  const jumps = page.view === 'slate' && !!page.scomp;
+  const jumps = page.view === 'slate' && (!!page.scomp || !!page.smine);
+  const what = page.view === 'slate' && !page.scomp && page.smine ? 'a picked match' : 'matches';
   const leagueWeek = page.view === 'league' && page.lmode === 'cal' ? mondayOf(page.day) : undefined;
   const dateText = leagueWeek ? `${shortDay(leagueWeek)} – ${shortDay(addDays(leagueWeek, 6))}` : page.view === 'cal'
     ? page.span === 'month' ? monthLabel(page.month) : `${shortDay(page.week)} – ${shortDay(addDays(page.week, 7 * page.span - 1))}`
@@ -59,9 +60,9 @@ function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: string;
   const goToday = () => onPage({ ...page, day: today, week: mondayOf(today), month: today.slice(0, 7), listFrom: today.slice(0, 7) });
   return (
     <span className="fk-date-block">
-      <button type="button" className="fk-step" aria-label="Previous" disabled={prev === page} title={prev === page ? (jumps ? 'No earlier day with matches' : 'Nothing earlier') : jumps ? `The day before with matches: ${dayLabel(prev.day)}` : 'Previous'} onClick={() => onPage(prev)}>‹</button>
+      <button type="button" className="fk-step" aria-label="Previous" disabled={prev === page} title={prev === page ? (jumps ? `No earlier day with ${what}` : 'Nothing earlier') : jumps ? `The day before with ${what}: ${dayLabel(prev.day)}` : 'Previous'} onClick={() => onPage(prev)}>‹</button>
       <span className="fk-date-text" data-testid="date-text">{dateText}</span>
-      <button type="button" className="fk-step" aria-label="Next" disabled={next === page} title={next === page ? (jumps ? 'No later day with matches' : 'Nothing later') : jumps ? `The next day with matches: ${dayLabel(next.day)}` : 'Next'} onClick={() => onPage(next)}>›</button>
+      <button type="button" className="fk-step" aria-label="Next" disabled={next === page} title={next === page ? (jumps ? `No later day with ${what}` : 'Nothing later') : jumps ? `The next day with ${what}: ${dayLabel(next.day)}` : 'Next'} onClick={() => onPage(next)}>›</button>
       {/* calendarkit's date block order: ‹ date › · date picker · Today (PeriodNav.tsx) */}
       {(page.view === 'day' || page.view === 'slate' || page.view === 'league') && (
         <input type="date" className="fk-date-input" value={page.day} aria-label="Pick a date" title="Pick a date" onChange={(e) => e.target.value && onPage({ ...page, day: e.target.value })} />
@@ -77,7 +78,8 @@ export function PageRows({ page, today, onPage, stepTo, extra, inHeader = false 
   let what: ReactNode = null, what2: ReactNode = null, how: ReactNode = null, more: ReactNode = null;
 
   if (where === 'today' || where === 'all') {
-    // FK-95: one view each (Today: the list; All matches: the Slate), so no How switch
+    // FK-95: Today is the list only (no switch). FK-97: "All matches" and "My Slate" sit side by side
+    if (where === 'all') how = <Switch label="How" testId="how" value={allHowOf(page)} options={ALL_HOWS} onChange={(v) => onPage(allHowPage(page, v, today))} />;
     more = <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />;
   } else if (where === 'clubs') {
     const team = page.view === 'cal' || page.view === 'list' ? page.team : undefined;
