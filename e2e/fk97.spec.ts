@@ -99,14 +99,17 @@ test('FK-97: picking re-draws that card\'s star only (the Slate stays fast); the
   const errors = await open(page, '?view=slate');
   const first = page.getByTestId('slate-card').first();
   const id = (await first.getAttribute('data-match-id'))!;
-  // watch every change under the Slate while the star is clicked
+  // the pointer rests on the star first: moving it there is not the pick (hovering a card may open its own hover parts)
+  await first.getByTestId('pick-star').hover();
+  await page.waitForLoadState('networkidle');
+  // watch every change on the page while the star is clicked
   await page.evaluate(() => {
     const w = window as unknown as { __touched: string[]; __obs: MutationObserver };
     w.__touched = [];
     w.__obs = new MutationObserver((list) => {
       for (const m of list) {
         const el = (m.target instanceof Element ? m.target : m.target.parentElement)!;
-        w.__touched.push(`${el.closest('[data-testid="slate-card"]')?.getAttribute('data-match-id') ?? 'outside a card'}|${el.closest('[data-testid="pick-star"]') ? 'star' : 'elsewhere'}`);
+        w.__touched.push(`${el.closest('[data-testid="slate-card"]')?.getAttribute('data-match-id') ?? `outside a card: ${el.tagName}.${el.className}`}|${el.closest('[data-testid="pick-star"]') ? 'star' : 'elsewhere'}`);
       }
     });
     w.__obs.observe(document.querySelector('[data-testid="footy"]')!, { subtree: true, childList: true, attributes: true, characterData: true });
