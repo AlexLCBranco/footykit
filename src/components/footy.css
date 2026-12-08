@@ -3467,54 +3467,78 @@ a.fk-lpop-btn {
   margin-right: 8px;
 }
 
-/* ---------- FK-93: a played strip square always shows its result (the "score tab") ---------- */
-/* Every square is the row's height (27 of its 28 px; the card is no taller). A played one: the badge on the plain
-   grey, and along the bottom a solid tab in the result's colour with the score in dark numbers. */
-.fk-fgstrip .fk-fg-sq {
+/* ---------- FK-93: a played strip square always shows its result (two looks, data/stripLook.ts) ---------- */
+.fk-fg-sq {
   position: relative;
-  flex-direction: column;
-  justify-content: center;
-  height: 27px;
-  overflow: hidden;
 }
 .fk-fg-sq.fk-form-W { --fk-res: var(--fk-win); }
 .fk-fg-sq.fk-form-D { --fk-res: var(--fk-draw); }
 .fk-fg-sq.fk-form-L { --fk-res: var(--fk-loss); }
-.fk-fgstrip .fk-fg-sq[data-result] {
-  justify-content: space-between;
-  padding-top: 2px;
-  box-sizing: border-box;
-}
 .fk-fg-score {
-  align-self: stretch;
-  height: 10px;
   font-size: 9px;
   font-weight: 800;
-  line-height: 10px;
+  line-height: 9px;
   letter-spacing: -0.2px;
   font-variant-numeric: tabular-nums;
-  text-align: center;
   white-space: nowrap;
-  background: var(--fk-res);
-  color: #06121f;
-}
-/* the border says the competition (FK-86) and wraps the whole square: drawn again over the tab, which would cover it */
-.fk-fgstrip .fk-fg-sq[data-result]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inherit;
-  pointer-events: none;
 }
 /* two games in one window: half-width squares, so a smaller score */
 .fk-fg-half .fk-fg-score {
   font-size: 7px;
   letter-spacing: -0.7px;
 }
-/* this match's own square keeps the accent fill: its score in dark numbers, no tab (the card has the score) */
-.fk-fg-sq.fk-fg-this .fk-fg-score {
-  background: none;
+
+/* "pill" (C): every square is 17 px tall with the row's last 10 px kept free under it (27 in all, the card is no
+   taller); a played one has a solid pill in the result's colour there, the score on it in dark numbers. The square
+   itself is as it always was: plain grey, the badge, the competition's border. */
+.fk-fglook-pill .fk-fg-sq {
+  height: 17px;
+  margin-bottom: 10px;
+}
+/* "vs" / "@" stays level with the square, not with the square and its pill */
+.fk-fglook-pill .fk-fg-at {
+  margin-bottom: 10px;
+}
+.fk-fglook-pill .fk-fg-sq img {
+  width: 12px;
+  height: 12px;
+}
+.fk-fglook-pill .fk-fg-sq.fk-fg-half img {
+  width: 10px;
+  height: 10px;
+}
+.fk-fglook-pill .fk-fg-sq.fk-fg-half {
+  overflow: visible;
+}
+.fk-fglook-pill .fk-fg-score {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  height: 9px;
+  border-radius: 3px;
+  text-align: center;
+  background: var(--fk-res);
+  color: #06121f;
+}
+
+/* "score" (E): the square grows to the row's height (27 px), the badge above, the score under it in the result's
+   colour on the plain square */
+.fk-fglook-score .fk-fg-sq {
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  height: 27px;
+}
+.fk-fglook-score .fk-fg-sq[data-result]:not(.fk-fg-this) {
+  background: var(--fk-surface-2);
+}
+.fk-fglook-score .fk-fg-score {
+  color: var(--fk-res);
+}
+/* this match's own square keeps the accent fill: dark numbers read on it */
+.fk-fglook-score .fk-fg-sq.fk-fg-this .fk-fg-score {
+  color: #06121f;
 }
 /* the switch on the Slate's header line */
 .fk-look-switch {

@@ -16,6 +16,8 @@ Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built lis
 
 **Later the same day (owner picked the look):** none of the three FK-93 looks was good enough (the bar was weak, the colour fill muddy on the dark card). From four new drawings the owner picked the "score tab": a solid green, grey or red tab along the bottom of a played square with the score in dark numbers, the badge above on plain grey, the competition border around all of it. Shipped as v0.106.0 as the only look; the "Results" switch and the three looks are deleted. Checked by e2e (tab colour per result, dark numbers, tab under the badge and inside the border, card still 561 × 96, no switch).
 
+**Later again (v0.107.0):** the owner asked for a switch between drawing C and drawing E to compare them live. "Results: C · Pill | E · Score" is on the Slate's top line: C is the square as it always was with a solid green, grey or red pill under it holding the score; E is the first version's look (the fifth row of the drawings: the score under the badge in coloured numbers). A first visit sees C. The score tab (v0.106.0) is gone. Checked by e2e for both looks. Waiting on the owner: which of the two to keep.
+
 ## 2026-12-07 — Batch A: FK-92
 
 **Built:** v0.102.0.

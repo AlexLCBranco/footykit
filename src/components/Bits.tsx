@@ -6,7 +6,7 @@ import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'r
 import { compColor } from '../data/compColors';
 import { compLogoUrl, teamLogoUrl } from '../address';
 import { formAt, recordText, type FormLine } from '../data/form';
-import { squareResult } from '../data/stripLook';
+import { squareResult, useStripLook } from '../data/stripLook';
 import { emptyWindowText, stripWindows, windowLabel, type StripGame, type StripWindow } from '../data/strip';
 import { kickoffTime, isPlayed, shortDay } from '../data/model';
 import { neutralVenue } from '../data/neutral';
@@ -136,6 +136,8 @@ export function FormSquares({ line, teamId }: { line: FormLine; teamId: string }
 export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
   const { model, onStandings, onWindow } = useFooty();
   const [shift, setShift] = useState(0);
+  // FK-93: how a played square shows its result (a pill under the square / coloured numbers under the badge)
+  const look = useStripLook();
   const t = model.team(teamId);
   const line = formAt(model, teamId, m);
   const windows = stripWindows(model, teamId, m, shift);
@@ -156,8 +158,8 @@ export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
     return (
     <span key={g.id} className={`fk-fg-sq${half ? ' fk-fg-half' : ''}${g.now ? ' fk-fg-this' : g.r ? ` fk-form-${g.r}` : ' fk-fg-next'}${g.now ? '' : cup ? ' fk-fg-cup' : ' fk-fg-league'}`} style={cup ? ({ '--fk-cup': cup } as CSSProperties) : undefined} data-testid="form-game" data-comp={g.c} data-border={g.now ? undefined : (cup ?? 'league')} data-result={g.r} data-home={g.home || undefined} data-now={g.now || undefined}>
       {g.now ? <StripCompIcon slug={g.c} /> : <GameCrest id={g.opp} />}
-      {/* FK-93: the result on show without pointing: a tab in the result's colour with the score on it (the team's
-          goals first); the same in words for a screen reader, and in the hover */}
+      {/* FK-93: the result on show without pointing: the score (the team's goals first) on a pill in the result's colour, or in
+          numbers of that colour; the same in words for a screen reader, and in the hover */}
       {res && <span className="fk-fg-score" data-testid="form-score" aria-label={res.words}>{res.score}</span>}
     </span>
     );
@@ -201,7 +203,7 @@ export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
       <svg viewBox="0 0 6 8" width="5" height="7" aria-hidden="true"><path d={dir < 0 ? 'M6 0V8L0 4Z' : 'M0 0V8L6 4Z'} fill="currentColor" /></svg>
     </button>
   );
-  return <span className={`fk-fgstrip${shift ? ' fk-fgstrip-moved' : ''}`} data-testid="strip">{arrow(-1)}{strip}{arrow(1)}</span>;
+  return <span className={`fk-fgstrip fk-fglook-${look}${shift ? ' fk-fgstrip-moved' : ''}`} data-testid="strip" data-look={look}>{arrow(-1)}{strip}{arrow(1)}</span>;
 }
 
 const WINDOW_CLICK = '\nClick: show it on the calendar';
