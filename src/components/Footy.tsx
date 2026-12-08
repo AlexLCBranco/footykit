@@ -73,7 +73,7 @@ function Info({ model, timeZone, calendarKey }: { model: Model; timeZone?: strin
           <span data-testid="data-updated">Schedule data updated {when}; scores and odds of the day on screen refresh every minute while a match is live.</span>
           <span className="fk-pop-head">Key</span>
           <span><span className="fk-form-sq fk-form-W" /> <span className="fk-form-sq fk-form-D" /> <span className="fk-form-sq fk-form-L" /> last 5 results, all competitions (after a played match, going into one to come). Click: standings.</span>
-          <span data-testid="comp-colors-key">Slate last / next games: the square's colour is the result, its border the competition. <span className="fk-key-sq fk-fg-league" /> every league match (all six leagues the same grey) · {compColorKey().map((c) => <span key={c.slug} className="fk-key-comp" data-comp={c.slug}><span className="fk-key-sq fk-fg-cup" style={{ '--fk-cup': c.color } as CSSProperties} /> {c.name}</span>)}</span>
+          <span data-testid="comp-colors-key">Slate last / next games: green is a win, grey is a draw, red is a defeat. The square's border is the competition. <span className="fk-key-sq fk-fg-league" /> every league match (all six leagues the same grey) · {compColorKey().map((c) => <span key={c.slug} className="fk-key-comp" data-comp={c.slug}><span className="fk-key-sq fk-fg-cup" style={{ '--fk-cup': c.color } as CSSProperties} /> {c.name}</span>)}</span>
           <span><span className="fk-neutral-tag">N</span> neutral venue ("v" instead of "@").</span>
           <span><span className="fk-chip">2/3</span> meeting k of n this season — hover for the season series (click keeps it open).</span>
           <span><span className="fk-chip fk-fifa-chip">FIFA</span> inside a FIFA window (Brasileirão matches flagged).</span>
@@ -163,7 +163,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'trailing') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><TrailingPage comp={page.comp ?? DEFAULT_TRAILING} today={today} /></Suspense>;
   else if (page.view === 'league') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueView comp={page.lcomp ?? DEFAULT_LEAGUE} mode={page.lmode ?? 'list'} day={page.day} today={today} mark={page.lmark?.comp === page.lcomp ? page.lmark?.mark : undefined} onList={(d) => onPage({ ...page, day: d, lmode: undefined })} side={side} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;
-  else if (page.view === 'slate') view = <Slate day={page.day} notes={notes} showNotes={showNotes} popout={popCtl} />;
+  else if (page.view === 'slate') view = <Slate day={page.day} notes={notes} showNotes={showNotes} popout={popCtl} lookSwitch />;
   else view = <DayList key={page.day} day={page.day} width={width} />;
 
   // FK-75: Today's and Clubs' controls sit in the header's tabs row; the other places keep their rows under the header

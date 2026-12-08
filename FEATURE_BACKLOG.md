@@ -8,23 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-93 — Form squares: the result is always on show
-**In short:** On the Slate's last / next games squares you see each played game's result without pointing at anything.
-**Batch:** A
-From the owner, 2026-12-08 (screenshot of the squares: opponent logo, "vs" / "@", coloured border): "i need the result
-here visible at all times somehow getting this design right is very important".
-- Every played square shows its result all the time: won, drew or lost, and the score. Squares still to play stay as
-  they are. The border keeps its meaning (FK-86: the competition), so the result must not use the border.
-- The owner picks the design live, so build three variants behind a small switch on the Slate (remembered until he
-  picks; the losers are deleted in a follow-up):
-  1. the score under the logo, in green / grey / red ("2-1");
-  2. a thin green / grey / red bar along the square's bottom edge, score only on hover;
-  3. the square's fill tinted green / grey / red with the score under the logo.
-- The card's height and width do not change; the squares may grow only inside the room the strip has today.
-- Colour is never the only sign: W / D / L is also readable as text or in the hover.
-- Tests: unit for result and score per square (home and away, penalties); e2e that each variant shows on a played
-  square and not on a future one.
-
 ### FK-94 — Slate card: the team's place in the competition being played
 **In short:** Beside each team's name the Slate can show its place in the match's own competition (for example the Champions League table), not only in its home league.
 **Batch:** A

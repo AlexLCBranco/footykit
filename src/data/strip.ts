@@ -10,7 +10,7 @@ import type { Match } from './snapshot.ts';
 import { nextWindowStart, prevWindowStart, windowEnd, windowOf, windowSlot, type WindowKind, type WindowState } from './windows.ts';
 
 /** One match in a slot: the opponent, home or away, the result once played; `now` = the card's own match. */
-export interface StripGame { id: string; opp: string; home: boolean; day: string; c: string; r?: Result; gf?: number; ga?: number; now?: boolean }
+export interface StripGame { id: string; opp: string; home: boolean; day: string; c: string; r?: Result; gf?: number; ga?: number; /** FK-93: the shootout, the team's own kicks first */ pens?: [number, number]; now?: boolean }
 
 export interface StripWindow {
   start: string;
@@ -28,7 +28,10 @@ export const STRIP_SIDE = 2;
 export function stripGame(model: Model, teamId: string, x: Match, now = false): StripGame {
   const home = x.h === teamId;
   const g: StripGame = { id: x.id, opp: home ? x.a : x.h, home, day: model.dayOf(x), c: x.c };
-  if (isPlayed(x)) Object.assign(g, { r: resultFor(x, teamId)!, gf: home ? x.hs! : x.as!, ga: home ? x.as! : x.hs! });
+  if (isPlayed(x)) {
+    Object.assign(g, { r: resultFor(x, teamId)!, gf: home ? x.hs! : x.as!, ga: home ? x.as! : x.hs! });
+    if (x.hp !== undefined && x.ap !== undefined) g.pens = home ? [x.hp, x.ap] : [x.ap, x.hp];
+  }
   if (now) g.now = true;
   return g;
 }

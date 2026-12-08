@@ -3476,3 +3476,113 @@ a.fk-lpop-btn {
   white-space: nowrap;
   margin-right: 8px;
 }
+
+/* ---------- FK-93: a played strip square always shows its result (three looks, data/stripLook.ts) ---------- */
+/* the border stays the competition's (FK-86); the result is the score's colour, a bar, or the fill */
+.fk-fg-sq {
+  position: relative;
+}
+.fk-fg-sq.fk-form-W { --fk-res: var(--fk-win); }
+.fk-fg-sq.fk-form-D { --fk-res: var(--fk-draw); }
+.fk-fg-sq.fk-form-L { --fk-res: var(--fk-loss); }
+/* score and tint: the square grows down to the row's height (28 px, the card is no taller), crest above, score below */
+.fk-fglook-score .fk-fg-sq,
+.fk-fglook-tint .fk-fg-sq {
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  height: 27px;
+}
+.fk-fg-score {
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 9px;
+  letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* two games in one window: half-width squares, so a smaller score */
+.fk-fg-half .fk-fg-score {
+  font-size: 7px;
+  letter-spacing: -0.7px;
+}
+.fk-fglook-score .fk-fg-sq.fk-fg-half img,
+.fk-fglook-tint .fk-fg-sq.fk-fg-half img {
+  width: 10px;
+  height: 10px;
+}
+/* 1: the square stays plain, the score carries the colour */
+.fk-fglook-score .fk-fg-sq[data-result]:not(.fk-fg-this) {
+  background: var(--fk-surface-2);
+}
+.fk-fglook-score .fk-fg-score {
+  color: var(--fk-res);
+}
+/* 2: plain square, a bar along its bottom edge (inside the border) */
+.fk-fglook-bar .fk-fg-sq[data-result]:not(.fk-fg-this) {
+  background: var(--fk-surface-2);
+}
+.fk-fg-bar {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--fk-res);
+}
+.fk-fglook-bar .fk-fg-sq img {
+  margin-bottom: 3px;
+}
+/* 3: the fill tinted, the score in the page's text colour */
+.fk-fglook-tint .fk-fg-sq[data-result]:not(.fk-fg-this) {
+  background: color-mix(in srgb, var(--fk-res) 45%, var(--fk-surface-2));
+}
+.fk-fglook-tint .fk-fg-score {
+  color: var(--fk-text);
+}
+/* this match's own square keeps the accent fill: dark text and a dark bar read on it */
+.fk-fg-sq.fk-fg-this .fk-fg-score {
+  color: #06121f;
+}
+.fk-fg-sq.fk-fg-this .fk-fg-bar {
+  background: #06121f;
+}
+/* the switch on the Slate's header line */
+.fk-look-switch {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: -2px 0 0 8px;
+  height: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+.fk-look-label {
+  color: var(--fk-muted);
+  margin-right: 3px;
+  cursor: help;
+}
+.fk-look-btn {
+  all: unset;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 2px 7px;
+  line-height: 16px;
+  border: 1px solid var(--fk-border);
+  border-radius: 6px;
+  background: var(--fk-surface);
+  color: var(--fk-text);
+  cursor: pointer;
+}
+.fk-look-btn:hover,
+.fk-look-btn:focus-visible {
+  border-color: var(--fk-accent);
+}
+.fk-look-btn.fk-look-on {
+  background: var(--fk-accent);
+  border-color: var(--fk-accent);
+  color: #06121f;
+}

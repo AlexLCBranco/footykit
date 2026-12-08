@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-08
+- FK-93 — Form squares: the result is always on show (v0.103.0) — On the Slate's last / next games squares a played game now shows its result all the time; a "Results:" switch on the Slate's top line picks between three looks to choose from: the score under the badge in green / grey / red, a thin coloured bar under the badge, or the whole square coloured with the score.
+
 ## 2026-12-07
 - FK-92 — Champions League table: drop the "Left" column (v0.102.0) — The "Left" column is gone from the Champions League table; the match boxes are wider instead, and pointing at a box now also tells you the other team’s pot and its place in the table now.
 
