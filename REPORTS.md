@@ -18,6 +18,8 @@ Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built lis
 
 **Later again (v0.107.0):** the owner asked for a switch between drawing C and drawing E to compare them live. "Results: C · Pill | E · Score" is on the Slate's top line: C is the square as it always was with a solid green, grey or red pill under it holding the score; E is the first version's look (the fifth row of the drawings: the score under the badge in coloured numbers). A first visit sees C. The score tab (v0.106.0) is gone. Checked by e2e for both looks. Waiting on the owner: which of the two to keep.
 
+**Decided (v0.108.0):** after comparing C and E live the owner first said to keep C, then that A (the score tab of v0.106.0) was better. A is the only look now; the "Results" switch, C and E are deleted. C alone was built and tested but never pushed.
+
 ## 2026-12-07 — Batch A: FK-92
 
 **Built:** v0.102.0.

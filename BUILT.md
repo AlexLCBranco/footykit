@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-08
+- Form squares: the score tab is the look (v0.108.0) — On the Slate's last / next games squares a played game has a solid green, grey or red tab along its bottom with the score in dark numbers, the badge above on plain grey (the look of v0.106.0); the "Results:" switch and the two looks compared in v0.107.0 are gone.
 - Form squares: two looks to compare, "C · Pill" and "E · Score" (v0.107.0) — The Slate's top line has a "Results:" switch again: "C · Pill" puts the score on a small green, grey or red pill under the square, "E · Score" writes it under the badge in green, grey or red numbers; the score tab of v0.106.0 is gone.
 - Form squares: the score on a coloured tab (v0.106.0) — On the Slate's last / next games squares a played game now has a solid green, grey or red tab along its bottom with the score in dark numbers on it, the badge above on plain grey; the "Results: Score · Bar · Colour" switch and those three looks are gone.
 - FK-96 — Champions League table: team logos in the match boxes (v0.105.0) — In the Champions League table each match box now shows "vs" or "@", the other team's logo and the score (or the date), instead of the team's three letters; pointing at a box still names the team in full with its pot and place, and the boxes are the same size as before.

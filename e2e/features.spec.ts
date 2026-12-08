@@ -563,7 +563,7 @@ test('FK-47: the Slate strip shows 5 window slots per team, the middle one (this
   // rest is visible: some club has an empty window around this date
   expect(rows.some((r) => r.empty.length > 0)).toBe(true);
   // played squares carry their result's colour (was grey on every square: .fk-fg-sq's background won over .fk-form-*).
-  // FK-93: the colour is on the score pill under the square now (the first look), not on the whole square
+  // FK-93: the colour is on the score tab along the square's bottom now, not on the whole square
   const bg = await page.locator('[data-testid="form-game"][data-result]:not([data-now])').evaluateAll((els) => els.map((e) => [e.getAttribute('data-result'), getComputedStyle(e.querySelector('[data-testid="form-score"]')!).backgroundColor]));
   const byResult = new Map<string, Set<string>>();
   for (const [r, c] of bg) byResult.set(r!, (byResult.get(r!) ?? new Set()).add(c!));
@@ -873,16 +873,14 @@ test('FK-48 fix: the strip arrows show only on hover (moved or not) and sit besi
 test('Slate strip: a window opens the club\'s Team Calendar with that window highlighted, in a colour unlike today\'s; the arrows line up with the slots', async ({ page }) => {
   const errors = await open(page, '?view=slate');
   const strip = page.locator('[data-testid="slate-card"][data-match-id="401879233"] .fk-card-row').first().getByTestId('strip'); // Man City
-  // the arrows (and their triangles): a square's height, centred on the slots' line (FK-93: measured in the "score"
-  // look, whose square fills the row; the "pill" look's square sits above its pill)
-  await page.getByTestId('strip-look-score').click();
+  // the arrows (and their triangles): a square's height, centred on the slots' line
   await strip.hover();
   const geo = await strip.evaluate((s) => {
     const mid = (r: DOMRect) => r.top + r.height / 2;
     const sq = s.querySelector('.fk-fg-sq')!.getBoundingClientRect();
     return ['strip-prev', 'strip-next'].map((id) => { const b = s.querySelector(`[data-testid="${id}"]`)!; const a = b.getBoundingClientRect(); const tri = b.querySelector('svg')!.getBoundingClientRect(); return [Math.round(a.height), Math.round(mid(a) - mid(sq)) + Math.round(mid(tri) - mid(sq))]; }).concat([[Math.round(sq.height), 0]]);
   });
-  // FK-93: the square is 27 px tall in the "score" look (the score sits under the badge); the arrows stay 21, centred on it
+  // FK-93: the square is 27 px tall (the score tab sits under the badge); the arrows stay 21, centred on it
   expect(geo).toEqual([[21, 0], [21, 0], [27, 0]]);
   // the first slot: the weekend of Nov 13–16
   const slot = strip.getByTestId('strip-slot').first();
@@ -984,7 +982,6 @@ test('FK-53: bigger last-games squares (21 px, crest scaled), lined up across ca
   const errors = await open(page, '?view=slate');
   const cards = page.getByTestId('slate-card');
   await expect(cards.first()).toBeVisible();
-  await page.getByTestId('strip-look-score').click(); // FK-93: the "pill" look's square is 17 px with a 12 px badge, by design
   const rows = await page.locator('[data-testid="slate-card"] .fk-card-row').evaluateAll((els) => els.map((r) => {
     const sq = r.querySelector('[data-testid="form-game"]:not(.fk-fg-half)');
     const img = r.querySelector('[data-testid="form-game"]:not(.fk-fg-half) img');
