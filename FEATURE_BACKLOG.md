@@ -4,6 +4,8 @@ Planned work only, nothing built. Shipped items move to `BUILT.md` (rules: CLAUD
 Specs are written here from Claude chat. Item IDs are FK-1, FK-2, ... (never reused; FK is this repo's prefix, unique across the owner's repos).
 Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude Code session builds one batch, top batch first (rules: CLAUDE.md, "Batches").
 
+Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.md as I-16 on 2026-11-21)
+
 ## Ready
 
 ### FK-93 — Form squares: the result is always on show
