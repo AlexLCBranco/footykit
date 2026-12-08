@@ -14,6 +14,8 @@ Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built lis
 **Blocked:** nothing. **Ideas added:** none. **Batches still waiting:** Batch B (FK-95, FK-97, FK-98).
 **Test by hand:** FK-93: open the Slate on a day with results behind it, click Score, Bar and Colour and tell me which look to keep (which one reads best is a matter of taste, a script can't judge it); the other two are then deleted.
 
+**Later the same day (owner picked the look):** none of the three FK-93 looks was good enough (the bar was weak, the colour fill muddy on the dark card). From four new drawings the owner picked the "score tab": a solid green, grey or red tab along the bottom of a played square with the score in dark numbers, the badge above on plain grey, the competition border around all of it. Shipped as v0.106.0 as the only look; the "Results" switch and the three looks are deleted. Checked by e2e (tab colour per result, dark numbers, tab under the badge and inside the border, card still 561 × 96, no switch).
+
 ## 2026-12-07 — Batch A: FK-92
 
 **Built:** v0.102.0.

@@ -1,9 +1,12 @@
-// FK-93 on the Slate: a played square on the last / next games strip shows its result without pointing at anything,
-// in one of three looks picked on the Slate's header line (Score · Bar · Colour); squares still to play stay as they
-// were; the card is no bigger. Same setup as batch-c.spec.ts: "now" fixed at 2026-11-21 12:00 Brazil time.
+// FK-93 on the Slate: a played square on the last / next games strip shows its result without pointing at anything:
+// a solid green / grey / red tab along its bottom with the score in dark numbers (the look the owner picked on
+// 2026-12-08; the three looks tried first and their switch are gone). Squares still to play stay as they were; the
+// border still says the competition; the card is no bigger. "Now" fixed at 2026-11-21 12:00 Brazil time.
 import { expect, test, type Page } from '@playwright/test';
 
 const NOW = '2026-11-21T15:00:00Z';
+const PLAYED = '[data-testid="form-game"][data-result]:not([data-now])';
+const TO_COME = '[data-testid="form-game"]:not([data-result]):not([data-now])';
 
 async function open(page: Page) {
   const errors: string[] = [];
@@ -18,108 +21,65 @@ async function open(page: Page) {
   return errors;
 }
 
-const PLAYED = '[data-testid="form-game"][data-result]:not([data-now])';
-const TO_COME = '[data-testid="form-game"]:not([data-result]):not([data-now])';
-
 /** Every square of a kind on the page: what it shows and how it is painted. */
 const squares = (page: Page, sel: string) => page.locator(sel).evaluateAll((els) => els.map((e) => {
-  const score = e.querySelector<HTMLElement>('[data-testid="form-score"]');
-  const bar = e.querySelector<HTMLElement>('[data-testid="form-bar"]');
+  const tab = e.querySelector<HTMLElement>('[data-testid="form-score"]');
   const box = e.getBoundingClientRect();
-  const inside = (x: Element | null) => { if (!x) return true; const b = x.getBoundingClientRect(); return b.top >= box.top - 0.5 && b.bottom <= box.bottom + 0.5 && b.height > 0; };
+  const t = tab?.getBoundingClientRect();
   return {
-    result: e.getAttribute('data-result'), half: e.classList.contains('fk-fg-half'),
-    score: score?.textContent ?? null, scoreColor: score ? getComputedStyle(score).color : null, scoreInside: inside(score),
-    bar: bar ? getComputedStyle(bar).backgroundColor : null, barInside: inside(bar), words: (score ?? bar)?.getAttribute('aria-label') ?? null,
-    fill: getComputedStyle(e).backgroundColor, border: getComputedStyle(e).boxShadow, h: box.height, w: box.width,
+    result: e.getAttribute('data-result'),
+    score: tab?.textContent ?? null, words: tab?.getAttribute('aria-label') ?? null,
+    tabFill: tab ? getComputedStyle(tab).backgroundColor : null, tabInk: tab ? getComputedStyle(tab).color : null,
+    // the tab runs the square's full width along its bottom edge, under the badge
+    tabAtBottom: !!t && Math.abs(t.bottom - box.bottom) < 0.6 && Math.abs(t.left - box.left) < 0.6 && Math.abs(t.right - box.right) < 0.6,
+    badgeAboveTab: !!t && (e.querySelector('img, .fk-fg-name')?.getBoundingClientRect().bottom ?? 0) <= t.top + 0.6,
+    fill: getComputedStyle(e).backgroundColor, border: getComputedStyle(e).boxShadow, borderOnTop: getComputedStyle(e, '::after').boxShadow, h: box.height, w: box.width,
   };
 }));
-const cardSizes = (page: Page) => page.getByTestId('slate-card').evaluateAll((els) => [...new Set(els.map((e) => { const r = e.getBoundingClientRect(); return `${r.width}x${r.height}`; }))]);
-const colours = (list: { result: string | null }[], pick: (s: never) => string | null) => {
-  const by = new Map<string, Set<string>>();
-  for (const s of list) by.set(s.result!, (by.get(s.result!) ?? new Set()).add(pick(s as never)!));
-  return by;
-};
-const WIN = 'rgb(55, 196, 122)', DRAW = 'rgb(154, 163, 178)', LOSS = 'rgb(229, 83, 75)';
+const WIN = 'rgb(55, 196, 122)', DRAW = 'rgb(154, 163, 178)', LOSS = 'rgb(229, 83, 75)', INK = 'rgb(6, 18, 31)';
 
 test.describe('FK-93: a played square always shows its result', () => {
-  test('look 1, Score (the one a first visit sees): the score under the badge, green / grey / red; nothing on a match to come', async ({ page }) => {
+  test('a played square: the score on a green / grey / red tab along its bottom; nothing on a match to come', async ({ page }) => {
     const errors = await open(page);
-    await expect(page.getByTestId('strip-look-score')).toHaveAttribute('aria-pressed', 'true');
     const played = await squares(page, PLAYED);
     expect(played.length).toBeGreaterThan(20);
+    const tabOf = new Map<string, Set<string>>();
     for (const s of played) {
       expect(s.score).toMatch(/^\d+-\d+$/);
-      expect(s.scoreInside).toBe(true);
-      expect(s.bar).toBeNull();
-      // colour is not the only sign: the words are on the square for a screen reader, and in the hover
+      expect(s.tabAtBottom).toBe(true);
+      expect(s.badgeAboveTab).toBe(true);
+      expect(s.tabInk).toBe(INK);
+      // colour is not the only sign: the words are on the tab for a screen reader, and in the hover
       expect(s.words).toMatch(new RegExp(`^${{ W: 'won', D: 'drew', L: 'lost' }[s.result as 'W']} ${s.score}`));
+      tabOf.set(s.result!, (tabOf.get(s.result!) ?? new Set()).add(s.tabFill!));
     }
-    const by = colours(played, (s: { scoreColor: string }) => s.scoreColor);
-    expect([...by.get('W')!]).toEqual([WIN]);
-    expect([...by.get('D')!]).toEqual([DRAW]);
-    expect([...by.get('L')!]).toEqual([LOSS]);
-    // the fill is the same plain one whatever the result
+    expect([...tabOf.get('W')!]).toEqual([WIN]);
+    expect([...tabOf.get('D')!]).toEqual([DRAW]);
+    expect([...tabOf.get('L')!]).toEqual([LOSS]);
+    // the square itself is the same plain grey whatever the result: the badge is not on a colour
     expect(new Set(played.map((s) => s.fill)).size).toBe(1);
     const next = await squares(page, TO_COME);
     expect(next.length).toBeGreaterThan(0);
-    for (const s of next) { expect(s.score).toBeNull(); expect(s.bar).toBeNull(); expect(s.fill).toBe('rgba(0, 0, 0, 0)'); }
+    for (const s of next) { expect(s.score).toBeNull(); expect(s.fill).toBe('rgba(0, 0, 0, 0)'); }
     // the hover says it in words
     await expect(page.locator('[data-testid="strip-slot"][data-side="before"][data-count]').first()).toHaveAttribute('title', /: (won|drew|lost) \d+-\d+(, then (won|lost) \d+-\d+ on penalties)? (vs|@) /);
     expect(errors).toEqual([]);
   });
 
-  test('look 2, Bar: a green / grey / red bar inside the square, no score on show (it is in the hover)', async ({ page }) => {
+  test('the border still says the competition and wraps the tab; the card and the strip keep their size; no switch', async ({ page }) => {
     const errors = await open(page);
-    await page.getByTestId('strip-look-bar').click();
-    await expect(page.getByTestId('strip').first()).toHaveAttribute('data-look', 'bar');
     const played = await squares(page, PLAYED);
-    for (const s of played) { expect(s.score).toBeNull(); expect(s.barInside).toBe(true); expect(s.words).toMatch(/^(won|drew|lost) \d+-\d+/); expect(s.h).toBe(21); }
-    const by = colours(played, (s: { bar: string }) => s.bar);
-    expect([...by.get('W')!]).toEqual([WIN]);
-    expect([...by.get('D')!]).toEqual([DRAW]);
-    expect([...by.get('L')!]).toEqual([LOSS]);
-    for (const s of await squares(page, TO_COME)) { expect(s.bar).toBeNull(); expect(s.score).toBeNull(); }
-    expect(errors).toEqual([]);
-  });
-
-  test('look 3, Colour: the fill tinted green / grey / red and the score under the badge', async ({ page }) => {
-    const errors = await open(page);
-    await page.getByTestId('strip-look-tint').click();
-    await expect(page.getByTestId('strip').first()).toHaveAttribute('data-look', 'tint');
-    const played = await squares(page, PLAYED);
-    for (const s of played) { expect(s.score).toMatch(/^\d+-\d+$/); expect(s.scoreInside).toBe(true); }
-    const by = colours(played, (s: { fill: string }) => s.fill);
-    for (const r of ['W', 'D', 'L']) expect(by.get(r)!.size).toBe(1);
-    expect(new Set(['W', 'D', 'L'].map((r) => [...by.get(r)!][0])).size).toBe(3);
-    for (const s of await squares(page, TO_COME)) { expect(s.score).toBeNull(); expect(s.fill).toBe('rgba(0, 0, 0, 0)'); }
-    expect(errors).toEqual([]);
-  });
-
-  test('every look: the card and the strip keep their size, the border still says the competition, the pick survives a reload', async ({ page }) => {
-    const errors = await open(page);
-    const strip = () => page.getByTestId('form').evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().width)));
-    const borders = async () => (await squares(page, PLAYED)).map((s) => s.border);
-    const first = await borders();
-    expect(new Set(first).size).toBeGreaterThan(1); // league grey and at least one cup colour
-    for (const look of ['score', 'bar', 'tint'] as const) {
-      await page.getByTestId(`strip-look-${look}`).click();
-      await expect(page.getByTestId('strip').first()).toHaveAttribute('data-look', look);
-      expect(await cardSizes(page)).toEqual(['561x96']);
-      expect(await strip()).toBeLessThanOrEqual(160);
-      expect(await borders()).toEqual(first);
-      // no square is taller than the team's row
-      for (const s of await squares(page, '[data-testid="form-game"]')) expect(s.h).toBeLessThanOrEqual(28);
-    }
-    // nothing is saved until a look is picked; then it is remembered
-    expect(await page.evaluate(() => localStorage.getItem('fk:strip-result:v1'))).toBe('tint');
-    await page.reload();
-    await expect(page.getByTestId('strip').first()).toHaveAttribute('data-look', 'tint');
-    await expect(page.getByTestId('strip-look-tint')).toHaveAttribute('aria-pressed', 'true');
-    // the switch says what each look does in plain words, and is left out of a copy
-    await expect(page.getByTestId('strip-look-bar')).toHaveAttribute('title', /Green is a win, grey is a draw, red is a defeat/);
-    await expect(page.getByTestId('strip-look')).toHaveAttribute('data-capture-exclude', 'true');
-    await page.evaluate(() => localStorage.removeItem('fk:strip-result:v1'));
+    // league grey and at least one cup colour, and the same border is drawn over the tab (which would cover it)
+    expect(new Set(played.map((s) => s.border)).size).toBeGreaterThan(1);
+    for (const s of played) { expect(s.border).not.toBe('none'); expect(s.borderOnTop).toBe(s.border); }
+    const sizes = await page.getByTestId('slate-card').evaluateAll((els) => [...new Set(els.map((e) => { const r = e.getBoundingClientRect(); return `${r.width}x${r.height}`; }))]);
+    expect(sizes).toEqual(['561x96']);
+    expect(await page.getByTestId('form').evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().width)))).toBeLessThanOrEqual(160);
+    // no square is taller than the team's row
+    for (const s of await squares(page, '[data-testid="form-game"]')) expect(s.h).toBeLessThanOrEqual(28);
+    // one look: the "Results" switch of the first version is gone
+    await expect(page.getByTestId('strip-look')).toHaveCount(0);
+    await expect(page.getByTestId('form-bar')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });

@@ -563,9 +563,8 @@ test('FK-47: the Slate strip shows 5 window slots per team, the middle one (this
   // rest is visible: some club has an empty window around this date
   expect(rows.some((r) => r.empty.length > 0)).toBe(true);
   // played squares carry their result's colour (was grey on every square: .fk-fg-sq's background won over .fk-form-*).
-  // FK-93: the fill is the result in the "Colour" look only (e2e/fk93.spec.ts has the other two looks)
-  await page.getByTestId('strip-look-tint').click();
-  const bg = await page.locator('[data-testid="form-game"][data-result]:not([data-now])').evaluateAll((els) => els.map((e) => [e.getAttribute('data-result'), getComputedStyle(e).backgroundColor]));
+  // FK-93: the colour is on the score tab along the square's bottom now, not on the whole square
+  const bg = await page.locator('[data-testid="form-game"][data-result]:not([data-now])').evaluateAll((els) => els.map((e) => [e.getAttribute('data-result'), getComputedStyle(e.querySelector('[data-testid="form-score"]')!).backgroundColor]));
   const byResult = new Map<string, Set<string>>();
   for (const [r, c] of bg) byResult.set(r!, (byResult.get(r!) ?? new Set()).add(c!));
   expect(byResult.get('W')?.size).toBe(1);
@@ -881,7 +880,7 @@ test('Slate strip: a window opens the club\'s Team Calendar with that window hig
     const sq = s.querySelector('.fk-fg-sq')!.getBoundingClientRect();
     return ['strip-prev', 'strip-next'].map((id) => { const b = s.querySelector(`[data-testid="${id}"]`)!; const a = b.getBoundingClientRect(); const tri = b.querySelector('svg')!.getBoundingClientRect(); return [Math.round(a.height), Math.round(mid(a) - mid(sq)) + Math.round(mid(tri) - mid(sq))]; }).concat([[Math.round(sq.height), 0]]);
   });
-  // FK-93: the square is 27 px tall in the default look (the score sits under the badge); the arrows stay 21, centred on it
+  // FK-93: the square is 27 px tall (the score tab sits under the badge); the arrows stay 21, centred on it
   expect(geo).toEqual([[21, 0], [21, 0], [27, 0]]);
   // the first slot: the weekend of Nov 13–16
   const slot = strip.getByTestId('strip-slot').first();

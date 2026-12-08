@@ -1,30 +1,9 @@
-// FK-93: how a played square on the Slate's last / next games strip shows its result. Three looks the owner is
-// choosing between (the two he drops are deleted in a follow-up), kept in this browser once picked.
-//   score: the score under the crest, in green / grey / red
-//   bar:   a thin green / grey / red bar along the square's bottom edge; the score is in the hover
-//   tint:  the square filled green / grey / red, the score under the crest
-// The border is never used: it says the competition (FK-86).
+// FK-93: what a played square on the Slate's last / next games strip says. The owner picked the look on 2026-12-08
+// ("score tab": a solid green / grey / red tab along the square's bottom with the score in dark numbers on it, the
+// badge above on plain grey); the three looks tried before it and their switch are gone. The border is never used
+// for the result: it says the competition (FK-86).
 
-import { localPick } from './localPick.ts';
 import type { StripGame } from './strip.ts';
-
-export type StripLook = 'score' | 'bar' | 'tint';
-
-/** The looks in the switch's order: the value, the button's word, what it does in plain words. */
-export const STRIP_LOOKS: readonly (readonly [StripLook, string, string])[] = [
-  ['score', 'Score', 'The score sits under the badge. Green is a win, grey is a draw, red is a defeat.'],
-  ['bar', 'Bar', 'A thin line under the badge. Green is a win, grey is a draw, red is a defeat. Point at a square to see the score.'],
-  ['tint', 'Colour', 'The whole square is coloured. Green is a win, grey is a draw, red is a defeat. The score sits under the badge.'],
-];
-export const DEFAULT_STRIP_LOOK: StripLook = 'score';
-export const STRIP_LOOK_KEY = 'fk:strip-result:v1';
-
-const pick = localPick<StripLook>(STRIP_LOOK_KEY, STRIP_LOOKS.map(([k]) => k), DEFAULT_STRIP_LOOK);
-/** The look last picked (saved only when picked: no default is ever written). */
-export const savedStripLook = pick.saved;
-export const setStripLook = pick.set;
-/** The look every strip on the page draws with; a pick re-draws them all at once. */
-export const useStripLook = pick.use;
 
 const WORD = { W: 'won', D: 'drew', L: 'lost' } as const;
 

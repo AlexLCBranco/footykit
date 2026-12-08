@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buildModel } from '../src/data/model';
 import type { Match, Snapshot } from '../src/data/snapshot';
 import { stripGame } from '../src/data/strip';
-import { DEFAULT_STRIP_LOOK, STRIP_LOOKS, squareResult } from '../src/data/stripLook';
+import { squareResult } from '../src/data/stripLook';
 
 const m = (id: string, h: string, a: string, extra: Partial<Match> = {}): Match => ({ id, t: '2026-11-07T15:00Z', c: 'eng.1', st: 'post', h, a, ...extra });
 function model(matches: Match[]) {
@@ -35,10 +35,5 @@ describe('squareResult (FK-93)', () => {
   it('a match still to play has no result', () => {
     expect(say(m('a', '1', '2', { st: 'pre' }))).toBeUndefined();
     expect(stripGame(model([m('a', '1', '2', { st: 'pre' })]), '1', m('a', '1', '2', { st: 'pre' })).pens).toBeUndefined();
-  });
-  it('three looks, each with plain words that name all three colours; the first is the default', () => {
-    expect(STRIP_LOOKS.map(([k]) => k)).toEqual(['score', 'bar', 'tint']);
-    expect(DEFAULT_STRIP_LOOK).toBe('score');
-    for (const [, , tip] of STRIP_LOOKS) expect(tip).toMatch(/Green is a win, grey is a draw, red is a defeat/);
   });
 });
