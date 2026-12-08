@@ -5,7 +5,7 @@
 //   tint:  the square filled green / grey / red, the score under the crest
 // The border is never used: it says the competition (FK-86).
 
-import { useSyncExternalStore } from 'react';
+import { localPick } from './localPick.ts';
 import type { StripGame } from './strip.ts';
 
 export type StripLook = 'score' | 'bar' | 'tint';
@@ -19,36 +19,12 @@ export const STRIP_LOOKS: readonly (readonly [StripLook, string, string])[] = [
 export const DEFAULT_STRIP_LOOK: StripLook = 'score';
 export const STRIP_LOOK_KEY = 'fk:strip-result:v1';
 
-const isLook = (v: unknown): v is StripLook => STRIP_LOOKS.some(([k]) => k === v);
-
+const pick = localPick<StripLook>(STRIP_LOOK_KEY, STRIP_LOOKS.map(([k]) => k), DEFAULT_STRIP_LOOK);
 /** The look last picked (saved only when picked: no default is ever written). */
-export function savedStripLook(): StripLook {
-  try {
-    const v = localStorage.getItem(STRIP_LOOK_KEY);
-    return isLook(v) ? v : DEFAULT_STRIP_LOOK;
-  } catch {
-    return DEFAULT_STRIP_LOOK;
-  }
-}
-
-const listeners = new Set<() => void>();
-let current: StripLook | undefined;
-
-export function setStripLook(v: StripLook) {
-  current = v;
-  try { localStorage.setItem(STRIP_LOOK_KEY, v); } catch { /* private mode: the pick lasts for this page only */ }
-  for (const l of listeners) l();
-}
-
-function subscribe(l: () => void) {
-  listeners.add(l);
-  return () => { listeners.delete(l); };
-}
-
+export const savedStripLook = pick.saved;
+export const setStripLook = pick.set;
 /** The look every strip on the page draws with; a pick re-draws them all at once. */
-export function useStripLook(): StripLook {
-  return useSyncExternalStore(subscribe, () => (current ??= savedStripLook()), () => DEFAULT_STRIP_LOOK);
-}
+export const useStripLook = pick.use;
 
 const WORD = { W: 'won', D: 'drew', L: 'lost' } as const;
 

@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-08
+- FK-94 — Slate card: the team's place in the competition being played (v0.104.0) — On a Slate card the small place beside a team is now its place in the match's own competition (a Champions League match shows the Champions League place, with a small Champions League icon in front); a "Place:" switch on the Slate's top line turns it back to the home league, the hover always says both, and a click opens that table.
 - FK-93 — Form squares: the result is always on show (v0.103.0) — On the Slate's last / next games squares a played game now shows its result all the time; a "Results:" switch on the Slate's top line picks between three looks to choose from: the score under the badge in green / grey / red, a thin coloured bar under the badge, or the whole square coloured with the score.
 
 ## 2026-12-07

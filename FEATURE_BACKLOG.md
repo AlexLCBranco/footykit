@@ -8,22 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-94 — Slate card: the team's place in the competition being played
-**In short:** Beside each team's name the Slate can show its place in the match's own competition (for example the Champions League table), not only in its home league.
-**Batch:** A
-From the owner, 2026-12-08 (screenshot: Barcelona "1st" v Man City "2nd" in a Champions League match, both places
-from their home leagues): "i need a clever way of getting the option of displaying the placement in the standings for
-each team like in the champions league or in their domestic league".
-- Today the place is always the home league's (FK-28). New: one switch on the Slate, "Place: this competition | home
-  league", default "this competition".
-- "This competition": a match of a competition with a table (a league, the Champions League league phase, a group
-  stage) shows the team's place in that table. A knockout match has no table, so it shows the home league place.
-- So the two never look the same: a place that is not from the home league has the competition's small icon in front
-  of it. Hovering a place always says both in plain words: "1st in La Liga · 3rd in the Champions League".
-- Clicking the place opens that table (the rule: everything clicks).
-- Tests: unit for which place a match shows in each switch position (league, Champions League league phase, knockout,
-  team with no table); e2e for the switch and the hover.
-
 ### FK-96 — Champions League table: team logos in the match boxes
 **In short:** The match boxes in the Champions League table show the other team's logo instead of its three letters.
 **Batch:** A

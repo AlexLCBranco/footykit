@@ -10,7 +10,7 @@ import { squareResult, useStripLook } from '../data/stripLook';
 import { emptyWindowText, stripWindows, windowLabel, type StripGame, type StripWindow } from '../data/strip';
 import { kickoffTime, isPlayed, shortDay } from '../data/model';
 import { neutralVenue } from '../data/neutral';
-import { leaguePosition } from '../data/position';
+import { leaguePosition, matchPlace, placeTip, usePlaceMode } from '../data/position';
 import { ordinal } from '../data/tags';
 import { seasonSeries } from '../data/series';
 import { matchUrl, type Match } from '../data/snapshot';
@@ -229,6 +229,30 @@ export function LeaguePos({ id }: { id: string }) {
   const p = leaguePosition(model, id);
   if (!p) return null;
   return <span className="fk-pos" data-testid="league-pos" title={`${model.team(id).name}: ${ordinal(p.rank)} of ${p.teams} in the ${model.comp(p.league).name} now`}>{ordinal(p.rank)}</span>;
+}
+
+/** FK-94: the place on a Slate card: in the match's own table or the home league (the Slate's "Place" switch). A place
+ * that is not from the home league has that competition's small icon in front; the hover says both; a click opens
+ * the table the number is from, with the team's row outlined. */
+export function MatchPos({ m, id }: { m: Match; id: string }) {
+  const { model, onLeague } = useFooty();
+  const how = usePlaceMode();
+  const [noIcon, setNoIcon] = useState(false);
+  const p = matchPlace(model, m, id, how);
+  if (!p) return null;
+  const slug = p.shown.comp;
+  const open = onLeague && isLeagueViewComp(slug) ? (e: MouseEvent) => { e.stopPropagation(); onLeague(slug, model.dayOf(m), { kind: 'rows', teams: [id, id] }); } : undefined;
+  const tip = `${placeTip(model.team(id).name, p, (c) => model.comp(c).name)}${open ? '\nClick to open that table.' : ''}`;
+  const inner = (
+    <>
+      {p.from === 'comp' && (noIcon
+        ? <span className="fk-pos-code" data-testid="pos-icon">{model.comp(slug).code}</span>
+        : <img className="fk-pos-icon" data-testid="pos-icon" src={compLogoUrl(slug)} alt={model.comp(slug).name} width={10} height={10} loading="lazy" decoding="async" onError={() => setNoIcon(true)} />)}
+      {ordinal(p.shown.rank)}
+    </>
+  );
+  const props = { className: `fk-pos fk-pos-match${open ? ' fk-pos-btn' : ''}`, 'data-testid': 'league-pos', 'data-from': p.from, 'data-comp': slug, title: tip };
+  return open ? <button type="button" {...props} onClick={open}>{inner}</button> : <span {...props}>{inner}</span>;
 }
 
 /** "2-1 agg", "pens 4-5" — a second leg's or a shootout's line, from the home side. */

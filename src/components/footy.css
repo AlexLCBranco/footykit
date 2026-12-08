@@ -3586,3 +3586,38 @@ a.fk-lpop-btn {
   border-color: var(--fk-accent);
   color: #06121f;
 }
+
+/* ---------- FK-94: the place on a Slate card can be the match's own competition's ---------- */
+.fk-pos-match {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+button.fk-pos-btn {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  color: var(--fk-muted);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button.fk-pos-btn:hover,
+button.fk-pos-btn:focus-visible {
+  color: var(--fk-link);
+  text-decoration: underline;
+}
+/* the competition's icon in front of a place that is not the home league's */
+.fk-pos-icon {
+  width: 10px;
+  height: 10px;
+  object-fit: contain;
+}
+.fk-pos-code {
+  font-size: 8px;
+  font-weight: 800;
+}

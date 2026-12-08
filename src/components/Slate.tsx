@@ -18,7 +18,8 @@ import { NoteBox } from '../slate/NoteBox';
 import type { SlateNotes } from '../slate/notes';
 import { slateHeaderLabel, slateVars } from '../slate/layout';
 import { setStripLook, STRIP_LOOKS, useStripLook } from '../data/stripLook';
-import { CompMark, FormGames, LeaguePos, MatchLink, MatchTime, SeriesChip, TeamLink, tieNote } from './Bits';
+import { PLACE_MODES, setPlaceMode, usePlaceMode } from '../data/position';
+import { CompMark, FormGames, MatchPos, MatchLink, MatchTime, SeriesChip, TeamLink, tieNote } from './Bits';
 import { DerbyTag, TeamTags } from './Tags';
 import { SettleChip, StakeTags } from './Stakes';
 import { useFooty } from './ctx';
@@ -68,7 +69,7 @@ function SideRow({ m, side, day, odds, wx }: { m: Match; side: 'a' | 'h'; day: s
       <span className="fk-card-teamcell">
         <span className="fk-card-namebox">
           <TeamLink id={id} day={day} label="short" logo="none" className="fk-card-team" />
-          <LeaguePos id={id} />
+          <MatchPos m={m} id={id} />
         </span>
         {shown && <span className="fk-card-score" data-testid="card-score">{score}</span>}
       </span>
@@ -162,7 +163,20 @@ function StripLookSwitch() {
   );
 }
 
-export function Slate({ day, notes, showNotes, popout, lookSwitch }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-62 */ popout?: PopoutCtl; /** FK-93: footykit's own Slate shows the switch */ lookSwitch?: boolean }) {
+/** FK-94: which place the small number beside a team is: in this match's competition, or in its home league. */
+function PlaceSwitch() {
+  const how = usePlaceMode();
+  return (
+    <span className="fk-look-switch" role="group" aria-label="Which place shows beside a team" data-capture-exclude="true" data-testid="place-mode">
+      <span className="fk-look-label" title="The small number beside a team's name is its place in a table (1st, 2nd, 3rd). Pick which table.">Place:</span>
+      {PLACE_MODES.map(([k, word, tip]) => (
+        <button key={k} type="button" className={`fk-look-btn${k === how ? ' fk-look-on' : ''}`} aria-pressed={k === how} title={tip} data-testid={`place-mode-${k}`} onClick={() => setPlaceMode(k)}>{word}</button>
+      ))}
+    </span>
+  );
+}
+
+export function Slate({ day, notes, showNotes, popout, lookSwitch }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-62 */ popout?: PopoutCtl; /** FK-93 / FK-94: footykit's own Slate shows the Results and Place switches */ lookSwitch?: boolean }) {
   const { model, live, weather, now } = useFooty();
   // while note boxes are shown, the store follows other tabs (a note typed in the gauntlet shows here at once)
   useEffect(() => (showNotes ? notes.listen?.() : undefined), [notes, showNotes]);
@@ -171,7 +185,7 @@ export function Slate({ day, notes, showNotes, popout, lookSwitch }: { day: stri
   if (!list.length) return <p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>;
   return (
     <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" style={SLATE_VARS}>
-      <div className="fk-slate-header"><span data-testid="slate-header">{slateHeaderLabel(day)}</span><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <StripLookSwitch />}</div>
+      <div className="fk-slate-header"><span data-testid="slate-header">{slateHeaderLabel(day)}</span><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <><StripLookSwitch /><PlaceSwitch /></>}</div>
       {list.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} wx={wx.get(m.id)} />)}
     </div>
   );
