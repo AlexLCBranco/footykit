@@ -53,7 +53,7 @@ function TieCard({ t, today }: { t: CupTie; today: string }) {
       <div className="fk-ko-legs">
         {t.legs.map((m) => {
           const day = model.dayOf(m);
-          const text = isPlayed(m) ? `${model.team(m.h).abbr} ${m.hs}-${m.as} ${model.team(m.a).abbr}` : `${model.team(m.a).abbr} @ ${model.team(m.h).abbr} · ${shortDay(day)}`;
+          const text = isPlayed(m) ? `${model.team(m.h).abbr} ${m.hs} × ${m.as} ${model.team(m.a).abbr}` : `${model.team(m.h).abbr} × ${model.team(m.a).abbr} · ${shortDay(day)}`;
           return <a key={m.id} href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" title={`${dayLabel(day)} — search on Google`}>{text}</a>;
         })}
       </div>

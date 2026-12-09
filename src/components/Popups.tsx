@@ -65,7 +65,7 @@ function usePastSeason(model: Model, a: string, b: string, back: number): PastSt
   return back && st?.key === key ? st.v : back ? 'loading' : undefined;
 }
 
-/** One meeting's card: where (the home crest, "AWAY @ HOME"), the winner and score when played, the date, the
+/** One meeting's card: where (the home crest, "HOME × AWAY", FK-101), the winner and score when played, the date, the
  * competition's icon. The whole card searches the match on Google, in a new tab. */
 function MeetingCard({ m, current, tie, past, compName, year }: { m: Match; current?: boolean; tie?: Meeting['tie']; past?: boolean; compName: string; year?: boolean }) {
   const { model } = useFooty();
@@ -73,7 +73,7 @@ function MeetingCard({ m, current, tie, past, compName, year }: { m: Match; curr
   const w = meetingWinner(m);
   const day = model.dayOf(m);
   const date = year ? `${shortDay(day)} ${day.slice(0, 4)}` : shortDay(day);
-  const where = `${abbr(m.a)} ${neutralVenue(m) ? 'v' : '@'} ${abbr(m.h)}`;
+  const where = `${abbr(m.h)} × ${abbr(m.a)}${neutralVenue(m) ? ' (neutral ground)' : ''}`;
   const hi = Math.max(m.hs ?? 0, m.as ?? 0), lo = Math.min(m.hs ?? 0, m.as ?? 0);
   const pens = m.hp !== undefined && m.ap !== undefined ? ` (p ${Math.max(m.hp, m.ap)}–${Math.min(m.hp, m.ap)})` : '';
   const comp = `${compName}${m.r ? ` · ${m.r}` : ''}${m.leg ? ` · leg ${m.leg}` : ''}`;

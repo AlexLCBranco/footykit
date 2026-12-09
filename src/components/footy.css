@@ -482,7 +482,7 @@ button.fk-chip:hover {
   font-size: 12px;
 }
 
-/* the one-line match: AWAY 2 @ 1 HOME, the "@" (and scores) the match link */
+/* the one-line match: HOME 2 × 1 AWAY (FK-101), the "×" (and scores) the match link */
 .fk-line {
   display: inline-grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
@@ -495,7 +495,7 @@ button.fk-chip:hover {
   gap: 8px;
   min-width: 0;
 }
-.fk-away {
+.fk-left {
   justify-content: flex-end;
 }
 .fk-at {
@@ -2937,7 +2937,7 @@ a.fk-series-sq:hover {
   font-size: 11px;
   text-align: right;
 }
-.fk-line .fk-home .fk-streak {
+.fk-line .fk-right .fk-streak {
   text-align: left;
 }
 .fk-streak-pop {

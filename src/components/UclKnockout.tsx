@@ -34,7 +34,7 @@ function TieCard({ t, pos, today }: { t: Tie; pos: (team: string) => number; tod
         {t.legs.map((m) => {
           const day = model.dayOf(m);
           const played = m.st === 'post' && m.hs !== undefined;
-          const text = played ? `${model.team(m.h).abbr} ${m.hs}-${m.as} ${model.team(m.a).abbr}` : `${model.team(m.a).abbr} @ ${model.team(m.h).abbr} · ${shortDay(day)}`;
+          const text = played ? `${model.team(m.h).abbr} ${m.hs} × ${m.as} ${model.team(m.a).abbr}` : `${model.team(m.h).abbr} × ${model.team(m.a).abbr} · ${shortDay(day)}`;
           return <a key={m.id} href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" title={`${m.leg ? `Leg ${m.leg}` : 'Final'}, ${shortDay(day)} — search on Google`}>{text}</a>;
         })}
       </div>

@@ -517,13 +517,13 @@ test('FK-28: each team\'s domestic league place beside its name on list rows and
     await expect(p).toHaveText(/^\d+(st|nd|rd|th)$/);
     await expect(p).toHaveAttribute('title', /of \d+ in the /);
   }
-  // the away place sits after its name, the home place before its name (both beside the score)
+  // the left (home, FK-101) place sits after its name, the right (away) place before its name (both beside the score)
   const xs = await row.evaluate((r) => {
     const x = (sel: string) => r.querySelector(sel)!.getBoundingClientRect().left;
-    return { awayName: x('.fk-away .fk-team'), awayPos: x('.fk-away .fk-pos'), homePos: x('.fk-home .fk-pos'), homeName: x('.fk-home .fk-team') };
+    return { leftName: x('.fk-left .fk-team'), leftPos: x('.fk-left .fk-pos'), rightPos: x('.fk-right .fk-pos'), rightName: x('.fk-right .fk-team') };
   });
-  expect(xs.awayPos).toBeGreaterThan(xs.awayName);
-  expect(xs.homePos).toBeLessThan(xs.homeName);
+  expect(xs.leftPos).toBeGreaterThan(xs.leftName);
+  expect(xs.rightPos).toBeLessThan(xs.rightName);
   // Arsenal (1st on the recorded day) in its Team List
   await page.goto('/football/?view=list&team=359');
   await expect(page.getByTestId('team-row').first().locator('[data-testid="league-pos"]').first()).toBeVisible();

@@ -275,12 +275,17 @@ export function MatchTime({ m }: { m: Match }) {
   return <span className="fk-time">{m.tbd ? 'TBD' : kickoffTime(m.t, timeZone)}</span>;
 }
 
+/** FK-101: "Villarreal (home) × Sabah (away)", or on neutral ground "Villarreal × Sabah, on neutral ground". */
+export const matchWords = (m: Match, model: { team: (id: string) => { name: string } }) =>
+  neutralVenue(m) ? `${model.team(m.h).name} × ${model.team(m.a).name}, on neutral ground` : `${model.team(m.h).name} (home) × ${model.team(m.a).name} (away)`;
+
 const openMatch = (url: string) => (e: MouseEvent) => {
   e.stopPropagation();
   window.open(url, '_blank', 'noopener');
 };
 
-/** AWAY 2 @ 1 HOME, the scores against the "@" (none before kickoff: no empty space around the "@"). */
+/** FK-101: HOME 2 × 1 AWAY, the home team on the left, the scores against the "×" (none before kickoff: no empty space
+ * around it). A match on neutral ground keeps the competition's order (its home team first) and says "neutral". */
 export function Scoreline({ m, day, label = 'abbr', form = true, logoSize = 20, tags = true }: { m: Match; day: string; label?: 'abbr' | 'short'; form?: boolean; logoSize?: number; tags?: boolean }) {
   const { model } = useFooty();
   const scored = m.hs !== undefined && m.as !== undefined && (isPlayed(m) || m.st === 'in' || m.st === 'abd' || m.st === 'susp');
@@ -291,28 +296,28 @@ export function Scoreline({ m, day, label = 'abbr', form = true, logoSize = 20, 
   const fh = form && model.followed.has(m.h) ? formAt(model, m.h, m) : undefined;
   return (
     <span className={`fk-line${neutral ? ' fk-neutral' : ''}${m.st === 'in' ? ' fk-line-live' : ''}`} data-match={m.id}>
-      <span className="fk-side fk-away">
-        {tags && <TeamTags m={m} side="a" align="end" />}
-        {form && <StreakChip teamId={m.a} m={m} />}
-        {fa && <FormSquares line={fa} teamId={m.a} />}
-        <TeamLink id={m.a} day={day} label={label} logoSize={logoSize} />
-        <LeaguePos id={m.a} />
-      </span>
-      <button type="button" className="fk-at" title={`${model.team(m.a).name} at ${model.team(m.h).name}${venue ? ` — ${venue}` : ''}${neutral ? ` (neutral venue: ${neutral.why})` : ''}${tie ? `\n${tie}` : ''}\nSearch the match on Google`} onClick={openMatch(matchUrl(m, model))}>
-        {scored && <span className="fk-score">{m.as}</span>}
-        <span className="fk-at-sign">{neutral ? 'v' : '@'}</span>
-        {scored && <span className="fk-score">{m.hs}</span>}
-      </button>
-      <span className="fk-side fk-home">
-        <LeaguePos id={m.h} />
-        <TeamLink id={m.h} day={day} label={label} logo="after" logoSize={logoSize} />
-        {fh && <FormSquares line={fh} teamId={m.h} />}
+      <span className="fk-side fk-left fk-home">
+        {tags && <TeamTags m={m} side="h" align="end" />}
         {form && <StreakChip teamId={m.h} m={m} />}
-        {tags && <TeamTags m={m} side="h" />}
+        {fh && <FormSquares line={fh} teamId={m.h} />}
+        <TeamLink id={m.h} day={day} label={label} logoSize={logoSize} />
+        <LeaguePos id={m.h} />
+      </span>
+      <button type="button" className="fk-at" title={`${matchWords(m, model)}${venue ? ` — ${venue}` : ''}${neutral ? ` (neutral ground: ${neutral.why})` : ''}${tie ? `\n${tie}` : ''}\nSearch the match on Google`} onClick={openMatch(matchUrl(m, model))}>
+        {scored && <span className="fk-score">{m.hs}</span>}
+        <span className="fk-at-sign">×</span>
+        {scored && <span className="fk-score">{m.as}</span>}
+      </button>
+      <span className="fk-side fk-right fk-away">
+        <LeaguePos id={m.a} />
+        <TeamLink id={m.a} day={day} label={label} logo="after" logoSize={logoSize} />
+        {fa && <FormSquares line={fa} teamId={m.a} />}
+        {form && <StreakChip teamId={m.a} m={m} />}
+        {tags && <TeamTags m={m} side="a" />}
       </span>
       {tie && <span className="fk-tie" title={tie}>{tie}</span>}
       {tags && <DerbyTag m={m} />}
-      {neutral && <span className="fk-neutral-tag" title={`Neutral venue: ${venue || 'venue unknown'} (${neutral.why})`}>N</span>}
+      {neutral && <span className="fk-neutral-tag" title={`Neutral ground: neither team plays at home here. ${venue || 'Stadium not known yet'} (${neutral.why})`}>N</span>}
     </span>
   );
 }

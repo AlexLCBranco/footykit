@@ -77,7 +77,8 @@ function Info({ model, timeZone, calendarKey }: { model: Model; timeZone?: strin
           <span className="fk-pop-head">Key</span>
           <span><span className="fk-form-sq fk-form-W" /> <span className="fk-form-sq fk-form-D" /> <span className="fk-form-sq fk-form-L" /> last 5 results, all competitions (after a played match, going into one to come). Click: standings.</span>
           <span data-testid="comp-colors-key">Slate last / next games: green is a win, grey is a draw, red is a defeat. The square's border is the competition. <span className="fk-key-sq fk-fg-league" /> every league match (all six leagues the same grey) · {compColorKey().map((c) => <span key={c.slug} className="fk-key-comp" data-comp={c.slug}><span className="fk-key-sq fk-fg-cup" style={{ '--fk-cup': c.color } as CSSProperties} /> {c.name}</span>)}</span>
-          <span><span className="fk-neutral-tag">N</span> neutral venue ("v" instead of "@").</span>
+          <span>Every match reads home team × away team: the team on the left plays at home.</span>
+          <span><span className="fk-neutral-tag">N</span> neutral ground: neither team plays at home; the competition's order is kept.</span>
           <span><span className="fk-chip">2/3</span> meeting k of n this season — hover for the season series (click keeps it open).</span>
           <span><span className="fk-chip fk-fifa-chip">FIFA</span> inside a FIFA window (Brasileirão matches flagged).</span>
           <span>Odds: DraftKings via ESPN, decimal, Slate only.</span>

@@ -9,17 +9,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 ## Ready
 
 
-### FK-101 — Matches read home team × away team
-**In short:** Every football match on the site reads home team on the left, "×", away team on the right, instead of away @ home.
-**Batch:** A
-
-From the owner, 2026-12-09: "slates for soccer have to be on the home team x away team pattern". Today rows read `AWAY 2 @ 1 HOME` (`DayList.tsx`, the Slate cards, calendar cells).
-- Everywhere a match is written as two teams: Today list, every Slate (all matches, a league's, a cup's, My Slate), the Slate kit, club List rows, calendar cells, pop-ups: home first, then "×", then away. Scores stay beside the "×" (`VIL 4 × 2 SAB`).
-- A match on neutral ground keeps the order the competition gives and says "neutral" where the stadium is shown.
-- Views built round one club (a club's calendar, form squares, the Champions League table boxes) keep saying home or away for that club; their marker is FK-103.
-- The NBA cards on the whiteboard's NBA + Football Slate are not touched (NBA stays away @ home).
-- Tests: on a day's list and Slate the home club is always on the left; a played match shows the home score on the left.
-
 ### FK-102 — Streak and last 5 for every team, so every row has the same shape
 **In short:** Every team in every match row and Slate card shows its streak and its last 5 results, not only the clubs you follow, so the two sides of a match always look the same.
 **Batch:** A

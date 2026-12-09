@@ -91,7 +91,7 @@ function DayDots({ model, c, list, width, onFocus, onPin }: { model: Model; c: C
   const labels = (() => {
     const asks: LabelAsk[] = pts.map(({ m, p }) => {
       const at = { x: p.x * s, y: p.y * s };
-      const base = `${model.team(m.a).abbr} @ ${model.team(m.h).abbr}`;
+      const base = `${model.team(m.h).abbr} × ${model.team(m.a).abbr}`;
       const texts = [`${base} · ${m.city ?? ''}`, base, model.team(m.h).abbr];
       return { key: m.id, options: texts.flatMap((t, variant) => around(at, textWidth(t, FONT) + 4, 16).map((r) => ({ ...r, variant }))) };
     });
@@ -102,7 +102,7 @@ function DayDots({ model, c, list, width, onFocus, onPin }: { model: Model; c: C
     <MapSvg c={c} width={width} view={view} onEmpty={() => undefined}>
       {(u) => pts.map(({ m, v, p }) => {
         const l = labels.get(m.id);
-        const base = `${model.team(m.a).abbr} @ ${model.team(m.h).abbr}`;
+        const base = `${model.team(m.h).abbr} × ${model.team(m.a).abbr}`;
         const text = l ? [`${base} · ${m.city ?? ''}`, base, model.team(m.h).abbr][l.variant] : undefined;
         return (
           <g key={m.id} className="fk-map-dot" onMouseEnter={() => onFocus(m.id)} onMouseLeave={() => onFocus(undefined)} onClick={() => onPin(m.id)} data-testid="map-dot">

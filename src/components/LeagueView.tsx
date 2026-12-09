@@ -10,7 +10,7 @@ import { SideHost } from './SideArrows';
 import { addDays, dayLabel, isPlayed, kickoffTime, mondayOf, shortDay } from '../data/model';
 import { matchUrl, type Match } from '../data/snapshot';
 import { compDays, compTeams } from '../data/leagueView';
-import { TeamLink } from './Bits';
+import { matchWords, TeamLink } from './Bits';
 import { useFooty } from './ctx';
 import { MatchRow } from './DayList';
 import { TodayStrip } from './Stakes';
@@ -39,16 +39,16 @@ function DayGames({ day, list }: { day: string; list: Match[] }) {
   );
 }
 
-/** One game in a Calendar day column: time (or the score), AWAY @ HOME, a link to the Google search. */
+/** One game in a Calendar day column: time (or the score), HOME × AWAY (FK-101), a link to the Google search. */
 function CalGame({ m }: { m: Match }) {
   const { model, timeZone } = useFooty();
   const a = model.team(m.a), h = model.team(m.h);
   const scored = m.hs !== undefined && m.as !== undefined && (isPlayed(m) || m.st === 'in');
   return (
     <a className={`fk-lv-game${m.st === 'in' ? ' fk-lv-live' : ''}`} href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" draggable={false}
-      title={`${a.name} at ${h.name}${m.r ? `\n${m.r}` : ''}\nSearch the match on Google`} data-testid="league-cal-game" data-game-id={m.id}>
+      title={`${matchWords(m, model)}${m.r ? `\n${m.r}` : ''}\nSearch the match on Google`} data-testid="league-cal-game" data-game-id={m.id}>
       <span className="fk-lv-time">{scored ? '' : m.tbd ? 'TBD' : kickoffTime(m.t, timeZone)}</span>
-      <span className="fk-lv-teams">{a.abbr} {scored ? <b>{m.as}–{m.hs}</b> : '@'} {h.abbr}</span>
+      <span className="fk-lv-teams">{h.abbr} {scored ? <b>{m.hs} × {m.as}</b> : '×'} {a.abbr}</span>
     </a>
   );
 }
