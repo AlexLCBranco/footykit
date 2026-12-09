@@ -2,6 +2,14 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch C: FK-106
+
+**Built:** v0.117.0 FK-106 (two-row header, still 92 px: Slate · Matches · Tables · Tools on top, always all on screen; the open section's parts on the second row with "More" for the rest; the page's buttons at its right). **Not built yet:** FK-107 (Champions League right side): the session stopped after FK-106 to stay short (batch rule); it is next, still in Batch C.
+**How I read the gaps (say if any is wrong):** Slate's parts are All matches, ★ My Slate, the six leagues and the cups (no World Cup: it has no Slate). Tables' parts are the six leagues, then the cups and the World Cup. Picking another competition on the Tables row keeps the view (Simulator stays Simulator; a cup without a table opens its bracket). Clicking "Tables" while on Tables keeps the open competition (the old Leagues tab jumped back to the last league). On a league's or cup's Slate, its Table / History… buttons stay at the right, so its table is one click away. Matches opens Today; a picked club is lit with its logo and ×, the club box stays at the right to switch club. The app's name "footykit" sits at the top left. Windows narrower than about 1300 px put the page's buttons under the header, as before.
+**Checked automatically:** lint, typecheck, unit (809), Playwright (194). New: e2e/fk106.spec.ts (92 px on 20 pages, Slate in one click from a club, a table and Tools, every old place in ≤ 2 clicks, "More", the club's ×, back / forward, Go anywhere); old breadcrumb / tab tests moved to the two rows (e2e/menu.ts).
+**Blocked / ideas added:** none. **Batches still waiting:** C (FK-107) and FK-108.
+**Test by hand:** only taste: look at the two rows on a few pages; calendarkit's CK-48 must match this look.
+
 ## 2026-12-09 — Batch B: FK-103, FK-104, FK-105
 
 **Built:** v0.116.0 FK-103 (the "vs" / "@" are gone; a mark in each game square's top-left corner, "Home/away:" switch on the Slate's top line: "D · Letter" H / A, the default, and "A · Icon" house / plane), v0.116.1 FK-104 (the competition hover names the competition and round only; a knockout match keeps its tie box), v0.116.2 FK-105 (no stakes tags on cards once every match of the league is played). Live: v0.116.2.
