@@ -11,6 +11,7 @@ import { BETTING_FOOTBALL_URL, TRANSFERMARKT } from '../../config/injuryLinks';
 import type { Model } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
+import { claimPopup, releasePopup, slatePopupLayer } from './popupGate';
 
 const CLOSE_MS = 100;
 
@@ -36,16 +37,18 @@ export function GameMenu({ m, extra, mark }: { m: Match; extra?: ReactNode; mark
   const [at, setAt] = useState<DOMRect>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const btn = useRef<HTMLButtonElement>(null);
-  const open = () => { clearTimeout(timer.current); setAt(btn.current!.getBoundingClientRect()); };
-  const leave = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setAt(undefined), CLOSE_MS); };
+  // FK-108: the page's one-window gate closes it at once when another window opens
+  const [close] = useState(() => { const c = () => { clearTimeout(timer.current); releasePopup(c); setAt(undefined); }; return c; });
+  const open = () => { clearTimeout(timer.current); claimPopup(close); setAt(btn.current!.getBoundingClientRect()); };
+  const leave = () => { clearTimeout(timer.current); timer.current = setTimeout(close, CLOSE_MS); };
   const stay = () => clearTimeout(timer.current);
   useEffect(() => {
     if (!at) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAt(undefined); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', esc);
     return () => document.removeEventListener('keydown', esc);
-  }, [at]);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  }, [at, close]);
+  useEffect(() => () => { clearTimeout(timer.current); releasePopup(close); }, [close]);
   const label = `${model.team(m.h).name} vs ${model.team(m.a).name}`;
   const width = 320;
   const left = at ? Math.max(8, Math.min(at.left, innerWidth - width - 8)) : 0;
@@ -54,7 +57,7 @@ export function GameMenu({ m, extra, mark }: { m: Match; extra?: ReactNode; mark
     <>
       <button ref={btn} type="button" className="fk-game-menu" data-testid="game-menu" data-capture-exclude="true" aria-haspopup="dialog" aria-expanded={!!at}
         aria-label={`Links for ${label}: injuries, odds and props`} onMouseEnter={open} onMouseLeave={leave} onFocus={open} onBlur={leave}
-        onClick={(e) => { e.stopPropagation(); if (at) setAt(undefined); else open(); }}>
+        onClick={(e) => { e.stopPropagation(); if (at) close(); else open(); }}>
         {mark ?? '⋯'}
       </button>
       {at && createPortal(
@@ -70,7 +73,7 @@ export function GameMenu({ m, extra, mark }: { m: Match; extra?: ReactNode; mark
             ))}
           </ul>
         </div>,
-        document.body,
+        slatePopupLayer() ?? document.body,
       )}
     </>
   );

@@ -13,6 +13,8 @@ import type { Model } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
 import { EDGES, useFloatBox } from './floatBox';
+import { claimPopup, releasePopup, slatePopupLayer } from './popupGate';
+import { createPortal } from 'react-dom';
 import { SplitTable } from './SplitTable';
 
 /** The season series popup: where, the chip that opened it (its match outlined). */
@@ -31,7 +33,9 @@ export function useSeriesPopup(): { onSeries: (a: string, b: string, el: HTMLEle
   const [open, setOpen] = useState<SeriesOpen | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hover = useRef(false);
-  const close = useCallback(() => { clearTimeout(timer.current); hover.current = false; setOpen(null); }, []);
+  // FK-108: a hover window holds the page's one-window gate (another window opening closes it at once); a pinned one
+  // does not
+  const [close] = useState(() => { const c = () => { clearTimeout(timer.current); hover.current = false; releasePopup(c); setOpen(null); }; return c; });
   const stay = useCallback(() => clearTimeout(timer.current), []);
   const leave = useCallback(() => {
     clearTimeout(timer.current);
@@ -42,11 +46,18 @@ export function useSeriesPopup(): { onSeries: (a: string, b: string, el: HTMLEle
     // a click pins the popup a hover opened; a hover never unpins a clicked one
     if (byHover && open && !hover.current && open.a === a && open.b === b && open.current === current) return;
     hover.current = byHover;
+    if (byHover) claimPopup(close); else releasePopup(close);
     const r = el.getBoundingClientRect();
     setOpen({ a, b, x: r.left, y: r.bottom, top: r.top, current, hover: byHover });
-  }, [open]);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const node = useMemo(() => open && <SeriesPopup open={open} onClose={close} onEnter={stay} onLeave={leave} />, [open, close, stay, leave]);
+  }, [open, close]);
+  useEffect(() => () => { clearTimeout(timer.current); releasePopup(close); }, [close]);
+  // FK-108: in the host's layer when it gave one (an item over the cards never covers it), else inside the widget
+  const node = useMemo(() => {
+    if (!open) return null;
+    const pop = <SeriesPopup open={open} onClose={close} onEnter={stay} onLeave={leave} />;
+    const layer = slatePopupLayer();
+    return layer ? createPortal(pop, layer) : pop;
+  }, [open, close, stay, leave]);
   return { onSeries, onSeriesLeave: leave, node };
 }
 

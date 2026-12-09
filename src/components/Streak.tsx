@@ -14,6 +14,7 @@ import { noResults, noResultsText } from '../data/form';
 import { streakAt, streakGames } from '../data/streak';
 import { TeamLogo } from './Bits';
 import { useFooty } from './ctx';
+import { claimPopup, releasePopup, slatePopupLayer } from './popupGate';
 
 /** How long the popup stays after the pointer leaves the chip and the popup (calendarkit's grace). */
 export const STREAK_CLOSE_MS = 100;
@@ -67,7 +68,8 @@ export function useStreakPopup(): { onOver: (e: SyntheticEvent) => void; onLeave
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isOpen = useRef(false);
-  const [close] = useState(() => () => { clearTimeout(timer.current); isOpen.current = false; setOpen(undefined); });
+  // FK-108: the page's one-window gate closes it at once when another window opens
+  const [close] = useState(() => { const c = () => { clearTimeout(timer.current); isOpen.current = false; releasePopup(c); setOpen(undefined); }; return c; });
   const onOver = (e: SyntheticEvent) => {
     const t = e.target as Element;
     if (ref.current?.contains(t)) return clearTimeout(timer.current);
@@ -78,6 +80,7 @@ export function useStreakPopup(): { onOver: (e: SyntheticEvent) => void; onLeave
       return;
     }
     isOpen.current = true;
+    claimPopup(close);
     const r = el.getBoundingClientRect();
     const value = el.getAttribute('data-streak')!;
     setOpen((o) => (o && o.value === value && o.top === r.top ? o : { value, x: r.left + r.width / 2, top: r.top, bottom: r.bottom }));
@@ -95,7 +98,7 @@ export function useStreakPopup(): { onOver: (e: SyntheticEvent) => void; onLeave
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, [open, close]);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => { clearTimeout(timer.current); releasePopup(close); }, [close]);
   const onLeave = () => { clearTimeout(timer.current); if (isOpen.current) timer.current = setTimeout(close, STREAK_CLOSE_MS); };
   const [team, matchId] = open?.value.split('|') ?? [];
   const node = open && createPortal(
@@ -103,7 +106,7 @@ export function useStreakPopup(): { onOver: (e: SyntheticEvent) => void; onLeave
       onMouseOver={onOver} onMouseLeave={onLeave}>
       <StreakList teamId={team!} matchId={matchId || undefined} />
     </div>,
-    document.body,
+    slatePopupLayer() ?? document.body,
   );
   return { onOver, onLeave, node };
 }

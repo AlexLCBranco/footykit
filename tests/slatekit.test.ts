@@ -16,6 +16,8 @@ const USED = [
   'copyColumns', 'COPY_GAP', 'COPY_MARGIN', 'COPY_PAGE', 'slateHeaderLabel', 'SLATE_CARD_WIDTH', 'SLATE_CARD_HEIGHT', 'SLATE_INFO_WIDTH', 'SLATEKIT_API',
   // FK-99 (gauntlet GT-33): "My Slate"
   'slatePickedMatches', 'slatePickedDays', 'createPicksStore', 'localPicksStore', 'parsePicks', 'PICKS_KEY', 'usePicked', 'usePicks',
+  // FK-108 (gauntlet GT-30): the hover windows
+  'claimPopup', 'releasePopup', 'closeSlatePopups', 'setSlatePopupLayer',
 ];
 
 describe('the Slate kit', () => {

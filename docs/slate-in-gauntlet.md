@@ -52,6 +52,19 @@ league's or a cup's Slate).
   `slatePickedMatches(data, day, picked).map((m) => <SlateMatchCard key={m.id} data={data} matchId={m.id} picks={picks} … />)`.
 - Live scores (`live`) work for every starred match: `/football/api/day` answers for every competition footykit shows.
 
+**Hover windows (FK-108, v0.119.0; for gauntlet GT-30).** The cards' hover windows (streak, season series, competition,
+game links) are one at a time across every card of the page: a window opening closes the one open at once, in the same
+render, whichever card it belongs to.
+- `closeSlatePopups()` — closes the open hover window now (after a pan or a zoom), without waiting for its own 100 ms
+  close. A season series pinned by a click is not a hover window: it stays (Escape or a click outside closes it).
+- `setSlatePopupLayer(el)` — draws every window in `el` (the season series too, which is otherwise drawn inside its
+  card): fixed to the window, so an item over the Slate never covers them. `null`, or an element no longer on the
+  page: as before (the season series inside the card, the others on the page's body). Each window carries footykit's
+  colours itself (`.fk-pop`), so `el` needs no footykit class.
+- `claimPopup(close)` / `releasePopup(close)` — the gate itself, calendarkit's names and use: `claimPopup(noop)` then
+  `releasePopup(noop)` is the same as `closeSlatePopups()`. footykit's gate is its own: it does not close calendarkit's
+  windows (or the other way round); a host with both kits claims each.
+
 **Inputs** (`SlateDay` props; nothing else is read — no URL, no app state):
 - `data` — `await loadFootyData(timeZone)`: fetches the snapshot once per page (every widget shares the promise; a
   failed load retries on the next call) and indexes it in that zone.

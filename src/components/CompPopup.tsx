@@ -9,6 +9,7 @@ import { compContext } from '../data/compContext';
 import { isPlayed, shortDay } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
+import { slatePopupLayer } from './popupGate';
 
 const LEG = ['', '1st leg', '2nd leg'];
 
@@ -61,6 +62,6 @@ export function CompPopup({ m, at, label, hint }: { m: Match; at: DOMRect; label
       {hint && <div className="fk-muted fk-cc-hint">{hint}</div>}
       <CompPopupBody m={m} />
     </div>,
-    document.body,
+    slatePopupLayer() ?? document.body,
   );
 }

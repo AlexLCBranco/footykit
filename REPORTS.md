@@ -2,6 +2,14 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch FK-108: FK-108
+
+**Built:** v0.119.0 FK-108 (the Slate kit's hover windows, for gauntlet GT-30): `closeSlatePopups()` closes the open window at once; one window at a time across every card of the page (calendarkit's `claimPopup` / `releasePopup`, same names); `setSlatePopupLayer(el)` draws them, the season series too, in the host's layer. SLATEKIT_API stays 1. Guide: docs/slate-in-gauntlet.md.
+**How I read the gaps (say if any is wrong):** the game button's links window ("⋯") is a hover window too, so it joins the gate and the layer. A season series pinned by a click is not a hover window: the close call leaves it. The gate is page-wide, so footykit's own pages also never show two hover windows at once (no other change there). footykit's gate is its own: the gauntlet must close calendarkit's and footykit's both.
+**Checked automatically:** lint, typecheck, unit (820), Playwright (198; nav.spec.ts "click to screen in under 100 ms" timed out once on the More menu under load, as in the last report, and passed 3 of 3 alone). New: tests/slate-popups.test.tsx (close now, one window across separate cards, host layer, pinned stays, no layer as before; 4 fail on the old code).
+**Blocked / ideas added:** none. **Batches still waiting:** none (backlog empty); gauntlet GT-30 can now be built.
+**Test by hand:** nothing in footykit.
+
 ## 2026-12-09 — Batch C: FK-107
 
 **Built:** v0.118.0 FK-107 (the Champions League rail, layout L3 "Team first"): it starts right after the table and fills the width left; with no team picked it draws the 8 "if it ended now" play-off ties as a bracket, lines joining each pair of ties to the two top-8 teams they lead to; a click on a row pins that team (points bar from its points now to the most it can reach, with last season's 8th and 24th marked; its path; its games left with each opponent's place); "Compare" + a second click puts two teams side by side.

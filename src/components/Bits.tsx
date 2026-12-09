@@ -2,7 +2,7 @@
 // match ("time [comp] [form] logo AWAY 2 @ 1 HOME logo [form]"). Click rule: a team (name or logo) opens its Team
 // Calendar; the match (score, "@", time) opens a Google search for it in a new tab. Nothing with a pointer cursor is dead.
 
-import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { compColor } from '../data/compColors';
 import { compLogoUrl, teamLogoUrl } from '../address';
 import { formAt, noResults, noResultsText, playedUpTo, recordText, type FormLine } from '../data/form';
@@ -21,6 +21,7 @@ import { markFor } from '../data/compContext';
 import { CompPopup } from './CompPopup';
 import { isLeagueViewComp } from './page';
 import { useFooty } from './ctx';
+import { claimPopup, releasePopup } from './popupGate';
 import { DerbyTag, TeamTags } from './Tags';
 import { StreakChip } from './Streak';
 
@@ -77,11 +78,14 @@ export function CompMark({ m, showName = false }: { m: Match; showName?: boolean
   // FK-46: a click opens the League view on this competition and the match's day (competitions it has)
   // FK-82: the hover pop-up (label, then the table or tie) instead of the browser's tooltip; gone as the pointer leaves
   const [hover, setHover] = useState<DOMRect>();
+  // FK-108: the page's one-window gate closes it at once when another window opens
+  const [close] = useState(() => { const c = () => { releasePopup(c); setHover(undefined); }; return c; });
+  useEffect(() => () => releasePopup(close), [close]);
   // FK-82: a click also tells the League view which rows or tie to outline
-  const open = onLeague && isLeagueViewComp(slug) ? (e: MouseEvent) => { e.stopPropagation(); setHover(undefined); onLeague(slug, model.dayOf(m), markFor(model.snap, m)); } : undefined;
+  const open = onLeague && isLeagueViewComp(slug) ? (e: MouseEvent) => { e.stopPropagation(); close(); onLeague(slug, model.dayOf(m), markFor(model.snap, m)); } : undefined;
   const hint = open ? `Click: ${c.name} in the League view` : undefined;
   const title = hint ? `${label}\n${hint}` : label;
-  const hoverProps = { onMouseEnter: (e: MouseEvent<HTMLElement>) => setHover(e.currentTarget.getBoundingClientRect()), onMouseLeave: () => setHover(undefined) };
+  const hoverProps = { onMouseEnter: (e: MouseEvent<HTMLElement>) => { claimPopup(close); setHover(e.currentTarget.getBoundingClientRect()); }, onMouseLeave: close };
   const pop = hover && <CompPopup m={m} at={hover} label={label} hint={hint} />;
   const mark = (
     <span className={`fk-comp fk-comp-${c.kind}`} data-comp={showName ? undefined : c.code} data-testid={showName ? undefined : 'comp-mark'} {...(showName || open ? {} : hoverProps)}>
