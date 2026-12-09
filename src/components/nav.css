@@ -1,4 +1,4 @@
-/* FK-65: the shared layout (backlogkit's NAV_PATTERN.md): the pinned header, the page rows, the Clubs place. */
+/* The shared layout: the pinned header (FK-65; two rows since FK-106), the page rows, the Clubs place. */
 
 /* ---------- the pinned header ---------- */
 /* One fixed height on every page, so nothing under it ever jumps; it spans the page's side padding so rows scrolling
@@ -31,49 +31,46 @@
   gap: 8px;
   flex: none;
 }
-.fk-crumbs {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  white-space: nowrap;
+/* FK-106: top row: the app's name, then the four main sections in the middle, always all on screen */
+.fk-app-name {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.2px;
+  flex: none;
 }
-.fk-crumb {
-  position: relative;
+.fk-sections {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+.fk-section {
   display: inline-flex;
   align-items: center;
-  min-width: 0;
-}
-.fk-crumb:first-child .fk-crumb-sep {
-  display: none;
-}
-.fk-crumb-sep {
-  color: var(--fk-muted);
-  padding: 0 4px;
-}
-.fk-crumb-btn {
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px;
   border: 1px solid transparent;
+  border-radius: 8px;
   background: none;
-  border-radius: 6px;
-  padding: 4px 6px;
-  font-size: 15px;
-  color: var(--fk-link) !important;
+  color: var(--fk-muted) !important;
   cursor: pointer;
-  max-width: 260px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: background-color 0.12s, border-color 0.12s;
+  font-size: 15px;
+  transition: color 0.12s, background-color 0.12s;
 }
-.fk-crumb-btn:hover:not(:disabled) {
-  border-color: var(--fk-border);
+.fk-section:hover {
+  color: var(--fk-text) !important;
   background: var(--fk-surface);
 }
-.fk-crumb-last {
+.fk-section-on {
   color: var(--fk-text) !important;
+  background: var(--fk-surface-2);
+  border-color: var(--fk-border);
   font-weight: 600;
 }
-.fk-crumb-btn:disabled {
-  cursor: default;
-  color: var(--fk-text) !important;
+.fk-section-on svg {
+  color: var(--fk-accent);
 }
 .fk-crumb-menu {
   position: absolute;
@@ -107,7 +104,7 @@
   color: var(--fk-accent) !important;
   font-weight: 600;
 }
-/* FK-75: the tabs row: the five tabs, then (where they fit) the page's controls on the same line */
+/* FK-75: the second row: the parts, then (where they fit) the page's controls at the right on the same line */
 .fk-where-row {
   display: flex;
   align-items: stretch;
@@ -115,47 +112,96 @@
   height: 38px;
   min-width: 0;
 }
-.fk-where {
+/* FK-106: second row: the open section's parts (they take what the controls leave; the rest go in "More") */
+.fk-subs {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+}
+.fk-subs-line {
   display: flex;
   gap: 2px;
+  min-width: 0;
+  white-space: nowrap;
+}
+/* the parts measured off screen: clipped to nothing, so it never widens the page */
+.fk-subs-ruler {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.fk-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   flex: none;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--fk-muted) !important;
+  cursor: pointer;
+  font-size: 14px;
+  transition: color 0.12s, border-color 0.12s;
+}
+.fk-sub:hover {
+  color: var(--fk-text) !important;
+}
+.fk-sub-on {
+  color: var(--fk-text) !important;
+  border-bottom-color: var(--fk-accent);
+  font-weight: 600;
+  cursor: default;
+}
+/* a bold label is wider: the ruler and the row reserve it (no shift when a part lights up) */
+.fk-sub[data-text]::after {
+  content: attr(data-text);
+  font-weight: 600;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  display: block;
+}
+.fk-sub[data-text] {
+  flex-direction: column;
+  justify-content: center;
+}
+.fk-sub-x {
+  border: 0;
+  background: none;
+  color: var(--fk-muted) !important;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.fk-sub-x:hover {
+  color: var(--fk-text) !important;
+  background: var(--fk-surface-2);
+}
+.fk-more {
+  position: relative;
+  display: inline-flex;
+}
+.fk-more .fk-crumb-menu {
+  left: 0;
 }
 .fk-head-controls {
   display: flex;
   align-items: center;
   gap: 12px;
   flex: none;
+  margin-left: auto;
   white-space: nowrap;
-}
-.fk-all-clubs {
-  height: 32px;
-  border-radius: 16px;
-  font-size: 13px;
-}
-.fk-where-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  /* FK-95: six tabs (9 px each side, was 14) */
-  padding: 0 9px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--fk-muted) !important;
-  cursor: pointer;
-  font-size: 15px;
-  transition: color 0.12s, border-color 0.12s;
-}
-.fk-where-tab:hover {
-  color: var(--fk-text) !important;
-}
-.fk-where-on {
-  color: var(--fk-text) !important;
-  border-bottom-color: var(--fk-accent);
-  font-weight: 600;
-}
-.fk-where-on svg {
-  color: var(--fk-accent);
 }
 .fk-go-btn {
   display: inline-flex;
@@ -405,7 +451,7 @@
 
 /* ---------- narrow windows (phones): every place still visible, nothing in a hamburger ---------- */
 @media (max-width: 700px) {
-  /* three lines: back / forward and the icon buttons, the breadcrumb, the places */
+  /* three lines: back / forward and the icon buttons, the main sections, the parts */
   .fk-header {
     --fk-header-h: 134px;
     gap: 4px;
@@ -415,10 +461,18 @@
     height: auto;
     row-gap: 4px;
   }
-  .fk-crumbs {
+  /* the name makes room for the icon buttons on the first line */
+  .fk-app-name {
+    display: none;
+  }
+  .fk-sections {
     order: 3;
     flex: 1 1 100%;
-    height: 28px;
+    justify-content: flex-start;
+  }
+  .fk-section {
+    padding: 0 8px;
+    font-size: 13px;
   }
   /* wide content (brackets, calendars, the day strip) scrolls inside its box, never the page sideways */
   .fk-capture,
@@ -438,11 +492,7 @@
   .fk-prows .fk-tab {
     flex: none;
   }
-  /* "All clubs" and the club box share the row: the box takes what is left */
-  .fk-prows .fk-club-group {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
+  /* the club box takes what is left of its row */
   .fk-prows .fk-club-pick {
     flex: 1 1 0;
     width: auto;
@@ -453,32 +503,6 @@
     min-width: 0;
     flex-wrap: wrap;
     row-gap: 6px;
-  }
-  .fk-where-row {
-    height: 52px;
-  }
-  .fk-where {
-    flex: 1 1 auto;
-    gap: 0;
-  }
-  .fk-where-tab {
-    flex: 1 1 0;
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
-    padding: 0 2px;
-    font-size: 11px;
-  }
-  /* the breadcrumb's last two parts */
-  .fk-crumb:not(:nth-last-child(-n + 2)) {
-    display: none;
-  }
-  .fk-crumb:nth-last-child(2) .fk-crumb-sep {
-    display: none;
-  }
-  .fk-crumb-btn {
-    max-width: 170px;
-    font-size: 14px;
   }
   .fk-go-btn {
     min-width: 0;

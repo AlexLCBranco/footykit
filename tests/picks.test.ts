@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { buildModel } from '../src/data/model';
 import { pickedDays, slateMatchesOn } from '../src/data/slateDays';
 import type { Snapshot } from '../src/data/snapshot';
-import { allHowOf, allHowPage, crumbs, whereOf } from '../src/components/nav';
+import { allHowOf, allHowPage, subItems, whereOf } from '../src/components/nav';
 import { pageFromSearch, pagePart, pageSearch, stepPage } from '../src/components/page';
 import { createPicksStore, parsePicks, PICKS_KEY } from '../src/slate/picks';
 
@@ -115,8 +115,8 @@ describe('"My Slate" in the menu', () => {
     expect([whereOf(p), allHowOf(p)]).toEqual(['all', 'mine']);
     expect(pageSearch(p)).toBe('?view=slate&mine=1&date=2026-11-21');
     expect(pagePart(p, model)).toBe('My Slate · Nov 21');
-    expect(crumbs(p, model, today).map((c) => c.label)).toEqual(['All matches', 'My Slate']);
-    expect(crumbs(open('?view=slate'), model, today).map((c) => c.label)).toEqual(['All matches', 'All matches']);
+    expect(subItems(p, model, today).find((c) => c.on)?.label).toBe('★ My Slate');
+    expect(subItems(open('?view=slate'), model, today).find((c) => c.on)?.label).toBe('All matches');
   });
   it('switching between the two keeps the day; a competition Slate is never "mine"', () => {
     const all = { ...open('?view=slate'), day: '2026-11-27' };

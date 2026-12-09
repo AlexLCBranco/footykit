@@ -1,6 +1,7 @@
 // FK-98: the Slate's notes bar (calendarkit's): "Notes · Switch all: PRE LIVE POST · Show notes / Hide all notes",
 // above the cards on every Slate inside footykit. Same setup as nav.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
+import { section } from './menu';
 
 const NOW = '2026-11-21T15:00:00Z';
 
@@ -72,7 +73,7 @@ test('FK-98: Switch all to LIVE on one Slate: every card there, seen on the othe
   expect(await slots(page)).toEqual(Array(2).fill('pre'));
 
   // "All matches" (the notes stay shown while you move around): the 7 Premier League cards are on LIVE, the other 13 on PRE
-  await page.getByTestId('where-all').click();
+  await section(page, 'slate');
   await page.getByLabel('Pick a date').fill('2026-11-21');
   await expect(page.getByTestId('slate-card')).toHaveCount(20);
   expect(await slots(page, 'eng.1')).toEqual(Array(7).fill('live'));

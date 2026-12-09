@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { litPart, part, where, what } from './menu';
 
 /** FK-39: tests never call Open-Meteo: every weather request gets the recorded answer (the Etihad's hours, per venue). */
 const OPEN_METEO = JSON.parse(readFileSync(join(import.meta.dirname, '../tests/fixtures/open-meteo.json'), 'utf8')) as unknown[];
@@ -15,14 +16,6 @@ async function stubWeather(page: Page) {
 
 const NOW = '2026-11-21T15:00:00Z';
 
-/** FK-65: the header's Where tabs, the page rows' What chips and How switch. */
-const where = (page: Page, w: 'today' | 'all' | 'clubs' | 'leagues' | 'cups' | 'tools') => page.getByTestId(`where-${w}`).click();
-/** FK-74: the edition is a dropdown: open it, then pick. */
-const what = async (page: Page, row: string, v: string | number) => {
-  if (row === 'what-edition') await page.getByTestId(row).getByTestId('edition-btn').click();
-  else await page.getByTestId(row).getByTestId('comp-picker').click(); // FK-75: the league / competition box
-  await page.getByTestId(row).locator(`[data-value="${v}"]`).click();
-};
 const how = (page: Page, name: string) => page.getByTestId('how').getByRole('tab', { name, exact: true }).click();
 
 async function open(page: Page, search = '') {
@@ -147,20 +140,21 @@ test('FK-15: Z4R and 1C/2C/3C are off by default; turned on they show and surviv
   expect(errors).toEqual([]);
 });
 
-test('FK-16 / FK-65: from a team page, one click on a Where tab or the × leaves the club', async ({ page }) => {
+test('FK-16 / FK-106: from a team page, one click on a section or the club\'s × leaves the club', async ({ page }) => {
   const errors = await open(page, '?view=cal&team=359&span=month');
   await expect(page).toHaveTitle(/^ARS /);
-  // the six places stay (FK-95: All matches), Clubs is the current one; the club's Calendar / List is its How
-  const tabs = page.getByTestId('where-tabs');
-  await expect(tabs.getByRole('button')).toHaveText(['Today', 'All matches', 'Clubs', 'Leagues', 'Cups', 'Tools']);
-  await expect(tabs.locator('[aria-current="page"]')).toHaveText('Clubs');
+  // the four sections stay, Matches is the current one, the club lit among its parts; its Calendar / List is its How
+  const tabs = page.getByTestId('sections');
+  await expect(tabs.getByRole('button')).toHaveText(['Slate', 'Matches', 'Tables', 'Tools']);
+  await expect(tabs.locator('[aria-current="page"]')).toHaveText('Matches');
+  await expect(litPart(page)).toHaveAttribute('data-value', '359');
   await expect(page.getByTestId('team-views')).toBeVisible();
   await where(page, 'all');
   await expect(page).toHaveTitle(/^All matches · /);
-  await expect(page.getByTestId('all-clubs')).toHaveCount(0);
-  // "All clubs" goes back to every club; a club there opens its calendar
+  await expect(page.getByTestId('sub-close')).toHaveCount(0);
+  // the club's × goes back to every club; a club there opens its calendar
   await page.goto('/football/?view=list&team=359');
-  await page.getByTestId('all-clubs').click();
+  await page.getByTestId('sub-close').click();
   await expect(page).toHaveTitle('Clubs — footykit');
   await expect(page.getByTestId('clubs-page')).toBeVisible();
   await page.getByTestId('club-chip').filter({ hasText: /^Arsenal$/ }).click();
@@ -182,9 +176,8 @@ test('FK-17: the picked club is highlighted like calendarkit (blue border, bold 
   const picked = await look();
   expect(picked).toMatchObject({ border: 'rgb(78, 161, 255)', width: '2px', height: 36, radius: '8px', weight: '700', color: 'rgb(255, 255, 255)', logo: true });
   await expect(page.getByTestId('scope-picker')).toHaveValue('Arsenal');
-  // "All clubs" right beside it (FK-75: on its left, in place of the old ×)
-  const [p, x] = await Promise.all([box.boundingBox(), page.getByTestId('all-clubs').boundingBox()]);
-  expect(p!.x - (x!.x + x!.width)).toBeLessThanOrEqual(8);
+  // FK-106: the way back to every club is the open club's × on the parts row
+  await expect(litPart(page).getByTestId('sub-close')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -232,10 +225,10 @@ test('FK-19: the tab title follows every navigation, worded like calendarkit', a
   await page.getByLabel('Next').click(); await title('ARS schedule · Nov 30 – Dec 6');
   await page.getByTestId('team-views').getByRole('tab', { name: 'List' }).click(); await expect(page).toHaveTitle(/^ARS list · /);
   await page.getByText(/Load earlier/).click(); await expect(page).toHaveTitle(/^ARS list · \w{3} – \w{3} 2026 — footykit$/);
-  await page.getByTestId('all-clubs').click(); await title('Clubs');
+  await page.getByTestId('sub-close').click(); await title('Clubs');
   // the other places and their What chips
   await where(page, 'cups'); await title('Champions League');
-  await where(page, 'leagues'); await title('Premier League table');
+  await part(page, 'eng.1'); await title('Premier League table');
   await what(page, 'what-league', 'bra.1'); await title('Brasileirão table');
   await where(page, 'cups'); await title('Champions League');
   await what(page, 'what-cup', 'eng.fa'); await title('FA Cup');
@@ -382,31 +375,28 @@ test('FK-25: calendarkit\'s surfaces: card rows, table panels, the Quick standin
   await expect(pop.locator('table.fk-table').first()).toHaveCSS('border-top-left-radius', '10px');
   await expect(pop.locator('table.fk-table th').first()).toHaveCSS('font-size', '11px');
   await page.goto('/football/?view=table&league=eng.1');
-  const head = await page.locator('.fk-ucl-head h2').boundingBox(), bar = await page.getByTestId('where-tabs').boundingBox();
-  expect(Math.abs(head!.x - bar!.x)).toBeLessThan(2); // the page starts at the header's left edge (FK-75: the controls are in its tabs row)
+  const head = await page.locator('.fk-ucl-head h2').boundingBox(), bar = await page.getByTestId('sub-nav').boundingBox();
+  expect(Math.abs(head!.x - bar!.x)).toBeLessThan(2); // the page starts at the header's left edge (FK-75: the controls are in its second row)
   await page.goto('/football/?view=list&team=359');
   await expect(page.locator('.fk-tl-month h3').first()).toHaveCSS('text-transform', 'uppercase');
   expect(errors).toEqual([]);
 });
 
-test('FK-29 / FK-65: the UCL is in the Cups place, the first of its competitions', async ({ page }) => {
+test('FK-29 / FK-106: the UCL is in Tables, the first of the cups after the leagues', async ({ page }) => {
   const errors = await open(page, '?view=cups');
   const title = (t: string) => expect(page).toHaveTitle(`${t} — footykit`);
-  const current = page.getByTestId('where-tabs').locator('[aria-current="page"]');
-  await expect(current).toHaveText('Cups');
-  // the Champions League is the first entry of the competition box
-  const chips = page.getByTestId('what-cup');
-  await chips.getByTestId('comp-picker').click();
-  await expect(chips.getByRole('option').first()).toHaveText('Champions League');
-  await page.keyboard.press('Escape');
+  const current = page.getByTestId('sections').locator('[aria-current="page"]');
+  await expect(current).toHaveText('Tables');
+  // the Champions League is the first cup on the row, right after the six leagues
+  await expect(page.locator('[data-testid="sub-nav"] > [data-testid="sub-item"]').nth(6)).toHaveAttribute('data-value', 'uefa.champions');
   await what(page, 'what-cup', 'uefa.champions');
   await title('Champions League');
   await expect(page.getByTestId('ucl-knockout')).toBeVisible();
-  await expect(chips.getByTestId('comp-picker')).toHaveValue('Champions League');
+  await expect(litPart(page)).toHaveAttribute('data-value', 'uefa.champions');
   // its simulator stays in the place; another cup keeps the How
   await how(page, 'Simulator');
   await expect(page).toHaveTitle('UCL simulator — footykit');
-  await expect(current).toHaveText('Cups');
+  await expect(current).toHaveText('Tables');
   await what(page, 'what-cup', 'eng.fa');
   await expect(page.getByTestId('cups-page')).toHaveAttribute('data-cup', 'eng.fa');
   await expect(page.getByTestId('cups-page')).toHaveAttribute('data-sim', 'true');
@@ -797,7 +787,7 @@ test('FK-46: a competition icon says the round on hover and opens the League vie
   await icon.click();
   await expect(page).toHaveURL(/view=league&comp=eng\.1/);
   await expect(page.getByTestId('league-day')).toHaveAttribute('data-day', '2026-11-21');
-  await expect(page.getByTestId('what-league')).toHaveAttribute('data-value', 'eng.1');
+  await expect(litPart(page)).toHaveAttribute('data-value', 'eng.1');
   // a List row's competition (icon and name) does the same, without pinning the row
   await page.goto('/football/');
   const row = page.getByTestId('match-row').first();
@@ -1128,7 +1118,7 @@ test('FK-55 / FK-65: a cup page switches competition from the What chips (no <se
   await expect(page).toHaveURL(/cup=eng\.fa/);
   await what(page, 'what-cup', 'uefa.champions');
   await expect(page.getByTestId('ucl-page')).toBeVisible();
-  await expect(page.getByTestId('what-cup')).toHaveAttribute('data-value', 'uefa.champions');
+  await expect(litPart(page)).toHaveAttribute('data-value', 'uefa.champions');
   await what(page, 'what-cup', 'conmebol.libertadores');
   await expect(page.getByTestId('cups-page')).toHaveAttribute('data-cup', 'conmebol.libertadores');
   expect(errors).toEqual([]);
@@ -1233,18 +1223,18 @@ test('FK-57: position arrows show each team\'s move since the round before and f
   expect(errors).toEqual([]);
 });
 
-test('FK-58 / FK-65: Trailing lives in the Tools place; old links still open it', async ({ page }) => {
+test('FK-58 / FK-106: Trailing lives in the Tools section; old links still open it', async ({ page }) => {
   const errors = await open(page);
   await where(page, 'tools');
   await expect(page.getByTestId('trailing-page')).toBeVisible();
   await expect(page).toHaveTitle('Premier League goals while trailing — footykit');
-  await expect(page.getByTestId('what-tool').getByRole('radio')).toHaveText(['Trailing']);
+  await expect(litPart(page)).toHaveText('Trailing');
   await what(page, 'what-comp', 'uefa.champions');
   await expect(page.getByTestId('trailing-page')).toHaveAttribute('data-comp', 'uefa.champions');
   // an old Trailing link
   await page.goto('/football/?view=trailing&comp=conmebol.libertadores');
   await expect(page.getByTestId('trailing-page')).toHaveAttribute('data-comp', 'conmebol.libertadores');
-  await expect(page.getByTestId('where-tabs').locator('[aria-current="page"]')).toHaveText('Tools');
+  await expect(page.getByTestId('sections').locator('[aria-current="page"]')).toHaveText('Tools');
   expect(errors).toEqual([]);
 });
 

@@ -1,24 +1,23 @@
-// FK-65: the pinned header (backlogkit's NAV_PATTERN.md §1), the same on every page: back / forward and the breadcrumb
-// (each part opens its siblings), "Go anywhere" (Ctrl+K) and the icon buttons on the right, and under them the five
-// Where tabs (six since FK-95: "All matches" is always there). It never changes height and never hides on scroll. FK-75: the tabs row also holds the page's controls
-// (`controls`) where they fit beside the tabs; a page whose controls don't fit keeps them in rows under the header.
+// FK-106: the pinned header, two rows, the same 92 px on every page (FK-65's height; it never hides on scroll). Top row:
+// back / forward and the app's name, the four main sections (always all on screen, the open one lit), "Go anywhere"
+// (Ctrl+K) and the icon buttons. Second row: the open section's parts (the open one lit; the ones that don't fit go in
+// "More", the lit one always stays out) and, at the right, the page's own controls (`controls`, FK-75) where they fit.
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { WcIndexEntry } from '../data/worldcup';
+import { TeamLogo } from './Bits';
 import { useFooty } from './ctx';
-import { crumbs, searchEntries, searchFind, WHERE, whereOf, whereTarget, type Crumb, type WcTeamEdition, type Where } from './nav';
+import { fitParts, searchEntries, searchFind, SECTIONS, sectionOf, sectionTarget, subItems, type Section, type SubItem, type WcTeamEdition } from './nav';
 import type { Page } from './page';
 import './nav.css';
 
 export interface History { back?: string; forward?: string; onBack: () => void; onForward: () => void }
 
-const ICONS: Record<Where, ReactNode> = {
-  today: <><rect x="2" y="3.5" width="12" height="10.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M2 6.5h12M5 2v3M11 2v3" stroke="currentColor" strokeWidth="1.5" /><rect x="5" y="8.5" width="3" height="3" fill="currentColor" /></>,
-  // FK-95: four cards, the Slate with every match
-  all: <><rect x="2" y="2.5" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="9" y="2.5" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="2" y="9" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="9" y="9" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /></>,
-  clubs: <path d="M8 1.8l5.2 2v4c0 3.2-2.3 5.4-5.2 6.4C5.1 13.2 2.8 11 2.8 7.8v-4z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />,
-  leagues: <><path d="M2 3h12M2 6.3h12M2 9.6h12M2 12.9h12" stroke="currentColor" strokeWidth="1.4" /><path d="M5 2v12" stroke="currentColor" strokeWidth="1.4" opacity=".6" /></>,
-  cups: <><path d="M4.5 2h7v3.5a3.5 3.5 0 01-7 0z" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M4.5 3.5H2.3c0 2 1 3 2.4 3M11.5 3.5h2.2c0 2-1 3-2.4 3M8 9v3M5.3 14h5.4" fill="none" stroke="currentColor" strokeWidth="1.5" /></>,
+const ICONS: Record<Section, ReactNode> = {
+  matches: <><rect x="2" y="3.5" width="12" height="10.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M2 6.5h12M5 2v3M11 2v3" stroke="currentColor" strokeWidth="1.5" /><rect x="5" y="8.5" width="3" height="3" fill="currentColor" /></>,
+  // four cards, the Slate with every match
+  slate: <><rect x="2" y="2.5" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="9" y="2.5" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="2" y="9" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="9" y="9" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /></>,
+  tables: <><path d="M2 3h12M2 6.3h12M2 9.6h12M2 12.9h12" stroke="currentColor" strokeWidth="1.4" /><path d="M5 2v12" stroke="currentColor" strokeWidth="1.4" opacity=".6" /></>,
   tools: <><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2z" fill="currentColor" /><path d="M10.8 9h1.4v2.3h2.3v1.4h-2.3V15h-1.4v-2.3H8.5v-1.4h2.3z" fill="currentColor" /></>,
 };
 
@@ -33,25 +32,73 @@ export function useDismiss(open: boolean, box: React.RefObject<HTMLElement | nul
   }, [open, box, close]);
 }
 
-function CrumbPart({ c, last, onPage }: { c: Crumb; last: boolean; onPage: (p: Page) => void }) {
+/** The widths the parts row needs: each part's, and the "More" button's. Measured off screen, once per set of parts. */
+function useFit(items: SubItem[]) {
+  const row = useRef<HTMLDivElement>(null);
+  const ruler = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(Infinity);
+  const [widths, setWidths] = useState<number[]>([]);
+  const key = items.map((i) => `${i.value}|${i.label}`).join('/');
+  useLayoutEffect(() => {
+    const kids = [...(ruler.current?.children ?? [])] as HTMLElement[];
+    setWidths(kids.map((k) => k.getBoundingClientRect().width));
+  }, [key]);
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const measure = () => setRoom(el.clientWidth || Infinity);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return { row, ruler, shown: fitParts(widths.slice(0, items.length), widths[items.length] ?? 0, room, items.findIndex((i) => i.on)) };
+}
+
+function PartButton({ it, onPage }: { it: SubItem; onPage: (p: Page) => void }) {
+  if (it.club) return (
+    <span className={`fk-sub fk-sub-on fk-sub-club`} aria-current="page" data-testid="sub-item" data-value={it.value} title={it.tip}>
+      <TeamLogo id={it.club} size={16} />
+      <span>{it.label}</span>
+      <button type="button" className="fk-sub-x" aria-label={`Leave ${it.label}`} title={`Leave ${it.label}: back to every club`} onClick={() => it.close && onPage(it.close)} data-testid="sub-close">×</button>
+    </span>
+  );
+  return (
+    <button type="button" className={`fk-sub${it.on ? ' fk-sub-on' : ''}`} aria-current={it.on ? 'page' : undefined} title={it.tip} data-value={it.value} data-text={it.label}
+      onClick={() => !it.on && onPage(it.page)} data-testid="sub-item">{it.label}</button>
+  );
+}
+
+/** The open section's parts: the lit one is where you are; the ones that don't fit are in "More". */
+function Parts({ items, onPage }: { items: SubItem[]; onPage: (p: Page) => void }) {
+  const { row, ruler, shown } = useFit(items);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
   useDismiss(open, box, () => setOpen(false));
+  const rest = items.filter((_, i) => !shown.includes(i));
   return (
-    <span className="fk-crumb" ref={box} data-testid="crumb">
-      <span className="fk-crumb-sep" aria-hidden="true">›</span>
-      <button type="button" className={`fk-crumb-btn${last ? ' fk-crumb-last' : ''}`} aria-haspopup={c.items.length ? 'menu' : undefined} aria-expanded={c.items.length ? open : undefined}
-        title={c.items.length ? `${c.label}: jump to another` : c.label} disabled={!c.items.length} onClick={() => setOpen((o) => !o)} data-testid="crumb-btn">{c.label}</button>
-      {open && (
-        <span className="fk-crumb-menu" role="menu" data-testid="crumb-menu">
-          {c.items.map((it) => (
-            <button key={it.label} type="button" role="menuitem" className={`fk-crumb-item${it.on ? ' fk-crumb-item-on' : ''}`} aria-current={it.on || undefined}
-              ref={it.on ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
-              onClick={() => { setOpen(false); if (!it.on) onPage(it.page); }}>{it.label}</button>
-          ))}
-        </span>
-      )}
-    </span>
+    <div className="fk-subs" ref={row}>
+      <nav className="fk-subs-line" aria-label="Parts of this section" data-testid="sub-nav">
+        {shown.map((i) => <PartButton key={items[i]!.value} it={items[i]!} onPage={onPage} />)}
+        {rest.length > 0 && (
+          <span className="fk-more" ref={box}>
+            <button type="button" className="fk-sub fk-more-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} data-testid="sub-more" title="The other parts of this section">More ▾</button>
+            {open && (
+              <span className="fk-crumb-menu" role="menu" data-testid="sub-more-menu">
+                {rest.map((it) => (
+                  <button key={it.value} type="button" role="menuitem" className="fk-crumb-item" data-value={it.value} data-testid="sub-item"
+                    onClick={() => { setOpen(false); onPage(it.page); }}>{it.label}</button>
+                ))}
+              </span>
+            )}
+          </span>
+        )}
+      </nav>
+      <div className="fk-subs-ruler" ref={ruler} aria-hidden="true">
+        {items.map((it) => <span key={it.value} data-text={it.club ? undefined : it.label} className={`fk-sub${it.on ? ' fk-sub-on' : ''}${it.club ? ' fk-sub-club' : ''}`}>{it.club && <span style={{ width: 16 }} />}{it.label}{it.club && <span className="fk-sub-x">×</span>}</span>)}
+        <span className="fk-sub fk-more-btn">More ▾</span>
+      </div>
+    </div>
   );
 }
 
@@ -115,10 +162,10 @@ function GoAnywhere({ page, today, onPage }: { page: Page; today: string; onPage
   );
 }
 
-export function Header({ page, today, history, onPage, end, controls }: { page: Page; today: string; history: History; onPage: (p: Page) => void; end: ReactNode; /** the page's controls, drawn after the tabs (FK-75) */ controls?: ReactNode }) {
+export function Header({ page, today, history, onPage, end, controls }: { page: Page; today: string; history: History; onPage: (p: Page) => void; end: ReactNode; /** the page's controls, at the right of the second row (FK-75) */ controls?: ReactNode }) {
   const { model } = useFooty();
-  const where = whereOf(page);
-  const parts = crumbs(page, model, today);
+  const section = sectionOf(page);
+  const items = useMemo(() => subItems(page, model, today), [page, model, today]);
   return (
     <header className="fk-header" data-testid="top-bar" data-capture-exclude="true">
       <div className="fk-head-row">
@@ -126,8 +173,15 @@ export function Header({ page, today, history, onPage, end, controls }: { page: 
           <button type="button" className="fk-hist-btn" disabled={!history.back} title={history.back ? `Back to ${history.back}` : 'Nothing to go back to'} aria-label="Back" onClick={history.onBack}>←</button>
           <button type="button" className="fk-hist-btn" disabled={!history.forward} title={history.forward ? `Forward to ${history.forward}` : 'Nothing to go forward to'} aria-label="Forward" onClick={history.onForward}>→</button>
         </span>
-        <nav className="fk-crumbs" aria-label="You are here" data-testid="breadcrumb">
-          {parts.map((c, i) => <CrumbPart key={`${i}|${c.label}`} c={c} last={i === parts.length - 1} onPage={onPage} />)}
+        <span className="fk-app-name" data-testid="app-name">footykit</span>
+        <nav className="fk-sections" aria-label="Main sections" data-testid="sections">
+          {SECTIONS.map(([s, label, tip]) => (
+            <button key={s} type="button" className={`fk-section${s === section ? ' fk-section-on' : ''}`} aria-current={s === section ? 'page' : undefined} title={tip}
+              onClick={() => onPage(sectionTarget(page, s, today))} data-testid={`section-${s}`} data-text={label}>
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">{ICONS[s]}</svg>
+              <span>{label}</span>
+            </button>
+          ))}
         </nav>
         <span className="fk-head-end">
           <GoAnywhere page={page} today={today} onPage={onPage} />
@@ -135,15 +189,7 @@ export function Header({ page, today, history, onPage, end, controls }: { page: 
         </span>
       </div>
       <div className="fk-where-row">
-        <nav className="fk-where" aria-label="Places" data-testid="where-tabs">
-          {WHERE.map(([w, label, tip]) => (
-            <button key={w} type="button" className={`fk-where-tab${w === where ? ' fk-where-on' : ''}`} aria-current={w === where ? 'page' : undefined} title={tip}
-              onClick={() => onPage(whereTarget(page, w, today))} data-testid={`where-${w}`} data-text={label}>
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">{ICONS[w]}</svg>
-              <span className="fk-where-label">{label}</span>
-            </button>
-          ))}
-        </nav>
+        <Parts items={items} onPage={onPage} />
         {controls}
       </div>
     </header>

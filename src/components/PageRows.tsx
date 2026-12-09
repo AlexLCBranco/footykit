@@ -1,7 +1,7 @@
-// FK-65: a page's controls (NAV_PATTERN.md §2): What (the thing looked at) as chips (an edition: FK-74's dropdown), How
-// as a small switch, then the page's own controls (dates, span, checkboxes). FK-75: where they all fit beside the tabs
-// (`controlsInHeader`: Today and Clubs) they are drawn inside the header's tabs row, on one line and without the
-// "What" / "How" labels; elsewhere they are rows under the header that scroll away with the page.
+// A page's own controls (FK-65, NAV_PATTERN.md §2): the club or competition box where one is picked here, How as a small
+// switch, then the dates, span and checkboxes. FK-106: the competition itself is picked on the header's second row (its
+// parts), so the leagues and cups have no box here. FK-75: where they fit (`controlsInHeader`) they are drawn at the right
+// of that row, on one line and without labels; on a narrower window they are rows under the header.
 
 import type { ReactNode } from 'react';
 import { addDays, dayLabel, mondayOf, monthLabel, shortDay } from '../data/model';
@@ -11,11 +11,10 @@ import { CompPicker } from './CompPicker';
 import { EditionPicker } from './EditionPicker';
 import { useFooty } from './ctx';
 import {
-  ALL_HOWS, allHowOf, allHowPage, CLUB_HOWS, cupHowOf, cupHowPage, cupHows, cupOf, cupOptions, LEAGUE_HOWS, leagueHowOf, leagueOf, leagueOptions, leaguePage, toolCompOptions, TOOLS,
+  CLUB_HOWS, cupHowOf, cupHowPage, cupHows, cupOf, LEAGUE_HOWS, leagueHowOf, leagueOf, leaguePage, sectionOf, toolCompOptions,
   wcEditionPage, wcYearOf, whereOf,
 } from './nav';
-import { WC_SLUG, WC_YEARS, type LeagueMode, type Page, type Span } from './page';
-import type { LeagueSlug } from '../../config/season';
+import { isLeague, WC_SLUG, WC_YEARS, type LeagueMode, type Page, type Span } from './page';
 
 /** A segmented switch (How, and the smaller switches beside it). */
 export function Switch<T extends string | number>({ value, options, onChange, label, testId }: { value: T; options: [T, string, string?][]; onChange: (v: T) => void; label: string; testId?: string }) {
@@ -25,18 +24,6 @@ export function Switch<T extends string | number>({ value, options, onChange, la
         <button key={String(v)} type="button" role="tab" aria-selected={value === v} className={`fk-tab${value === v ? ' fk-tab-on' : ''}`} data-text={text} title={tip} data-value={v} onClick={() => value !== v && onChange(v)}>
           {text}
         </button>
-      ))}
-    </div>
-  );
-}
-
-/** What: every option visible as a chip, the chosen one highlighted. */
-function Chips<T extends string | number>({ value, options, onChange, label, testId }: { value: T; options: [T, string, string?][]; onChange: (v: T) => void; label: string; testId: string }) {
-  return (
-    <div className="fk-chips" role="radiogroup" aria-label={label} data-testid={testId}>
-      {options.map(([v, text, tip]) => (
-        <button key={String(v)} type="button" role="radio" aria-checked={value === v} className={`fk-chip-btn${value === v ? ' fk-chip-on' : ''}`} title={tip} data-value={v} data-text={text}
-          onClick={() => value !== v && onChange(v)}>{text}</button>
       ))}
     </div>
   );
@@ -74,23 +61,21 @@ function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: string;
 
 export function PageRows({ page, today, onPage, stepTo, extra, inHeader = false }: { page: Page; today: string; onPage: (p: Page) => void; /** the page one step back / forward (the same page when there is none) */ stepTo: (dir: 1 | -1) => Page; /** the page's own checkboxes */ extra?: ReactNode; /** drawn inside the header's tabs row (FK-75) */ inHeader?: boolean }) {
   const { model } = useFooty();
-  const where = whereOf(page);
+  const where = whereOf(page), section = sectionOf(page);
   let what: ReactNode = null, what2: ReactNode = null, how: ReactNode = null, more: ReactNode = null;
 
-  if (where === 'today' || where === 'all') {
-    // FK-95: Today is the list only (no switch). FK-97: "All matches" and "My Slate" sit side by side
-    if (where === 'all') how = <Switch label="How" testId="how" value={allHowOf(page)} options={ALL_HOWS} onChange={(v) => onPage(allHowPage(page, v, today))} />;
+  if (section === 'slate') {
+    // FK-106: a league's or a cup's Slate keeps its other ways of looking one click away (its table, history…)
+    const c = page.scomp;
+    if (c && isLeague(c)) how = <Switch label="How" testId="how" value={'slate' as const} options={LEAGUE_HOWS} onChange={(x) => onPage(leaguePage(page, c, x, today))} />;
+    else if (c) how = <Switch label="How" testId="how" value={'slate' as const} options={cupHows(c)} onChange={(x) => onPage(cupHowPage(page, c, x, today))} />;
+    more = <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />;
+  } else if (where === 'today') {
     more = <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />;
   } else if (where === 'clubs') {
+    // the club box picks a club; the open one is lit on the parts row, its × goes back to every club (FK-106)
     const team = page.view === 'cal' || page.view === 'list' ? page.team : undefined;
-    // FK-75: "All clubs" is always on screen beside the club box: one click goes back to every club; lit while no club is open
-    what = (
-      <span className="fk-club-group" data-testid="club-group">
-        <button type="button" className={`fk-chip-btn fk-all-clubs${team ? '' : ' fk-chip-on'}`} aria-pressed={!team} data-text="All clubs" data-testid="all-clubs"
-          title={team ? 'Go back to the page with every club' : 'You are looking at every club'} onClick={() => team && onPage({ ...page, view: 'clubs', team: undefined })}>All clubs</button>
-        <ClubPicker team={team} onPick={(id) => onPage(id ? { ...page, view: page.view === 'list' ? 'list' : 'cal', team: id } : { ...page, view: 'clubs', team: undefined })} />
-      </span>
-    );
+    what = <ClubPicker team={team} onPick={(id) => onPage(id ? { ...page, view: page.view === 'list' ? 'list' : 'cal', team: id } : { ...page, view: 'clubs', team: undefined })} />;
     if (team) {
       how = <Switch label="How" testId="team-views" value={page.view as 'cal' | 'list'} options={CLUB_HOWS} onChange={(v) => onPage({ ...page, view: v })} />;
       more = (
@@ -102,18 +87,14 @@ export function PageRows({ page, today, onPage, stepTo, extra, inHeader = false 
     }
   } else if (where === 'leagues') {
     const l = leagueOf(page), h = leagueHowOf(page);
-    // FK-75: one box (like the club box) in place of the six league buttons
-    what = <CompPicker noun="league" testId="what-league" value={l} options={leagueOptions(model)} onPick={(x) => onPage(leaguePage(page, x as LeagueSlug, h, today))} />;
     how = <Switch label="How" testId="how" value={h} options={LEAGUE_HOWS} onChange={(x) => onPage(leaguePage(page, l, x, today))} />;
   } else if (where === 'cups') {
     const c = cupOf(page), h = cupHowOf(page);
-    what = <CompPicker noun="competition" testId="what-cup" value={c} options={cupOptions(model)} onPick={(x) => onPage(cupHowPage(page, x, h, today))} />;
     if (c === WC_SLUG) what2 = <EditionPicker noun="World Cup" testId="what-edition" value={wcYearOf(page)} editions={WC_EDITIONS} onChange={(y) => onPage(wcEditionPage(page, y))} />; // FK-74: a dropdown, not a strip of 23 chips
     how = <Switch label="How" testId="how" value={h} options={cupHows(c)} onChange={(x) => onPage(cupHowPage(page, c, x, today))} />;
   } else {
-    // FK-75: the competition box first, then the tool (one today: Trailing)
+    // the tool itself is the lit part on the parts row; its competition box here
     what = <CompPicker noun="competition" testId="what-comp" value={page.comp ?? DEFAULT_TRAILING} options={toolCompOptions(model)} onPick={(x) => onPage({ ...page, comp: x })} />;
-    how = <Chips label="Tool" testId="what-tool" value={page.view} options={TOOLS} onChange={(v) => onPage({ ...page, view: v })} />;
   }
   if (page.view === 'league') {
     more = (
@@ -123,8 +104,6 @@ export function PageRows({ page, today, onPage, stepTo, extra, inHeader = false 
       </>
     );
   }
-  // FK-95: a league's or a cup's Slate: its dates (the arrows stop only on days with matches)
-  if (page.view === 'slate' && page.scomp) more = <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />;
   // the World Cup's year box sits between the competition box and the views
   if (inHeader) return <div className="fk-head-controls" data-testid="page-rows">{what}{what2}{how}{more}{extra}</div>;
   // a window too narrow for the tabs row: the same controls in rows under the header

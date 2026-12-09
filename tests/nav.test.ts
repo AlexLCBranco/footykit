@@ -1,12 +1,13 @@
 // FK-65: the shared layout's navigation — every old address lands on the right page and round-trips, each page sits
-// in the right place with the right What / How, the breadcrumb's parts jump sideways, and "Go anywhere" finds things.
+// in the right place with the right What / How, the sections and their parts (FK-106) jump sideways, and "Go anywhere"
+// finds things.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildModel } from '../src/data/model';
 import type { Snapshot } from '../src/data/snapshot';
 import { bracket, type WcEdition } from '../src/data/worldcup';
-import { controlsInHeader, CUP_WHAT, cupOptions, HEADER_CONTROLS_MIN, leagueOptions, toolCompOptions, trailingComps, crumbs, cupHowOf, cupHowPage, cupOf, leagueHowOf, leagueOf, leaguePage, searchEntries, searchFind, whereOf, whereTarget, type WcTeamEdition } from '../src/components/nav';
+import { controlsInHeader, CUP_WHAT, cupOptions, HEADER_CONTROLS_MIN, leagueOptions, toolCompOptions, trailingComps, fitParts, sectionOf, sectionTarget, SECTIONS, subItems, cupHowOf, cupHowPage, cupOf, leagueHowOf, leagueOf, leaguePage, searchEntries, searchFind, whereOf, whereTarget, type WcTeamEdition } from '../src/components/nav';
 import { LEAGUE_SLUGS, pageFromSearch, pageSearch, WC_NO_BRACKET, WC_YEARS, type Page } from '../src/components/page';
 
 const snap = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/snapshot.json'), 'utf8')) as Snapshot;
@@ -89,33 +90,67 @@ describe('What and How', () => {
   });
 });
 
-describe('breadcrumb', () => {
-  it('Cups › World Cup › 2002 › Bracket, each part with its siblings', () => {
-    const p = open('?view=wc&year=2002');
-    const c = crumbs(p, model, today);
-    expect(c.map((x) => x.label)).toEqual(['Cups', 'World Cup', '2002', 'Bracket']);
-    expect(c[0]!.items.map((x) => x.label)).toEqual(['Today', 'All matches', 'Clubs', 'Leagues', 'Cups', 'Tools']);
-    expect(c[1]!.items.find((x) => x.on)?.label).toBe('World Cup');
-    expect(c[2]!.items).toHaveLength(23);
-    const y1998 = c[2]!.items.find((x) => x.label === '1998')!.page;
-    expect(pageSearch(y1998)).toBe('?view=wc&year=1998');
-    const groups = c[3]!.items.find((x) => x.label === 'Groups')!.page;
-    expect(pageSearch(groups)).toBe('?view=wc&year=2002&how=groups');
+describe('FK-106: the four main sections and their parts', () => {
+  const on = (p: Page) => subItems(p, model, today).filter((x) => x.on).map((x) => x.value);
+  it('the sections, in order, and the one each page sits in', () => {
+    expect(SECTIONS.map(([, l]) => l)).toEqual(['Slate', 'Matches', 'Tables', 'Tools']);
+    const cases: [string, string][] = [['', 'matches'], ['?view=clubs', 'matches'], [`?view=list&team=${team}`, 'matches'], ['?view=slate', 'slate'], ['?view=slate&mine=1', 'slate'],
+      ['?view=slate&comp=eng.1', 'slate'], ['?view=table&league=eng.1', 'tables'], ['?view=ucl', 'tables'], ['?view=wc&year=2002', 'tables'], ['?view=history&comp=eng.1', 'tables'], ['?view=trailing', 'tools']];
+    for (const [q, sec] of cases) expect(sectionOf(open(q)), q).toBe(sec);
   });
-  it('a club: Clubs › its name (its league mates) › Calendar / List', () => {
-    const c = crumbs(open(`?view=list&team=${team}`), model, today);
-    expect(c.map((x) => x.label)).toEqual(['Clubs', model.team(team).name, 'List']);
-    const league = model.clubById.get(team)!.league;
-    expect(c[1]!.items.length).toBe(model.clubs.filter((x) => x.league === league).length);
-    expect(c[1]!.items.every((x) => x.page.view === 'list')).toBe(true);
+  it('one click on "Slate" opens a Slate from a club page, a league table and Tools', () => {
+    for (const q of [`?view=cal&team=${team}`, '?view=table&league=eng.1', '?view=trailing']) expect(sectionTarget(open(q), 'slate', today).view, q).toBe('slate');
   });
-  it('every place and How has a breadcrumb that ends on the page itself', () => {
-    for (const s of ['', '?view=slate', '?view=slate&comp=eng.1', '?view=slate&comp=eng.fa', '?view=clubs', '?view=table&league=eng.1', '?view=whatif', '?view=cups&cup=eng.fa&sim=1', '?view=trailing', '?view=history&comp=eng.1']) {
-      const p = open(s);
-      const c = crumbs(p, model, today);
-      const last = c[c.length - 1]!;
-      if (last.items.length) expect(pageSearch(last.items.find((x) => x.on)!.page)).toBe(pageSearch(p));
+  it('Slate: All matches · ★ My Slate · each league · each cup, the open one lit', () => {
+    const items = subItems(open('?view=slate'), model, today);
+    expect(items.slice(0, 2).map((x) => x.label)).toEqual(['All matches', '★ My Slate']);
+    expect(items.slice(2, 8).map((x) => x.value)).toEqual([...LEAGUE_SLUGS]);
+    expect(items.some((x) => x.value === 'fifa.world')).toBe(false);
+    expect(on(open('?view=slate'))).toEqual(['all']);
+    expect(on(open('?view=slate&mine=1'))).toEqual(['mine']);
+    expect(on(open('?view=slate&comp=eng.fa'))).toEqual(['eng.fa']);
+    expect(pageSearch(items.find((x) => x.value === 'eng.1')!.page)).toBe('?view=slate&comp=eng.1&date=2026-11-20');
+  });
+  it('Matches: Today · Clubs, and a picked club lit with an × back to every club', () => {
+    expect(subItems(open(''), model, today).map((x) => x.label)).toEqual(['Today', 'Clubs']);
+    const items = subItems(open(`?view=list&team=${team}`), model, today);
+    expect(items.map((x) => x.label)).toEqual(['Today', 'Clubs', model.team(team).name]);
+    expect(items[2]).toMatchObject({ on: true, club: team });
+    expect(items[2]!.close).toMatchObject({ view: 'clubs', team: undefined });
+  });
+  it('Tables: each league, then each cup and the World Cup; picking another keeps the way of looking where it has it', () => {
+    const p = open('?view=history&comp=eng.1');
+    const items = subItems(p, model, today);
+    expect(items.map((x) => x.value)).toEqual([...LEAGUE_SLUGS, ...CUP_WHAT]);
+    expect(on(p)).toEqual(['eng.1']);
+    expect(on(open('?view=wc&year=2002'))).toEqual(['fifa.world']);
+    expect(on(open('?view=ucl&tab=pots'))).toEqual(['uefa.champions']);
+    expect(pageSearch(items.find((x) => x.value === 'ita.1')!.page)).toBe('?view=history&comp=ita.1');
+    expect(items.find((x) => x.value === 'eng.fa')!.page).toMatchObject({ view: 'history', hcomp: 'eng.fa' });
+    // a league's table → a cup's main page, and back
+    const t = subItems(open('?view=table&league=eng.1'), model, today);
+    expect(pageSearch(t.find((x) => x.value === 'uefa.champions')!.page)).toBe('?view=ucl');
+    expect(pageSearch(subItems(open('?view=ucl'), model, today).find((x) => x.value === 'esp.1')!.page)).toBe('?view=table&league=esp.1');
+  });
+  it('a competition\'s Slate → "Tables" opens that competition', () => {
+    expect(pageSearch(sectionTarget(open('?view=slate&comp=ita.1'), 'tables', today))).toBe('?view=table&league=ita.1');
+    expect(pageSearch(sectionTarget(open('?view=slate&comp=uefa.champions'), 'tables', today))).toBe('?view=ucl');
+  });
+  it('every part of every section opens a page in that section, and the lit part is the page itself', () => {
+    for (const q of ['', '?view=slate', '?view=slate&comp=eng.1', '?view=clubs', `?view=cal&team=${team}`, '?view=table&league=eng.1', '?view=whatif', '?view=cups&cup=eng.fa&sim=1', '?view=trailing', '?view=history&comp=eng.1', '?view=wc&year=2002']) {
+      const p = open(q);
+      for (const it of subItems(p, model, today)) {
+        expect(sectionOf(it.page), `${q} → ${it.label}`).toBe(sectionOf(p));
+        if (it.on) expect(pageSearch(it.page), q).toBe(pageSearch(p));
+      }
     }
+  });
+  it('the parts that fit: all, else the first ones beside "More", the lit one always kept', () => {
+    expect(fitParts([100, 100, 100], 50, 400, 0)).toEqual([0, 1, 2]);
+    expect(fitParts([100, 100, 100, 100], 50, 300, 0)).toEqual([0, 1]);
+    expect(fitParts([100, 100, 100, 100], 50, 300, 3)).toEqual([0, 3]);
+    expect(fitParts([100, 100, 100, 100], 50, 160, 2)).toEqual([2]);
+    expect(fitParts([], 50, 100, -1)).toEqual([]);
   });
 });
 
@@ -140,12 +175,12 @@ describe('Go anywhere', () => {
     expect(searchFind(entries, 'slate')[0]!.page.view).toBe('slate');
     expect(pageSearch(searchFind(entries, 'fa cup simulator')[0]!.page)).toBe('?view=cups&cup=eng.fa&sim=1');
   });
-  it('nothing typed: the places', () => {
-    expect(searchFind(entries, '').map((e) => e.label)).toEqual(['Today', 'All matches', 'Clubs', 'Leagues', 'Cups', 'Tools']);
+  it('nothing typed: the main sections', () => {
+    expect(searchFind(entries, '').map((e) => e.label)).toEqual(['Slate', 'Matches', 'Tables', 'Tools']);
   });
 });
 
-describe("FK-75: whose controls sit in the header's tabs row", () => {
+describe("FK-75: whose controls sit in the header's second row", () => {
   const at = (search: string, width = 1840) => controlsInHeader(open(search), width);
   const EVERY = ['', '?view=slate', '?view=slate&comp=eng.1', '?view=slate&comp=uefa.champions', '?view=clubs', `?view=cal&team=${team}`, `?view=list&team=${team}`, '?view=table&league=eng.1', '?view=league&comp=eng.1', '?view=relegation&league=eng.1',
     '?view=whatif&league=eng.1', '?view=history&comp=eng.1', '?view=ucl', '?view=cups&cup=eng.fa', '?view=wc&year=2022', '?view=trailing'];
@@ -153,14 +188,14 @@ describe("FK-75: whose controls sit in the header's tabs row", () => {
     for (const s of EVERY) expect(at(s), s).toBe(true);
   });
   it('a window too narrow for one line keeps them under the header', () => {
-    expect(at('?view=clubs', 1400)).toBe(false);
+    expect(at('?view=clubs', 1200)).toBe(false);
     for (const s of EVERY) expect(at(s, 390), s).toBe(false);
   });
-  it('one answer per place, whatever its view: the controls never jump when a view is picked', () => {
-    for (const w of [1300, 1550, 1700, 1840]) {
-      expect(new Set(['?view=table&league=eng.1', '?view=slate&comp=eng.1', '?view=league&comp=eng.1', '?view=relegation&league=eng.1', '?view=whatif&league=eng.1', '?view=history&comp=eng.1'].map((s) => at(s, w))).size, `Leagues at ${w}`).toBe(1);
-      expect(new Set(['?view=ucl', '?view=slate&comp=eng.fa', '?view=cups&cup=eng.fa', '?view=wc&year=2022', '?view=wc&year=2022&sim=1'].map((s) => at(s, w))).size, `Cups at ${w}`).toBe(1);
-      expect(new Set(['?view=clubs', `?view=cal&team=${team}`, `?view=list&team=${team}`].map((s) => at(s, w))).size, `Clubs at ${w}`).toBe(1);
+  it('one answer per section, whatever its page: the controls never jump when a part or a view is picked', () => {
+    for (const w of [1150, 1250, 1310, 1550, 1840]) {
+      expect(new Set(['?view=table&league=eng.1', '?view=league&comp=eng.1', '?view=relegation&league=eng.1', '?view=whatif&league=eng.1', '?view=history&comp=eng.1', '?view=ucl', '?view=cups&cup=eng.fa', '?view=wc&year=2022', '?view=wc&year=2022&sim=1'].map((s) => at(s, w))).size, `Tables at ${w}`).toBe(1);
+      expect(new Set(['?view=slate', '?view=slate&mine=1', '?view=slate&comp=eng.1', '?view=slate&comp=eng.fa'].map((s) => at(s, w))).size, `Slate at ${w}`).toBe(1);
+      expect(new Set(['', '?view=clubs', `?view=cal&team=${team}`, `?view=list&team=${team}`].map((s) => at(s, w))).size, `Matches at ${w}`).toBe(1);
     }
     expect(Math.max(...Object.values(HEADER_CONTROLS_MIN))).toBeLessThanOrEqual(1840);
   });

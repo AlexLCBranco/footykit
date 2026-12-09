@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { part, where, what } from './menu';
 
 /** FK-39: tests never call Open-Meteo: every weather request gets the recorded answer (the Etihad's hours, per venue). */
 const OPEN_METEO = JSON.parse(readFileSync(join(import.meta.dirname, '../tests/fixtures/open-meteo.json'), 'utf8')) as unknown[];
@@ -15,14 +16,6 @@ async function stubWeather(page: Page) {
 
 const NOW = '2026-11-21T15:00:00Z';
 
-/** FK-65: the header's Where tabs, the page rows' What chips and How switch. */
-const where = (page: Page, w: 'today' | 'all' | 'clubs' | 'leagues' | 'cups' | 'tools') => page.getByTestId(`where-${w}`).click();
-/** FK-74: the edition is a dropdown: open it, then pick. */
-const what = async (page: Page, row: string, v: string | number) => {
-  if (row === 'what-edition') await page.getByTestId(row).getByTestId('edition-btn').click();
-  else await page.getByTestId(row).getByTestId('comp-picker').click(); // FK-75: the league / competition box
-  await page.getByTestId(row).locator(`[data-value="${v}"]`).click();
-};
 const how = (page: Page, name: string) => page.getByTestId('how').getByRole('tab', { name, exact: true }).click();
 
 async function open(page: Page, search = '') {
@@ -360,13 +353,13 @@ test('league what-if: from the Tables page, windows, picks move the table, kept 
   expect(errors).toEqual([]);
 });
 
-test('Tables keeps its league across a trip to the UCL what-if', async ({ page }) => {
+test('a trip to the UCL what-if and back to the league on the Tables row (FK-106)', async ({ page }) => {
   const errors = await open(page, '?view=table&league=bra.1');
   await where(page, 'cups');
   await how(page, 'Simulator');
   await expect(page).toHaveTitle('UCL simulator — footykit');
   await how(page, 'League phase');
-  await where(page, 'leagues');
+  await part(page, 'bra.1');
   await expect(page.getByTestId('league-page')).toHaveAttribute('data-league', 'bra.1');
   // and the bar's ← back to the UCL what-if still opens the UCL's, not the league's
   await page.goBack();
@@ -441,11 +434,12 @@ test('the simulator is called "Simulator" everywhere it shows; old ?view=whatif 
   await how(page, 'Simulator');
   await expect(page.getByRole('heading', { level: 2 })).toContainText('Simulator');
   await expect(page.locator('body')).not.toContainText(/what-if/i);
-  await where(page, 'leagues');
+  await part(page, 'eng.1');
   await expect(page.getByTestId('how').getByRole('tab', { name: 'Simulator' })).toBeVisible();
   await how(page, 'Simulator');
   await expect(page.locator('body')).not.toContainText(/what-if/i);
-  await expect(page.getByLabel('Back')).toHaveAttribute('title', 'Back to Premier League table');
+  await expect(page).toHaveTitle('Premier League simulator — footykit'); // FK-106: another competition on the row keeps the Simulator
+  await expect(page.getByLabel('Back')).toHaveAttribute('title', 'Back to UCL simulator');
   await open(page, '?view=whatif&league=bra.1');
   await expect(page).toHaveTitle('Brasileirão simulator — footykit');
   await expect(page.locator('[title]').filter({ hasText: /./ })).not.toHaveCount(0);

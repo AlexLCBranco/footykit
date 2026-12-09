@@ -1,6 +1,7 @@
 // FK-72 (relegation race), FK-73 (stadium on Slate cards, "not their stadium") and FK-74 (edition dropdown). Same
 // setup as features.spec.ts: "now" fixed at 2026-11-21 12:00 Brazil time, the recorded snapshot, nothing from ESPN.
 import { expect, test, type Page } from '@playwright/test';
+import { litPart, part } from './menu';
 
 const NOW = '2026-11-21T15:00:00Z';
 
@@ -21,7 +22,8 @@ test('FK-72: the Brasileirão relegation race lists the bottom teams with their 
   await page.getByTestId('lt-race').click();
   await expect(page).toHaveURL(/view=relegation&league=bra\.1/);
   await expect(page).toHaveTitle('Brasileirão relegation race — footykit');
-  await expect(page.getByTestId('crumb-btn')).toHaveText(['Leagues', 'Brasileirão', 'Relegation']);
+  await expect(page.getByTestId('section-tables')).toHaveAttribute('aria-current', 'page');
+  await expect(litPart(page)).toHaveAttribute('data-value', 'bra.1');
   await expect(page.getByTestId('how').getByRole('tab', { name: 'Relegation' })).toHaveAttribute('aria-selected', 'true');
   // the rules on top, in plain words, with today's teams
   const rules = page.getByTestId('rel-rules');
@@ -50,8 +52,7 @@ test('FK-72: the Brasileirão relegation race lists the bottom teams with their 
   // the games these teams still play against each other
   await expect(page.getByTestId('rel-between-match')).toHaveCount(5);
   // another league keeps the page; the Bundesliga has a play-off place and says so
-  await page.getByTestId('what-league').getByTestId('comp-picker').click();
-  await page.getByTestId('what-league').locator('[data-value="ger.1"]').click();
+  await part(page, 'ger.1');
   await expect(page).toHaveURL(/view=relegation&league=ger\.1/);
   await expect(page.locator('[data-testid="rel-row"][data-status="playoff"]').getByTestId('rel-status')).toHaveText('Play-off place');
   await expect(page.getByTestId('rel-rules')).toContainText('It plays 2 more games against a team from the league below.');

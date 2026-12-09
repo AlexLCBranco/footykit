@@ -1,6 +1,7 @@
 // FK-97: "My Slate": a star on every Slate card picks the match; "My Slate" (beside "All matches") shows only the
 // picked matches of the day, and its arrows jump between the days with a pick. Same setup as nav.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
+import { part, section } from './menu';
 
 const NOW = '2026-11-21T15:00:00Z';
 
@@ -14,7 +15,6 @@ async function open(page: Page, search = '') {
   await expect(page.getByTestId('footy')).toBeVisible();
   return errors;
 }
-const how = (page: Page, name: string) => page.getByTestId('how').getByRole('tab', { name, exact: true }).click();
 const card = (page: Page, id: string) => page.locator(`[data-testid="slate-card"][data-match-id="${id}"]`);
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('fk:picks:v1') ?? '[]') as string[]);
 
@@ -48,9 +48,9 @@ test('FK-97: pick on one Slate, see it on "My Slate" and on the other Slates; un
   expect((await stored(page)).sort()).toEqual([a, b].sort());
 
   // "My Slate", beside "All matches": only the picked match of the day
-  await page.getByTestId('where-all').click();
-  await expect(page.getByTestId('how').getByRole('tab')).toHaveText(['All matches', 'My Slate']);
-  await how(page, 'My Slate');
+  await section(page, 'slate');
+  await expect(page.locator('[data-testid="sub-nav"] > [data-testid="sub-item"]').nth(1)).toHaveText('★ My Slate');
+  await part(page, 'mine');
   await expect(page).toHaveTitle('My Slate · Nov 27 — footykit');
   await expect(page.getByTestId('slate-card')).toHaveCount(1);
   await expect(card(page, b)).toBeVisible();
@@ -80,7 +80,7 @@ test('FK-97: pick on one Slate, see it on "My Slate" and on the other Slates; un
   await page.getByTestId('slate-go-next').click();
   await expect(card(page, b)).toBeVisible();
   // and on "All matches" the first star is off again
-  await how(page, 'All matches');
+  await part(page, 'all');
   await page.getByLabel('Pick a date').fill('2026-11-21');
   await expect(card(page, a).getByTestId('pick-star')).toHaveAttribute('aria-pressed', 'false');
   // unpick the last one from the league's Slate: nothing is kept

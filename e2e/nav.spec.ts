@@ -1,8 +1,9 @@
-// FK-65: the shared layout (backlogkit's NAV_PATTERN.md §6) — the pinned header on every main page, every Where tab /
-// What chip / How option / breadcrumb part navigating with the address round-tripping, speed, no layout shift, no
+// FK-65: the shared layout (backlogkit's NAV_PATTERN.md §6) — the pinned header on every main page, every section /
+// part (FK-106's two rows) / How option navigating with the address round-tripping, speed, no layout shift, no
 // <select> for What, named icon buttons, the phone width, and "Go anywhere". Same setup as smoke.spec.ts.
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { litPart, part, section, what, where } from './menu';
 import { fastest } from './timing';
 
 const NOW = '2026-11-21T15:00:00Z';
@@ -17,12 +18,6 @@ async function open(page: Page, search = '') {
   await expect(page.getByTestId('footy')).toBeVisible();
   return errors;
 }
-/** FK-74: the edition is a dropdown: open it, then pick. */
-const what = async (page: Page, row: string, v: string | number) => {
-  if (row === 'what-edition') await page.getByTestId(row).getByTestId('edition-btn').click();
-  else await page.getByTestId(row).getByTestId('comp-picker').click(); // FK-75: the league / competition box
-  await page.getByTestId(row).locator(`[data-value="${v}"]`).click();
-};
 const how = (page: Page, name: string) => page.getByTestId('how').getByRole('tab', { name, exact: true }).click();
 
 /** One page of each place and each How. */
@@ -41,7 +36,7 @@ test('every main page: the same pinned header (92 px), still on screen after scr
     await page.goto(`/football/${search}`);
     const header = page.getByTestId('top-bar');
     await expect(header, name).toBeVisible();
-    await expect(page.getByTestId('where-tabs').getByRole('button'), name).toHaveCount(6);
+    await expect(page.getByTestId('sections').getByRole('button'), name).toHaveCount(4);
     await expect(page.getByTestId('go-anywhere'), name).toBeVisible();
     expect(Math.round((await header.boundingBox())!.height), name).toBe(92);
     await page.mouse.wheel(0, 2000);
@@ -56,7 +51,7 @@ test('every main page: the same pinned header (92 px), still on screen after scr
   expect(errors).toEqual([]);
 });
 
-test('every Where tab, What chip and How option navigates; the address round-trips on reload; back and forward work', async ({ page }) => {
+test('every section, part and How option navigates; the address round-trips on reload; back and forward work', async ({ page }) => {
   const errors = await open(page);
   const reloadSame = async () => {
     const url = page.url(), title = await page.title();
@@ -64,11 +59,12 @@ test('every Where tab, What chip and How option navigates; the address round-tri
     await expect(page).toHaveTitle(title);
     expect(page.url()).toBe(url);
   };
-  // the five places
+  // the five places of the old header, on the two rows (FK-106)
   const titles: string[] = [];
-  for (const w of ['today', 'clubs', 'leagues', 'cups', 'tools']) {
-    await page.getByTestId(`where-${w}`).click();
-    await expect(page.getByTestId(`where-${w}`)).toHaveAttribute('aria-current', 'page');
+  const lit = { today: 'matches', clubs: 'matches', leagues: 'tables', cups: 'tables', tools: 'tools' } as const;
+  for (const w of ['today', 'clubs', 'leagues', 'cups', 'tools'] as const) {
+    await where(page, w);
+    await expect(page.getByTestId(`section-${lit[w]}`)).toHaveAttribute('aria-current', 'page');
     titles.push(await page.title());
     await reloadSame();
   }
@@ -77,21 +73,21 @@ test('every Where tab, What chip and How option navigates; the address round-tri
   await page.goBack(); await expect(page).toHaveTitle(titles[3]!);
   await page.getByTestId('page-history').getByLabel('Back').click(); await expect(page).toHaveTitle(titles[2]!);
   await page.goForward(); await expect(page).toHaveTitle(titles[3]!);
-  // every What chip and How option of Leagues and Cups
-  await page.getByTestId('where-leagues').click();
+  // every league and cup on the Tables row, and every How
+  await where(page, 'leagues');
   for (const l of ['esp.1', 'ita.1', 'ger.1', 'fra.1', 'bra.1', 'eng.1']) {
-    await what(page, 'what-league', l);
-    await expect(page.getByTestId('what-league')).toHaveAttribute('data-value', l);
+    await part(page, l);
+    await expect(litPart(page)).toHaveAttribute('data-value', l);
   }
   for (const h of ['Calendar', 'Simulator', 'History', 'Table']) {
     await how(page, h);
     await expect(page.getByTestId('how').locator('[aria-selected="true"]')).toHaveText(h);
     await reloadSame();
   }
-  await page.getByTestId('where-cups').click();
+  await where(page, 'cups');
   for (const c of ['conmebol.libertadores', 'conmebol.sudamericana', 'bra.copa_do_brazil', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'uefa.champions']) {
-    await what(page, 'what-cup', c);
-    await expect(page.getByTestId('what-cup')).toHaveAttribute('data-value', c);
+    await part(page, c);
+    await expect(litPart(page)).toHaveAttribute('data-value', c);
   }
   for (const h of ['Pots', 'Calendar', 'Simulator', 'History', 'League phase']) {
     await how(page, h);
@@ -103,13 +99,13 @@ test('every Where tab, What chip and How option navigates; the address round-tri
     await how(page, h);
     await reloadSame();
   }
-  // Today's list and the "All matches" Slate (FK-95: each its own tab)
-  await page.getByTestId('where-all').click(); await expect(page).toHaveTitle(/^All matches/); await reloadSame();
-  await page.getByTestId('where-today').click(); await expect(page).toHaveTitle(/^Day/);
+  // the "All matches" Slate and Today's list
+  await section(page, 'slate'); await expect(page).toHaveTitle(/^All matches/); await reloadSame();
+  await section(page, 'matches'); await expect(page).toHaveTitle(/^Day/);
   expect(errors).toEqual([]);
 });
 
-test('the World Cup: one edition dropdown showing the open year (FK-74); the breadcrumb jumps sideways at every part', async ({ page }) => {
+test('the World Cup: one edition dropdown showing the open year (FK-74); the two rows jump sideways (FK-106)', async ({ page }) => {
   const errors = await open(page, '?view=wc&year=1930');
   const pick = page.getByTestId('what-edition');
   await expect(pick.getByTestId('edition-now')).toHaveText('1930');
@@ -118,29 +114,25 @@ test('the World Cup: one edition dropdown showing the open year (FK-74); the bre
   await expect(pick.getByRole('radio')).toHaveCount(0);
   await page.goto('/football/?view=wc&year=2026');
   await expect(pick.getByTestId('edition-now')).toHaveText('2026');
-  // the breadcrumb: Cups › World Cup › 2026 › Bracket
-  const parts = page.getByTestId('crumb-btn');
-  await expect(parts).toHaveText(['Cups', 'World Cup', '2026', 'Bracket']);
-  // the year: its siblings are the other editions
-  await parts.nth(2).click();
-  const menu = page.getByTestId('crumb-menu');
-  await expect(menu.getByRole('menuitem')).toHaveCount(23);
-  await menu.getByRole('menuitem', { name: '2002' }).click();
+  // where you are: Tables, the World Cup lit
+  await expect(page.getByTestId('section-tables')).toHaveAttribute('aria-current', 'page');
+  await expect(litPart(page)).toHaveAttribute('data-value', 'fifa.world');
+  await what(page, 'what-edition', 2002);
   await expect(page).toHaveURL(/year=2002/);
-  // the How: its siblings
-  await parts.nth(3).click();
-  await page.getByTestId('crumb-menu').getByRole('menuitem', { name: 'Groups' }).click();
+  await how(page, 'Groups');
   await expect(page).toHaveURL(/year=2002&how=groups/);
-  // the competition: the other cups, the How kept where it exists
-  await parts.nth(1).click();
-  await page.getByTestId('crumb-menu').getByRole('menuitem', { name: 'FA Cup' }).click();
+  // another cup: its own first page where it has no groups
+  await part(page, 'eng.fa');
   await expect(page.getByTestId('cups-page')).toHaveAttribute('data-cup', 'eng.fa');
-  // the place: the other places; Escape closes a menu
-  await parts.nth(0).click();
+  // "Tables" again: the competition open, on its first page
+  await how(page, 'History');
+  await section(page, 'tables');
+  await expect(page.getByTestId('cups-page')).toHaveAttribute('data-cup', 'eng.fa');
+  // "More": Escape closes it
+  await page.getByTestId('sub-more').click();
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('crumb-menu')).toHaveCount(0);
-  await parts.nth(0).click();
-  await page.getByTestId('crumb-menu').getByRole('menuitem', { name: 'Leagues' }).click();
+  await expect(page.getByTestId('sub-more-menu')).toHaveCount(0);
+  await part(page, 'eng.1');
   await expect(page).toHaveTitle('Premier League table — footykit');
   expect(errors).toEqual([]);
 });
@@ -175,7 +167,7 @@ test('click to screen in under 100 ms on loaded data (Leagues, the World Cup 202
   const errors = await open(page, '?view=wc&year=2026');
   // ms from a click to the frame after the screen shows the new state (both states visited first, so their data is
   // loaded); each click is timed three times and the fastest counts: see timing.ts
-  const sel = (row: string, v: string) => `[data-testid="${row}"] [data-value="${v}"]`;
+  const sel = (row: string, v: string) => (row === 'sub-nav' ? `[data-testid="sub-nav"] > [data-value="${v}"]` : `[data-testid="${row}"] [data-value="${v}"]`);
   // World Cup 2026, Bracket ↔ Groups (the biggest edition)
   const toGroups = async () => { await how(page, 'Groups'); await expect(page.getByTestId('wc-group')).toHaveCount(12); };
   const toBracket = async () => { await how(page, 'Bracket'); await expect(page.getByTestId('wc-bracket')).toBeVisible(); };
@@ -183,21 +175,18 @@ test('click to screen in under 100 ms on loaded data (Leagues, the World Cup 202
   await toBracket();
   const wcGroups = await fastest(page, sel('how', 'groups'), '[data-testid="wc-group"]', toBracket);
   const wcBracket = await fastest(page, sel('how', 'bracket'), '[data-testid="wc-bracket"]', toGroups);
-  // a league chip
+  // a league on the Tables row
   await page.goto('/football/?view=table&league=eng.1');
-  await what(page, 'what-league', 'bra.1'); await expect(page.getByTestId('league-page')).toHaveAttribute('data-league', 'bra.1');
-  const toPremier = async () => {
-    await what(page, 'what-league', 'eng.1'); await expect(page.getByTestId('league-page')).toHaveAttribute('data-league', 'eng.1');
-    await page.getByTestId('what-league').getByTestId('comp-picker').click(); // the box open: the click timed is the pick
-  };
+  await part(page, 'bra.1'); await expect(page.getByTestId('league-page')).toHaveAttribute('data-league', 'bra.1');
+  const toPremier = async () => { await part(page, 'eng.1'); await expect(page.getByTestId('league-page')).toHaveAttribute('data-league', 'eng.1'); };
   await toPremier();
-  const league = await fastest(page, sel('what-league', 'bra.1'), '[data-testid="league-page"][data-league="bra.1"]', toPremier);
+  const league = await fastest(page, sel('sub-nav', 'bra.1'), '[data-testid="league-page"][data-league="bra.1"]', toPremier);
   // Today's list → the "All matches" Slate
   await page.goto('/football/');
-  await page.getByTestId('where-all').click(); await expect(page.getByTestId('slate-card').first()).toBeVisible();
-  const toList = async () => { await page.getByTestId('where-today').click(); await expect(page.getByTestId('slate-card')).toHaveCount(0); };
+  await section(page, 'slate'); await expect(page.getByTestId('slate-card').first()).toBeVisible();
+  const toList = async () => { await section(page, 'matches'); await expect(page.getByTestId('slate-card')).toHaveCount(0); };
   await toList();
-  const slate = await fastest(page, '[data-testid="where-all"]', '[data-testid="slate-card"]', toList);
+  const slate = await fastest(page, '[data-testid="section-slate"]', '[data-testid="slate-card"]', toList);
   console.log(`FK-65 timings (ms): WC groups ${wcGroups.toFixed(0)}, WC bracket ${wcBracket.toFixed(0)}, league chip ${league.toFixed(0)}, Slate ${slate.toFixed(0)}`);
   for (const t of [wcGroups, wcBracket, league, slate]) expect(t).toBeLessThan(100);
   expect(errors).toEqual([]);
@@ -218,12 +207,12 @@ test('no layout shift on load and after navigating (cumulative layout shift ≈ 
     out.push(`${name} ${(await cls()).toFixed(3)}`);
     expect(await cls(), `load: ${name}`).toBeLessThan(0.02);
   }
-  // after clicks: the header and its tabs never move (FK-75: a place's controls are in the tabs row or under the header)
+  // after clicks: the header and its sections never move (FK-75: a section's controls are in its second row or under the header)
   await page.goto('/football/');
-  const top = async () => { const [h, t] = await Promise.all([page.getByTestId('top-bar').boundingBox(), page.getByTestId('where-tools').boundingBox()]); return [h!.y, h!.height, t!.x, t!.y].join(); };
+  const top = async () => { const [h, t] = await Promise.all([page.getByTestId('top-bar').boundingBox(), page.getByTestId('section-tools').boundingBox()]); return [h!.y, h!.height, t!.x, t!.y].join(); };
   const y0 = await top();
-  for (const w of ['clubs', 'leagues', 'cups', 'tools', 'today']) {
-    await page.getByTestId(`where-${w}`).click();
+  for (const w of ['clubs', 'leagues', 'cups', 'tools', 'today'] as const) {
+    await where(page, w);
     await page.waitForTimeout(200);
     expect(await top(), w).toBe(y0);
   }
@@ -231,20 +220,18 @@ test('no layout shift on load and after navigating (cumulative layout shift ≈ 
   expect(errors).toEqual([]);
 });
 
-test('at 390 px: the header fits, all five places visible (no hamburger), no sideways page scroll', async ({ page }) => {
+test('at 390 px: the header fits, all four sections and the lit part visible (no hamburger), no sideways page scroll', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await open(page);
   for (const [name, search] of MAIN) {
     await page.goto(`/football/${search}`);
     await expect(page.getByTestId('top-bar'), name).toBeVisible();
-    for (const w of ['today', 'clubs', 'leagues', 'cups', 'tools']) await expect(page.getByTestId(`where-${w}`), `${name}: ${w}`).toBeInViewport({ ratio: 1 });
+    for (const w of ['slate', 'matches', 'tables', 'tools']) await expect(page.getByTestId(`section-${w}`), `${name}: ${w}`).toBeInViewport({ ratio: 1 });
+    await expect(litPart(page), name).toBeInViewport({ ratio: 1 });
     await expect(page.getByTestId('go-anywhere'), name).toBeInViewport({ ratio: 1 });
     const geo = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, hw: document.querySelector('[data-testid="top-bar"]')!.scrollWidth }));
     expect(geo.sw, name).toBeLessThanOrEqual(geo.cw);
     expect(geo.hw, name).toBeLessThanOrEqual(geo.cw);
-    // the breadcrumb shows its last two parts
-    const shown = await page.getByTestId('crumb').evaluateAll((cs) => cs.filter((c) => getComputedStyle(c).display !== 'none').length);
-    expect(shown, name).toBeLessThanOrEqual(2);
   }
   expect(errors).toEqual([]);
 });

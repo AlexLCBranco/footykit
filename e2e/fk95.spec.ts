@@ -1,6 +1,7 @@
 // FK-95: "All matches" (the Slate with every competition) is in the menu on every page, and every league and cup has
 // its own Slate with only its matches, whose arrows skip the days without one. Same setup as nav.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
+import { litPart, part, section } from './menu';
 
 const NOW = '2026-11-21T15:00:00Z';
 
@@ -24,18 +25,20 @@ test('FK-95: "All matches" is in the menu on every page and opens the day\'s ful
   const errors = await open(page);
   for (const search of PAGES) {
     await page.goto(`/football/${search}`);
-    const tab = page.getByTestId('where-all');
+    // FK-106: "All matches" is the Slate section's first part: one click on "Slate" from anywhere
+    const tab = page.getByTestId('section-slate');
     await expect(tab, search).toBeVisible();
-    await expect(tab, search).toHaveText('All matches');
+    await expect(tab, search).toHaveText('Slate');
     await tab.click();
     await expect(page, search).toHaveTitle('All matches · Nov 21 — footykit');
     await expect(page.getByTestId('slate-card'), search).toHaveCount(20);
     await expect(tab, search).toHaveAttribute('aria-current', 'page');
+    await expect(litPart(page), search).toHaveText('All matches');
     expect((await comps(page)).length, search).toBeGreaterThan(1); // every competition of the day
   }
   // the old name is nowhere, and Today is the list only (no switch hiding the Slate)
   await expect(page.getByText(/global slate/i)).toHaveCount(0);
-  await page.getByTestId('where-today').click();
+  await section(page, 'matches');
   await expect(page.getByTestId('day-list')).toBeVisible();
   await expect(page.getByTestId('how')).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -48,21 +51,22 @@ test("FK-95: a league's Slate and a cup's Slate show only their own matches", as
   await expect(page.getByTestId('slate-card')).toHaveCount(7);
   expect(await comps(page)).toEqual(['eng.1']);
   await expect(page.getByTestId('slate-header')).toHaveText('SLATE · 21-11 · Premier League');
-  await expect(page.getByTestId('where-leagues')).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByTestId('section-slate')).toHaveAttribute('aria-current', 'page');
+  await expect(litPart(page)).toHaveAttribute('data-value', 'eng.1');
   // the cards are the Slate's own: the strip of last / next games, the stadium line, the series chip
   const card = page.getByTestId('slate-card').first();
   await expect(card.getByTestId('card-venue')).toBeVisible();
   await expect(card.getByTestId('form').first()).toBeVisible();
-  // another league from the box: still a Slate, its matches only (La Liga: also the clubs that are not followed)
-  await page.getByTestId('what-league').getByTestId('comp-picker').click();
-  await page.getByTestId('what-league').locator('[data-value="esp.1"]').click();
+  // another league on the Slate row: still a Slate, its matches only (La Liga: also the clubs that are not followed)
+  await part(page, 'esp.1');
   await expect(page.getByTestId('slate-card')).toHaveCount(4);
   expect(await comps(page)).toEqual(['esp.1']);
 
   // a cup: the Champions League has no match on Nov 21: it says so and offers the nearest days that have one
   await page.goto('/football/?view=ucl');
   await how(page, 'Slate');
-  await expect(page.getByTestId('where-cups')).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByTestId('section-slate')).toHaveAttribute('aria-current', 'page');
+  await expect(litPart(page)).toHaveAttribute('data-value', 'uefa.champions');
   await expect(page.getByTestId('no-matches')).toContainText('No Champions League matches on Sat, Nov 21.');
   await page.getByTestId('slate-go-next').click();
   await expect(page).toHaveTitle('Champions League Slate · Nov 24 — footykit');
@@ -99,7 +103,7 @@ test("FK-95: the arrows of a competition's Slate jump to the next day with match
   await page.getByLabel('Next').click(); await expect(date).toHaveText('Tue, Dec 8');
   await expect(page.getByTestId('slate-card')).toHaveCount(9);
   // "All matches" keeps stepping day by day
-  await page.getByTestId('where-all').click();
+  await section(page, 'slate');
   await expect(page).toHaveTitle('All matches · Dec 8 — footykit');
   await page.getByLabel('Next').click();
   await expect(date).toHaveText('Wed, Dec 9');
@@ -113,7 +117,7 @@ test('FK-95: a note belongs to the match: typed on one Slate, it is on the other
   const id = (await card.getAttribute('data-match-id'))!;
   await card.getByTestId('note-text').fill('typed on the league Slate');
   await card.getByTestId('note-text').blur();
-  await page.getByTestId('where-all').click();
+  await section(page, 'slate');
   const same = page.locator(`[data-testid="slate-card"][data-match-id="${id}"]`);
   await expect(same.getByTestId('note-text')).toHaveValue('typed on the league Slate');
   // and back the other way

@@ -1,6 +1,6 @@
-// FK-65: the shared layout's navigation (backlogkit's NAV_PATTERN.md), as pure functions over the page: the five Where
-// places, each place's What (the thing looked at) and How (the way it's looked at), the breadcrumb with each part's
-// siblings, and the "Go anywhere" search entries. The header and the page rows only draw what these return.
+// The navigation, as pure functions over the page: the four main sections and their parts (FK-106's two-row menu), each
+// competition's How (the way it's looked at), and the "Go anywhere" search entries. The header and the page's controls
+// only draw what these return. The Where places (FK-65) are kept as the finer split the controls use (a league or a cup).
 
 import type { LeagueSlug } from '../../config/season';
 import type { Model } from '../data/model';
@@ -44,15 +44,13 @@ export function whereOf(p: Page): Where {
 }
 
 /**
- * FK-75: every place's controls sit in the header's tabs row, beside the five tabs, on one line at full text size.
- * This is the narrowest widget that holds the tabs and the place's widest set of controls (Clubs: a club's Calendar;
- * Leagues and Cups: the Calendar view, with Day / Week and the dates; e2e/fk75.spec.ts prints the room left at 1912).
- * FK-95 measured them again with the sixth tab ("All matches") and the Slate button on Leagues and Cups.
- * Narrower than that, the place's controls go back under the header rather than being cut off. One number per place,
- * not per view, so the controls never jump between views.
+ * FK-75 / FK-106: the page's controls sit at the right of the header's second row, the section's parts at its left
+ * taking what is left (the ones that don't fit go in "More"). This is the narrowest widget that holds the section's
+ * widest set of controls beside the open part and "More" (e2e/fk106.spec.ts measures it). Narrower than that, the
+ * controls go back under the header rather than being cut off. One number per section, so they never jump between pages.
  */
-export const HEADER_CONTROLS_MIN: Record<Where, number> = { today: 1030, all: 1310, clubs: 1590, leagues: 1815, cups: 1830, tools: 905 };
-export const controlsInHeader = (p: Page, width: number): boolean => width >= HEADER_CONTROLS_MIN[whereOf(p)];
+export const HEADER_CONTROLS_MIN: Record<Section, number> = { slate: 1200, matches: 1320, tables: 1300, tools: 700 };
+export const controlsInHeader = (p: Page, width: number): boolean => width >= HEADER_CONTROLS_MIN[sectionOf(p)];
 
 /** FK-75: what the league / competition boxes list, in the order the buttons they replaced had. */
 export const leagueOptions = (model: Model) => LEAGUE_SLUGS.map((x) => ({ value: x as string, name: model.comp(x).name }));
@@ -170,45 +168,114 @@ export function whereTarget(p: Page, w: Where, today: string): Page {
   return { ...base, view: 'trailing', comp: p.comp ?? DEFAULT_TRAILING };
 }
 
-// ---------- breadcrumb ----------
-export interface CrumbItem { label: string; page: Page; on: boolean }
-export interface Crumb { label: string; items: CrumbItem[] }
+// ---------- FK-106: the two-row menu ----------
+// The top row holds the four main sections, always all on screen; the second row the open section's parts (the open one
+// lit) and, at its right, the page's own controls. The lit section and the lit part say where you are (no trail).
+export type Section = 'slate' | 'matches' | 'tables' | 'tools';
+export const SECTIONS: [Section, string, string][] = [
+  ['slate', 'Slate', 'Every match of a day as cards, with your notes and the odds'],
+  ['matches', 'Matches', "The day's matches as a list, and each club's calendar"],
+  ['tables', 'Tables', 'League tables, cups, the Champions League and the World Cup'],
+  ['tools', 'Tools', 'Smaller tools (goals while trailing)'],
+];
 
-export function crumbs(p: Page, model: Model, today: string): Crumb[] {
-  const w = whereOf(p);
-  const out: Crumb[] = [{ label: WHERE.find(([x]) => x === w)![1], items: WHERE.map(([x, label]) => ({ label, page: whereTarget(p, x, today), on: x === w })) }];
-  if (w === 'today') {
-    // one view (the list): the place's name says it all
-  } else if (w === 'all') {
-    const how = allHowOf(p);
-    out.push({ label: ALL_HOWS.find(([h]) => h === how)![1], items: ALL_HOWS.map(([h, label]) => ({ label, page: allHowPage(p, h, today), on: h === how })) });
-  } else if (w === 'clubs') {
-    if (p.team && (p.view === 'cal' || p.view === 'list')) {
-      const club = model.clubById.get(p.team);
-      const mates = model.clubs.filter((c) => c.league === club?.league).sort((a, b) => a.name.localeCompare(b.name));
-      out.push({ label: model.team(p.team).name, items: mates.map((c) => ({ label: c.name, page: { ...teamClickPage(p, c.id, today, today), view: p.view }, on: c.id === p.team })) });
-      out.push({ label: p.view === 'list' ? 'List' : 'Calendar', items: CLUB_HOWS.map(([h, label]) => ({ label, page: { ...p, view: h }, on: h === p.view })) });
-    }
-  } else if (w === 'leagues') {
-    const l = leagueOf(p), how = leagueHowOf(p);
-    out.push({ label: model.comp(l).name, items: LEAGUE_SLUGS.map((x) => ({ label: model.comp(x).name, page: leaguePage(p, x, how, today), on: x === l })) });
-    out.push({ label: LEAGUE_HOWS.find(([h]) => h === how)![1], items: LEAGUE_HOWS.map(([h, label]) => ({ label, page: leaguePage(p, l, h, today), on: h === how })) });
-    if (how === 'history' && p.hseason) out.push({ label: String(p.hseason), items: [] });
-  } else if (w === 'cups') {
-    const c = cupOf(p), how = cupHowOf(p);
-    out.push({ label: compName(model, c), items: CUP_WHAT.map((x) => ({ label: compName(model, x), page: cupHowPage(p, x, how, today), on: x === c })) });
-    if (c === WC_SLUG) {
-      const y = wcYearOf(p);
-      out.push({ label: String(y), items: [...WC_YEARS].reverse().map((x) => ({ label: String(x), page: wcEditionPage(p, x), on: x === y })) });
-    }
-    const hows = cupHows(c);
-    out.push({ label: hows.find(([h]) => h === how)?.[1] ?? hows[0]![1], items: hows.map(([h, label]) => ({ label, page: cupHowPage(p, c, h, today), on: h === how })) });
-  } else {
-    out.push({ label: 'Trailing', items: TOOLS.map(([v, label]) => ({ label, page: { ...p, view: v }, on: p.view === v })) });
-    const comp = p.comp ?? DEFAULT_TRAILING;
-    out.push({ label: model.comp(comp).name, items: trailingComps(model).map((c) => ({ label: model.comp(c).name, page: { ...p, comp: c }, on: c === comp })) });
+export function sectionOf(p: Page): Section {
+  switch (p.view) {
+    case 'slate': return 'slate';
+    case 'day': case 'clubs': case 'cal': case 'list': return 'matches';
+    case 'trailing': return 'tools';
+    default: return 'tables';
   }
-  return out;
+}
+
+/** The competition a Tables page shows (a league or a cup). */
+export const tablesCompOf = (p: Page): string => (whereOf(p) === 'leagues' ? leagueOf(p) : cupOf(p));
+
+// a league's and a cup's ways of looking that mean the same thing (a cup's "Bracket" is its main page, like a league's table)
+const toCupHow = (h: LeagueHow): CupHow => (h === 'table' || h === 'race' ? 'main' : h);
+const toLeagueHow = (h: CupHow): LeagueHow => (h === 'main' || h === 'pots' || h === 'groups' || h === 'bracket' ? 'table' : h);
+/** The How a Tables page is looked at, in the league's words when it is a league's. */
+const howOf = (p: Page): LeagueHow | CupHow => (whereOf(p) === 'leagues' ? leagueHowOf(p) : cupHowOf(p));
+
+/** Competition `comp` on the Tables row: the same way of looking when the competition has it, else its first page. */
+export function tablesPage(p: Page, comp: string, today: string): Page {
+  const how = sectionOf(p) === 'tables' ? howOf(p) : 'table';
+  const asLeague = (LEAGUE_HOWS.some(([h]) => h === how) ? how : toLeagueHow(how as CupHow)) as LeagueHow;
+  if (isLeague(comp)) return leaguePage(p, comp, asLeague === 'slate' ? 'table' : asLeague, today);
+  const asCup = (cupHows(comp).some(([h]) => h === how) ? how : toCupHow(asLeague)) as CupHow;
+  return cupHowPage(p, comp, asCup === 'slate' ? 'main' : asCup, today);
+}
+
+/** What a section opens: Slate = every match of the day on screen (today elsewhere); Matches = today's list; Tables = the
+ * competition open (on Tables, or a competition's Slate) on its first page, else the last league's table; Tools = the tool. */
+export function sectionTarget(p: Page, s: Section, today: string): Page {
+  if (s === 'slate') return allMatchesPage(p, shownDay(p, today));
+  if (s === 'matches') return whereTarget(p, 'today', today);
+  if (s === 'tools') return whereTarget(p, 'tools', today);
+  const comp = p.view === 'slate' && p.scomp ? p.scomp : sectionOf(p) === 'tables' ? tablesCompOf(p) : undefined;
+  if (comp) return isLeague(comp) ? leaguePage(p, comp, 'table', today) : cupHowPage(p, comp, comp === WC_SLUG ? wcDefaultHow(wcYearOf(p)) : 'main', today);
+  return whereTarget(p, 'leagues', today);
+}
+
+export interface SubItem {
+  /** the item's key (a competition's slug, a club's id, or the part's name) */
+  value: string;
+  label: string;
+  tip?: string;
+  page: Page;
+  on: boolean;
+  /** a club open: its logo, and the page the × goes to */
+  club?: string;
+  close?: Page;
+}
+
+/** The open section's parts, in order (the second row; the ones that don't fit go in "More"). */
+export function subItems(p: Page, model: Model, today: string): SubItem[] {
+  const s = sectionOf(p);
+  if (s === 'slate') {
+    const day = shownDay(p, today);
+    const comps = [...LEAGUE_SLUGS, UCL_SLUG, ...CUP_SLUGS] as string[];
+    return [
+      { value: 'all', label: ALL_MATCHES, tip: 'Every match of the day as cards', page: allMatchesPage(p, day), on: !p.scomp && !p.smine },
+      { value: 'mine', label: `★ ${MY_SLATE}`, tip: 'Only the matches you picked: click the star on a card to pick it', page: mySlatePage(p, day), on: !p.scomp && !!p.smine },
+      ...comps.map((c) => ({ value: c, label: model.comp(c).name, tip: `The ${model.comp(c).name}'s matches of the day as cards`, page: compSlatePage(p, c, day), on: p.scomp === c })),
+    ];
+  }
+  if (s === 'matches') {
+    const team = p.view === 'cal' || p.view === 'list' ? p.team : undefined;
+    const out: SubItem[] = [
+      { value: 'today', label: 'Today', tip: "The day's matches of every followed club, as a list", page: whereTarget(p, 'today', today), on: p.view === 'day' },
+      { value: 'clubs', label: 'Clubs', tip: 'Every club: pick one to see its calendar', page: { ...p, view: 'clubs', team: undefined }, on: p.view === 'clubs' },
+    ];
+    if (team) out.push({ value: team, label: model.team(team).name, tip: `${model.team(team).name}'s matches`, page: p, on: true, club: team, close: { ...p, view: 'clubs', team: undefined } });
+    return out;
+  }
+  if (s === 'tables') {
+    const on = tablesCompOf(p);
+    return [...LEAGUE_SLUGS, ...CUP_WHAT].map((c) => ({ value: c, label: compName(model, c), page: tablesPage(p, c, today), on: c === on }));
+  }
+  return TOOLS.map(([v, label, tip]) => ({ value: v, label, tip, page: { ...p, view: v, team: undefined }, on: p.view === v }));
+}
+
+const GAP = 2; // the parts row's gap (nav.css .fk-subs-line)
+/**
+ * Which parts stay in the row, in order: all of them when they fit, else the first ones that fit beside "More", the lit
+ * one always among them (it takes the last place kept). Pure, so it is tested without a browser (tests/nav.test.ts).
+ */
+export function fitParts(widths: number[], more: number, room: number, lit: number): number[] {
+  const all = widths.map((_, i) => i);
+  const sum = (ix: number[]) => ix.reduce((t, i) => t + widths[i]! + GAP, 0);
+  if (!widths.length || sum(all) <= room) return all;
+  const keep: number[] = [];
+  for (const i of all) {
+    if (sum([...keep, i]) + more > room) break;
+    keep.push(i);
+  }
+  if (lit >= 0 && !keep.includes(lit)) {
+    while (keep.length && sum([...keep, lit]) + more > room) keep.pop();
+    keep.push(lit);
+  }
+  return keep;
 }
 
 // ---------- Go anywhere ----------
@@ -221,8 +288,11 @@ const entry = (label: string, kind: string, extra: string, page: Page, rank: num
  * team at every edition ("brazil 2002" → Brazil's 2002 World Cup). */
 export function searchEntries(p: Page, model: Model, today: string, wc: WcTeamEdition[] = []): SearchEntry[] {
   const out: SearchEntry[] = [];
-  for (const [w, label, tip] of WHERE) out.push(entry(label, 'Place', w === 'all' ? `${tip} slate` : tip, w === 'all' ? allMatchesPage(p, today) : whereTarget(p, w, today), 0));
-  out.push(entry(MY_SLATE, ALL_MATCHES, 'picked starred favourites favorites slate', mySlatePage(p, today), 1));
+  for (const [sec, label, tip] of SECTIONS) out.push(entry(label, 'Section', tip, sectionTarget(p, sec, today), 0));
+  out.push(entry(ALL_MATCHES, 'Slate', 'every match of the day cards slate', allMatchesPage(p, today), 1));
+  out.push(entry('Today', 'Matches', "the day's matches list", whereTarget(p, 'today', today), 1));
+  out.push(entry('Clubs', 'Matches', 'every club calendar list', whereTarget(p, 'clubs', today), 1));
+  out.push(entry(MY_SLATE, 'Slate', 'picked starred favourites favorites slate', mySlatePage(p, today), 1));
   out.push(entry('Trailing', 'Tools', 'goals while trailing', { ...p, view: 'trailing', team: undefined }, 1));
   for (const l of LEAGUE_SLUGS) {
     const c = model.comp(l);
