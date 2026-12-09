@@ -14,6 +14,8 @@ const USED = [
   'SlateDay', 'SlateMatchCard', 'slateMatches', 'slateDayOf', 'SLATE_DAY_ZONE', 'SLATE_DAY_START_HOUR', 'loadFootyData', 'loadSnapshot', 'SNAPSHOT_URL', 'teamCalendarUrl', 'matchUrl',
   'createNotesStore', 'localNotesStore', 'mergeNotes', 'parseNotes', 'NOTES_KEY', 'EMPTY_NOTE', 'SLOTS', 'SAVE_DELAY_MS',
   'copyColumns', 'COPY_GAP', 'COPY_MARGIN', 'COPY_PAGE', 'slateHeaderLabel', 'SLATE_CARD_WIDTH', 'SLATE_CARD_HEIGHT', 'SLATE_INFO_WIDTH', 'SLATEKIT_API',
+  // FK-99 (gauntlet GT-33): "My Slate"
+  'slatePickedMatches', 'slatePickedDays', 'createPicksStore', 'localPicksStore', 'parsePicks', 'PICKS_KEY', 'usePicked', 'usePicks',
 ];
 
 describe('the Slate kit', () => {

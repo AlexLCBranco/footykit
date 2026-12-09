@@ -29,7 +29,28 @@ gauntlet is updated; names are only ever added without a bump.
   `matchId` (an id from the list), and `SlateDay`'s `timeZone`, `notes`, `teamLink`, `live`, `gameMenu`, `weather`,
   `now`; `width?` (default the card's width; with notes, the room it is given). Cards with `live` on share one
   request per day.
+- `SlateMatchCard` draws any match of the snapshot (FK-99, v0.112.0), also one of a club that is not followed (before,
+  only the followed clubs' matches; such an id drew nothing).
 - Neither the kit's cards nor `SlateDay` draw the small tags beside the teams (the site's own Slate does).
+
+**My Slate (FK-99, v0.112.0; for gauntlet GT-33).** footykit's "My Slate" (FK-97) is the matches the person starred;
+a star belongs to the match and can be on any match of the snapshot (also a club that is not followed, starred on a
+league's or a cup's Slate).
+- `localPicksStore()` — the page's stars store (one per page, localStorage `fk:picks:v1`: a list of match ids; follows
+  other tabs, so a star clicked on footykit's site shows on the whiteboard at once). A `PicksStore`: `has(id)`,
+  `toggle(id)`, `all()` (a Set, the same one until a star changes), `subscribe(id | '*', fn)` (returns the undo),
+  `listen()`. `createPicksStore(storage?, window?)` makes a separate one (tests); `PICKS_KEY`, `parsePicks`.
+- `usePicks(store, on)` — a React hook: every starred id, re-drawing on any change (`on` false: never).
+  `usePicked(store, id)` — is this match starred, re-drawing for this match only.
+- `slatePickedMatches(data, day, picked)` — the starred matches of a day (`picked`: `store.all()` or `usePicks(…)`), in
+  start order, in `slateMatches`' shape and with its day rule (São Paulo time, the day starts at 05:00). Any match of the
+  snapshot. A star on a match the snapshot no longer has counts for nothing.
+- `slatePickedDays(data, picked)` — the days (same rule) with a starred match, in order: where My Slate's arrows stop.
+- `picks?` — a prop of `SlateMatchCard` and `SlateDay`: pass the store and every card gets its star (☆ / ★, beside the
+  time; one click stars or unstars, saved at once). Leave it out: no star, as before. The card's size does not change.
+- A typical My Slate: `const picks = localPicksStore(); const picked = usePicks(picks, true);` then
+  `slatePickedMatches(data, day, picked).map((m) => <SlateMatchCard key={m.id} data={data} matchId={m.id} picks={picks} … />)`.
+- Live scores (`live`) work for every starred match: `/football/api/day` answers for every competition footykit shows.
 
 **Inputs** (`SlateDay` props; nothing else is read — no URL, no app state):
 - `data` — `await loadFootyData(timeZone)`: fetches the snapshot once per page (every widget shares the promise; a

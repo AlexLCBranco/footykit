@@ -17,6 +17,7 @@ import type { Model } from '../data/model';
 import { SLATE_CARD_WIDTH } from './layout';
 import { findMatch } from './matches';
 import { EMPTY_NOTE, type SlateNotes } from './notes';
+import type { PicksStore } from './picks';
 import { pageWeatherStore, useMatchWeather } from './weather';
 import '../components/footy.css';
 
@@ -36,6 +37,9 @@ export interface SlateHostProps {
   gameMenu?: boolean;
   /** FK-39: the weather at kick-off (Open-Meteo, one request for the day's venues, at most hourly); default off: no request */
   weather?: boolean;
+  /** FK-99: the "My Slate" stars (localPicksStore()): each card gets its star, one click picks or unpicks the match
+   *  (kept in fk:picks:v1, shared with footykit's own Slates); none: no star */
+  picks?: PicksStore;
   /** the clock for tests; default Date.now() at render */
   now?: number;
 }
@@ -49,7 +53,7 @@ export interface SlateDayProps extends SlateHostProps {
 
 /** The cards' surroundings (data, clock, live layer, the host's choices, the hover popups), for `day`. */
 function SlateFrame({ day, className, width, children, host }: { day: string; className: string; width?: number; children: (live: FootyCtx['live']) => ReactNode; host: SlateHostProps }) {
-  const { data, timeZone, teamLink, live: liveOn = false, now, gameMenu = false, weather = false } = host;
+  const { data, timeZone, teamLink, live: liveOn = false, now, gameMenu = false, weather = false, picks } = host;
   const live = useLive(day, timeZone, liveOn);
   const series = useSeriesPopup();
   const streak = useStreakPopup();
@@ -61,9 +65,10 @@ function SlateFrame({ day, className, width, children, host }: { day: string; cl
     teamHref: teamLink,
     gameMenu,
     weather: weather ? pageWeatherStore() : undefined,
+    picks,
     onSeries: series.onSeries,
     onSeriesLeave: series.onSeriesLeave,
-  }), [data, now, timeZone, live, liveOn, teamLink, gameMenu, weather, series.onSeries, series.onSeriesLeave]);
+  }), [data, now, timeZone, live, liveOn, teamLink, gameMenu, weather, picks, series.onSeries, series.onSeriesLeave]);
   return (
     <Ctx.Provider value={ctx}>
       <div className={`fk-root fk-slate-widget${className}`} style={{ width }} data-testid={className ? 'slate-match' : 'slate-day'} onMouseOver={streak.onOver} onFocus={streak.onOver} onMouseLeave={streak.onLeave}>
@@ -106,7 +111,8 @@ function OneCard({ data, matchId, day, live, notes, now }: { data: Model; matchI
 
 /**
  * FK-77: one match's card alone, exactly the card the Slate shows for it (561 × 96 without notes; live score included
- * with `live`). Draws nothing for an id that is not one of the followed clubs' matches.
+ * with `live`). Any match of the snapshot (FK-99: also one of a club that is not followed, picked on a league's or a
+ * cup's Slate). Draws nothing for an id the snapshot does not have.
  */
 export function SlateMatchCard({ matchId, width, ...host }: SlateMatchCardProps) {
   const m = findMatch(host.data, matchId);

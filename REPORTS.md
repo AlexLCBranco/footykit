@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — FK-99 (a direct request, for gauntlet GT-33)
+
+**Built:** v0.112.0. FK-99, Slate kit: My Slate for the whiteboard. Nothing changes on screen in footykit. The kit the gauntlet whiteboard loads (`/football/slatekit/`) has new names, none removed or changed, so its API number stays 1:
+- the stars' store: `localPicksStore`, `createPicksStore`, `parsePicks`, `PICKS_KEY`, `usePicked`, `usePicks`, type `PicksStore`;
+- `slatePickedMatches(data, day, picked)`: the starred matches of a day, any match of the snapshot, in `slateMatches`' shape and day rule (São Paulo time, the day starts at 05:00); `slatePickedDays(data, picked)`: the days with a starred match;
+- `SlateMatchCard` draws any match of the snapshot (before: only the followed clubs' matches), and `SlateMatchCard` / `SlateDay` take `picks?` (the store): each card then has its star.
+**How I read the gaps:** the work got the ID FK-99 (it was never in the backlog) so gauntlet GT-33's `Blocked:` line can name it. `slatePickedDays` was not asked for; it is what My Slate's arrows need.
+**Checked automatically:** unit tests (tests/slate-picked.test.tsx: the list, the day rule, a non-followed club's card, the star on and off) and a browser test through the built kit (e2e/slatekit.spec.ts); the full check is in the commit message.
+**Blocked / ideas added / to test by hand:** none.
+
 ## 2026-12-08 — Batch B: FK-95, FK-97, FK-98
 
 **Built:** v0.109.0, v0.110.0 and v0.111.0.

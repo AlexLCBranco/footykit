@@ -43,18 +43,60 @@ export function slateMatches(data: Model, day: string): SlateMatch[] {
     for (const m of data.byDay.get(addDays(day, d)) ?? []) {
       if (seen.has(m.id) || matchSlateDay(data, m) !== day) continue;
       seen.add(m.id);
-      const startMs = Date.parse(m.t);
-      out.push({ id: m.id, start: new Date(startMs).toISOString(), startMs, timeUnknown: !!m.tbd, order: out.length });
+      out.push({ ...asSlateMatch(m), order: out.length });
     }
   }
   return out.sort((a, b) => a.startMs - b.startMs || a.order - b.order).map(({ id, start, startMs, timeUnknown }) => ({ id, start, startMs, timeUnknown }));
 }
 
+const asSlateMatch = (m: Match): SlateMatch => {
+  const startMs = Date.parse(m.t);
+  return { id: m.id, start: new Date(startMs).toISOString(), startMs, timeUnknown: !!m.tbd };
+};
+
+// every match of the snapshot, by id and per combined-Slate day: a picked match can be one of a club that is not
+// followed (picked on a league's or a cup's Slate), which byDay does not have. One index per snapshot.
+const every = new WeakMap<Model, { byId: Map<string, Match>; bySlateDay: Map<string, Match[]> }>();
+function everyMatch(data: Model) {
+  let idx = every.get(data);
+  if (!idx) {
+    idx = { byId: new Map(), bySlateDay: new Map() };
+    for (const m of data.snap.matches) {
+      idx.byId.set(m.id, m);
+      const d = matchSlateDay(data, m);
+      let l = idx.bySlateDay.get(d);
+      if (!l) idx.bySlateDay.set(d, (l = []));
+      l.push(m);
+    }
+    every.set(data, idx);
+  }
+  return idx;
+}
+
+/**
+ * "My Slate" (FK-97) for a host: the picked matches (`picked`: match ids, a picks store's `all()`) of one
+ * combined-Slate day, in start order (ties by id, as on footykit's My Slate). Any match of the snapshot, also one of a
+ * club that is not followed. Same shape and same day rule as `slateMatches`. A pick on a match the snapshot no longer
+ * has counts for nothing.
+ */
+export function slatePickedMatches(data: Model, day: string, picked: ReadonlySet<string>): SlateMatch[] {
+  if (!picked.size) return [];
+  return (everyMatch(data).bySlateDay.get(day) ?? []).filter((m) => picked.has(m.id)).map(asSlateMatch).sort((a, b) => a.startMs - b.startMs || a.id.localeCompare(b.id));
+}
+
+/** The combined-Slate days with a picked match, in order (the days "My Slate"'s arrows stop on). */
+export function slatePickedDays(data: Model, picked: ReadonlySet<string>): string[] {
+  if (!picked.size) return [];
+  const { byId } = everyMatch(data);
+  const days = new Set<string>();
+  for (const id of picked) { const m = byId.get(id); if (m) days.add(matchSlateDay(data, m)); }
+  return [...days].sort();
+}
+
 /** The combined Slate's day of a match (its own day in footykit while its time is not decided). */
 export const matchSlateDay = (data: Model, m: Match): string => (m.tbd ? data.dayOf(m) : slateDayOf(m.t));
 
-/** A match by id, among the followed clubs' matches. */
+/** A match by id, among every match of the snapshot (a picked match can be one of a club that is not followed). */
 export function findMatch(data: Model, id: string): Match | undefined {
-  for (const list of data.byDay.values()) { const m = list.find((x) => x.id === id); if (m) return m; }
-  return undefined;
+  return everyMatch(data).byId.get(id);
 }

@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09
+- FK-99 — Slate kit: My Slate for the whiteboard (v0.112.0) — Nothing changes on screen in footykit: the part the gauntlet whiteboard loads can now list the matches you starred for a day, draw the card of any of them (also a club you do not follow) and show the star on its cards, so the whiteboard can get its own "My Slate" (gauntlet GT-33).
+
 ## 2026-12-08
 - FK-98 — Slate: the notes bar from calendarkit (Switch all, Show / Hide notes) (v0.111.0) — Above the cards of every Slate there is a notes bar: "Switch all: PRE LIVE POST" puts every card's note of that day on the one you click, and "Show notes" / "Hide all notes" shows or hides every note box (the "Hide notes" tick in the header is gone).
 - FK-97 — My Slate: a Slate with only the matches you pick (v0.110.0) — Every Slate card has a small star: click it to pick the match, click again to unpick. "My Slate", a button beside "All matches", shows only the picked matches of the day, and its arrows jump between the days you picked something on.

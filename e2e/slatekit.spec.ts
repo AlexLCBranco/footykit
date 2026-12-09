@@ -142,3 +142,47 @@ test("FK-77: the day's list is in start order, and one card drawn alone is the s
   }
   expect(errors).toEqual([]);
 });
+
+test('FK-99: "My Slate" through the kit: a picked match of a club that is not followed is listed for its day, drawn as a card, and its star unpicks it', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await blankHost(page);
+  // a match between two clubs that are not followed (only a league's or a cup's Slate shows it), picked in the page's store
+  const pick = await page.evaluate(() => {
+    interface M { id: string; h: string; a: string; t: string; tbd?: number }
+    const w = window as unknown as { __kit: { localPicksStore: () => { toggle: (id: string) => void; all: () => ReadonlySet<string> }; slateDayOf: (t: string) => string; slatePickedMatches: (d: unknown, day: string, p: ReadonlySet<string>) => { id: string }[]; slateMatches: (d: unknown, day: string) => { id: string }[]; PICKS_KEY: string }; __data: { followed: Set<string>; snap: { matches: M[] } }; __picks?: unknown };
+    const m = w.__data.snap.matches.find((x) => !x.tbd && !w.__data.followed.has(x.h) && !w.__data.followed.has(x.a))!;
+    const store = w.__kit.localPicksStore();
+    const before = [...store.all()];
+    const day = w.__kit.slateDayOf(m.t);
+    w.__picks = store;
+    if (!store.all().has(m.id)) store.toggle(m.id);
+    return { id: m.id, day, before, key: w.__kit.PICKS_KEY, listed: w.__kit.slatePickedMatches(w.__data, day, store.all()).map((x) => x.id), inDayList: w.__kit.slateMatches(w.__data, day).some((x) => x.id === m.id), stored: localStorage.getItem(w.__kit.PICKS_KEY) };
+  });
+  expect(pick.key).toBe('fk:picks:v1');
+  expect(pick.listed).toContain(pick.id);
+  expect(pick.inDayList).toBe(false);
+  expect(JSON.parse(pick.stored!)).toContain(pick.id);
+  // its card, with the star lit
+  await page.evaluate(({ id, tz }) => {
+    const w = window as unknown as { __kit: Record<string, unknown>; __data: unknown; __picks: unknown; __footykitHost: { react: { createElement: (...a: unknown[]) => unknown } }; __createRoot: (el: Element) => { render: (n: unknown) => void }; __root?: { render: (n: unknown) => void } };
+    w.__root ??= w.__createRoot(document.getElementById('root')!);
+    w.__root.render(w.__footykitHost.react.createElement(w.__kit.SlateMatchCard, { data: w.__data, timeZone: tz, matchId: id, picks: w.__picks }));
+  }, { id: pick.id, tz: TZ });
+  const card = page.locator(`[data-testid="slate-match"] [data-match-id="${pick.id}"]`);
+  await expect(card).toBeVisible();
+  const box = (await card.boundingBox())!;
+  expect([Math.round(box.width), Math.round(box.height)]).toEqual([561, 96]);
+  const star = card.getByTestId('pick-star');
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  // one click unpicks it (and leaves the store as the test found it)
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  const after = await page.evaluate(({ day }) => {
+    const w = window as unknown as { __kit: { slatePickedMatches: (d: unknown, day: string, p: ReadonlySet<string>) => { id: string }[] }; __data: unknown; __picks: { all: () => ReadonlySet<string> } };
+    return { listed: w.__kit.slatePickedMatches(w.__data, day, w.__picks.all()).map((x) => x.id), all: [...w.__picks.all()] };
+  }, pick);
+  expect(after.listed).not.toContain(pick.id);
+  expect(after.all.sort()).toEqual(pick.before.filter((x) => x !== pick.id).sort());
+  expect(errors).toEqual([]);
+});
