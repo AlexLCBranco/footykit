@@ -72,7 +72,9 @@ test.describe('FK-88: the rail follows the hovered team', () => {
     await expect(rows.nth(6)).toHaveClass(/fk-ucl-related/);
     await expect(rail).toHaveAttribute('data-team', (await abbr(10))!);
 
-    // the pointer leaves the table for the rail: the team stays, the lights go, and a link in it works
+    // FK-107: a click pins it; the pointer leaves the table for the rail: the team stays, the lights go, and a link in it works
+    await rows.nth(9).locator('td').nth(3).click();
+    await expect(rail).toHaveAttribute('data-pinned', 'true');
     await games.first().locator('.fk-rail-date').hover();
     await expect(page.locator('tr.fk-ucl-related')).toHaveCount(0);
     await expect(rail).toHaveAttribute('data-team', (await abbr(10))!);

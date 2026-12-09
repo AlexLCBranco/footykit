@@ -101,17 +101,31 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
   const [over, setOver] = useState<{ pos: number; onPlace: boolean } | null>(null);
   const hover = over?.onPlace ? over.pos : null;
   const related = hover ? new Set(positionPath(hover).related) : undefined;
-  // the rail keeps the last hovered team after the pointer leaves the table, until its × is clicked
-  const [railTeam, setRailTeam] = useState<string | null>(null);
+  // FK-107: a hovered row previews its team in the rail until the pointer leaves the table; a clicked row pins it (it
+  // stays until another row is clicked or it is unpinned); "Compare" then puts the next clicked team beside it
+  const [preview, setPreview] = useState<string | null>(null);
+  const [pinned, setPinned] = useState<string | null>(null);
+  const [armed, setArmed] = useState(false);
+  const [second, setSecond] = useState<string | null>(null);
+  const comparing = armed || !!second;
   const railTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(railTimer.current), []);
   const overRow = (pos: number, team: string, e: MouseEvent) => {
     const onPlace = !!(e.target as Element).closest('.fk-rank');
     setOver((o) => (o && o.pos === pos && o.onPlace === onPlace ? o : { pos, onPlace }));
     clearTimeout(railTimer.current);
-    railTimer.current = setTimeout(() => setRailTeam(team), RAIL_HOVER_MS);
+    if (!comparing) railTimer.current = setTimeout(() => setPreview(team), RAIL_HOVER_MS);
   };
-  const leaveTable = () => { setOver(null); clearTimeout(railTimer.current); };
+  const leaveTable = () => { setOver(null); clearTimeout(railTimer.current); setPreview(null); };
+  const clickRow = (team: string, e: MouseEvent) => {
+    // a link or button in the row does its own thing
+    if ((e.target as Element).closest('a, button')) return;
+    clearTimeout(railTimer.current);
+    setPreview(null);
+    if (comparing && pinned && team !== pinned) { setSecond(team); setArmed(false); return; }
+    setPinned(team); setSecond(null); setArmed(false);
+  };
+  const unpin = () => { setPinned(null); setSecond(null); setArmed(false); };
   const ranks = new Map(table.rows.map((r) => [r.team, r.rank]));
   const boxW = uclBoxWidth(Math.max(...table.rows.map((r) => remaining(r).length)));
   const showStakes = !table.complete && table.matchday >= STAKES_FROM_MATCHDAY;
@@ -119,7 +133,9 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
   const stakes = useMemo(() => new Map(showStakes ? table.rows.map((r) => { const next = remaining(r)[0]; return [r.team, stakeChips(table, r.team, next ? model.team(next.opp).name : undefined)]; }) : []), [table, showStakes, model]);
   // FK-87: the rail, until the real play-off ties exist
   const now = useMemo(() => ifEndedNow(table, uclBracketOf(table, model.snap.matches)), [table, model]);
-  const pic = useMemo(() => (railTeam ? teamPicture(table, now, railTeam) : undefined), [table, now, railTeam]);
+  const shown = (!comparing && preview) || pinned;
+  const pic = useMemo(() => (shown ? teamPicture(table, now, shown) : undefined), [table, now, shown]);
+  const other = useMemo(() => (second && pinned ? teamPicture(table, now, second) : undefined), [table, now, second, pinned]);
   const levelText = table.complete ? 'level on criteria 1–8: decided by cards or club coefficient (not in the data)' : 'level on criteria 1–5 (the rest apply once the league phase is over)';
   return (
     <div className="fk-ucl" data-testid="ucl-page" style={{ '--fk-usq-w': `${boxW}px` } as CSSProperties}>
@@ -136,7 +152,7 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
         </span>}
       </div>
       {tab === 'pots' ? <Pots today={today} /> : <>
-      <WithRail rail={now.length ? <UclRail now={now} today={today} pic={pic} onClose={() => setRailTeam(null)} /> : null}>
+      <WithRail rail={now.length ? <UclRail now={now} today={today} pic={pic} pinned={!!pinned && shown === pinned} armed={armed} other={other} onUnpin={unpin} onCompare={() => setArmed((a) => !a)} onEndCompare={() => { setSecond(null); setArmed(false); }} /> : null}>
       <SplitTable className="fk-table fk-ucl-table" onMouseLeave={leaveTable} testId="ucl-split" head={<tr>
             <th>#</th><th className="fk-tl">Team</th><th title="Points">Pts</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th>
             <th className="fk-tl">Last 5</th><th className="fk-tl" title="Each team's 8 games, first to last. A box with a date is a game still to play. Hover a box to see the other team's pot and its place now.">Matches</th>
@@ -147,9 +163,9 @@ export default function UclPage({ today, tab = 'table', onTab }: { today: string
             const zone = zoneOf(pos);
             const path = positionPath(pos).text;
             const lit = rowMarked(lvMark, r.team);
-            const cls = `fk-zone-${zone.id}${zone.to === pos ? ' fk-zone-end' : ''}${hover === pos ? ' fk-ucl-hover' : ''}${related?.has(pos) ? ' fk-ucl-related' : ''}${lit ? ' fk-row-mark' : ''}`;
+            const cls = `fk-zone-${zone.id}${zone.to === pos ? ' fk-zone-end' : ''}${hover === pos ? ' fk-ucl-hover' : ''}${related?.has(pos) ? ' fk-ucl-related' : ''}${lit ? ' fk-row-mark' : ''}${now.length && (r.team === pinned || r.team === second) ? ' fk-ucl-pinned' : ''}${now.length ? ' fk-ucl-pickable' : ''}`;
             return (
-              <tr key={r.team} className={cls} data-testid="ucl-row" data-team={model.team(r.team).abbr} data-outline={lit || undefined} onMouseOver={(e) => overRow(pos, r.team, e)}>
+              <tr key={r.team} className={cls} data-testid="ucl-row" data-team={model.team(r.team).abbr} data-outline={lit || undefined} onMouseOver={(e) => overRow(pos, r.team, e)} onClick={(e) => clickRow(r.team, e)} data-pinned={r.team === pinned || r.team === second || undefined}>
                 <td className="fk-rank" title={`${path}${r.level ? `\nShared place: ${levelText}` : ''}`} data-testid="ucl-rank">
                   {r.rank}{r.level && <span className="fk-ucl-eq">=</span>}
                 </td>

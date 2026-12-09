@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Ctx, type FootyCtx } from '../src/components/ctx';
 import { ifEndedNow, uclBracketOf } from '../src/components/UclKnockout';
-import { RAIL_GAP, RAIL_W, railFits, teamPicture, UclRail } from '../src/components/UclRail';
+import { PointsBar, RAIL_GAP, RAIL_W, railBox, railFits, teamPicture, UclRail } from '../src/components/UclRail';
 import { buildModel } from '../src/data/model';
 import type { Match, Snapshot } from '../src/data/snapshot';
 import { leaguePhaseMatches, remaining, uclTable } from '../src/data/ucl';
@@ -36,12 +36,21 @@ describe('ifEndedNow', () => {
     expect(t.complete).toBe(true);
     expect(ifEndedNow(t, uclBracketOf(t, done.matches))).toEqual([]);
   });
-  it('the rail lists 8 pairings, each with a seeded mark, and the round-of-16 places beside each section', () => {
+  it('FK-107: with no team pinned the rail draws every play-off tie, each section joined to its two top-8 teams', () => {
     const ctx: FootyCtx = { model: buildModel(snap, 'UTC'), now: Date.parse('2026-11-21T15:00:00Z'), timeZone: 'UTC', live: { matches: new Map() } as unknown as FootyCtx['live'], onSeries: () => {} };
     render(<Ctx.Provider value={ctx}><UclRail now={now} today="2026-11-21" /></Ctx.Provider>);
     expect(screen.getAllByTestId('ucl-rail-pair')).toHaveLength(8);
     expect(screen.getAllByTestId('ucl-rail-r16')).toHaveLength(4);
     for (const p of screen.getAllByTestId('ucl-rail-pair')) expect(p.querySelectorAll('.fk-rail-seed')).toHaveLength(1);
+    expect(screen.getByTestId('ucl-rail-bracket')).toBeTruthy();
+    // every tie of the 8: its seeded team, and the two it can meet
+    const ties = screen.getAllByTestId('ucl-rail-pair').map((p) => [...p.querySelectorAll('.fk-rail-pos')].map((x) => Number(x.textContent)));
+    expect(ties.sort((a, b) => a[0]! - b[0]!)).toEqual([[9, 23, 24], [10, 23, 24], [11, 21, 22], [12, 21, 22], [13, 19, 20], [14, 19, 20], [15, 17, 18], [16, 17, 18]]);
+    for (const sec of screen.getAllByTestId('ucl-rail-section')) {
+      expect(sec.querySelectorAll('[data-testid="ucl-rail-pair"]')).toHaveLength(2);
+      expect(sec.querySelector('.fk-brk-join')).toBeTruthy();
+      expect(sec.querySelectorAll('[data-testid="ucl-rail-r16"] .fk-rail-pos')).toHaveLength(2);
+    }
   });
 });
 
@@ -51,6 +60,11 @@ describe('railFits', () => {
     expect(railFits(1840, 1840 - RAIL_W - RAIL_GAP)).toBe(true);
     expect(railFits(1840, 1840 - RAIL_W - RAIL_GAP + 1)).toBe(false);
     expect(railFits(1216, 1153)).toBe(false);
+  });
+  it('FK-107: the rail starts right after the tables and takes all the width left', () => {
+    expect(railBox(1840, 1153)).toEqual({ left: 1153 + RAIL_GAP, width: 1840 - 1153 - RAIL_GAP });
+    expect(railBox(1840, 1152.4)).toEqual({ left: 1173, width: 667 });
+    expect(railBox(1216, 1153)).toBeUndefined();
   });
 });
 
@@ -92,20 +106,55 @@ describe('teamPicture', () => {
       }
     }
   });
+  it('FK-107: the most a team can reach is its points now plus 3 for each game left', () => {
+    for (const [i, row] of table.rows.entries()) expect(pic(i + 1).max).toBe(row.pts + 3 * remaining(row).length);
+    expect(pic(1).max).toBeGreaterThan(pic(1).row.pts);
+  });
+  it('FK-107: the points bar: dark to the points now, light to the most, marks where last season\'s 8th and 24th ended', () => {
+    const ctx: FootyCtx = { model: buildModel(snap, 'UTC'), now: Date.parse('2026-11-21T15:00:00Z'), timeZone: 'UTC', live: { matches: new Map() } as unknown as FootyCtx['live'], onSeries: () => {} };
+    const p = pic(10);
+    render(<Ctx.Provider value={ctx}><PointsBar pic={p} last={{ year: 2025, label: '2025-26', eighth: 16, twentyFourth: 9 }} /></Ctx.Provider>);
+    const bar = screen.getByTestId('ucl-rail-bar');
+    expect(bar.getAttribute('data-max')).toBe(String(p.row.pts + 3 * p.left.length));
+    expect((bar.querySelector('.fk-ptsbar-now') as HTMLElement).style.width).toBe(`${(p.row.pts / 24) * 100}%`);
+    expect(screen.getAllByTestId('ucl-bar-mark').map((m) => [m.getAttribute('data-place'), (m as HTMLElement).style.left])).toEqual([['8th', `${(16 / 24) * 100}%`], ['24th', `${(9 / 24) * 100}%`]]);
+    expect(screen.getByTestId('ucl-bar-text').textContent).toContain(`the most it can still reach, ${p.max} points (3 points for each of its ${p.left.length} games left)`);
+    expect(screen.getByTestId('ucl-bar-last').textContent).toContain('8th place (16) and 24th place (9) ended last season (2025-26)');
+  });
   it('a team that is not in the table: nothing', () => {
     expect(teamPicture(table, now, 'nobody')).toBeUndefined();
   });
 
-  it('the rail shows the team instead of the 8 pairings, and its × asks to go back', () => {
+  it('a pinned team replaces the bracket; its × unpins, "Compare" asks for a second team', () => {
     const ctx: FootyCtx = { model: buildModel(snap, 'UTC'), now: Date.parse('2026-11-21T15:00:00Z'), timeZone: 'UTC', live: { matches: new Map() } as unknown as FootyCtx['live'], onSeries: () => {} };
     const onClose = vi.fn();
     const p = pic(30);
-    render(<Ctx.Provider value={ctx}><UclRail now={now} today="2026-11-21" pic={p} onClose={onClose} /></Ctx.Provider>);
+    const onCompare = vi.fn();
+    render(<Ctx.Provider value={ctx}><UclRail now={now} today="2026-11-21" pic={p} pinned onUnpin={onClose} onCompare={onCompare} /></Ctx.Provider>);
     expect(screen.queryAllByTestId('ucl-rail-section')).toHaveLength(0);
     expect(screen.getByTestId('ucl-rail-place').textContent).toMatch(/^30th now, with \d+ points?\. Out as it stands/);
     expect(screen.getByTestId('ucl-rail-gap').getAttribute('data-gap')).toBe(String(p.cut!.gap));
     expect(screen.getAllByTestId('ucl-rail-game')).toHaveLength(p.left.length);
+    expect(screen.getByTestId('ucl-rail-bar')).toBeTruthy();
     fireEvent.click(screen.getByTestId('ucl-rail-close'));
     expect(onClose).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByTestId('ucl-rail-compare-btn'));
+    expect(onCompare).toHaveBeenCalledOnce();
+  });
+  it('compare: the two teams side by side, each with its bar and its games left', () => {
+    const ctx: FootyCtx = { model: buildModel(snap, 'UTC'), now: Date.parse('2026-11-21T15:00:00Z'), timeZone: 'UTC', live: { matches: new Map() } as unknown as FootyCtx['live'], onSeries: () => {} };
+    const [a, b] = [pic(3), pic(20)];
+    render(<Ctx.Provider value={ctx}><UclRail now={now} today="2026-11-21" pic={a} other={b} pinned /></Ctx.Provider>);
+    const cols = screen.getAllByTestId('ucl-rail-compare-team');
+    expect(cols).toHaveLength(2);
+    expect(screen.getAllByTestId('ucl-rail-bar').map((x) => x.getAttribute('data-now'))).toEqual([String(a.row.pts), String(b.row.pts)]);
+    expect(cols[0]!.querySelectorAll('[data-testid="ucl-rail-game"]')).toHaveLength(a.left.length);
+    expect(cols[1]!.querySelectorAll('[data-testid="ucl-rail-game"]')).toHaveLength(b.left.length);
+  });
+  it('a hovered team (not pinned): no ×, a line saying a click keeps it', () => {
+    const ctx: FootyCtx = { model: buildModel(snap, 'UTC'), now: Date.parse('2026-11-21T15:00:00Z'), timeZone: 'UTC', live: { matches: new Map() } as unknown as FootyCtx['live'], onSeries: () => {} };
+    render(<Ctx.Provider value={ctx}><UclRail now={now} today="2026-11-21" pic={pic(10)} /></Ctx.Provider>);
+    expect(screen.queryByTestId('ucl-rail-close')).toBeNull();
+    expect(screen.getByTestId('ucl-rail-hint').textContent).toMatch(/Click the team's row to keep it here/);
   });
 });

@@ -34,8 +34,8 @@ test.describe('FK-92: no "Left" column', () => {
     const right = await page.getByTestId('ucl-split').locator('table').evaluateAll((ts) => Math.max(...ts.map((t) => t.getBoundingClientRect().right)));
     const railBox = (await rail.boundingBox())!;
     // with the column gone and the boxes at their old 56px the strip was 408px wide
-    expect(railBox.x - right).toBeLessThan(280);
-    expect(railBox.width).toBe(460);
+    // FK-107: no strip at all now, the rail starts right after the tables
+    expect(railBox.x - right).toBeLessThan(28);
     expect(errors).toEqual([]);
   });
 

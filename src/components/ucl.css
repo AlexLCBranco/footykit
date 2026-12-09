@@ -63,6 +63,16 @@
 .fk-ucl-table tr.fk-ucl-hover td {
   background: rgb(255 255 255 / 0.07);
 }
+/* FK-107: a click on a row pins its team in the rail */
+.fk-ucl-table tr.fk-ucl-pickable {
+  cursor: pointer;
+}
+.fk-ucl-table tr.fk-ucl-pinned td {
+  background: rgb(76 141 255 / 0.2);
+}
+.fk-ucl-table tr.fk-ucl-pinned td:last-child {
+  box-shadow: inset -3px 0 0 var(--fk-link);
+}
 .fk-ucl-table tr.fk-ucl-related td {
   background: rgb(76 141 255 / 0.13);
 }
@@ -690,10 +700,10 @@
 .fk-ucl-body {
   position: relative;
 }
+/* FK-107: left and width set by WithRail: from right after the tables to the holder's right edge */
 .fk-ucl-rail-col {
   position: absolute;
   top: 0;
-  right: 0;
   bottom: 0;
 }
 .fk-ucl-rail {
@@ -840,4 +850,155 @@ button.fk-rail-past-line {
 }
 button.fk-rail-past-line:hover {
   color: var(--fk-link);
+}
+
+/* FK-107: the rail's resting state, the play-off ties drawn as a bracket: each section's two ties, a line from each
+   joining into one that leads to the two top-8 teams the winners meet */
+.fk-brk-sec {
+  display: flex;
+  align-items: stretch;
+  padding: 6px 0;
+  border-top: 1px solid var(--fk-border);
+}
+.fk-brk-ties {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fk-brk-tie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border: 1px solid var(--fk-border);
+  border-radius: 6px;
+  line-height: 22px;
+}
+.fk-brk-join {
+  position: relative;
+  flex: 0 0 24px;
+  margin: 0;
+}
+/* the bracket: from the middle of the first tie to the middle of the second, and a stub out of its middle */
+.fk-brk-join::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 12px;
+  top: 25%;
+  bottom: 25%;
+  border: 1px solid var(--fk-muted);
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+}
+.fk-brk-join::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  width: 12px;
+  top: 50%;
+  border-top: 1px solid var(--fk-muted);
+}
+.fk-brk-r16 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  max-width: 45%;
+  padding: 2px 8px;
+  border: 1px solid var(--fk-zone-r16);
+  border-radius: 6px;
+  line-height: 20px;
+}
+.fk-brk-r16 > .fk-muted {
+  font-size: 11px;
+  padding-left: 21px;
+}
+
+/* FK-107: a pinned team's points bar: dark = points now, light = what it can still reach, lines = last season's 8th and 24th */
+.fk-rail-actions {
+  display: flex;
+  gap: 6px;
+}
+.fk-rail-btn {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--fk-border);
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.fk-rail-btn:hover {
+  border-color: var(--fk-muted);
+}
+.fk-rail-btn-on {
+  border-color: var(--fk-link);
+  color: var(--fk-link);
+}
+.fk-rail-hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.fk-ptsbar {
+  position: relative;
+  height: 12px;
+  margin: 18px 0 2px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.06);
+}
+.fk-ptsbar-now {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px 0 0 3px;
+  background: var(--fk-link);
+}
+.fk-ptsbar-can {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgb(76 141 255 / 0.3);
+}
+.fk-ptsbar-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  border-left: 2px solid var(--fk-text, #e6e6e6);
+  cursor: help;
+}
+.fk-ptsbar-mark-label {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  transform: translateX(-50%);
+  font-size: 10.5px;
+  line-height: 13px;
+  white-space: nowrap;
+}
+.fk-ptsbar-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+}
+.fk-rail-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.fk-rail-col {
+  min-width: 0;
+}
+.fk-rail-col > h3 {
+  margin: 8px 0 0;
+  font-size: 14px;
 }

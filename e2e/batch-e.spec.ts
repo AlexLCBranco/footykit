@@ -59,7 +59,7 @@ test.describe('FK-87: the rail', () => {
         await expect(pair.locator('.fk-rail-seed')).toHaveCount(1);
         await expect(pair).toContainText(`${u1}`); await expect(pair).toContainText(`${u2}`);
       }
-      await expect(sec.getByTestId('ucl-rail-r16')).toContainText(new RegExp(`^then${r1}\\D.*or${r2}\\D`));
+      await expect(sec.getByTestId('ucl-rail-r16')).toContainText(new RegExp(`^${r1}\\D.*or${r2}\\D`));
     }
     // team names as everywhere: a followed club is a link to its calendar, another is plain text
     await expect(rail.locator('.fk-team')).toHaveCount(4 * 8); // per section: 2 lines of a seeded team v two others, then two top-8 teams

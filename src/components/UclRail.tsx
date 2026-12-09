@@ -3,6 +3,9 @@
 // here. It shows only where the whole table (every column it has now) and the rail fit side by side; the table's own
 // width and its split into columns (SplitTable) come first, so the rail sits in an absolutely placed column that takes
 // no room from them, and is left out when the room beside them is too small.
+// FK-107 (owner's layout "Team first"): the column starts right after the tables and takes all the room left; with no
+// team pinned it draws the "if it ended now" bracket; a clicked row pins its team (a points bar, games left, path), and
+// "Compare" puts a second team beside it.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { shortDay } from '../data/model';
@@ -27,6 +30,8 @@ export interface TeamPicture {
   cut?: { team: string; pts: number; gap: number };
   /** its league-phase games left, in date order, each with the opponent's row and place now */
   left: { slot: UclSlot; opp: UclRow; place: number }[];
+  /** FK-107: the most points it can still end on: its points now and 3 for each game left */
+  max: number;
 }
 
 export function teamPicture(table: UclTable, now: Now, team: string): TeamPicture | undefined {
@@ -37,17 +42,17 @@ export function teamPicture(table: UclTable, now: Now, team: string): TeamPictur
   const section = now.find((s) => [...s.places.seeded, ...s.places.unseeded, ...s.places.r16].includes(place));
   const role = !section ? 'out' : section.places.r16.includes(place) ? 'top8' : section.places.seeded.includes(place) ? 'seeded' : 'unseeded';
   const last = table.rows[23];
-  const left = remaining(row).flatMap((slot) => {
+  const games = remaining(row);
+  const left = games.flatMap((slot) => {
     const k = table.rows.findIndex((r) => r.team === slot.opp);
     return k < 0 ? [] : [{ slot, opp: table.rows[k]!, place: k + 1 }];
   });
-  return { row, place, role, section, cut: role === 'out' && last ? { team: last.team, pts: last.pts, gap: last.pts - row.pts } : undefined, left };
+  return { row, place, role, section, cut: role === 'out' && last ? { team: last.team, pts: last.pts, gap: last.pts - row.pts } : undefined, left, max: row.pts + 3 * games.length };
 }
 
-/** The rail's least and most width and its gap to the table, px: it takes the free room right of the tables, up to RAIL_MAX. */
+/** The rail's least width and its gap to the table, px: it takes all the free room right of the tables. */
 export const RAIL_W = 360;
-export const RAIL_MAX = 460;
-export const RAIL_GAP = 28;
+export const RAIL_GAP = 20;
 
 const ord = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 
@@ -56,11 +61,19 @@ export function railFits(holderW: number, tablesW: number): boolean {
   return holderW - tablesW >= RAIL_GAP + RAIL_W;
 }
 
+/** Pure, for the tests (FK-107): where the rail column goes, from the holder's left edge: right after the tables, to
+ * the holder's right edge. Nothing when it does not fit. */
+export function railBox(holderW: number, tablesW: number): { left: number; width: number } | undefined {
+  if (!railFits(holderW, tablesW)) return undefined;
+  const left = Math.ceil(tablesW + RAIL_GAP);
+  return { left, width: Math.floor(holderW - left) };
+}
+
 /** Holds the table and, when it fits, the rail beside it. */
 export function WithRail({ rail, children }: { rail: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  // the rail's width, 0 when it doesn't fit
-  const [width, setWidth] = useState(0);
+  // the rail column's place, none when it doesn't fit
+  const [box, setBox] = useState<{ left: number; width: number } | undefined>(undefined);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !rail) return;
@@ -70,11 +83,11 @@ export function WithRail({ rail, children }: { rail: ReactNode; children: ReactN
       if (!split || !tables.length) return;
       // the tables' right edge, not the split box's (it spans the whole width)
       const right = Math.max(...tables.map((t) => t.getBoundingClientRect().right));
-      const box = el.getBoundingClientRect();
+      const b = el.getBoundingClientRect();
       // only the tables and the holder: never anything the rail itself changes (the page's scroll width once made it
       // show, widen the page, hide, and show again, a loop that blanked the page). Tables wider than the holder fail here.
-      const w = railFits(box.width, right - box.left) ? Math.min(RAIL_MAX, Math.floor(box.width - (right - box.left) - RAIL_GAP)) : 0;
-      setWidth(w);
+      const next = railBox(b.width, right - b.left);
+      setBox((o) => (o?.left === next?.left && o?.width === next?.width ? o : next));
     };
     check();
     const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(check);
@@ -86,7 +99,7 @@ export function WithRail({ rail, children }: { rail: ReactNode; children: ReactN
   return (
     <div ref={ref} className="fk-ucl-body">
       {children}
-      {rail && width > 0 && <div className="fk-ucl-rail-col" style={{ width }}>{rail}</div>}
+      {rail && box && <div className="fk-ucl-rail-col" style={{ left: box.left, width: box.width }}>{rail}</div>}
     </div>
   );
 }
@@ -122,42 +135,76 @@ function usePastCuts(): PastCut[] {
 
 const RESULT_WORD = { W: 'won', D: 'drew', L: 'lost' } as const;
 const pts = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
+/** The most points a league phase gives: 8 games, 3 for a win. The bar's full length. */
+const MOST = 24;
 
-/** FK-88: the rail as one team's picture: its place in plain words, who it would face, and its games left. */
-function TeamRail({ pic, today, onClose, past }: { pic: TeamPicture; today: string; onClose: () => void; past: ReactNode }) {
-  const { model } = useFooty();
-  const { row, place, role, section: s, cut } = pic;
-  const t = model.team(row.team);
-  const team = (id: string, at: number, seeded?: boolean) => (
+function RailTeam({ id, at, seeded, today }: { id: string; at: number; seeded?: boolean; today: string }) {
+  return (
     <span className="fk-rail-team">
       <span className="fk-rail-pos">{at}</span>
       <TeamLink id={id} day={today} label="short" logoSize={16} />
       {seeded && <span className="fk-rail-seed" title="Seeded: plays the second game at home">S</span>}
     </span>
   );
+}
+
+/** FK-107: the points it has, the most it can still reach, and where 8th and 24th ended last season, as one bar. */
+export function PointsBar({ pic, last }: { pic: TeamPicture; last?: PastCut }) {
+  const { model } = useFooty();
+  const { row, max, left } = pic;
+  const name = model.team(row.team).short;
+  const pct = (n: number) => `${(Math.min(n, MOST) / MOST) * 100}%`;
+  const games = left.length;
+  return (
+    <section className="fk-rail-sec" data-testid="ucl-rail-bar" data-now={row.pts} data-max={max}>
+      <div className="fk-rail-label">Points</div>
+      <div className="fk-ptsbar" role="img" aria-label={`${name}: ${pts(row.pts)} now, ${pts(max)} at most`}>
+        <div className="fk-ptsbar-now" style={{ width: pct(row.pts) }} title={`${pts(row.pts)} now`} />
+        <div className="fk-ptsbar-can" style={{ left: pct(row.pts), width: `calc(${pct(max)} - ${pct(row.pts)})` }} title={`It can still reach ${pts(max)}`} />
+        {last && ([['8th', last.eighth], ['24th', last.twentyFourth]] as const).map(([at, n]) => (
+          <span key={at} className="fk-ptsbar-mark" style={{ left: pct(n) }} data-testid="ucl-bar-mark" data-place={at} data-pts={n} title={`${last.label}: ${at} place ended on ${pts(n)}`}>
+            <span className="fk-ptsbar-mark-label">{at}</span>
+          </span>
+        ))}
+      </div>
+      <div className="fk-ptsbar-scale fk-muted"><span>0</span><span>{MOST}</span></div>
+      <p className="fk-rail-line" data-testid="ucl-bar-text">
+        Bright part: the {pts(row.pts)} it has now. {games
+          ? <>Dim part: the most it can still reach, {pts(max)} (3 points for each of its {games} {games === 1 ? 'game' : 'games'} left).</>
+          : <>It has played all 8 games, so it ends on {pts(row.pts)}.</>}
+      </p>
+      {last && <p className="fk-rail-line fk-muted" data-testid="ucl-bar-last">
+        Lines: where 8th place ({last.eighth}) and 24th place ({last.twentyFourth}) ended last season ({last.label}).
+        {max < last.twentyFourth ? ' Even winning every game left, it would end below last season\'s 24th.' : row.pts >= last.eighth ? ' It already has as many points as last season\'s 8th ended on.' : ''}
+      </p>}
+    </section>
+  );
+}
+
+/** FK-88: one team's picture: its place in plain words, the bar (FK-107), who it would face, and its games left. */
+function TeamBody({ pic, today, last }: { pic: TeamPicture; today: string; last?: PastCut }) {
+  const { model } = useFooty();
+  const { row, place, role, section: s, cut } = pic;
   const where = role === 'top8' ? 'If the league phase ended now, it would go straight to the round of 16.'
     : role === 'seeded' ? 'If the league phase ended now, it would play a play-off: two games, the second one at home.'
       : role === 'unseeded' ? 'If the league phase ended now, it would play a play-off: two games, the first one at home.'
         : 'Out as it stands: only the first 24 teams go on.';
   return (
-    <aside className="fk-ucl-rail fk-ucl-rail-team" data-testid="ucl-rail" data-team={t.abbr} aria-label={`${t.name} if the league phase ended now`}>
-      <div className="fk-rail-title">
-        <h3><TeamLink id={row.team} day={today} label="short" logoSize={18} /></h3>
-        <button type="button" className="fk-rail-close" onClick={onClose} title="Back to all the pairings" aria-label="Back to all the pairings" data-testid="ucl-rail-close">×</button>
-      </div>
+    <>
       <p className="fk-rail-line" data-testid="ucl-rail-place">{ord(place)} now, with {pts(row.pts)}. {where}</p>
       {cut && <p className="fk-rail-line" data-testid="ucl-rail-gap" data-gap={cut.gap}>
         {cut.gap > 0 ? `It is ${pts(cut.gap)} behind 24th place` : 'It has the same points as 24th place, but is lower in the table'} ({model.team(cut.team).short}, {pts(cut.pts)}).
       </p>}
+      <PointsBar pic={pic} last={last} />
       {s && (role === 'seeded' || role === 'unseeded') && (() => {
         const opp = role === 'seeded' ? 'unseeded' : 'seeded';
         return (
           <section className="fk-rail-sec">
             <div className="fk-rail-label">In the play-off it would play</div>
-            <div className="fk-rail-pair" data-testid="ucl-rail-opp">{team(s[opp][0], s.places[opp][0], opp === 'seeded')}<span className="fk-muted">or</span>{team(s[opp][1], s.places[opp][1], opp === 'seeded')}</div>
+            <div className="fk-rail-pair" data-testid="ucl-rail-opp"><RailTeam id={s[opp][0]} at={s.places[opp][0]} seeded={opp === 'seeded'} today={today} /><span className="fk-muted">or</span><RailTeam id={s[opp][1]} at={s.places[opp][1]} seeded={opp === 'seeded'} today={today} /></div>
             <div className="fk-muted">A draw picks which of the two.</div>
             <div className="fk-rail-label">If it wins, in the round of 16 it meets</div>
-            <div className="fk-rail-pair" data-testid="ucl-rail-r16">{team(s.r16[0], s.places.r16[0])}<span className="fk-muted">or</span>{team(s.r16[1], s.places.r16[1])}</div>
+            <div className="fk-rail-pair" data-testid="ucl-rail-r16"><RailTeam id={s.r16[0]} at={s.places.r16[0]} today={today} /><span className="fk-muted">or</span><RailTeam id={s.r16[1]} at={s.places.r16[1]} today={today} /></div>
           </section>
         );
       })()}
@@ -166,9 +213,9 @@ function TeamRail({ pic, today, onClose, past }: { pic: TeamPicture; today: stri
           <div className="fk-rail-label">In the round of 16 it would meet the winner of one of these two play-offs</div>
           {[0, 1].map((i) => (
             <div key={i} className="fk-rail-pair" data-testid="ucl-rail-pair">
-              {team(s.seeded[i]!, s.places.seeded[i]!, true)}
+              <RailTeam id={s.seeded[i]!} at={s.places.seeded[i]!} seeded today={today} />
               <span className="fk-muted">v</span>
-              <span className="fk-rail-or">{team(s.unseeded[0], s.places.unseeded[0])}<span className="fk-muted">or</span>{team(s.unseeded[1], s.places.unseeded[1])}</span>
+              <span className="fk-rail-or"><RailTeam id={s.unseeded[0]} at={s.places.unseeded[0]} today={today} /><span className="fk-muted">or</span><RailTeam id={s.unseeded[1]} at={s.places.unseeded[1]} today={today} /></span>
             </div>
           ))}
           <div className="fk-muted">A draw picks which. S = plays the second game at home.</div>
@@ -191,22 +238,99 @@ function TeamRail({ pic, today, onClose, past }: { pic: TeamPicture; today: stri
           );
         })}
       </section>
-      {past}
-    </aside>
+    </>
   );
 }
 
-/** `pic` (FK-88): the team to show instead of the 8 pairings; `onClose` returns to them. */
-export function UclRail({ now, today, pic, onClose }: { now: Now; today: string; pic?: TeamPicture; onClose?: () => void }) {
-  const team = (id: string, place: number, seeded?: boolean) => (
-    <span className="fk-rail-team">
-      <span className="fk-rail-pos">{place}</span>
-      <TeamLink id={id} day={today} label="short" logoSize={16} />
-      {seeded && <span className="fk-rail-seed" title="Seeded: plays the 2nd leg at home">S</span>}
-    </span>
+/** FK-107: the 8 play-off ties drawn as a bracket: each section's two ties joined by lines to the two top-8 teams whose
+ * place the winners take. */
+function Bracket({ now, today }: { now: Now; today: string }) {
+  return (
+    <div className="fk-brk" data-testid="ucl-rail-bracket">
+      {now.map((s) => (
+        <section key={s.id} className="fk-brk-sec" data-testid="ucl-rail-section">
+          <div className="fk-brk-ties">
+            {[0, 1].map((i) => (
+              <div key={i} className="fk-brk-tie" data-testid="ucl-rail-pair">
+                <RailTeam id={s.seeded[i]!} at={s.places.seeded[i]!} seeded today={today} />
+                <span className="fk-muted">v</span>
+                <span className="fk-rail-or"><RailTeam id={s.unseeded[0]} at={s.places.unseeded[0]} today={today} /><span className="fk-muted">or</span><RailTeam id={s.unseeded[1]} at={s.places.unseeded[1]} today={today} /></span>
+              </div>
+            ))}
+          </div>
+          <div className="fk-brk-join" aria-hidden="true" />
+          <div className="fk-brk-r16" data-testid="ucl-rail-r16" title={`The winners meet the teams ${ord(s.places.r16[0])} and ${ord(s.places.r16[1])} in the round of 16`}>
+            <RailTeam id={s.r16[0]} at={s.places.r16[0]} today={today} />
+            <span className="fk-muted">or</span>
+            <RailTeam id={s.r16[1]} at={s.places.r16[1]} today={today} />
+          </div>
+        </section>
+      ))}
+    </div>
   );
-  const past = <PastCuts cuts={usePastCuts()} />;
-  if (pic && onClose) return <TeamRail pic={pic} today={today} onClose={onClose} past={past} />;
+}
+
+export interface RailProps {
+  now: Now;
+  today: string;
+  /** the team shown (hovered or pinned); none: the bracket */
+  pic?: TeamPicture;
+  /** `pic` is pinned (clicked), not only hovered */
+  pinned?: boolean;
+  /** "Compare" was clicked: the next row clicked goes beside the pinned team */
+  armed?: boolean;
+  /** the second team, beside the pinned one */
+  other?: TeamPicture;
+  onUnpin?: () => void;
+  onCompare?: () => void;
+  onEndCompare?: () => void;
+}
+
+export function UclRail({ now, today, pic, pinned, armed, other, onUnpin, onCompare, onEndCompare }: RailProps) {
+  const { model } = useFooty();
+  const cuts = usePastCuts();
+  const past = <PastCuts cuts={cuts} />;
+  const last = cuts[0];
+  if (pic && other) {
+    return (
+      <aside className="fk-ucl-rail fk-ucl-rail-team" data-testid="ucl-rail" data-team={model.team(pic.row.team).abbr} data-other={model.team(other.row.team).abbr} data-pinned="true" aria-label="Two teams side by side">
+        <div className="fk-rail-title">
+          <h3>Side by side</h3>
+          <button type="button" className="fk-rail-btn" onClick={onEndCompare} data-testid="ucl-rail-endcompare" title="Show only the first team again">Stop comparing</button>
+        </div>
+        <div className="fk-rail-compare" data-testid="ucl-rail-compare">
+          {[pic, other].map((p) => (
+            <div key={p.row.team} className="fk-rail-col" data-testid="ucl-rail-compare-team" data-team={model.team(p.row.team).abbr}>
+              <h3><TeamLink id={p.row.team} day={today} label="short" logoSize={18} /></h3>
+              <TeamBody pic={p} today={today} last={last} />
+            </div>
+          ))}
+        </div>
+        {past}
+      </aside>
+    );
+  }
+  if (pic) {
+    const t = model.team(pic.row.team);
+    return (
+      <aside className="fk-ucl-rail fk-ucl-rail-team" data-testid="ucl-rail" data-team={t.abbr} data-pinned={pinned ? 'true' : undefined} aria-label={`${t.name} if the league phase ended now`}>
+        <div className="fk-rail-title">
+          <h3><TeamLink id={pic.row.team} day={today} label="short" logoSize={18} /></h3>
+          {pinned && <span className="fk-rail-actions">
+            <button type="button" className={`fk-rail-btn${armed ? ' fk-rail-btn-on' : ''}`} onClick={onCompare} data-testid="ucl-rail-compare-btn" aria-pressed={!!armed} title="Put a second team beside this one">Compare</button>
+            <button type="button" className="fk-rail-close" onClick={onUnpin} title="Unpin: back to all the pairings" aria-label="Unpin: back to all the pairings" data-testid="ucl-rail-close">×</button>
+          </span>}
+        </div>
+        <p className="fk-rail-hint fk-muted" data-testid="ucl-rail-hint">
+          {armed ? 'Now click another team in the table to see the two side by side.'
+            : pinned ? 'Pinned: it stays here. Click another team to pin that one instead.'
+              : 'Click the team\'s row to keep it here.'}
+        </p>
+        <TeamBody pic={pic} today={today} last={last} />
+        {past}
+      </aside>
+    );
+  }
   return (
     <aside className="fk-ucl-rail" data-testid="ucl-rail" aria-label="If the league phase ended now">
       <h3>If the league phase ended now</h3>
@@ -214,28 +338,10 @@ export function UclRail({ now, today, pic, onClose }: { now: Now; today: string;
         <li>9th to 24th play a play-off: two games, home and away.</li>
         <li>S = seeded (9th to 16th): plays the second game at home.</li>
         <li>A draw picks which of the two teams after “v” it meets.</li>
-        <li>The winner meets one of the two top-8 teams after “then”.</li>
-        <li>Point at a team in the table to see only that team here.</li>
+        <li>The lines lead each winner to the two top-8 teams it can meet next.</li>
+        <li>Point at a team in the table to see it here. Click it to keep it here.</li>
       </ul>
-      {now.map((s) => (
-        <section key={s.id} className="fk-rail-sec" data-testid="ucl-rail-section">
-          <div className="fk-rail-pairs">
-            {[0, 1].map((i) => (
-              <div key={i} className="fk-rail-pair" data-testid="ucl-rail-pair">
-                {team(s.seeded[i]!, s.places.seeded[i]!, true)}
-                <span className="fk-muted">v</span>
-                <span className="fk-rail-or">{team(s.unseeded[0], s.places.unseeded[0])}<span className="fk-muted">or</span>{team(s.unseeded[1], s.places.unseeded[1])}</span>
-              </div>
-            ))}
-          </div>
-          <div className="fk-rail-next" title={`The winners meet the teams ${ord(s.places.r16[0])} and ${ord(s.places.r16[1])} in the round of 16`} data-testid="ucl-rail-r16">
-            <span className="fk-muted">then</span>
-            {team(s.r16[0], s.places.r16[0])}
-            <span className="fk-muted">or</span>
-            {team(s.r16[1], s.places.r16[1])}
-          </div>
-        </section>
-      ))}
+      <Bracket now={now} today={today} />
       {past}
     </aside>
   );
