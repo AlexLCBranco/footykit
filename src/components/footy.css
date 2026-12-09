@@ -3342,7 +3342,7 @@ a.fk-lpop-btn {
   box-shadow: inset -2px 2px 0 #c98bff, inset 0 -2px 0 #c98bff;
 }
 
-/* FK-82: the competition icon's pop-up: FK-46's label, then the match's table (both rows lit) or its tie */
+/* FK-82: the competition icon's pop-up: FK-46's label, then a knockout match's tie (FK-104: no table) */
 .fk-pop.fk-cc-pop {
   position: fixed;
   z-index: 70;
@@ -3357,30 +3357,6 @@ a.fk-lpop-btn {
 }
 .fk-cc-hint {
   margin-top: -4px;
-}
-.fk-cc-tables {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-}
-.fk-table.fk-cc-table {
-  width: auto;
-  font-size: 12px;
-  margin: 0;
-}
-.fk-table.fk-cc-table th,
-.fk-table.fk-cc-table td {
-  padding: 1px 5px;
-  white-space: nowrap;
-}
-.fk-cc-team {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.fk-table tr.fk-cc-lit td {
-  background: rgb(78 161 255 / 0.2);
-  font-weight: 700;
 }
 .fk-cc-tie ul {
   margin: 0;

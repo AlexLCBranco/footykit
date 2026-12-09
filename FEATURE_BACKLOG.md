@@ -8,17 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-104 — Hovering a competition does not open its table
-**In short:** Pointing at a match's competition icon or name no longer pops up the standings; it only says the competition and the round.
-**Batch:** B
-
-From the owner, 2026-12-09: "the hover over a legue in the gauntlet and on the regular websites shouldnt give me the standings". Today `CompPopup` (FK-82) shows the table the match counts in.
-- The pop-up keeps its first line only (competition, round or stage, what a click does). No table.
-- A knockout tie keeps its small tie box (both legs, who is through): it is not a table.
-- The click is unchanged (it opens the competition's page).
-- Same in the Slate kit, so the whiteboard's football Slates follow without a gauntlet change. (calendarkit's side is CK-51.)
-- Tests: hovering a league match's competition icon shows no table rows.
-
 ### FK-105 — Stakes tags go away once the competition is over
 **In short:** When a league or cup has finished, tags like "Top 4" no longer show beside its teams on cards and rows.
 **Batch:** B

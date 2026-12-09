@@ -1,53 +1,23 @@
 // FK-82 (calendarkit CK-27 / CK-26): the pop-up over a match's competition icon. Its first line is FK-46's label (the
-// competition and the round or stage) and what a click does; under it, the table the match counts in with both teams'
-// rows lit (the Quick standings layout; a 36-team league phase in two columns), or the knockout tie it belongs to
-// (both legs, the score over the legs, who is through). It follows the pointer's icon only: it closes as soon as the
+// competition and the round or stage) and what a click does; under it, for a knockout match only, the tie it belongs to
+// (both legs, the score over the legs, who is through). FK-104: the table the match counts in is no longer shown. It follows the pointer's icon only: it closes as soon as the
 // pointer leaves, so it takes no pointer itself. Drawn on the page's body (fixed), never in a copied image.
 
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { compContext } from '../data/compContext';
-import { chunks } from './SplitTable';
 import { isPlayed, shortDay } from '../data/model';
-import type { Match, TableRow } from '../data/snapshot';
-import { TeamLogo } from './Bits';
+import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
 
 const LEG = ['', '1st leg', '2nd leg'];
-
-function TableBox({ rows, lit, caption }: { rows: TableRow[]; lit: string[]; caption?: string }) {
-  const { model } = useFooty();
-  const cols = chunks(rows, rows.length > 20 ? 2 : 1);
-  return (
-    <div className="fk-cc-tables">
-      {cols.map((c, i) => (
-        <table key={i} className="fk-table fk-cc-table" data-testid="cc-table">
-          {caption && <caption>{i === 0 ? caption : ' '}</caption>}
-          <thead><tr><th>#</th><th className="fk-tl">Team</th><th title="Points">Pts</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th></tr></thead>
-          <tbody>
-            {c.map((r) => {
-              const on = lit.includes(r.team);
-              const gd = r.gf - r.ga;
-              return (
-                <tr key={r.team} className={on ? 'fk-cc-lit' : undefined} data-testid="cc-row" data-team={model.team(r.team).abbr} data-lit={on || undefined}>
-                  <td className="fk-rank" style={r.zc ? { boxShadow: `inset 3px 0 ${r.zc}` } : undefined}>{r.rank}</td>
-                  <td className="fk-tl"><span className="fk-cc-team"><TeamLogo id={r.team} size={14} />{model.team(r.team).short}</span></td>
-                  <td className="fk-pts">{r.pts}</td><td>{r.p}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td><td>{r.gf}</td><td>{r.ga}</td><td>{gd > 0 ? `+${gd}` : gd}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      ))}
-    </div>
-  );
-}
 
 export function CompPopupBody({ m }: { m: Match }) {
   const { model } = useFooty();
   const ctx = compContext(model.snap, m);
   if (!ctx) return null;
-  if (ctx.kind === 'table') return <TableBox rows={ctx.table.rows} lit={[m.h, m.a]} caption={ctx.grouped ? ctx.table.name : undefined} />;
+  // FK-104 (owner, 2026-12-09): no standings on a hover; the click opens the competition's page for them
+  if (ctx.kind === 'table') return null;
   const { tie, legs } = ctx;
   const nm = (id: string) => model.team(id).short.trim();
   const played = tie.legs.filter(isPlayed);
