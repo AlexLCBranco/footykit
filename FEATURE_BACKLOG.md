@@ -39,7 +39,8 @@ From the owner, 2026-12-09: "slates for soccer have to be on the home team x awa
 From the owner, 2026-12-09: "theres no excuse for the games being assymetrical" and "i need the winning streaks and past 5 game records for every team displayed on footykit that will fix the assymetry". Today only followed clubs get the streak (FK-50) and form, so a row like Sabah × Villarreal has them on one side only.
 - Every team of every match shown gets the streak (W / D / L, same rule and pop-up as FK-50) and its last 5, in the same slots on both sides, mirrored round the "×" (FK-101).
 - The slots have a fixed width on both sides whether or not there is data, so the "×" of every row sits in one straight column.
-- A team whose results the data source does not give (say so in the report, by club) shows five empty grey squares and no streak, never a collapsed side.
+- Owner, 2026-12-09: "that means getting information from all involved teams NEVER MAKE SHIT UP". The results of every team shown are fetched from the data source, the clubs that are not followed and the ones outside the six leagues included (all competitions, like FK-50).
+- Never invent, estimate or fill in a result. A team whose results the source really does not give shows five empty grey squares and no streak (the hover says "no results from the source"), never a collapsed side and never a guessed one; the report lists those clubs by name.
 - No new request per page view: the extra clubs' results go into the built snapshot (Vercel budget).
 - Tests: on a day with a followed club against a club that is not followed, both sides have the same width and both show five squares.
 
