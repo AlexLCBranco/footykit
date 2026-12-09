@@ -47,12 +47,12 @@ From the owner, 2026-12-09: "theres no excuse for the games being assymetrical" 
 ### FK-103 — Home and away marker on the game squares: a new look
 **In short:** The small "vs" and "@" on the last / next games squares get a new design; two looks are on a switch so you can pick one by using them.
 **Batch:** B
-Blocked: Which look (mock-ups shown in chat, 2026-12-09)? A = a house or a plane in the square's corner. B = home squares are square, away squares are round. C = away squares sit lower, with a dashed edge. D = a small "H" or "A" in the corner. E = wider squares that read home × away ("PAL × COR"), so the order tells it.
+**Answered (2026-12-09):** Which look (mock-ups shown in chat, 2026-12-09)? A = a house or a plane in the square's corner. B = home squares are square, away squares are round. C = away squares sit lower, with a dashed edge. D = a small "H" or "A" in the corner. E = wider squares that read home × away ("PAL × COR"), so the order tells it. → "a or d im leaning d for now": build A and D on the switch, D first.
 
 From the owner, 2026-12-09: "i think that the @ and the vs deserve a new design"; then "imma also need some design options very important feature". The two-look switch below is replaced by the look he picks. (the form squares: "vs COR 1-1", "@ GRE 2-1", "vs FIC").
 - The words "vs" and "@" beside each square go away. A "Home/away:" switch on the Slate's top line picks between two looks to compare (like FK-93's switch):
-  - "A · Icon": a tiny house (home) or plane (away) in the square's top-left corner.
-  - "B · Corner": away squares have a cut top-right corner and a thin dashed top edge; home squares are plain.
+  - "D · Letter" (the default): a small "H" (home) or "A" (away) in the square's top-left corner.
+  - "A · Icon": a tiny house (home) or plane (away) in the same corner.
 - Same marker on the Champions League table's match boxes (FK-96) and everywhere else these squares are drawn, the Slate kit included.
 - The hover still says "home" or "away" in words.
 - Once the owner picks, the other look and the switch are removed (a later item).
@@ -88,6 +88,7 @@ From the owner, 2026-12-09: "the slate has to be like a main menu tab at all tim
 - Whatever the layout: the tab is on every page, nothing sits under the header line (FK-75), and the header keeps its height.
 - "All matches" as a menu entry is replaced by the new tab.
 - Tests: from a club page, a league page and Tools, one click on the tab opens a Slate.
+- Owner, 2026-12-09, on the mock-ups: "imma need to see it with the rest of the menu i need to come up with a global menu design that i really like and im still in the process of figuring that out there should be a main section and sub sections on the main menu not every tab put side by side on a straight line". So this waits for the global menu (one design for all his apps: main sections, each with its sub-sections); the Slate is one of the main sections.
 
 ### FK-107 — Champions League page: a better right side
 **In short:** The empty space right of the Champions League table is filled with things worth looking at, not only the small rail.
@@ -97,3 +98,4 @@ Blocked: Which of these go in (any mix)? 1 = a small drawn bracket of "if it end
 From the owner, 2026-12-09: "i need better ideas on how to fill the right side of this page". Today the rail (FK-87, FK-88, FK-90) is one narrow box at the far right with a wide empty band between it and the table.
 - Whatever is picked: the rail starts right after the table (no empty band), uses the full width left, and the page still needs no sideways scroll at the owner's full-size window.
 - Tests: written when the pick is known.
+- Owner, 2026-12-09, on the mock-ups: "imma need to see it next to the actual standings but having said that im leaning 3" (L3, "Team first").
