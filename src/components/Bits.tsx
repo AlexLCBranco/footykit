@@ -27,7 +27,7 @@ export function TeamLogo({ id, size = 20 }: { id: string; size?: number }) {
   const [failed, setFailed] = useState(false);
   return (
     <span className="fk-logo" style={{ width: size, height: size }} aria-hidden="true">
-      {!failed && <img src={teamLogoUrl(id)} alt="" width={size - 2} height={size - 2} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
+      {!failed && <img src={teamLogoUrl(id)} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
     </span>
   );
 }

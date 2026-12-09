@@ -9,18 +9,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 ## Ready
 
 
-### FK-100 — Team logos without the light disc, and bigger
-**In short:** Every team logo on the site sits straight on the dark background, with no white or grey disc behind it, and is drawn bigger in the room the disc took.
-**Batch:** A
-
-From the owner, 2026-12-09: "take away the fucking white background on team logos everywhere and use the space to make the actual logos bigger".
-- Today `TeamLogo` (`Bits.tsx`) draws every logo on a light disc (`#f1f3f6` in `footy.css` and `ucl.css`). Remove the disc everywhere: Today list, every Slate and the Slate kit (so the whiteboard follows), form squares, calendars, league tables, the Champions League table and its match boxes, cups, brackets, History, pickers, pop-ups.
-- The logo grows to fill the box the disc had (the box itself does not grow, so no row or card changes size).
-- Dark crests must stay readable on the dark theme: do it the way calendarkit did (CK-41, a hairline light outline round the logo's own shape). If a crest is still unreadable, list those clubs in the report instead of bringing a disc back.
-- A team with no logo file keeps a plain placeholder.
-- Copied images: same as on screen (no disc).
-- Tests: no logo anywhere has a light background; screenshots of the Today list, a Slate and the Champions League table.
-
 ### FK-101 — Matches read home team × away team
 **In short:** Every football match on the site reads home team on the left, "×", away team on the right, instead of away @ home.
 **Batch:** A

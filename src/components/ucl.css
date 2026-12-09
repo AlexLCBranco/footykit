@@ -155,14 +155,11 @@
   place-items: center;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
-  background: #f1f3f6;
-  overflow: hidden;
 }
 .fk-usq-logo img {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
 }
 .fk-usq-res {

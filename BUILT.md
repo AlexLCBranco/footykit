@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-09
+- FK-100 — Team logos without the light disc, and bigger (v0.113.0) — Every team logo sits straight on the dark background with no white or grey disc behind it, drawn as big as the box the disc took, with a thin light edge so dark crests stay readable.
 - FK-99 — Slate kit: My Slate for the whiteboard (v0.112.0) — Nothing changes on screen in footykit: the part the gauntlet whiteboard loads can now list the matches you starred for a day, draw the card of any of them (also a club you do not follow) and show the star on its cards, so the whiteboard can get its own "My Slate" (gauntlet GT-33).
 
 ## 2026-12-08
