@@ -2,6 +2,14 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch C: FK-107
+
+**Built:** v0.118.0 FK-107 (the Champions League rail, layout L3 "Team first"): it starts right after the table and fills the width left; with no team picked it draws the 8 "if it ended now" play-off ties as a bracket, lines joining each pair of ties to the two top-8 teams they lead to; a click on a row pins that team (points bar from its points now to the most it can reach, with last season's 8th and 24th marked; its path; its games left with each opponent's place); "Compare" + a second click puts two teams side by side.
+**How I read the gaps (say if any is wrong):** "clicking a second team compares" and "a pin stays until another row is clicked" clash, so Compare is a button on the pinned team: press it, then click the second team; without it, a click moves the pin. A hover still previews any team and goes back to the pinned one (or the bracket) when the pointer leaves the table; while comparing, hovers change nothing. The bar runs 0 to 24 points; its marks are the newest past season (2025-26). Clicking a link or a match box in a row opens it and pins nothing.
+**Checked automatically:** lint, typecheck, unit (814), Playwright (198; nav.spec.ts "click to screen in under 100 ms" timed out once on the header's More menu under load and passed 3 of 3 alone). New: e2e/fk107.spec.ts (no gap, full width, every tie drawn and joined, pin stays when the pointer leaves, hover previews and goes back, bar maximum = points + 3 per game left, the two marks, Compare side by side); FK-87/88/92 tests moved to the new rail.
+**Blocked / ideas added:** none. **Batches still waiting:** FK-108 (its own batch).
+**Test by hand:** only taste: open the Champions League page, look at the bracket, click a team, try Compare.
+
 ## 2026-12-09 — Batch C: FK-106
 
 **Built:** v0.117.0 FK-106 (two-row header, still 92 px: Slate · Matches · Tables · Tools on top, always all on screen; the open section's parts on the second row with "More" for the rest; the page's buttons at its right). **Not built yet:** FK-107 (Champions League right side): the session stopped after FK-106 to stay short (batch rule); it is next, still in Batch C.
