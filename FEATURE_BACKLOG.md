@@ -8,3 +8,90 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
+
+### FK-100 — Team logos without the light disc, and bigger
+**In short:** Every team logo on the site sits straight on the dark background, with no white or grey disc behind it, and is drawn bigger in the room the disc took.
+**Batch:** A
+
+From the owner, 2026-12-09: "take away the fucking white background on team logos everywhere and use the space to make the actual logos bigger".
+- Today `TeamLogo` (`Bits.tsx`) draws every logo on a light disc (`#f1f3f6` in `footy.css` and `ucl.css`). Remove the disc everywhere: Today list, every Slate and the Slate kit (so the whiteboard follows), form squares, calendars, league tables, the Champions League table and its match boxes, cups, brackets, History, pickers, pop-ups.
+- The logo grows to fill the box the disc had (the box itself does not grow, so no row or card changes size).
+- Dark crests must stay readable on the dark theme: do it the way calendarkit did (CK-41, a hairline light outline round the logo's own shape). If a crest is still unreadable, list those clubs in the report instead of bringing a disc back.
+- A team with no logo file keeps a plain placeholder.
+- Copied images: same as on screen (no disc).
+- Tests: no logo anywhere has a light background; screenshots of the Today list, a Slate and the Champions League table.
+
+### FK-101 — Matches read home team × away team
+**In short:** Every football match on the site reads home team on the left, "×", away team on the right, instead of away @ home.
+**Batch:** A
+
+From the owner, 2026-12-09: "slates for soccer have to be on the home team x away team pattern". Today rows read `AWAY 2 @ 1 HOME` (`DayList.tsx`, the Slate cards, calendar cells).
+- Everywhere a match is written as two teams: Today list, every Slate (all matches, a league's, a cup's, My Slate), the Slate kit, club List rows, calendar cells, pop-ups: home first, then "×", then away. Scores stay beside the "×" (`VIL 4 × 2 SAB`).
+- A match on neutral ground keeps the order the competition gives and says "neutral" where the stadium is shown.
+- Views built round one club (a club's calendar, form squares, the Champions League table boxes) keep saying home or away for that club; their marker is FK-103.
+- The NBA cards on the whiteboard's NBA + Football Slate are not touched (NBA stays away @ home).
+- Tests: on a day's list and Slate the home club is always on the left; a played match shows the home score on the left.
+
+### FK-102 — Streak and last 5 for every team, so every row has the same shape
+**In short:** Every team in every match row and Slate card shows its streak and its last 5 results, not only the clubs you follow, so the two sides of a match always look the same.
+**Batch:** A
+
+From the owner, 2026-12-09: "theres no excuse for the games being assymetrical" and "i need the winning streaks and past 5 game records for every team displayed on footykit that will fix the assymetry". Today only followed clubs get the streak (FK-50) and form, so a row like Sabah × Villarreal has them on one side only.
+- Every team of every match shown gets the streak (W / D / L, same rule and pop-up as FK-50) and its last 5, in the same slots on both sides, mirrored round the "×" (FK-101).
+- The slots have a fixed width on both sides whether or not there is data, so the "×" of every row sits in one straight column.
+- A team whose results the data source does not give (say so in the report, by club) shows five empty grey squares and no streak, never a collapsed side.
+- No new request per page view: the extra clubs' results go into the built snapshot (Vercel budget).
+- Tests: on a day with a followed club against a club that is not followed, both sides have the same width and both show five squares.
+
+### FK-103 — Home and away marker on the game squares: a new look
+**In short:** The small "vs" and "@" on the last / next games squares get a new design; two looks are on a switch so you can pick one by using them.
+**Batch:** B
+
+From the owner, 2026-12-09: "i think that the @ and the vs deserve a new design" (the form squares: "vs COR 1-1", "@ GRE 2-1", "vs FIC").
+- The words "vs" and "@" beside each square go away. A "Home/away:" switch on the Slate's top line picks between two looks to compare (like FK-93's switch):
+  - "A · Icon": a tiny house (home) or plane (away) in the square's top-left corner.
+  - "B · Corner": away squares have a cut top-right corner and a thin dashed top edge; home squares are plain.
+- Same marker on the Champions League table's match boxes (FK-96) and everywhere else these squares are drawn, the Slate kit included.
+- The hover still says "home" or "away" in words.
+- Once the owner picks, the other look and the switch are removed (a later item).
+- Tests: a home and an away square differ in both looks; no "vs" / "@" text is left beside a square.
+
+### FK-104 — Hovering a competition does not open its table
+**In short:** Pointing at a match's competition icon or name no longer pops up the standings; it only says the competition and the round.
+**Batch:** B
+
+From the owner, 2026-12-09: "the hover over a legue in the gauntlet and on the regular websites shouldnt give me the standings". Today `CompPopup` (FK-82) shows the table the match counts in.
+- The pop-up keeps its first line only (competition, round or stage, what a click does). No table.
+- A knockout tie keeps its small tie box (both legs, who is through): it is not a table.
+- The click is unchanged (it opens the competition's page).
+- Same in the Slate kit, so the whiteboard's football Slates follow without a gauntlet change. (calendarkit's side is CK-51.)
+- Tests: hovering a league match's competition icon shows no table rows.
+
+### FK-105 — Stakes tags go away once the competition is over
+**In short:** When a league or cup has finished, tags like "Top 4" no longer show beside its teams on cards and rows.
+**Batch:** B
+
+From the owner, 2026-12-09: "once a competition ends theres no point in showing this top 4 thing here" (Palmeiras, 2nd, "Top 4", after the Brasileirão ended).
+- A competition is over when its last match of the edition is played. From then on none of its stakes tags (FK-79: Champions, Top 4, Safe, Relegated, No top 5 ...) is drawn on Slate cards, list rows or the kit.
+- The final table and History keep showing who finished where.
+- Tags of competitions still running are untouched.
+- Tests: with a finished league in the test data, its teams carry no stakes tag on a Slate card; a running league's still do.
+
+### FK-106 — "Slate" as a main menu tab, with every Slate one click away
+**In short:** The main menu gets a "Slate" tab that is always there, and from it every Slate (all matches, My Slate, each league, each cup) is reachable.
+**Batch:** C
+Blocked: Which layout, A, B or C? A = one "Slate" tab that opens the Slate you used last, with a strip on the Slate page (All matches · ★ My Slate · each league · each cup) to switch with one click. B = a "Slate" tab that opens a small list of the Slates when you point at it; clicking the tab itself opens All matches. C = two tabs, "Slate" (all matches) and "★ My Slate"; a league's or cup's Slate stays on its own page.
+
+From the owner, 2026-12-09: "the slate has to be like a main menu tab at all times on calendarkit and footykit since footykit has different slates its gonna be a little different gimme a few options this is important". Today the menu has "All matches" (FK-95), "My Slate" is a button beside it and league / cup Slates are a button on each competition's page. calendarkit's side is CK-48.
+- Whatever the layout: the tab is on every page, nothing sits under the header line (FK-75), and the header keeps its height.
+- "All matches" as a menu entry is replaced by the new tab.
+- Tests: from a club page, a league page and Tools, one click on the tab opens a Slate.
+
+### FK-107 — Champions League page: a better right side
+**In short:** The empty space right of the Champions League table is filled with things worth looking at, not only the small rail.
+**Batch:** C
+Blocked: Which of these go in (any mix)? 1 = a small drawn bracket of "if it ended now" in place of the text pairings. 2 = "Tonight": the matchday's matches with live scores, and the table moving as goals go in. 3 = the two cut lines (8th / 9th and 24th / 25th): the teams within 3 points of each line, the gap and the games they have left. 4 = click a team to pin its picture in the rail (today it leaves when the pointer leaves), and click a second one to compare. 5 = for each team, its points now and the most it can still reach, set against the points 8th and 24th ended on in past seasons.
+
+From the owner, 2026-12-09: "i need better ideas on how to fill the right side of this page". Today the rail (FK-87, FK-88, FK-90) is one narrow box at the far right with a wide empty band between it and the table.
+- Whatever is picked: the rail starts right after the table (no empty band), uses the full width left, and the page still needs no sideways scroll at the owner's full-size window.
+- Tests: written when the pick is known.
