@@ -2,6 +2,14 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch B: FK-103, FK-104, FK-105
+
+**Built:** v0.116.0 FK-103 (the "vs" / "@" are gone; a mark in each game square's top-left corner, "Home/away:" switch on the Slate's top line: "D · Letter" H / A, the default, and "A · Icon" house / plane), v0.116.1 FK-104 (the competition hover names the competition and round only; a knockout match keeps its tie box), v0.116.2 FK-105 (no stakes tags on cards once every match of the league is played). Live: v0.116.2.
+**How I read the gaps (say if any is wrong):** FK-103: the mark is on every game square (Slate strip and last 5, Champions League, league tables, cups, History, World Cup, where H means named first); the hovers say "at home to" / "away at"; the away mark is a warm yellow, home is white. The 7 px the words took stays as room, so every square keeps its place. FK-104: a cup group is a table too, so it is gone from the hover as well. FK-105: "over" is counted at the card's kick-off: a card from before the end still shows the tags it had then.
+**Checked automatically:** lint, typecheck, unit (804), Playwright (188, one FK-100 logo test failed once under load and passed on its own). New: e2e/fk103.spec.ts, tests/stakes-over.test.ts; FK-82's test now checks that no table shows.
+**Blocked / ideas added:** none. **Batches still waiting:** C (FK-106, FK-107) and FK-108.
+**Test by hand:** only taste: on a Slate, try both Home/away looks and pick one.
+
 ## 2026-12-09 — Batch A: FK-100, FK-101, FK-102
 
 **Built:** v0.113.0 FK-100 (logos with no disc, full size, a thin light edge so dark crests read), v0.114.0 FK-101 (every match reads home × away; Slate cards were already home-first), v0.115.0 FK-102 (streak and last 5 for every team, both sides the same width, the "×" one straight column).
