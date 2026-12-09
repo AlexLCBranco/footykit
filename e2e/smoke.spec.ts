@@ -157,8 +157,8 @@ test('marquee selection: drag over two rows, copy only them; a click clears it',
   await page.getByTestId('top-bar').getByTestId('copy').click();
   await expect(page.getByTestId('top-bar').getByTestId('copy')).toHaveText('✓');
   const whole = await imageSize();
-  // the list's width (≤ 980 CSS px at pixel ratio 4), not the list plus the map column
-  expect(whole.w).toBeLessThanOrEqual(980 * 4);
+  // the list's width (≤ 1220 CSS px at pixel ratio 4, FK-102), not the list plus the map column
+  expect(whole.w).toBeLessThanOrEqual(1220 * 4);
 
   const rows = page.getByTestId('match-row');
   const a = (await rows.nth(1).boundingBox())!, b = (await rows.nth(2).boundingBox())!;

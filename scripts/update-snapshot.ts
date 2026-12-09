@@ -74,7 +74,15 @@ export async function fetchRaw(): Promise<RawInput> {
     if (j.__status) throw new Error(`${slug} standings: HTTP ${j.__status}`);
     return { slug, json: j as StandingsJson };
   }));
-  return { generatedAt, teamLists, feeds, boards, standings };
+  // FK-102: every other team's own schedule, for its streak and last 5 (one request per team, ESPN only)
+  const followed = new Set(clubs.map((c) => c.id));
+  const others = new Set<string>();
+  for (const e of [...feeds, ...boards.flatMap((b) => b.events)]) if (!DROPPED(e.league?.slug ?? '')) for (const t of e.competitions?.[0]?.competitors ?? []) if (!followed.has(t.team.id) && !/^TBD\b/i.test(t.team.displayName ?? '')) others.add(t.team.id);
+  const teamFeeds = await Promise.all([...others].map(async (id) => {
+    const j = await get(`${SITE}/all/teams/${id}/schedule`);
+    return { id, events: j.__status ? null : ((j.events as EspnEvent[] | undefined) ?? []) };
+  }));
+  return { generatedAt, teamLists, feeds, boards, standings, teamFeeds };
 }
 
 /** Reasons the snapshot must not replace the live one. */
@@ -98,6 +106,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const json = JSON.stringify(snapshot);
   console.log(`${snapshot.clubs.length} clubs, ${snapshot.matches.length} matches, ${Object.keys(snapshot.teams).length} teams, ${Object.keys(snapshot.comps).length} competitions; ${(json.length / 1024).toFixed(0)} KB (${(gzipSync(json).length / 1024).toFixed(0)} KB gzipped); ${requestCount()} requests, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   if (report.unknownComps.length) console.log(`WARN competitions not in config/competitions.ts (shown with a generic code): ${report.unknownComps.join(', ')}`);
+  if (report.noResults.length) console.log(`teams with no results from ESPN (${report.noResults.length}): ${report.noResults.join(', ')}`);
+  if (snapshot.more) console.log(`FK-102: ${snapshot.more.length} extra results kept, ${snapshot.noForm?.length ?? 0} team schedules not read`);
   if (report.droppedPostponed.length) console.log(`postponed copies dropped (rescheduled under a new id): ${report.droppedPostponed.join(', ')}`);
   const rawOut = arg('--raw');
   if (rawOut) { mkdirSync(dirname(rawOut), { recursive: true }); writeFileSync(rawOut, gzipSync(JSON.stringify(raw))); console.log(`raw: ${rawOut}`); }

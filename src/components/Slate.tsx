@@ -21,7 +21,7 @@ import { NoteBox } from '../slate/NoteBox';
 import { SLOT_LABEL, SLOTS, type NotesStore, type SlateNotes, type Slot } from '../slate/notes';
 import { slateHeaderLabel, slateVars } from '../slate/layout';
 import { PLACE_MODES, setPlaceMode, usePlaceMode } from '../data/position';
-import { CompMark, FormGames, MatchPos, MatchLink, MatchTime, SeriesChip, TeamLink, tieNote } from './Bits';
+import { CompMark, FormGames, LastFiveGames, MatchPos, MatchLink, MatchTime, SeriesChip, TeamLink, tieNote } from './Bits';
 import { DerbyTag, TeamTags } from './Tags';
 import { SettleChip, StakeTags } from './Stakes';
 import { useFooty } from './ctx';
@@ -79,7 +79,7 @@ function SideRow({ m, side, day, odds, wx }: { m: Match; side: 'a' | 'h'; day: s
       <StreakChip teamId={id} m={m} className="fk-card-streak" />
       {/* FK-79: a certain tag (champion, relegated, a place secured or lost) comes first, then the context tags */}
       <span className="fk-card-tags"><StakeTags m={m} team={id} compact /><TeamTags m={m} side={side} compact /></span>
-      {model.followed.has(id) ? <FormGames m={m} teamId={id} /> : <span className="fk-form-gap" />}
+      {model.followed.has(id) ? <FormGames m={m} teamId={id} /> : <LastFiveGames m={m} teamId={id} />}
       <span className="fk-card-odds" data-testid="card-odds" title={odds ? `${model.team(id).name} to win (decimal)` : undefined}>{odds?.toFixed(2) ?? ''}</span>
     </div>
   );

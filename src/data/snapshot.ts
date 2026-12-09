@@ -97,6 +97,11 @@ export interface Snapshot {
   matches: Match[];
   /** competition slug → its tables (one for a league, one per group) */
   tables: Record<string, Table[]>;
+  /** FK-102: played games of teams that are not followed, read from each team's own schedule, that `matches` lacks;
+   * only the ones a shown match's streak or last 5 reaches back to. Never shown as matches of a day. */
+  more?: Match[];
+  /** FK-102: teams whose own schedule could not be read: shown as "no results from the source" */
+  noForm?: string[];
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

@@ -4,6 +4,7 @@
 import { COMPETITIONS as COMPS_KNOWN, DROPPED, compInfo, type CompKind } from '../../config/competitions.ts';
 import { FOLLOWED, SEASON_ID, type LeagueSlug } from '../../config/season.ts';
 import { slimMatch, teamsOf, type EspnEvent } from '../../src/data/espn.ts';
+import { formExtras } from './formExtras.ts';
 import type { Club, Comp, Match, Snapshot, Table, Team } from '../../src/data/snapshot.ts';
 
 export interface TeamLite { id: string; abbreviation: string; displayName: string; shortDisplayName?: string }
@@ -17,6 +18,8 @@ export interface RawInput {
   /** competition scoreboards, already limited to this season */
   boards: { slug: string; events: EspnEvent[] }[];
   standings: { slug: string; json: StandingsJson }[];
+  /** FK-102: every other team's own schedule (null: it could not be read); absent in raw files saved before FK-102 */
+  teamFeeds?: { id: string; events: EspnEvent[] | null }[];
 }
 
 export type StandingsJson = {
@@ -66,7 +69,7 @@ function mergeMatch(a: Match | undefined, b: Match): Match {
   return out;
 }
 
-export interface BuildReport { unknownComps: string[]; droppedPostponed: string[] }
+export interface BuildReport { unknownComps: string[]; droppedPostponed: string[]; /** FK-102: teams shown with no results */ noResults: string[] }
 
 export function buildSnapshot(raw: RawInput): { snapshot: Snapshot; report: BuildReport } {
   const clubs = resolveClubs(raw.teamLists);
@@ -99,8 +102,19 @@ export function buildSnapshot(raw: RawInput): { snapshot: Snapshot; report: Buil
   const tables: Record<string, Table[]> = {};
   for (const s of raw.standings) { const t = tablesOf(s.json); if (t.length) tables[s.slug] = t; }
 
-  return {
-    snapshot: { v: 1, generatedAt: raw.generatedAt, season: SEASON_ID, clubs, teams, comps, matches, tables },
-    report: { unknownComps: [...unknown].sort(), droppedPostponed },
-  };
+  const snapshot: Snapshot = { v: 1, generatedAt: raw.generatedAt, season: SEASON_ID, clubs, teams, comps, matches, tables };
+  const noResults: string[] = [];
+  if (raw.teamFeeds) {
+    const x = formExtras(matches, new Set(clubs.map((c) => c.id)), raw.teamFeeds);
+    // the extra games' opponents and competitions, named for the streak pop-up; never in the unknown-competition warning
+    for (const t of x.teams) teams[t.id] ??= t;
+    for (const c of x.comps) comps[c.slug] ??= c;
+    snapshot.more = x.more;
+    snapshot.noForm = x.noForm;
+    // a team shown in a match with no played game anywhere: five grey squares, listed in the job's log and the report
+    const withResult = new Set([...matches, ...x.more].filter((m) => m.st === 'post' && m.hs !== undefined).flatMap((m) => [m.h, m.a]));
+    const followed = new Set(clubs.map((c) => c.id));
+    for (const id of new Set(matches.flatMap((m) => [m.h, m.a]))) if (!followed.has(id) && !/^TBD\b/i.test(teams[id]?.name ?? '') && (!withResult.has(id) || x.noForm.includes(id))) noResults.push(teams[id]?.name ?? id);
+  }
+  return { snapshot, report: { unknownComps: [...unknown].sort(), droppedPostponed, noResults: noResults.sort() } };
 }

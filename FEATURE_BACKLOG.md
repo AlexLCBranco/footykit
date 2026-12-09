@@ -9,18 +9,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 ## Ready
 
 
-### FK-102 — Streak and last 5 for every team, so every row has the same shape
-**In short:** Every team in every match row and Slate card shows its streak and its last 5 results, not only the clubs you follow, so the two sides of a match always look the same.
-**Batch:** A
-
-From the owner, 2026-12-09: "theres no excuse for the games being assymetrical" and "i need the winning streaks and past 5 game records for every team displayed on footykit that will fix the assymetry". Today only followed clubs get the streak (FK-50) and form, so a row like Sabah × Villarreal has them on one side only.
-- Every team of every match shown gets the streak (W / D / L, same rule and pop-up as FK-50) and its last 5, in the same slots on both sides, mirrored round the "×" (FK-101).
-- The slots have a fixed width on both sides whether or not there is data, so the "×" of every row sits in one straight column.
-- Owner, 2026-12-09: "that means getting information from all involved teams NEVER MAKE SHIT UP". The results of every team shown are fetched from the data source, the clubs that are not followed and the ones outside the six leagues included (all competitions, like FK-50).
-- Never invent, estimate or fill in a result. A team whose results the source really does not give shows five empty grey squares and no streak (the hover says "no results from the source"), never a collapsed side and never a guessed one; the report lists those clubs by name.
-- No new request per page view: the extra clubs' results go into the built snapshot (Vercel budget).
-- Tests: on a day with a followed club against a club that is not followed, both sides have the same width and both show five squares.
-
 ### FK-103 — Home and away marker on the game squares: a new look
 **In short:** The small "vs" and "@" on the last / next games squares get a new design; two looks are on a switch so you can pick one by using them.
 **Batch:** B

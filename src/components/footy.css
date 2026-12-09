@@ -485,7 +485,7 @@ button.fk-chip:hover {
 /* the one-line match: HOME 2 × 1 AWAY (FK-101), the "×" (and scores) the match link */
 .fk-line {
   display: inline-grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 8px;
 }
@@ -552,7 +552,7 @@ button.fk-chip:hover {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-width: 980px;
+  max-width: 1220px;
 }
 .fk-row {
   display: grid;
@@ -564,13 +564,24 @@ button.fk-chip:hover {
   border-radius: 8px;
   background: var(--fk-surface);
 }
+/* FK-102: the trailing tags and the row's end take fixed room (the widest seen on the recorded season), so the two
+   sides of every row are the same width and the "x" of every row sits in one straight column */
 .fk-row .fk-line {
   width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 116px;
 }
 .fk-row-end {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
+  width: 160px;
+}
+.fk-line-extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 .fk-row:has(.fk-neutral) {
   border-color: var(--fk-neutral);
@@ -960,9 +971,6 @@ button.fk-chip:hover {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.fk-form-gap {
-  width: 100%;
-}
 .fk-card-note {
   margin-top: 6px;
   position: relative;
@@ -1239,7 +1247,7 @@ button.fk-chip:hover {
   gap: 24px;
 }
 .fk-daylist {
-  flex: 0 1 980px;
+  flex: 0 1 1220px; /* FK-102: both sides of a row carry tags, streak and last 5 (LIST_W in DayList.tsx) */
   min-width: 0;
 }
 .fk-row {
@@ -2705,11 +2713,11 @@ a.fk-series-sq:hover {
   flex-direction: column;
   gap: 20px;
 }
-/* .fk-daylist's flex basis is a width; in this column it would be a 980 px height */
+/* .fk-daylist's flex basis is a width; in this column it would be a 1220 px height */
 .fk-lv .fk-lv-day {
   flex: none;
   width: 100%;
-  max-width: 980px;
+  max-width: 1220px;
 }
 .fk-lv-week {
   display: grid;
@@ -2934,6 +2942,7 @@ a.fk-series-sq:hover {
 .fk-line .fk-streak {
   display: inline-block;
   width: 2.3em; /* "W10" */
+  flex: none; /* FK-102: a fixed slot, also on a narrow side */
   font-size: 11px;
   text-align: right;
 }

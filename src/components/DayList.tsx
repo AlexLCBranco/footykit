@@ -19,7 +19,7 @@ export function dayMatches(model: ReturnType<typeof useFooty>['model'], day: str
 // the map and its basemaps are a separate chunk, loaded the first time a day list has room for it
 const TravelMap = lazy(() => import('../map/TravelMap'));
 /** The list column's width; the map takes the rest when that is at least MAP_MIN px. */
-export const LIST_W = 980;
+export const LIST_W = 1220; // FK-102: both sides of a row carry tags, streak and last 5 (measured: 1217 px at the widest)
 const MAP_MIN = 420;
 
 export function MatchRow({ m, day, flagFifa, pinned, onHover, onPin }: { m: Match; day: string; flagFifa?: boolean; pinned?: boolean; onHover?: (id?: string) => void; onPin?: (id: string) => void }) {

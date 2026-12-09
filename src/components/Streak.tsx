@@ -2,13 +2,15 @@
 // "L1" red; hovering (or focusing) it opens the games of the streak, newest first — date, "vs" / "@", the opponent's
 // crest and name, the result and score, "(pens)" for a shootout (counted as a draw) — each game its Google search
 // (new tab). The popup stays while the pointer is on the chip or in it, closes a moment after it leaves both and on
-// Escape; never in a copy. Followed clubs only: the snapshot has every match of theirs, not of their opponents.
+// Escape; never in a copy. FK-102: every team, not only the followed clubs (the snapshot job reads every other team's
+// own schedule too); a team the source gives no result for has an empty chip that says so on hover.
 // A chip carries data-streak="<teamId>|<matchId of the line, or empty for the current streak>".
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { shortDay } from '../data/model';
 import { matchUrl, type Match } from '../data/snapshot';
+import { noResults, noResultsText } from '../data/form';
 import { streakAt, streakGames } from '../data/streak';
 import { TeamLogo } from './Bits';
 import { useFooty } from './ctx';
@@ -21,8 +23,8 @@ const WORD = { W: ['win', 'wins'], D: ['draw', 'draws'], L: ['defeat', 'defeats'
 /** The chip for `teamId` at `m` (a played match: through it; to come: going into it). Empty, its column kept, without one. */
 export function StreakChip({ teamId, m, className = '' }: { teamId: string; m?: Match; className?: string }) {
   const { model } = useFooty();
-  const s = model.followed.has(teamId) ? streakAt(model, teamId, m) : undefined;
-  if (!s) return <span className={`fk-streak fk-streak-none ${className}`} />;
+  const s = streakAt(model, teamId, m);
+  if (!s) return <span className={`fk-streak fk-streak-none ${className}`} title={noResults(model, teamId) ? noResultsText(model, teamId) : undefined} data-testid="streak-none" />;
   return (
     <span className={`fk-streak fk-streak-${s.kind.toLowerCase()} ${className}`} data-testid="streak" data-streak={`${teamId}|${m?.id ?? ''}`} data-kind={s.kind} tabIndex={0}
       aria-label={`${model.team(teamId).name}: ${s.n} ${WORD[s.kind][s.n === 1 ? 0 : 1]} in a row, all competitions`}>

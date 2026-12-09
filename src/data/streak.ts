@@ -3,7 +3,7 @@
 // a match to come the streak going into it (the current one). A match decided on penalties counts as the draw it was
 // after 90 / 120 minutes (ESPN's score; the shootout is apart), marked `pens`.
 
-import { playedUpTo } from './form.ts';
+import { noResults, playedUpTo, teamGames } from './form.ts';
 import { isPlayed, resultFor, type Model } from './model.ts';
 import type { Match } from './snapshot.ts';
 
@@ -20,7 +20,7 @@ export interface StreakGame {
 
 /** The streak's games, newest first, at `m` (none: the current streak, through the last played match). */
 export function streakGames(model: Model, teamId: string, m?: Match): StreakGame[] {
-  const played = m ? playedUpTo(model, teamId, m) : (model.byTeam.get(teamId) ?? []).filter(isPlayed);
+  const played = m ? playedUpTo(model, teamId, m) : noResults(model, teamId) ? [] : teamGames(model, teamId).filter(isPlayed);
   const out: StreakGame[] = [];
   for (let i = played.length - 1; i >= 0; i--) {
     const x = played[i]!;

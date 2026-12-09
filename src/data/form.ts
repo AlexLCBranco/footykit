@@ -21,10 +21,51 @@ export interface FormLine {
 }
 
 const cache = new WeakMap<Model, Map<string, FormLine>>();
+const others = new WeakMap<Model, { games: Map<string, Match[]>; none: Set<string> }>();
+
+/** FK-102: every match the app knows of a team, by kickoff: a followed club's own list, or for any other team its
+ * matches in the snapshot and the extra results read from its own schedule (`snap.more`). */
+export function teamGames(model: Model, teamId: string): Match[] {
+  const own = model.byTeam.get(teamId);
+  if (own) return own;
+  return otherTeams(model).games.get(teamId) ?? [];
+}
+
+function otherTeams(model: Model) {
+  let o = others.get(model);
+  if (!o) {
+    const games = new Map<string, Match[]>();
+    for (const m of [...model.snap.matches, ...(model.snap.more ?? [])]) {
+      for (const t of [m.h, m.a]) {
+        if (model.followed.has(t)) continue;
+        let l = games.get(t);
+        if (!l) games.set(t, (l = []));
+        l.push(m);
+      }
+    }
+    for (const l of games.values()) l.sort((a, b) => a.t.localeCompare(b.t) || a.id.localeCompare(b.id));
+    others.set(model, (o = { games, none: new Set(model.snap.noForm ?? []) }));
+  }
+  return o;
+}
+
+/** FK-102: the source gives no result for this team (its schedule could not be read, or it has no played game): its
+ * line is five empty grey squares and no streak, never a guess. */
+export const noResults = (model: Model, teamId: string) =>
+  !model.followed.has(teamId) && (otherTeams(model).none.has(teamId) || !teamGames(model, teamId).some(isPlayed));
+
+/** FK-102: the hover of a line with no result: ESPN's open cup slots ("TBD Home", the same test as cups.ts'
+ * isPlaceholder) are no team yet; any other team simply has no result from the source. */
+export const noResultsText = (model: Model, teamId: string) => {
+  const t = model.team(teamId);
+  return /^TBD\b/i.test(t.name) ? 'Team not known yet' : `${t.name}: no results from the source`;
+};
 
 /** The played matches that count at `m` for `teamId`: up to and including `m` if it is played, else before it. */
 export function playedUpTo(model: Model, teamId: string, m: Match): Match[] {
-  const all = model.byTeam.get(teamId) ?? [];
+  // a team whose schedule could not be read: what the snapshot has of it may be only part of its games
+  if (!model.followed.has(teamId) && otherTeams(model).none.has(teamId)) return [];
+  const all = teamGames(model, teamId);
   const i = all.findIndex((x) => x.id === m.id);
   const upTo = i < 0 ? all.filter((x) => x.t <= m.t) : all.slice(0, isPlayed(m) ? i + 1 : i);
   return upTo.filter(isPlayed);

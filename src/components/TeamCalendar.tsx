@@ -93,7 +93,7 @@ function CellMatch({ m, team, day, oppLine }: { m: Match; team: string; day: str
 /** FK-80: the opponent line in words, for a span whose cells have no room for it. */
 function oppWords(model: Model, m: Match, opp: string, side: 'a' | 'h'): string[] {
   const p = leaguePosition(model, opp);
-  const s = model.followed.has(opp) ? streakAt(model, opp, m) : undefined;
+  const s = streakAt(model, opp, m);
   return [
     `Opponent: ${model.team(opp).name}`,
     ...(p ? [`${ordinal(p.rank)} in the ${model.comp(p.league).name}`] : []),

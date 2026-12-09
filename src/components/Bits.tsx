@@ -5,9 +5,9 @@
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { compColor } from '../data/compColors';
 import { compLogoUrl, teamLogoUrl } from '../address';
-import { formAt, recordText, type FormLine } from '../data/form';
+import { formAt, noResults, noResultsText, playedUpTo, recordText, type FormLine } from '../data/form';
 import { squareResult } from '../data/stripLook';
-import { emptyWindowText, stripWindows, windowLabel, type StripGame, type StripWindow } from '../data/strip';
+import { emptyWindowText, stripGame, stripWindows, windowLabel, type StripGame, type StripWindow } from '../data/strip';
 import { kickoffTime, isPlayed, shortDay } from '../data/model';
 import { neutralVenue } from '../data/neutral';
 import { leaguePosition, matchPlace, placeTip, usePlaceMode } from '../data/position';
@@ -106,7 +106,8 @@ const RESULT_TEXT = { W: 'win', D: 'draw', L: 'defeat' } as const;
 export function FormSquares({ line, teamId }: { line: FormLine; teamId: string }) {
   const { model, onStandings } = useFooty();
   const t = model.team(teamId);
-  const tip = [
+  const none = noResults(model, teamId);
+  const tip = none ? noResultsText(model, teamId) : [
     `${t.name}: last ${line.last5.length} — ${line.last5.map((r) => RESULT_TEXT[r]).join(', ') || 'no match played'}`,
     `League record ${recordText(line.record)} (W-D-L)`,
     line.streak && `Streak ${line.streak}${line.unbeaten ? ` · unbeaten in ${line.unbeaten}` : ''}${line.winless ? ` · winless in ${line.winless}` : ''}`,
@@ -117,7 +118,8 @@ export function FormSquares({ line, teamId }: { line: FormLine; teamId: string }
     return <span key={i} className={`fk-form-sq${r ? ` fk-form-${r}` : ''}`} />;
   });
   // a host without the standings popup (the Slate part): plain squares, nothing clickable that does nothing
-  if (!onStandings) return <span className="fk-form fk-form-plain" title={tip} data-testid="form">{squares}</span>;
+  // FK-102: the standings open only for a team in a table the app has
+  if (!onStandings || !leaguePosition(model, teamId)) return <span className="fk-form fk-form-plain" title={tip} data-testid="form" data-none={none || undefined}>{squares}</span>;
   return (
     <button type="button" className="fk-form" title={tip} data-testid="form" onClick={(e) => { e.stopPropagation(); onStandings(teamId); }}>
       {squares}
@@ -206,6 +208,37 @@ export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
 
 const WINDOW_CLICK = '\nClick: show it on the calendar';
 
+/** FK-102: the Slate card's games slot for a team that is not followed. It has no calendar of windows (only the
+ * followed clubs have every match to come), so it shows its last 5 played games (through this match once played):
+ * the same squares in the same room as FormGames, so both sides of a card have one shape. Five empty grey squares
+ * when the source gives no result. */
+export function LastFiveGames({ m, teamId }: { m: Match; teamId: string }) {
+  const { model } = useFooty();
+  const t = model.team(teamId);
+  const games = playedUpTo(model, teamId, m).slice(-5).map((x) => stripGame(model, teamId, x));
+  const line = formAt(model, teamId, m);
+  const text = (g: StripGame) => `${shortDay(g.day)}: ${squareResult(g)!.words} ${g.home ? 'vs' : '@'} ${model.team(g.opp).name} (${model.comp(g.c).name})`;
+  const tip = games.length
+    ? [`${t.name}: the last ${games.length} played, all competitions`, ...games.map(text), line.streak && `Streak ${line.streak}`].filter(Boolean).join('\n')
+    : noResultsText(model, teamId);
+  const slots = Array.from({ length: 5 }, (_, i) => {
+    const g = games[i - (5 - games.length)];
+    if (!g) return <span key={`none${i}`} className="fk-fg fk-fg-empty" data-testid="strip-slot" data-none="true"><span className="fk-fg-at" /><span className="fk-fg-sq fk-fg-none" /></span>;
+    const cup = compColor(g.c);
+    const res = squareResult(g)!;
+    return (
+      <span key={g.id} className="fk-fg" data-testid="strip-slot">
+        <span className="fk-fg-at">{g.home ? 'vs' : '@'}</span>
+        <span className={`fk-fg-sq fk-form-${g.r}${cup ? ' fk-fg-cup' : ' fk-fg-league'}`} style={cup ? ({ '--fk-cup': cup } as CSSProperties) : undefined} data-testid="form-game" data-comp={g.c} data-result={g.r} data-home={g.home || undefined}>
+          <GameCrest id={g.opp} />
+          <span className="fk-fg-score" data-testid="form-score" aria-label={res.words}>{res.score}</span>
+        </span>
+      </span>
+    );
+  });
+  return <span className="fk-fgstrip fk-last5" data-testid="strip" data-last5="true"><span className="fk-form fk-form-games fk-form-plain" title={tip} data-testid="form" data-none={games.length ? undefined : true}>{slots}</span></span>;
+}
+
 /** FK-47: the competition's icon in the middle slot (its code when there is no logo file). */
 export function StripCompIcon({ slug }: { slug: string }) {
   const { model } = useFooty();
@@ -292,8 +325,9 @@ export function Scoreline({ m, day, label = 'abbr', form = true, logoSize = 20, 
   const neutral = neutralVenue(m);
   const tie = tieNote(m);
   const venue = [m.v, m.city].filter(Boolean).join(', ');
-  const fa = form && model.followed.has(m.a) ? formAt(model, m.a, m) : undefined;
-  const fh = form && model.followed.has(m.h) ? formAt(model, m.h, m) : undefined;
+  // FK-102: every team, followed or not, so both sides of a row have the same shape
+  const fa = form ? formAt(model, m.a, m) : undefined;
+  const fh = form ? formAt(model, m.h, m) : undefined;
   return (
     <span className={`fk-line${neutral ? ' fk-neutral' : ''}${m.st === 'in' ? ' fk-line-live' : ''}`} data-match={m.id}>
       <span className="fk-side fk-left fk-home">
@@ -315,9 +349,11 @@ export function Scoreline({ m, day, label = 'abbr', form = true, logoSize = 20, 
         {form && <StreakChip teamId={m.a} m={m} />}
         {tags && <TeamTags m={m} side="a" />}
       </span>
-      {tie && <span className="fk-tie" title={tie}>{tie}</span>}
-      {tags && <DerbyTag m={m} />}
-      {neutral && <span className="fk-neutral-tag" title={`Neutral ground: neither team plays at home here. ${venue || 'Stadium not known yet'} (${neutral.why})`}>N</span>}
+      <span className="fk-line-extra">
+        {tie && <span className="fk-tie" title={tie}>{tie}</span>}
+        {tags && <DerbyTag m={m} />}
+        {neutral && <span className="fk-neutral-tag" title={`Neutral ground: neither team plays at home here. ${venue || 'Stadium not known yet'} (${neutral.why})`}>N</span>}
+      </span>
     </span>
   );
 }
