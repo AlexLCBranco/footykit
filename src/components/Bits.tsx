@@ -7,6 +7,8 @@ import { compColor } from '../data/compColors';
 import { compLogoUrl, teamLogoUrl } from '../address';
 import { formAt, noResults, noResultsText, playedUpTo, recordText, type FormLine } from '../data/form';
 import { squareResult } from '../data/stripLook';
+import { haWords } from '../data/homeAway';
+import { HaMark } from './HaMark';
 import { emptyWindowText, stripGame, stripWindows, windowLabel, type StripGame, type StripWindow } from '../data/strip';
 import { kickoffTime, isPlayed, shortDay } from '../data/model';
 import { neutralVenue } from '../data/neutral';
@@ -130,7 +132,7 @@ export function FormSquares({ line, teamId }: { line: FormLine; teamId: string }
 /**
  * FK-47: the Slate card's strip by window — five slots, one window each (midweek Tue–Thu, weekend Fri–Mon): 2 windows
  * before, this match's window in the middle (accent colour, the competition's icon), 2 after. Played: the opponent's
- * crest on green / grey / red; to come: outlined; "vs" / "@" before it. A window without a match: a dashed "–" slot.
+ * crest on green / grey / red; to come: outlined; H / A (or a house / plane) in its corner (FK-103). A window without a match: a dashed "–" slot.
  * A window with two matches splits its slot. Hover a slot for its window; a click opens the standings.
  * FK-48: ◀ ▶ at the strip's ends, beside the slots (their room is kept; shown only while the pointer is on the strip), move it
  * one window earlier / later; a click on this match's square (or a reload: the shift is not kept) centres it again.
@@ -142,7 +144,7 @@ export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
   const line = formAt(model, teamId, m);
   const windows = stripWindows(model, teamId, m, shift);
   // FK-86: the hover names each game's competition (its border colour says it too)
-  const text = (g: StripGame) => `${g.now ? `this match${g.r ? `, ${squareResult(g)!.words}` : ''}` : g.r ? squareResult(g)!.words : 'next'} ${g.home ? 'vs' : '@'} ${model.team(g.opp).name} (${shortDay(g.day)}, ${model.comp(g.c).name})`;
+  const text = (g: StripGame) => `${g.now ? `this match${g.r ? `, ${squareResult(g)!.words}` : ''}` : g.r ? squareResult(g)!.words : 'next'} ${haWords(g.home)} ${model.team(g.opp).name} (${shortDay(g.day)}, ${model.comp(g.c).name})`;
   const windowText = (w: StripWindow) => (w.games.length ? `${windowLabel(w)}: ${w.games.map(text).join(', ')}` : emptyWindowText(w));
   const tip = [
     shift ? `${t.name}: ${Math.abs(shift)} window${Math.abs(shift) > 1 ? 's' : ''} ${shift < 0 ? 'earlier' : 'later'} (click this match to centre)` : `${t.name}: the 2 windows before this match's, its own, the 2 after`,
@@ -158,6 +160,7 @@ export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
     return (
     <span key={g.id} className={`fk-fg-sq${half ? ' fk-fg-half' : ''}${g.now ? ' fk-fg-this' : g.r ? ` fk-form-${g.r}` : ' fk-fg-next'}${g.now ? '' : cup ? ' fk-fg-cup' : ' fk-fg-league'}`} style={cup ? ({ '--fk-cup': cup } as CSSProperties) : undefined} data-testid="form-game" data-comp={g.c} data-border={g.now ? undefined : (cup ?? 'league')} data-result={g.r} data-home={g.home || undefined} data-now={g.now || undefined}>
       {g.now ? <StripCompIcon slug={g.c} /> : <GameCrest id={g.opp} />}
+      <HaMark home={g.home} />
       {/* FK-93: the result on show without pointing: a tab in the result's colour with the score on it (the team's
           goals first); the same in words for a screen reader, and in the hover */}
       {res && <span className="fk-fg-score" data-testid="form-score" aria-label={res.words}>{res.score}</span>}
@@ -170,14 +173,13 @@ export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
     if (!w.games.length) {
       return (
         <span key={w.start} className="fk-fg fk-fg-empty" data-testid="strip-slot" data-window={w.start} data-side={side} data-state={w.state} title={`${emptyWindowText(w)}${onWindow ? WINDOW_CLICK : ''}`}>
-          <span className="fk-fg-at" /><span className="fk-fg-sq fk-fg-free">–</span>
+          <span className="fk-fg-sq fk-fg-free">–</span>
         </span>
       );
     }
     const games = w.games.slice(0, 2);
     return (
       <span key={w.start} className={`fk-fg${now ? ' fk-fg-now' : ''}`} data-testid="strip-slot" data-window={w.start} data-side={side} data-count={w.games.length} title={`${windowText(w)}${onWindow ? WINDOW_CLICK : ''}`}>
-        <span className="fk-fg-at">{games[0]!.home ? 'vs' : '@'}</span>
         {games.length === 1 ? square(games[0]!, false) : <span className="fk-fg-split">{games.map((g) => square(g, true))}</span>}
       </span>
     );
@@ -217,20 +219,20 @@ export function LastFiveGames({ m, teamId }: { m: Match; teamId: string }) {
   const t = model.team(teamId);
   const games = playedUpTo(model, teamId, m).slice(-5).map((x) => stripGame(model, teamId, x));
   const line = formAt(model, teamId, m);
-  const text = (g: StripGame) => `${shortDay(g.day)}: ${squareResult(g)!.words} ${g.home ? 'vs' : '@'} ${model.team(g.opp).name} (${model.comp(g.c).name})`;
+  const text = (g: StripGame) => `${shortDay(g.day)}: ${squareResult(g)!.words} ${haWords(g.home)} ${model.team(g.opp).name} (${model.comp(g.c).name})`;
   const tip = games.length
     ? [`${t.name}: the last ${games.length} played, all competitions`, ...games.map(text), line.streak && `Streak ${line.streak}`].filter(Boolean).join('\n')
     : noResultsText(model, teamId);
   const slots = Array.from({ length: 5 }, (_, i) => {
     const g = games[i - (5 - games.length)];
-    if (!g) return <span key={`none${i}`} className="fk-fg fk-fg-empty" data-testid="strip-slot" data-none="true"><span className="fk-fg-at" /><span className="fk-fg-sq fk-fg-none" /></span>;
+    if (!g) return <span key={`none${i}`} className="fk-fg fk-fg-empty" data-testid="strip-slot" data-none="true"><span className="fk-fg-sq fk-fg-none" /></span>;
     const cup = compColor(g.c);
     const res = squareResult(g)!;
     return (
       <span key={g.id} className="fk-fg" data-testid="strip-slot">
-        <span className="fk-fg-at">{g.home ? 'vs' : '@'}</span>
         <span className={`fk-fg-sq fk-form-${g.r}${cup ? ' fk-fg-cup' : ' fk-fg-league'}`} style={cup ? ({ '--fk-cup': cup } as CSSProperties) : undefined} data-testid="form-game" data-comp={g.c} data-border={cup ?? 'league'} data-result={g.r} data-home={g.home || undefined}>
           <GameCrest id={g.opp} />
+          <HaMark home={g.home} />
           <span className="fk-fg-score" data-testid="form-score" aria-label={res.words}>{res.score}</span>
         </span>
       </span>

@@ -10,6 +10,8 @@ import { rankTable } from '../data/leagueTable';
 import { histBracket, loadHistIndex, loadHistSeason, records, type HistIndex, type HistSeason, type HistSummary } from '../data/history';
 import type { CupTie } from '../data/cups';
 import { googleMatchUrl, type Match } from '../data/snapshot';
+import { HaMark } from './HaMark';
+import { haWords } from '../data/homeAway';
 import { useFooty } from './ctx';
 import { EditionPicker } from './EditionPicker';
 import './ucl.css';
@@ -43,9 +45,10 @@ function Squares({ s, team }: { s: HistSeason; team: string }) {
         const gf = home ? m.hs! : m.as!, ga = home ? m.as! : m.hs!;
         const k = gf > ga ? 'W' : gf < ga ? 'L' : 'D';
         return (
-          <a key={m.id} className={`fk-usq fk-usq-${k}`} href={url(m)} target="_blank" rel="noopener noreferrer" title={`${k === 'W' ? 'Won' : k === 'L' ? 'Lost' : 'Drew'} ${gf}-${ga} ${home ? 'vs' : 'at'} ${name(home ? m.a : m.h)}\n${day(m)}\nSearch the match on Google`} data-testid="hist-square">
-            <span className="fk-usq-opp"><span className="fk-usq-at">{home ? 'vs' : '@'}</span>{s.teams[home ? m.a : m.h]?.abbr}</span>
+          <a key={m.id} className={`fk-usq fk-usq-${k}`} href={url(m)} target="_blank" rel="noopener noreferrer" title={`${k === 'W' ? 'Won' : k === 'L' ? 'Lost' : 'Drew'} ${gf}-${ga} ${haWords(home)} ${name(home ? m.a : m.h)}\n${day(m)}\nSearch the match on Google`} data-testid="hist-square">
+            <span className="fk-usq-opp">{s.teams[home ? m.a : m.h]?.abbr}</span>
             <span className="fk-usq-res">{gf}-{ga}</span>
+            <HaMark home={home} />
           </a>
         );
       })}

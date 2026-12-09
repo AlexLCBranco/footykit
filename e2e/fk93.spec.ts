@@ -62,7 +62,7 @@ test.describe('FK-93: a played square always shows its result', () => {
     expect(next.length).toBeGreaterThan(0);
     for (const s of next) { expect(s.score).toBeNull(); expect(s.fill).toBe('rgba(0, 0, 0, 0)'); }
     // the hover says it in words
-    await expect(page.locator('[data-testid="strip-slot"][data-side="before"][data-count]').first()).toHaveAttribute('title', /: (won|drew|lost) \d+-\d+(, then (won|lost) \d+-\d+ on penalties)? (vs|@) /);
+    await expect(page.locator('[data-testid="strip-slot"][data-side="before"][data-count]').first()).toHaveAttribute('title', /: (won|drew|lost) \d+-\d+(, then (won|lost) \d+-\d+ on penalties)? (at home to|away at) /);
     expect(errors).toEqual([]);
   });
 

@@ -56,7 +56,7 @@ test.describe('FK-88: the rail follows the hovered team', () => {
       const place = order.indexOf(o) + 1;
       expect(place).toBeGreaterThan(0);
       await expect(g).toHaveAttribute('data-place', String(place));
-      const home = (await rows.nth(9).locator('.fk-usq-next').nth(i).locator('.fk-usq-at').innerText()) === 'vs';
+      const home = (await rows.nth(9).locator('.fk-usq-next').nth(i).getByTestId('ha-mark').getAttribute('data-ha')) === 'home';
       await expect(g.locator('.fk-rail-ha')).toHaveText(home ? 'home' : 'away');
       await expect(g).toContainText(new RegExp(`${place}(st|nd|rd|th)`));
       await expect(g.locator('.fk-form-sq')).toHaveCount(5);

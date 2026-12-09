@@ -8,21 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-
-### FK-103 — Home and away marker on the game squares: a new look
-**In short:** The small "vs" and "@" on the last / next games squares get a new design; two looks are on a switch so you can pick one by using them.
-**Batch:** B
-**Answered (2026-12-09):** Which look (mock-ups shown in chat, 2026-12-09)? A = a house or a plane in the square's corner. B = home squares are square, away squares are round. C = away squares sit lower, with a dashed edge. D = a small "H" or "A" in the corner. E = wider squares that read home × away ("PAL × COR"), so the order tells it. → "a or d im leaning d for now": build A and D on the switch, D first.
-
-From the owner, 2026-12-09: "i think that the @ and the vs deserve a new design"; then "imma also need some design options very important feature". The two-look switch below is replaced by the look he picks. (the form squares: "vs COR 1-1", "@ GRE 2-1", "vs FIC").
-- The words "vs" and "@" beside each square go away. A "Home/away:" switch on the Slate's top line picks between two looks to compare (like FK-93's switch):
-  - "D · Letter" (the default): a small "H" (home) or "A" (away) in the square's top-left corner.
-  - "A · Icon": a tiny house (home) or plane (away) in the same corner.
-- Same marker on the Champions League table's match boxes (FK-96) and everywhere else these squares are drawn, the Slate kit included.
-- The hover still says "home" or "away" in words.
-- Once the owner picks, the other look and the switch are removed (a later item).
-- Tests: a home and an away square differ in both looks; no "vs" / "@" text is left beside a square.
-
 ### FK-104 — Hovering a competition does not open its table
 **In short:** Pointing at a match's competition icon or name no longer pops up the standings; it only says the competition and the round.
 **Batch:** B

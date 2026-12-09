@@ -94,7 +94,7 @@
 .fk-pot-3 { background: var(--fk-pot-3); }
 .fk-pot-4 { background: var(--fk-pot-4); }
 
-/* one match from one team's side: "vs"/"@" + opponent, the score (or the date), the opponent's pot in the corner */
+/* one match from one team's side: opponent (FK-103: home / away is the mark in its corner), the score (or the date), the opponent's pot in the corner */
 .fk-ucl-squares {
   display: inline-grid;
   /* FK-92: the boxes took the width of the "Left" column that went (uclBoxWidth in data/ucl.ts sets it on the page) */
@@ -135,12 +135,6 @@
 .fk-usq-opp {
   font-weight: 700;
   padding-right: 5px;
-}
-.fk-usq-at {
-  font-size: 0.75em;
-  font-weight: 600;
-  opacity: 0.7;
-  margin-right: 1px;
 }
 /* FK-96: the opponent's logo in place of its three letters, on the light disc every logo sits on (dark logos stay
    readable on a red or green box); the box is as wide and as tall as before */

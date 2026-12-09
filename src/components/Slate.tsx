@@ -17,6 +17,7 @@ import { usePicked, usePicks, type PicksStore } from '../slate/picks';
 import { groundChip, groundNote, groundText, groundTip, snapshotGrounds } from '../data/homeGround';
 import { neutralVenue } from '../data/neutral';
 import type { Match } from '../data/snapshot';
+import { HaSwitch } from './HaMark';
 import { NoteBox } from '../slate/NoteBox';
 import { SLOT_LABEL, SLOTS, type NotesStore, type SlateNotes, type Slot } from '../slate/notes';
 import { slateHeaderLabel, slateVars } from '../slate/layout';
@@ -242,7 +243,7 @@ export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, mine, o
   if (!list.length) return withBar(<p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>);
   return withBar(
     <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" data-comp={comp} data-mine={mine || undefined} style={SLATE_VARS}>
-      <div className="fk-slate-header"><span data-testid="slate-header">{slateHeaderLabel(day, mine ? [MY_SLATE] : comp ? [model.comp(comp).name] : undefined)}</span><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <PlaceSwitch />}</div>
+      <div className="fk-slate-header"><span data-testid="slate-header">{slateHeaderLabel(day, mine ? [MY_SLATE] : comp ? [model.comp(comp).name] : undefined)}</span><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <PlaceSwitch />}{lookSwitch && <HaSwitch />}</div>
       {list.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} wx={wx.get(m.id)} />)}
     </div>,
   );

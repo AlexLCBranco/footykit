@@ -13,6 +13,7 @@ import { MatchupsPanel, PointSwitch, RaceThirds, RulesBox, StandingBracket, Stat
 import WorldCupSim, { type SimMode } from './WorldCupSim';
 import './ucl.css';
 import './wc.css';
+import { HaMark } from './HaMark';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dateText = (d: string) => { const [y, m, day] = d.split('-'); return `${Number(day)} ${MON[Number(m) - 1]} ${y}`; };
@@ -130,9 +131,10 @@ function Square({ ed, m, team, res }: { ed: WcEdition; m: WcMatch; team: string;
   // the square is a link itself, so its ▶ sits over its corner (a link can't hold another link)
   return (
     <span className="fk-wc-sq">
-    <a className={`fk-usq fk-usq-${k}`} href={wcMatchUrl(ed, m)} target="_blank" rel="noopener noreferrer" draggable={false} title={`${{ W: 'Won', D: 'Drawn', L: 'Lost' }[k]} ${gf}–${ga} against ${ed.teams[opp] ?? opp} ("vs": named first, "@": named second; most World Cup matches are on neutral ground)\n\n${matchTip(ed, m, r)}`} data-testid="wc-square">
-      <span className="fk-usq-opp"><span className="fk-usq-at">{home ? 'vs' : '@'}</span>{ed.fifa?.[opp] ?? opp}</span>
+    <a className={`fk-usq fk-usq-${k}`} href={wcMatchUrl(ed, m)} target="_blank" rel="noopener noreferrer" draggable={false} title={`${{ W: 'Won', D: 'Drawn', L: 'Lost' }[k]} ${gf}–${ga} against ${ed.teams[opp] ?? opp} (H: named first, A: named second; most World Cup matches are on neutral ground)\n\n${matchTip(ed, m, r)}`} data-testid="wc-square">
+      <span className="fk-usq-opp">{ed.fifa?.[opp] ?? opp}</span>
       <span className="fk-usq-res">{gf}-{ga}</span>
+      <HaMark home={home} />
     </a>
     <Play ed={ed} m={m} className="fk-wc-play-sq" />
     </span>

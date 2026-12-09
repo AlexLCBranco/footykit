@@ -471,17 +471,17 @@ test('FK-31 / FK-32: Slate card score beside the name; bigger last-games squares
     const name = (r.querySelector('.fk-pos') ?? r.querySelector('.fk-team-name'))!.getBoundingClientRect();
     const score = r.querySelector('[data-testid="card-score"]')?.getBoundingClientRect();
     const sq = [...r.querySelectorAll('[data-testid="strip-slot"]')].map((s) => s.getBoundingClientRect());
-    return { gap: score ? score.left - name.right : undefined, sqLefts: sq.map((s) => Math.round(s.left - r.getBoundingClientRect().left)), sqW: r.querySelector('[data-testid="form-game"]:not(.fk-fg-half)')?.getBoundingClientRect().width, prefixes: [...r.querySelectorAll('[data-testid="strip-slot"]:not(.fk-fg-empty) .fk-fg-at')].map((p) => p.textContent) };
+    return { gap: score ? score.left - name.right : undefined, sqLefts: sq.map((s) => Math.round(s.left - r.getBoundingClientRect().left)), sqW: r.querySelector('[data-testid="form-game"]:not(.fk-fg-half)')?.getBoundingClientRect().width, prefixes: [...r.querySelectorAll('[data-testid="strip-slot"]:not(.fk-fg-empty)  [data-testid="ha-mark"]')].map((p) => p.getAttribute('data-ha')) };
   }));
   // FK-31: every played card's score comes after the name (FK-52: in a column of its own, so the gap varies)
   for (const r of rows) if (r.gap !== undefined) { expect(r.gap).toBeGreaterThanOrEqual(0); expect(r.gap).toBeLessThan(160); }
-  // FK-32: squares (21 px since FK-53, 20–25 % bigger than FK-47 / FK-48's 17), "vs" / "@" before each, slots at the same x on every row
+  // FK-32: squares (21 px since FK-53, 20–25 % bigger than FK-47 / FK-48's 17), FK-103: a home / away mark in each, slots at the same x on every row
   const withForm = rows.filter((r) => r.sqLefts.length);
   expect(withForm.length).toBeGreaterThan(5);
   for (const r of withForm) {
     expect(r.sqW).toBe(21);
     expect(r.sqLefts).toEqual(withForm[0]!.sqLefts);
-    for (const p of r.prefixes) expect(['vs', '@']).toContain(p);
+    for (const p of r.prefixes) expect(['home', 'away']).toContain(p);
   }
   const game = card.locator('[data-testid="form-game"][data-result]').first();
   await expect(game.locator('img')).toHaveCount(1); // the opponent's crest

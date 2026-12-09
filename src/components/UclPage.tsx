@@ -10,6 +10,8 @@ import { teamLogoUrl } from '../address';
 import { positionPath, remaining, uclBoxWidth, uclTable, zoneOf, type UclSlot } from '../data/ucl';
 import { finishRange, stakeChips } from '../data/uclStakes';
 import { TeamLink } from './Bits';
+import { HaMark } from './HaMark';
+import { haWords } from '../data/homeAway';
 import { useFooty } from './ctx';
 import { useLvMark } from './markCtx';
 import { rowMarked } from '../data/compContext';
@@ -39,7 +41,7 @@ function CanFinish({ best, worst }: { best: number; worst: number }) {
   return <span className={`fk-ucl-range${zone ? ` fk-range-${zone.id}` : ''}`} title={tip} data-testid="ucl-range" data-best={best} data-worst={worst}>{text}</span>;
 }
 
-/** One match box: "vs" / "@", the opponent's logo (FK-96: it was its three letters; the same file the table's own
+/** One match box: the home / away mark in its corner (FK-103), the opponent's logo (FK-96: it was its three letters; the same file the table's own
  * logos use, so nothing new is fetched), the score or the date. Its hover names the opponent in full, with its pot and
  * place now (FK-92: the "Left" column that had them is gone). A logo file that is missing falls back to the letters. */
 function Square({ s, team, today, place }: { s: UclSlot; team: string; today: string; place?: number }) {
@@ -48,7 +50,7 @@ function Square({ s, team, today, place }: { s: UclSlot; team: string; today: st
   const opp = model.team(s.opp);
   const day = model.dayOf(s.m);
   const when = `${dayLabel(day)}${s.m.tbd ? '' : `, ${kickoffTime(s.m.t, timeZone)}`}`;
-  const where = s.home ? 'vs' : 'at';
+  const where = haWords(s.home);
   const venue = [s.m.v, s.m.city].filter(Boolean).join(', ');
   const tip = [
     s.played ? `${RESULT[s.res!]} ${s.gf}-${s.ga} ${where} ${opp.name}` : `${model.team(team).short} ${where} ${opp.name}`,
@@ -60,8 +62,9 @@ function Square({ s, team, today, place }: { s: UclSlot; team: string; today: st
   const now = s.m.st === 'in' || (!s.played && day === today);
   return (
     <a className={`fk-usq fk-usq-${s.res ?? 'next'}${now ? ' fk-usq-now' : ''}`} href={matchUrl(s.m, model)} target="_blank" rel="noopener noreferrer" draggable={false} title={tip} data-testid="ucl-square" data-opp={opp.abbr}>
-      <span className="fk-usq-opp fk-usq-crest"><span className="fk-usq-at">{s.home ? 'vs' : '@'}</span>{noLogo ? opp.abbr : <span className="fk-usq-logo"><img src={teamLogoUrl(s.opp)} alt={opp.name} width={16} height={16} loading="lazy" decoding="async" draggable={false} onError={() => setNoLogo(true)} /></span>}</span>
+      <span className="fk-usq-opp fk-usq-crest">{noLogo ? opp.abbr : <span className="fk-usq-logo"><img src={teamLogoUrl(s.opp)} alt={opp.name} width={16} height={16} loading="lazy" decoding="async" draggable={false} onError={() => setNoLogo(true)} /></span>}</span>
       <span className="fk-usq-res">{s.played ? `${s.gf}-${s.ga}` : shortDay(day)}</span>
+      <HaMark home={s.home} />
     </a>
   );
 }

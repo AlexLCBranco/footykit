@@ -13,6 +13,8 @@ import { ordinal } from '../data/tags';
 import { dayLabel, isPlayed, kickoffTime, shortDay } from '../data/model';
 import { matchUrl, type Match } from '../data/snapshot';
 import { TeamLink } from './Bits';
+import { HaMark } from './HaMark';
+import { haWords } from '../data/homeAway';
 import { StakeTagsNow } from './Stakes';
 import { useFooty } from './ctx';
 import './ucl.css';
@@ -89,15 +91,16 @@ export function Square({ m, team, today }: { m: Match; team: string; today: stri
   const gf = home ? m.hs! : m.as!, ga = home ? m.as! : m.hs!;
   const res = played ? (gf > ga ? 'W' : gf < ga ? 'L' : 'D') : undefined;
   const tip = [
-    played ? `${res === 'W' ? 'Won' : res === 'L' ? 'Lost' : 'Drew'} ${gf}-${ga} ${home ? 'vs' : 'at'} ${opp.name}` : `${home ? 'vs' : 'at'} ${opp.name}`,
+    played ? `${res === 'W' ? 'Won' : res === 'L' ? 'Lost' : 'Drew'} ${gf}-${ga} ${haWords(home)} ${opp.name}` : `${haWords(home)} ${opp.name}`,
     `${dayLabel(day)}${m.tbd ? '' : `, ${kickoffTime(m.t, timeZone)}`}`,
     m.st === 'ppd' ? 'Postponed' : '',
     'Search the match on Google',
   ].filter(Boolean).join('\n');
   return (
     <a className={`fk-usq fk-usq-${res ?? 'next'}${m.st === 'in' || (!played && day === today) ? ' fk-usq-now' : ''}`} href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" draggable={false} title={tip} data-testid="league-square">
-      <span className="fk-usq-opp"><span className="fk-usq-at">{home ? 'vs' : '@'}</span>{opp.abbr}</span>
+      <span className="fk-usq-opp">{opp.abbr}</span>
       <span className="fk-usq-res">{played ? `${gf}-${ga}` : m.st === 'ppd' ? 'PPD' : shortDay(day)}</span>
+      <HaMark home={home} />
     </a>
   );
 }

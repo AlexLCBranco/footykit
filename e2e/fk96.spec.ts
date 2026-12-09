@@ -20,7 +20,7 @@ async function open(page: Page) {
 test.describe('FK-96: logos in the match boxes', () => {
   test.use({ viewport: { width: 1920, height: 900 } });
 
-  test('every box: "vs" or "@", a logo named after the team, the score or the date; no three-letter code', async ({ page }) => {
+  test('every box: a logo named after the team, the score or the date; no three-letter code', async ({ page }) => {
     const errors = await open(page);
     const boxes = await page.getByTestId('ucl-square').evaluateAll((els) => els.map((e) => {
       const img = e.querySelector('img');
@@ -31,8 +31,9 @@ test.describe('FK-96: logos in the match boxes', () => {
     for (const b of boxes) {
       expect(b.alt, b.code).toBeTruthy();
       expect(b.src).toMatch(/logos\/\d+\.png$/);
-      // the visible words: where it is played, then the score (played) or the day (to come); never the code
-      expect(b.text).toMatch(b.played ? /^(vs|@) ?\d+-\d+$/ : /^(vs|@) ?[A-Z][a-z]{2} \d{1,2}$/);
+      // the visible words: the score (played) or the day (to come); never the code (FK-103: home / away is a mark
+      // drawn in the corner, no longer "vs" / "@")
+      expect(b.text).toMatch(b.played ? /^\d+-\d+$/ : /^[A-Z][a-z]{2} \d{1,2}$/);
       expect(b.text).not.toContain(b.code);
       // the full name is in the hover, with the pot and place that were there
       expect(b.title).toContain(b.alt!);

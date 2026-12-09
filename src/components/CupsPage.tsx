@@ -10,6 +10,8 @@ import { dayLabel, isPlayed, kickoffTime, shortDay } from '../data/model';
 import { matchUrl, type Match } from '../data/snapshot';
 import { bracketColumns, cupGroups, cupRounds, stageTies, type CupGroup, type CupTie } from '../data/cups';
 import { TeamLink } from './Bits';
+import { HaMark } from './HaMark';
+import { haWords } from '../data/homeAway';
 import { CupSimBar, CupSimCtx, CupSimWaiting, simTieOf, useCupSim, useCupSimState } from './CupSim';
 import type { SimRound } from '../data/cupSim';
 import { useFooty } from './ctx';
@@ -69,11 +71,12 @@ function Square({ m, team, today }: { m: Match; team: string; today: string }) {
   const played = isPlayed(m);
   const gf = home ? m.hs! : m.as!, ga = home ? m.as! : m.hs!;
   const res = played ? (gf > ga ? 'W' : gf < ga ? 'L' : 'D') : undefined;
-  const tip = `${played ? `${res === 'W' ? 'Won' : res === 'L' ? 'Lost' : 'Drew'} ${gf}-${ga} ` : ''}${home ? 'vs' : 'at'} ${opp.name}\n${dayLabel(day)}${m.tbd ? '' : `, ${kickoffTime(m.t, timeZone)}`}\nSearch the match on Google`;
+  const tip = `${played ? `${res === 'W' ? 'Won' : res === 'L' ? 'Lost' : 'Drew'} ${gf}-${ga} ` : ''}${haWords(home)} ${opp.name}\n${dayLabel(day)}${m.tbd ? '' : `, ${kickoffTime(m.t, timeZone)}`}\nSearch the match on Google`;
   return (
     <a className={`fk-usq fk-usq-${res ?? 'next'}${!played && day === today ? ' fk-usq-now' : ''}`} href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" draggable={false} title={tip} data-testid="cup-square">
-      <span className="fk-usq-opp"><span className="fk-usq-at">{home ? 'vs' : '@'}</span>{opp.abbr}</span>
+      <span className="fk-usq-opp">{opp.abbr}</span>
       <span className="fk-usq-res">{played ? `${gf}-${ga}` : shortDay(day)}</span>
+      <HaMark home={home} />
     </a>
   );
 }
