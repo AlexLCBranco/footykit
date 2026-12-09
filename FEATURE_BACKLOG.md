@@ -47,8 +47,9 @@ From the owner, 2026-12-09: "theres no excuse for the games being assymetrical" 
 ### FK-103 — Home and away marker on the game squares: a new look
 **In short:** The small "vs" and "@" on the last / next games squares get a new design; two looks are on a switch so you can pick one by using them.
 **Batch:** B
+Blocked: Which look (mock-ups shown in chat, 2026-12-09)? A = a house or a plane in the square's corner. B = home squares are square, away squares are round. C = away squares sit lower, with a dashed edge. D = a small "H" or "A" in the corner. E = wider squares that read home × away ("PAL × COR"), so the order tells it.
 
-From the owner, 2026-12-09: "i think that the @ and the vs deserve a new design" (the form squares: "vs COR 1-1", "@ GRE 2-1", "vs FIC").
+From the owner, 2026-12-09: "i think that the @ and the vs deserve a new design"; then "imma also need some design options very important feature". The two-look switch below is replaced by the look he picks. (the form squares: "vs COR 1-1", "@ GRE 2-1", "vs FIC").
 - The words "vs" and "@" beside each square go away. A "Home/away:" switch on the Slate's top line picks between two looks to compare (like FK-93's switch):
   - "A · Icon": a tiny house (home) or plane (away) in the square's top-left corner.
   - "B · Corner": away squares have a cut top-right corner and a thin dashed top edge; home squares are plain.
@@ -81,7 +82,7 @@ From the owner, 2026-12-09: "once a competition ends theres no point in showing 
 ### FK-106 — "Slate" as a main menu tab, with every Slate one click away
 **In short:** The main menu gets a "Slate" tab that is always there, and from it every Slate (all matches, My Slate, each league, each cup) is reachable.
 **Batch:** C
-Blocked: Which layout, A, B or C? A = one "Slate" tab that opens the Slate you used last, with a strip on the Slate page (All matches · ★ My Slate · each league · each cup) to switch with one click. B = a "Slate" tab that opens a small list of the Slates when you point at it; clicking the tab itself opens All matches. C = two tabs, "Slate" (all matches) and "★ My Slate"; a league's or cup's Slate stays on its own page.
+Blocked: Which layout, A, B or C? A = one "Slate" tab that opens the Slate you used last, with a strip on the Slate page (All matches · ★ My Slate · each league · each cup) to switch with one click. B = a "Slate" tab that opens a small list of the Slates when you point at it; clicking the tab itself opens All matches. C = two tabs, "Slate" (all matches) and "★ My Slate"; a league's or cup's Slate stays on its own page. D = one "Slate" tab with "All" and "★" (My Slate) inside it on every page, plus one competition box in the header row that narrows the Slate, like the club box. (Mock-ups shown in chat, 2026-12-09; in A the strip sits in the header row itself, right of the tabs, with league and cup logos as chips.)
 
 From the owner, 2026-12-09: "the slate has to be like a main menu tab at all times on calendarkit and footykit since footykit has different slates its gonna be a little different gimme a few options this is important". Today the menu has "All matches" (FK-95), "My Slate" is a button beside it and league / cup Slates are a button on each competition's page. calendarkit's side is CK-48.
 - Whatever the layout: the tab is on every page, nothing sits under the header line (FK-75), and the header keeps its height.
@@ -91,7 +92,7 @@ From the owner, 2026-12-09: "the slate has to be like a main menu tab at all tim
 ### FK-107 — Champions League page: a better right side
 **In short:** The empty space right of the Champions League table is filled with things worth looking at, not only the small rail.
 **Batch:** C
-Blocked: Which of these go in (any mix)? 1 = a small drawn bracket of "if it ended now" in place of the text pairings. 2 = "Tonight": the matchday's matches with live scores, and the table moving as goals go in. 3 = the two cut lines (8th / 9th and 24th / 25th): the teams within 3 points of each line, the gap and the games they have left. 4 = click a team to pin its picture in the rail (today it leaves when the pointer leaves), and click a second one to compare. 5 = for each team, its points now and the most it can still reach, set against the points 8th and 24th ended on in past seasons.
+Blocked: Which of these go in (any mix)? 1 = a small drawn bracket of "if it ended now" in place of the text pairings. 2 = "Tonight": the matchday's matches with live scores, and the table moving as goals go in. 3 = the two cut lines (8th / 9th and 24th / 25th): the teams within 3 points of each line, the gap and the games they have left. 4 = click a team to pin its picture in the rail (today it leaves when the pointer leaves), and click a second one to compare. 5 = for each team, its points now and the most it can still reach, set against the points 8th and 24th ended on in past seasons. Or one of the three layouts mocked in chat (2026-12-09): L1 "Bracket first" = 1, then 3, then the past-seasons line. L2 "Matchday first" = 2, then what tonight can settle, then the pairings. L3 "Team first" = 4 and 5 for the pinned team with its games left, a compare box, and its path.
 
 From the owner, 2026-12-09: "i need better ideas on how to fill the right side of this page". Today the rail (FK-87, FK-88, FK-90) is one narrow box at the far right with a wide empty band between it and the table.
 - Whatever is picked: the rail starts right after the table (no empty band), uses the full width left, and the page still needs no sideways scroll at the owner's full-size window.
