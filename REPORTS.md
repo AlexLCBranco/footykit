@@ -2,6 +2,17 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch A: FK-100, FK-101, FK-102
+
+**Built:** v0.113.0 FK-100 (logos with no disc, full size, a thin light edge so dark crests read), v0.114.0 FK-101 (every match reads home × away; Slate cards were already home-first), v0.115.0 FK-102 (streak and last 5 for every team, both sides the same width, the "×" one straight column).
+**How I read the gaps (say if any is wrong):** FK-102 on the Slate: a club you don't follow shows its last 5 played games as squares in the same room as a followed club's window strip (only followed clubs have every match to come, so no windows for them). The day list had to grow from 980 to 1220 px so no team name is cut; the map beside it is narrower (about 560 px on a 1920 px screen). Club calendars now show any opponent's streak too.
+**Data:** the snapshot job now reads every other team's own ESPN schedule (about 900 more ESPN requests per run, ~50 s; no Vercel requests) and keeps only the results a shown match needs: the file grows from 132 to 163 KB gzipped.
+**No results from ESPN (five grey squares, "no results from the source"):** Americano Campos, Bangu, CA Juventus (its schedule could not be read), Capivariano, Democrata SL, Ferroviária, Itabirito, North EC, Pouso Alegre, URT, Villa Nova-MG. ESPN's open cup slots ("TBD Home") say "Team not known yet".
+**FK-100:** no crest looked unreadable in the screenshots; none listed.
+**Checked automatically:** unit (802) and Playwright (185) locally; new e2e/batch-a.spec.ts and tests/fk102.test.ts.
+**Blocked / ideas added:** none. **Batches still waiting:** B (FK-103, FK-104, FK-105), C (FK-106, FK-107), and FK-108.
+**Test by hand:** only taste: is the wider list and smaller map OK on your screen?
+
 ## 2026-12-09 — FK-99 (a direct request, for gauntlet GT-33)
 
 **Built:** v0.112.0. FK-99, Slate kit: My Slate for the whiteboard. Nothing changes on screen in footykit. The kit the gauntlet whiteboard loads (`/football/slatekit/`) has new names, none removed or changed, so its API number stays 1:
