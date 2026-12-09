@@ -4,7 +4,7 @@
 
 import type { LeagueSlug } from '../../config/season.ts';
 import { leagueMatches } from './leagueTable.ts';
-import type { Model } from './model.ts';
+import { isPlayed, type Model } from './model.ts';
 import type { Match, Snapshot } from './snapshot.ts';
 import { claimsFor, leagueState, matchStakes, type Claim, type LeagueState, type MatchStakes } from './stakes.ts';
 
@@ -50,12 +50,30 @@ function leagueFor(model: Model, m: Match, team: string): LeagueSlug | undefined
   return l && isStakesLeague(l) ? l : undefined;
 }
 
+/** FK-105 (owner, 2026-12-09: "once a competition ends theres no point in showing this top 4 thing"): the league is
+ * over at moment `t` when every one of its matches kicked off before `t` and has been played (a cancelled one never
+ * will be). From then on a card shows none of its tags; the final table and History still say who finished where. */
+const overMemo = new WeakMap<Snapshot, Map<LeagueSlug, number>>();
+export function leagueOverBy(model: Model, league: LeagueSlug, t: number): boolean {
+  let byLeague = overMemo.get(model.snap);
+  if (!byLeague) overMemo.set(model.snap, (byLeague = new Map()));
+  let end = byLeague.get(league);
+  if (end === undefined) {
+    const { matches } = leagueMatches(model.snap, league);
+    const left = matches.some((x) => x.st !== 'can' && !isPlayed(x));
+    // the moment it ended: its last kick-off (Infinity while a match is still to play)
+    end = !matches.length || left ? Infinity : Math.max(...matches.map((x) => Date.parse(x.t)));
+    byLeague.set(league, end);
+  }
+  return t > end;
+}
+
 const name = (model: Model) => (id: string) => model.team(id).short.trim();
 
 /** A team's certain tags going into match `m` (best news first). */
 export function teamClaims(model: Model, m: Match, team: string): Claim[] {
   const league = leagueFor(model, m, team);
-  if (!league) return [];
+  if (!league || leagueOverBy(model, league, Date.parse(m.t))) return [];
   const a = at(model, league, dayStart(model, league, model.dayOf(m), Date.parse(m.t)));
   if (!a.state.members.includes(team)) return [];
   let c = a.claims.get(team);

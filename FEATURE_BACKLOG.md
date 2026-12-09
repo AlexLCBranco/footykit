@@ -8,16 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-105 — Stakes tags go away once the competition is over
-**In short:** When a league or cup has finished, tags like "Top 4" no longer show beside its teams on cards and rows.
-**Batch:** B
-
-From the owner, 2026-12-09: "once a competition ends theres no point in showing this top 4 thing here" (Palmeiras, 2nd, "Top 4", after the Brasileirão ended).
-- A competition is over when its last match of the edition is played. From then on none of its stakes tags (FK-79: Champions, Top 4, Safe, Relegated, No top 5 ...) is drawn on Slate cards, list rows or the kit.
-- The final table and History keep showing who finished where.
-- Tags of competitions still running are untouched.
-- Tests: with a finished league in the test data, its teams carry no stakes tag on a Slate card; a running league's still do.
-
 ### FK-106 — The two-row menu: main sections on top, their parts under them, Slate always there
 **In short:** The header becomes two tidy rows, the main sections (Slate, Matches, Tables, Tools) on top and the open section's parts under them, at the same height as today, so the Slate is one click away from every page.
 **Batch:** C
