@@ -79,17 +79,25 @@ From the owner, 2026-12-09: "once a competition ends theres no point in showing 
 - Tags of competitions still running are untouched.
 - Tests: with a finished league in the test data, its teams carry no stakes tag on a Slate card; a running league's still do.
 
-### FK-106 — "Slate" as a main menu tab, with every Slate one click away
-**In short:** The main menu gets a "Slate" tab that is always there, and from it every Slate (all matches, My Slate, each league, each cup) is reachable.
+### FK-106 — The two-row menu: main sections on top, their parts under them, Slate always there
+**In short:** The header becomes two tidy rows, the main sections (Slate, Matches, Tables, Tools) on top and the open section's parts under them, at the same height as today, so the Slate is one click away from every page.
 **Batch:** C
-Blocked: Which layout, A, B or C? A = one "Slate" tab that opens the Slate you used last, with a strip on the Slate page (All matches · ★ My Slate · each league · each cup) to switch with one click. B = a "Slate" tab that opens a small list of the Slates when you point at it; clicking the tab itself opens All matches. C = two tabs, "Slate" (all matches) and "★ My Slate"; a league's or cup's Slate stays on its own page. D = one "Slate" tab with "All" and "★" (My Slate) inside it on every page, plus one competition box in the header row that narrows the Slate, like the club box. (Mock-ups shown in chat, 2026-12-09; in A the strip sits in the header row itself, right of the tabs, with league and cup logos as chips.)
+**Answered (2026-12-09):** Which menu layout? → A two-row header shaped like Sofascore's (owner's screenshot: "i think this should be the baseline so no left side menus"), mocked in chat for footykit and calendarkit; "that looks better than the current design"; and, once told it is the same 92 px as today's header, "if its the same size then im cool with it".
 
-From the owner, 2026-12-09: "the slate has to be like a main menu tab at all times on calendarkit and footykit since footykit has different slates its gonna be a little different gimme a few options this is important". Today the menu has "All matches" (FK-95), "My Slate" is a button beside it and league / cup Slates are a button on each competition's page. calendarkit's side is CK-48.
-- Whatever the layout: the tab is on every page, nothing sits under the header line (FK-75), and the header keeps its height.
-- "All matches" as a menu entry is replaced by the new tab.
-- Tests: from a club page, a league page and Tools, one click on the tab opens a Slate.
-- Owner, 2026-12-09, on the mock-ups: "imma need to see it with the rest of the menu i need to come up with a global menu design that i really like and im still in the process of figuring that out there should be a main section and sub sections on the main menu not every tab put side by side on a straight line". So this waits for the global menu (one design for all his apps: main sections, each with its sub-sections); the Slate is one of the main sections.
-- Owner, 2026-12-09, on the three main / sub-section mock-ups: "i think this should be the baseline so no left side menus im not really convinced by these designs" (a screenshot of Sofascore's header: a top row with the logo, the main sections in the middle and the search at the right; a second row under it with the open section's sub-sections at the left and a few shortcuts at the right). The global menu starts from that two-row shape. No menu down the left side.
+From the owner, 2026-12-09: "the slate has to be like a main menu tab at all times on calendarkit and footykit"; "there should be a main section and sub sections on the main menu not every tab put side by side on a straight line". Today the header is 92 px: a row with back / forward, the trail and Go anywhere, and a row with Today / All matches / Clubs / Leagues / Cups / Tools plus the page's controls. calendarkit's side is CK-48: the two headers must look like one site's.
+- Same height as today: the pinned header stays 92 px on a full-size window (top row 36 px, second row 38 px). Not one pixel taller, and nothing under it (FK-75 / CK-33 still hold). A test pins the height.
+- Top row: back / forward arrows and the app's name at the left; the main sections in the middle (the open one lit); the search at the right.
+- Second row: the open section's sub-sections at the left (the open one lit); that page's own controls at the right (dates, views, switches), as today.
+- The "you are here" trail goes: the lit section and lit sub-section say where you are. Every jump the trail's menus gave must still be one click away in the two rows.
+- No menu down the left side. No section hidden behind a hover: every main section is always on screen.
+- Old addresses, back / forward, page titles and Go anywhere keep working.
+- Main sections and their parts, as mocked (the grouping is Claude's proposal from the mock-up, the owner did not object; names are easy to change later):
+  - Slate: All matches · ★ My Slate · each league · each cup (the ones that do not fit go in "More").
+  - Matches: Today · Clubs (a picked club shows as the lit part, with its logo and an × to leave it).
+  - Tables: each league · each cup (Champions League, Libertadores ... and the World Cup), "More" for the rest; the page's Table / Slate / History / Relegation buttons sit at the right of the row.
+  - Tools: the tools there are today.
+- The "All matches" menu entry (FK-95) and the "My Slate" button beside it become parts of Slate.
+- Tests: the header is 92 px on every page; from a club page, a league table and Tools one click on "Slate" opens a Slate; every page reachable from the old header is reachable from the new one in at most two clicks.
 
 ### FK-107 — Champions League page: a better right side
 **In short:** The empty space right of the Champions League table is filled with things worth looking at, not only the small rail.
