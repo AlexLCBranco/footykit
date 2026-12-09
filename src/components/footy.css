@@ -2843,6 +2843,10 @@ a.fk-series-sq:hover {
   opacity: 1;
   pointer-events: auto;
 }
+/* FK-102: LastFiveGames keeps the arrows' room, never shows them */
+.fk-fgstrip-arrow.fk-fgstrip-room {
+  visibility: hidden;
+}
 .fk-fgstrip-arrow:hover {
   color: var(--fk-link);
 }

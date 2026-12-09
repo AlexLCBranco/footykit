@@ -229,14 +229,16 @@ export function LastFiveGames({ m, teamId }: { m: Match; teamId: string }) {
     return (
       <span key={g.id} className="fk-fg" data-testid="strip-slot">
         <span className="fk-fg-at">{g.home ? 'vs' : '@'}</span>
-        <span className={`fk-fg-sq fk-form-${g.r}${cup ? ' fk-fg-cup' : ' fk-fg-league'}`} style={cup ? ({ '--fk-cup': cup } as CSSProperties) : undefined} data-testid="form-game" data-comp={g.c} data-result={g.r} data-home={g.home || undefined}>
+        <span className={`fk-fg-sq fk-form-${g.r}${cup ? ' fk-fg-cup' : ' fk-fg-league'}`} style={cup ? ({ '--fk-cup': cup } as CSSProperties) : undefined} data-testid="form-game" data-comp={g.c} data-border={cup ?? 'league'} data-result={g.r} data-home={g.home || undefined}>
           <GameCrest id={g.opp} />
           <span className="fk-fg-score" data-testid="form-score" aria-label={res.words}>{res.score}</span>
         </span>
       </span>
     );
   });
-  return <span className="fk-fgstrip fk-last5" data-testid="strip" data-last5="true"><span className="fk-form fk-form-games fk-form-plain" title={tip} data-testid="form" data-none={games.length ? undefined : true}>{slots}</span></span>;
+  // the room of FormGames' arrows is kept (empty), so the squares sit at the same x as on a followed club's row
+  const room = <span className="fk-fgstrip-arrow fk-fgstrip-room" aria-hidden="true" />;
+  return <span className="fk-fgstrip fk-last5" data-testid="strip" data-last5="true">{room}<span className="fk-form fk-form-games fk-form-plain" title={tip} data-testid="form" data-none={games.length ? undefined : true}>{slots}</span>{room}</span>;
 }
 
 /** FK-47: the competition's icon in the middle slot (its code when there is no logo file). */

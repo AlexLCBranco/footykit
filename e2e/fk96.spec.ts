@@ -54,7 +54,7 @@ test.describe('FK-96: logos in the match boxes', () => {
     const imgs = first.getByTestId('ucl-square').locator('img');
     await expect(imgs).toHaveCount(8);
     await expect.poll(() => imgs.evaluateAll((els) => els.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
-    const inside = await first.getByTestId('ucl-square').evaluateAll((els) => els.every((e) => { const b = e.getBoundingClientRect(); const i = e.querySelector('img')!.getBoundingClientRect(); return i.top >= b.top && i.bottom <= b.bottom && i.left >= b.left && i.right <= b.right && i.width === 14; }));
+    const inside = await first.getByTestId('ucl-square').evaluateAll((els) => els.every((e) => { const b = e.getBoundingClientRect(); const i = e.querySelector('img')!.getBoundingClientRect(); return i.top >= b.top && i.bottom <= b.bottom && i.left >= b.left && i.right <= b.right && i.width === 16; })); // FK-100: the logo fills its 16 px box (no disc)
     expect(inside).toBe(true);
     // the same folder and naming as the row's own logo: no new kind of file is fetched
     expect((await imgs.first().getAttribute('src'))!.replace(/\d+\.png$/, '')).toBe(rowLogo!.replace(/\d+\.png$/, ''));

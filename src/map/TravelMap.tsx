@@ -204,8 +204,9 @@ export default function TravelMap({ list, focus, pinned, onFocus, onPin, width }
   const focused = focus ? list.find((m) => m.id === focus) : undefined;
   const focusedPlaced = focused && venueOf(focused) ? focused : undefined;
   const byContinent = (['europe', 'southAmerica'] as const).map((c) => [c, placed.filter((x) => continentOf(x.v) === c)] as const).filter(([, l]) => l.length);
+  // the column is the map's width: a long line in the panel wraps instead of widening it (and squeezing the list)
   return (
-    <aside className="fk-map" data-capture-exclude="true" data-testid="travel-map" onKeyDown={(e) => { if (e.key === 'Escape') onPin(undefined); }}>
+    <aside className="fk-map" data-capture-exclude="true" style={{ width }} data-testid="travel-map" onKeyDown={(e) => { if (e.key === 'Escape') onPin(undefined); }}>
       {focusedPlaced ? (
         <>
           <Focus model={model} m={focusedPlaced} width={width} onEmpty={() => onPin(undefined)} />

@@ -54,7 +54,9 @@ export function DayList({ day, width }: { day: string; width: number }) {
     document.addEventListener('keydown', esc);
     return () => document.removeEventListener('keydown', esc);
   }, [pinned]);
-  const mapW = width - LIST_W - 24;
+  // 32 px kept free: the list must never shrink when the page narrows a little (a scrollbar, the selection bar), or a
+  // copy of a few rows would be narrower than the whole day's (the 820 px cap gave that room while the list was 980 px)
+  const mapW = width - LIST_W - 24 - 32;
   return (
     <div className="fk-day-grid">
     <section className="fk-daylist" data-testid="day-list" aria-label={`Matches on ${dayLabel(day)}`}>

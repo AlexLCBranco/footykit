@@ -536,7 +536,8 @@ test('FK-28: each team\'s domestic league place beside its name on list rows and
 test('FK-47: the Slate strip shows 5 window slots per team, the middle one (this match) highlighted', async ({ page }) => {
   const errors = await open(page, '?view=slate');
   await page.getByLabel('Pick a date').fill('2026-11-08');
-  const strips = page.locator('[data-testid="slate-card"] [data-testid="form"]');
+  // a followed club's strip (FK-102: a club that is not followed shows its last 5 instead, e2e/batch-a.spec.ts)
+  const strips = page.locator('[data-testid="slate-card"] [data-testid="strip"]:not([data-last5]) [data-testid="form"]');
   await expect(strips.first()).toBeVisible();
   const rows = await strips.evaluateAll((els) => els.map((e) => ({
     slots: [...e.querySelectorAll('[data-testid="strip-slot"]')].map((s) => s.getAttribute('data-side')),
