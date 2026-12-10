@@ -53,8 +53,8 @@ Blocked: which place? Options given in chat 2026-12-10: (A) in the Slate's own t
 - calendarkit should get the same place afterwards (the two apps look the same): say so in the report, it needs its
   own CK item.
 
-### FK-112 — Libertadores and Sudamericana groups simulator, to try on the 2026 groups
-**In short:** A what-if simulator for the Libertadores and Sudamericana group stage, opened on the 2026 groups so the mode can be tried now.
+### FK-112 — Libertadores and Sudamericana simulator (qualifying rounds + groups), to try on the 2026 edition
+**In short:** A what-if simulator for the Libertadores and Sudamericana, from the qualifying rounds through the groups, opened on the 2026 edition so the mode can be tried now.
 **Batch:** B
 From I-8
 From the owner, 2026-12-10: "footykit i-8 can we get like a simu groups mode situation just to test the mode out i know
@@ -69,7 +69,14 @@ there are qualifiers too so idk". I-8 waited for the 2027 draw because every 202
   tie-breakers in order), with an example from a real 2026 group. Take the rules from the competition's own
   regulations; if a rule cannot be confirmed, say so in the report and do not guess.
 - Saved scenarios work as in the other simulators.
-- Not in this item: the qualifying rounds before the groups (the owner was unsure: "idk"), and the 2027 groups. When
-  the 2027 groups are drawn the simulator should open on them: say in the report what that will need.
+- **Answered (2026-12-10):** are the qualifying rounds before the groups part of it? → "qualifiers are important for the
+  sim". So the simulator starts at the first qualifying round, not at the groups: each two-leg tie of each round is on
+  screen with its real 2026 scores, a click changes a leg's result, the winner moves on by the competition's own rule
+  (in words a 5-year-old reads, with a real 2026 tie as the example), and whoever comes through takes its real place in
+  the groups, so the group tables and the knockout places follow. "Clear every result" also empties the qualifying
+  rounds. Where a loser drops into the other competition (if the regulations say so), the simulator does that too.
+  If the data source does not have every 2026 qualifying tie, say which are missing in the report: never invent one.
+- Not in this item: the 2027 edition. When its qualifying rounds or groups are drawn the simulator should open on
+  them: say in the report what that will need.
 **Tests:** unit for the group tables and tie-breakers against the real 2026 final tables; e2e: change a result and the
 table and the knockout places move, clear all, back to real, save and reopen a scenario.
