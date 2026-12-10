@@ -1,0 +1,38 @@
+/* FK-112: the Libertadores / Sudamericana simulator (ConmebolSim.tsx) */
+.fk-qg { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.fk-qg h3 { margin: 10px 0 4px; }
+.fk-qg-top { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--fk-border); border-radius: 8px; background: var(--fk-surface); }
+.fk-qg-edition { margin: 0; }
+.fk-qg-from { margin: 0; }
+.fk-qg-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fk-qg-round { margin-bottom: 6px; }
+.fk-qg-ties { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.fk-qg-tie { border: 1px solid var(--fk-border); border-radius: 6px; padding: 4px 6px; background: var(--fk-surface); display: flex; flex-direction: column; gap: 2px; }
+.fk-qg-side { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.fk-qg-win { font-weight: 700; }
+.fk-qg-lose { color: var(--fk-muted); }
+.fk-qg-agg { font-variant-numeric: tabular-nums; }
+.fk-qg-name { display: inline-flex; align-items: center; gap: 4px; }
+.fk-qg-slot { font-style: italic; color: var(--fk-muted); }
+.fk-qg-legs, .fk-qg-glegs { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+.fk-qg-glegs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fk-qg-leg { display: inline-flex; align-items: center; gap: 1px; }
+.fk-qg-legbtn { font: inherit; font-size: 12px; color: var(--fk-text); background: var(--fk-surface-2); border: 1px solid var(--fk-border); border-radius: 4px; padding: 1px 5px; cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fk-qg-legbtn:hover { border-color: var(--fk-accent); }
+.fk-qg-changed .fk-qg-legbtn { border-color: var(--fk-accent); box-shadow: inset 0 0 0 1px var(--fk-accent); }
+.fk-qg-reset { font: inherit; font-size: 12px; background: none; border: none; color: var(--fk-link); cursor: pointer; padding: 0 2px; }
+.fk-qg-note { font-size: 12px; color: var(--fk-muted); }
+.fk-qg-pens { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.fk-qg-main { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 10px; align-items: start; }
+.fk-qg-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; }
+.fk-qg-group { border: 1px solid var(--fk-border); border-radius: 6px; padding: 4px 6px; background: var(--fk-surface); }
+.fk-qg-group table { width: 100%; }
+.fk-qg-places { position: sticky; top: 8px; border: 1px solid var(--fk-border); border-radius: 6px; padding: 6px 8px; background: var(--fk-surface); max-height: calc(100vh - 120px); overflow: auto; }
+.fk-qg-places h3 { margin: 0 0 4px; }
+.fk-qg-place { border-left: 3px solid transparent; padding-left: 6px; margin-bottom: 8px; }
+.fk-qg-place.fk-lz-lib { border-left-color: var(--fk-lz-lib, #37c47a); }
+.fk-qg-place.fk-lz-sula { border-left-color: var(--fk-lz-sula, #4c8dff); }
+.fk-qg-place h4 { margin: 0 0 2px; font-size: 13px; }
+.fk-qg-place ul { list-style: none; margin: 0; padding: 0; columns: 2; font-size: 12px; }
+.fk-qg-place li { break-inside: avoid; padding: 1px 0; }
+.fk-qg-gl { display: inline-block; width: 22px; color: var(--fk-muted); font-variant-numeric: tabular-nums; }

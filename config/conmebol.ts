@@ -20,10 +20,29 @@ export interface CupConfig {
   tieText: string;
   final: { day: string; venue: string };
   sources: string[];
+  /** FK-112: the cup the losers of the last qualifying round move to (its group stage) */
+  qualLosersTo?: string;
+  /** FK-112: the simulator's rules in words a 5-year-old reads, one rule per line (the worked examples come from the
+   * real results, src/data/conmebolSim.ts) */
+  plain: { qualifying: string[]; groups: string[]; places: string[] };
 }
 
 const GROUP_RULES: RankRules = { tiebreak: ['h2hPts', 'h2hGd', 'h2hGf', 'gd', 'gf'], h2hWhenPlayed: true };
 const GROUP_TEXT = ['Points', 'Head-to-head points', 'Head-to-head goal difference', 'Head-to-head goals', 'Goal difference', 'Goals scored', 'Fewest red cards', 'Fewest yellow cards', 'Drawing of lots', 'No away goals'];
+// FK-112, researched 2026-12-10 (the 2026 qualifying-stage, first-stage and group-stage pages on Wikipedia, citing
+// Regulations Art. 2.4.2 / 2.4.3). "Out after rounds 1 and 2": the pages don't say it; the 2026 data does (none of
+// those losers plays in the 2026 Sudamericana).
+const PLAIN_TIEBREAK = [
+  'More points goes higher. A win gives 3 points, a draw 1, a loss 0.',
+  'Level on points? Look only at the games between the teams that are level. More points in those games goes higher.',
+  'Still level? Better goal difference in those games (goals scored minus goals let in).',
+  'Still level? More goals scored in those games.',
+  'Still level? Better goal difference in all 6 group games.',
+  'Still level? More goals scored in all 6 group games.',
+  'Still level? Fewer red cards, then fewer yellow cards. footykit has no card counts, so the table shows those teams as level (=).',
+  'Still level? CONMEBOL draws lots: like picking a name out of a hat.',
+];
+const GROUPS_PLAIN = ['8 groups of 4 teams.', 'Each team plays the other 3 teams twice: once at home, once away. That is 6 games.', ...PLAIN_TIEBREAK];
 const BRACKET = 'Round of 16 drawn as ties A–H (group winners host the 2nd leg); quarter-finals A v H, B v G, C v F, D v E; semi-finals QF1 v QF4, QF2 v QF3; the better seed hosts the 2nd leg.';
 const TIES = 'Level on aggregate: straight to penalties, no extra time. The final is one match: extra time, then penalties.';
 
@@ -43,7 +62,23 @@ export const CUPS: CupConfig[] = [
     bracketText: BRACKET,
     tieText: TIES,
     final: { day: '2026-11-28', venue: 'Estadio Centenario, Montevideo' },
-    sources: ['https://en.wikipedia.org/wiki/2026_Copa_Libertadores_group_stage', 'https://en.wikipedia.org/wiki/2026_Copa_Libertadores_final_stages'],
+    sources: ['https://en.wikipedia.org/wiki/2026_Copa_Libertadores_group_stage', 'https://en.wikipedia.org/wiki/2026_Copa_Libertadores_final_stages', 'https://en.wikipedia.org/wiki/2026_Copa_Libertadores_qualifying_stages'],
+    qualLosersTo: 'conmebol.sudamericana',
+    plain: {
+      qualifying: [
+        'There are 3 rounds before the groups.',
+        'In each round two teams play each other twice: once at each team\'s ground.',
+        'Add up the goals from both games. The team with more goals goes through.',
+        'Same number of goals? No extra time: they take penalties straight away. A goal away from home counts the same as one at home.',
+        'Round 1: 3 ties. The 3 winners go to round 2.',
+        'Round 2: 8 ties. The 8 winners go to round 3.',
+        'Round 3: 4 ties. The 4 winners go into the groups.',
+        'The 4 teams that lose in round 3 are not out: they move to the Copa Sudamericana groups.',
+        'Teams that lose in round 1 or round 2 are out.',
+      ],
+      groups: GROUPS_PLAIN,
+      places: ['1st and 2nd: through to the round of 16.', '3rd: moves to the Copa Sudamericana, into its play-offs.', '4th: out.'],
+    },
   },
   {
     slug: 'conmebol.sudamericana',
@@ -59,6 +94,17 @@ export const CUPS: CupConfig[] = [
     bracketText: BRACKET,
     tieText: TIES,
     final: { day: '2026-11-21', venue: 'Estadio Metropolitano Roberto Meléndez, Barranquilla' },
-    sources: ['https://en.wikipedia.org/wiki/2026_Copa_Sudamericana_group_stage', 'https://en.wikipedia.org/wiki/2026_Copa_Sudamericana_final_stages'],
+    sources: ['https://en.wikipedia.org/wiki/2026_Copa_Sudamericana_group_stage', 'https://en.wikipedia.org/wiki/2026_Copa_Sudamericana_final_stages', 'https://en.wikipedia.org/wiki/2026_Copa_Sudamericana_first_stage'],
+    plain: {
+      qualifying: [
+        'There is 1 round before the groups: 32 teams, 16 games.',
+        'Each team plays just one game, against a team from its own country.',
+        'More goals wins and goes through.',
+        'A draw after 90 minutes? No extra time: they take penalties straight away.',
+        'The 16 winners go into the groups. 12 teams are already there, and 4 more come from the Libertadores (the teams that lost its round 3).',
+      ],
+      groups: GROUPS_PLAIN,
+      places: ['1st: through to the round of 16.', '2nd: the play-offs. Two games against a team that came 3rd in a Libertadores group. The winner goes to the round of 16.', '3rd and 4th: out.'],
+    },
   },
 ];

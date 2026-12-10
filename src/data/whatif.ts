@@ -24,6 +24,10 @@ export interface Sim {
   winners?: Record<string, string>;
   /** FK-56: the UCL knockout phase, once started from the standings (src/data/uclKoSim.ts) */
   ko?: KoSim;
+  /** FK-112 (conmebolSim.ts): results emptied by hand, by match id (a real result the owner took away) */
+  none?: Record<string, true>;
+  /** FK-112: "Clear every result": the real results are not filled in */
+  blank?: 1;
 }
 export const EMPTY: Sim = { picks: {}, locked: {} };
 
@@ -326,7 +330,8 @@ function readOne(x: unknown): Sim | undefined {
   const locked = Object.fromEntries(Object.entries(s.locked ?? {}).filter(([id, v]) => v === true && id in picks)) as Record<string, true>;
   const winners = Object.fromEntries(Object.entries(s.winners && typeof s.winners === 'object' ? s.winners : {}).filter(([, t]) => typeof t === 'string' && t));
   const ko = readKo(s.ko);
-  return { picks, locked, ...(Object.keys(winners).length ? { winners } : {}), ...(ko ? { ko } : {}) };
+  const none = Object.fromEntries(Object.entries(s.none && typeof s.none === 'object' ? s.none : {}).filter(([, v]) => v === true)) as Record<string, true>;
+  return { picks, locked, ...(Object.keys(winners).length ? { winners } : {}), ...(ko ? { ko } : {}), ...(Object.keys(none).length ? { none } : {}), ...(s.blank === 1 ? { blank: 1 as const } : {}) };
 }
 
 function readStoreOne(v: StoredOne | null | undefined): Store | undefined {
@@ -342,7 +347,7 @@ function readStoreOne(v: StoredOne | null | undefined): Store | undefined {
   return { current, saved, ...(active ? { active } : {}) };
 }
 
-const isEmpty = (s: Store) => !Object.keys(s.current.picks).length && !Object.keys(s.current.winners ?? {}).length && !s.current.ko && !s.saved.length;
+const isEmpty = (s: Store) => !Object.keys(s.current.picks).length && !Object.keys(s.current.winners ?? {}).length && !s.current.ko && !s.current.none && !s.current.blank && !s.saved.length;
 
 /** Every competition's store as kept (those with picks or saved scenarios). Bad entries are dropped. */
 export function readBook(text: string | null): Book {

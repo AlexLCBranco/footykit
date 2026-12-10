@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-10 — Batch B: FK-112
+
+**Built:** v0.123.0 FK-112 (the Libertadores / Sudamericana "Simulator" now starts at the first qualifying round: every 2026 tie and group game with its real result, a click changes a score, the ties, group tables and "where they go next" move at once; Clear every result / Back to the real results; saved scenarios; the rules in plain words with real 2026 examples). The FK-30 knockout picks stay below it.
+**How I read the gaps (say if any is wrong):** your answer today: a team that goes through in another's place starts its group games empty. A level tie you changed asks who wins the penalties. The 4 Libertadores round-3 losers in the Sudamericana groups, and the Libertadores 3rds (its play-off opponents), follow your Libertadores simulator. Places are listed per group, not paired (the round of 16 is a draw).
+**Rules:** from Wikipedia's 2026 pages (Regulations Art. 2.4.2 / 2.4.3). Not on those pages: what happens to Libertadores round 1 and 2 losers; the app says "out" because none of them plays in the 2026 Sudamericana (the data). Red / yellow cards (tie-breakers 7-8): footykit has no card counts, so such teams show level (=). Data: every 2026 qualifying tie is there (Libertadores 3 + 8 + 4, Sudamericana 16), none missing.
+**2027:** needs the snapshot's CONMEBOL season moved to 2027 and ESPN's 2027 groups; config/conmebol.ts's 2026 parts (final, sources, round sizes in the rules) re-checked; and the top line made to say games are still to play.
+**Checked automatically:** lint, typecheck, unit (846), Playwright (212). New: tests/conmebol-sim.test.ts (tables = real 2026 final tables, winners, drop-down, emptied slots, shootouts, clear, storage), e2e/fk112.spec.ts.
+**Blocked / ideas added:** none. **Batches still waiting:** none (backlog empty).
+**Test by hand:** only taste: the simulator page on a full-size window.
+
 ## 2026-12-10 — Batch A: FK-109, FK-110, FK-111
 
 **Built:** v0.120.0 FK-109 (game squares of clubs footykit doesn't follow: footykit's own logo file, else ESPN's picture, else the short name drawn to fit inside the square above the score). v0.121.0 FK-110 (the competition's name on a league's or cup's Slate, and the competition icon on every Slate card, open its table or cup page; new tab on the gauntlet's cards; no page = no link). v0.122.0 FK-111 (option B: the day picker leads the "Notes · Switch all" row on every Slate; on Today it sits at the left of the row of days; the header stays 92 px).

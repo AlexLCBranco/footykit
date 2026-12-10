@@ -3,6 +3,7 @@
 // (config/conmebol.ts). Its own chunk, like the other competition pages.
 
 import { useMemo } from 'react';
+import ConmebolSim from './ConmebolSim';
 import { useFitBracket } from './fitBracket';
 import { CUPS, type CupConfig } from '../../config/conmebol';
 import { DOMESTIC_CUPS, type DomesticCup } from '../../config/domesticCups';
@@ -206,8 +207,10 @@ function ContinentalCupPage({ cup, today, fit, simOn }: { cup: string; today: st
         <span className="fk-muted">Final {shortDay(cfg.final.day)}, {cfg.final.venue}</span>
         <CupSimBar on={sim.on} onToggle={simOn === undefined ? () => setOn(!sim.on) : undefined} onClear={clear} empty={empty} view={sim.view} />
               </div>
+      {/* FK-112: the simulator from the first qualifying round through the groups; the knockout picks stay below */}
+      {sim.on && <ConmebolSim cfg={cfg} />}
       <section className="fk-ko" data-testid="cup-knockout">
-        <h3>Knockout stages</h3>
+        <h3>Knockout stages{sim.on ? <span className="fk-muted"> (the real draw): pick who goes through</span> : null}</h3>
         <div className="fk-ko-grid fk-ko-fit" ref={fitRef} data-testid="cup-bracket" style={{ gridTemplateColumns: `repeat(${cfg.knockout.length}, minmax(160px, 210px))` }}>
           {cfg.knockout.map((r, i) => (
             <div key={r} className="fk-ko-col">
@@ -221,11 +224,11 @@ function ContinentalCupPage({ cup, today, fit, simOn }: { cup: string; today: st
           ))}
         </div>
       </section>
-      <section className="fk-cup-groups-wrap">
+      {!sim.on && <section className="fk-cup-groups-wrap">
         <h3>Groups <span className="fk-ucl-key">{legend.map((z) => <span key={z.kind} className={`fk-ucl-zone-key fk-lz-${z.kind}`}>{cfg.groupZones.filter((x) => x.kind === z.kind).map((x) => x.place).join('–')}: {z.label.split(' (')[0]}</span>)}</span></h3>
         <div className="fk-cup-groups">{groups.map((g) => <GroupTable key={g.name} g={g} cfg={cfg} today={today} />)}</div>
-      </section>
-      {qualifying.some((q) => q.ties.length) && (
+      </section>}
+      {!sim.on && qualifying.some((q) => q.ties.length) && (
         <section className="fk-ko">
           <h3>Qualifying</h3>
           {qualifying.map((q) => (

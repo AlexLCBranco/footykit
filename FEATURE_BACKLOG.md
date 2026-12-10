@@ -8,30 +8,3 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-112 — Libertadores and Sudamericana simulator (qualifying rounds + groups), to try on the 2026 edition
-**In short:** A what-if simulator for the Libertadores and Sudamericana, from the qualifying rounds through the groups, opened on the 2026 edition so the mode can be tried now.
-**Batch:** B
-From I-8
-From the owner, 2026-12-10: "footykit i-8 can we get like a simu groups mode situation just to test the mode out i know
-there are qualifiers too so idk". I-8 waited for the 2027 draw because every 2026 group match is played.
-- A "Simulator" part on the Libertadores and the Sudamericana pages, built from the same pieces as the Champions League
-  and league what-ifs (`WhatIfPage`, `CupSim`): click a result for each group match, the group tables move at once, and
-  the knockout places it leads to are on screen at the same time as the tables (owner's rule for every simulator).
-- It opens on the 2026 groups with the real results filled in. A "Clear every result" button empties them so the whole
-  group stage can be played again by hand; "Back to the real results" undoes that. A line on top says in plain words
-  that this is the 2026 edition, used to try the mode.
-- Each competition's own rules in words a 5-year-old reads (who goes through, what the third place gets, the
-  tie-breakers in order), with an example from a real 2026 group. Take the rules from the competition's own
-  regulations; if a rule cannot be confirmed, say so in the report and do not guess.
-- Saved scenarios work as in the other simulators.
-- **Answered (2026-12-10):** are the qualifying rounds before the groups part of it? → "qualifiers are important for the
-  sim". So the simulator starts at the first qualifying round, not at the groups: each two-leg tie of each round is on
-  screen with its real 2026 scores, a click changes a leg's result, the winner moves on by the competition's own rule
-  (in words a 5-year-old reads, with a real 2026 tie as the example), and whoever comes through takes its real place in
-  the groups, so the group tables and the knockout places follow. "Clear every result" also empties the qualifying
-  rounds. Where a loser drops into the other competition (if the regulations say so), the simulator does that too.
-  If the data source does not have every 2026 qualifying tie, say which are missing in the report: never invent one.
-- Not in this item: the 2027 edition. When its qualifying rounds or groups are drawn the simulator should open on
-  them: say in the report what that will need.
-**Tests:** unit for the group tables and tie-breakers against the real 2026 final tables; e2e: change a result and the
-table and the knockout places move, clear all, back to real, save and reopen a scenario.
