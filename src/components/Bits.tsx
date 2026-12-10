@@ -21,6 +21,7 @@ import { compLabel } from '../data/compLabel';
 import { markFor } from '../data/compContext';
 import { CompPopup } from './CompPopup';
 import { isLeagueViewComp } from './page';
+import { hasCompPage } from '../data/compPage';
 import { useFooty } from './ctx';
 import { claimPopup, releasePopup } from './popupGate';
 import { DerbyTag, TeamTags } from './Tags';
@@ -88,8 +89,8 @@ export function TeamLink({ id, day, label = 'abbr', logo = 'before', logoSize, c
 /** The competition's small logo; its code and full name on hover. A code badge when there is no logo file.
  * `showName`: the name spelled out after the logo, in a fixed-width cell (list rows, so the team columns line up;
  * a long name ends in "…", the tooltip keeps it whole). */
-export function CompMark({ m, showName = false }: { m: Match; showName?: boolean }) {
-  const { model, onLeague } = useFooty();
+export function CompMark({ m, showName = false, to = 'league' }: { m: Match; showName?: boolean; /** FK-110: what a click opens: the League view (FK-46), or the competition's own page (the Slate's cards) */ to?: 'league' | 'page' }) {
+  const { model, onLeague, onCompPage, compHref } = useFooty();
   const slug = m.c;
   const c = model.comp(slug);
   const [failed, setFailed] = useState(false);
@@ -102,8 +103,11 @@ export function CompMark({ m, showName = false }: { m: Match; showName?: boolean
   const [close] = useState(() => { const c = () => { releasePopup(c); setHover(undefined); }; return c; });
   useEffect(() => () => releasePopup(close), [close]);
   // FK-82: a click also tells the League view which rows or tie to outline
-  const open = onLeague && isLeagueViewComp(slug) ? (e: MouseEvent) => { e.stopPropagation(); close(); onLeague(slug, model.dayOf(m), markFor(model.snap, m)); } : undefined;
-  const hint = open ? `Click: ${c.name} in the League view` : undefined;
+  const href = to === 'page' && !onCompPage ? compHref?.(slug) : undefined;
+  const open = to === 'page'
+    ? (onCompPage && hasCompPage(slug) ? (e: MouseEvent) => { e.stopPropagation(); close(); onCompPage(slug); } : href ? (e: MouseEvent) => { e.stopPropagation(); close(); } : undefined)
+    : onLeague && isLeagueViewComp(slug) ? (e: MouseEvent) => { e.stopPropagation(); close(); onLeague(slug, model.dayOf(m), markFor(model.snap, m)); } : undefined;
+  const hint = !open ? undefined : to === 'page' ? `Click: the ${c.name} page${href ? ' (in a new tab)' : ''}` : `Click: ${c.name} in the League view`;
   const title = hint ? `${label}\n${hint}` : label;
   const hoverProps = { onMouseEnter: (e: MouseEvent<HTMLElement>) => { claimPopup(close); setHover(e.currentTarget.getBoundingClientRect()); }, onMouseLeave: close };
   const pop = hover && <CompPopup m={m} at={hover} label={label} hint={hint} />;
@@ -114,6 +118,14 @@ export function CompMark({ m, showName = false }: { m: Match; showName?: boolean
     </span>
   );
   const inner = showName ? <>{mark}<span className="fk-comp-name" data-testid="comp-name">{c.name}</span></> : mark;
+  if (href) {
+    return (
+      <a className={`fk-comp-btn${showName ? ' fk-comp-named' : ''}`} href={href} target="_blank" rel="noopener noreferrer" aria-label={title} data-comp={c.code} data-testid="comp-link" draggable={false} onClick={open} {...hoverProps}>
+        {inner}
+        {pop}
+      </a>
+    );
+  }
   if (open) {
     return (
       <button type="button" className={`fk-comp-btn${showName ? ' fk-comp-named' : ''}`} aria-label={title} data-comp={c.code} data-testid="comp-link" onClick={open} {...hoverProps}>

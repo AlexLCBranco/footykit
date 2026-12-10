@@ -2822,6 +2822,32 @@ a.fk-series-sq:hover {
 .fk-comp-btn.fk-comp-named {
   cursor: pointer;
 }
+/* FK-110: the competition's name on the Slate's top line opens its page: it reads as a link */
+.fk-slate-comp {
+  all: unset;
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 0 3px;
+  margin: 0 -3px;
+  text-decoration: underline dotted rgb(255 255 255 / 0.35);
+  text-underline-offset: 3px;
+}
+.fk-slate-comp:hover {
+  color: var(--fk-link);
+  background: rgb(255 255 255 / 0.07);
+  text-decoration-color: currentColor;
+}
+.fk-slate-comp:focus-visible {
+  outline: 2px solid var(--fk-link);
+}
+a.fk-comp-btn,
+.fk-slate .fk-comp-btn {
+  cursor: pointer;
+}
+.fk-slate .fk-comp-btn:hover .fk-comp {
+  background: rgb(255 255 255 / 0.07);
+  border-radius: 3px;
+}
 
 /* FK-48: ◀ ▶ at the strip's two ends, in their own 7 px beside the slots (never over them); shown only while the
    pointer is on the strip, their room kept the rest of the time so nothing moves */

@@ -779,8 +779,9 @@ test('FK-45: the League view — a league\'s games for a day and its table; a cu
 });
 
 test('FK-46: a competition icon says the round on hover and opens the League view on its competition and day', async ({ page }) => {
-  const errors = await open(page, '?view=slate');
-  const icon = page.locator('[data-testid="slate-card"][data-match-id="401879233"]').getByTestId('comp-link'); // Man City v Fulham
+  // a club's List row (FK-110: on the Slate the icon opens the competition's own page instead, e2e/fk110.spec.ts)
+  const errors = await open(page, '?view=list&team=382&on=2026-11-21');
+  const icon = page.locator('[data-testid="team-row"][data-game-id="401879233"]').getByTestId('comp-link'); // Man City v Fulham
   // FK-82: the label is the hover pop-up's first line (no browser tooltip any more)
   await icon.hover();
   await expect(page.getByTestId('comp-popup-label')).toHaveText(/^Premier League · Round \d+$/);

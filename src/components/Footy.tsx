@@ -20,7 +20,7 @@ import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, wi
 import type { LeagueSlug } from '../../config/season';
 import { ClubsPage } from './ClubsPage';
 import { Header, type History } from './Header';
-import { controlsInHeader } from './nav';
+import { controlsInHeader, tablesPage } from './nav';
 import { PageRows } from './PageRows';
 import { StandingsPopup, useSeriesPopup } from './Popups';
 import { Slate } from './Slate';
@@ -156,6 +156,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     onLeagueTable: (league, team) => onPage({ ...page, view: 'table', league: league as LeagueSlug, mark: team }),
     onTeamList: (team) => onPage(teamPage(page, team, today, 'list')),
     onBigDay: (day) => onPage(allMatchesPage(page, day)),
+    onCompPage: (comp) => onPage(tablesPage(page, comp, today)),
   }), [model, now, timeZone, live, tags, hiddenTags, picks, page, onPage, today, series.onSeries, series.onSeriesLeave]);
 
   // FK-49: a month back / forward beside every calendar view (disabled at the data's first / last month)

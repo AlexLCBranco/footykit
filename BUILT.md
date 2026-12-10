@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-10
+- FK-110 — Slate: the competition's name is a link to its page (v0.121.0) — On a league's or cup's Slate the name in the top line ("SLATE · 09-12 · LaLiga") opens that league's table or the cup's page, and on every Slate a card's competition icon does the same (in a new tab on the gauntlet's cards); a competition with no page in footykit, like the Intercontinental Cup, stays plain.
 - FK-109 — Game squares: clubs footykit doesn't follow get a real badge, never spilled letters (v0.120.0) — The last / next games squares of a club footykit doesn't follow (like Toluca's) now show each opponent's badge, read from ESPN; a club with no badge anywhere shows its short name, small enough to fit inside its square above the score.
 
 ## 2026-12-09

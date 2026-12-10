@@ -8,22 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-110 — Slate: the competition's name is a link to its page
-**In short:** Click a competition's name or icon on the Slate and its league or cup page opens.
-**Batch:** A
-From the owner, 2026-12-10: "the competition name in the slate should be clickable and direct me to that league/cup
-page". Seen in his screenshots: the "LaLiga" in the Slate's top line ("SLATE · 09-12 · LaLiga") and the competition
-mark on a card (the "FIC" tag and the small competition icon beside the time).
-- Each of those opens that competition's own page (the league's table page, the cup's page), the same page its menu
-  entry opens. On the all-matches Slate and My Slate the card's competition mark is the link.
-- It looks clickable (pointer, a soft highlight on hover). The hover on a competition stays as FK-104 left it (no
-  table pops up).
-- A competition with no page of its own in footykit (a one-off like the Intercontinental Cup, if it has none): the
-  mark stays plain, no dead link.
-- Same in the kit the gauntlet uses: there the click opens the page in a new tab, as team names do.
-**Tests:** e2e: click the top line's name on a league Slate and a cup Slate, click a card's mark on the all-matches
-Slate; a competition without a page has no link.
-
 ### FK-111 — The day picker moves to a better place
 **In short:** The arrows, the day, the calendar box and "Today" leave the far right corner of the menu and sit where you look when you change the day.
 **Batch:** A

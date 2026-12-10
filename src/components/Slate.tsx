@@ -26,6 +26,7 @@ import { CompMark, FormGames, LastFiveGames, MatchPos, MatchLink, MatchTime, Ser
 import { DerbyTag, TeamTags } from './Tags';
 import { SettleChip, StakeTags } from './Stakes';
 import { useFooty } from './ctx';
+import { hasCompPage } from '../data/compPage';
 import { ALL_MATCHES, MY_SLATE } from '../slate/names';
 import { GameMenu } from './GameLinks';
 import { StreakChip } from './Streak';
@@ -125,7 +126,7 @@ export function SlateCard({ m, day, notes, wx }: { m: Match; day: string; notes?
           {/* FK-51: no per-card copy button; the day's copy and the marquee copy cover it */}
           <span className="fk-card-time"><MatchTime m={m} />{picks && <PickStar store={picks} m={m} label={label} />}</span>
           <span className="fk-card-chips">
-            <CompMark m={m} />
+            <CompMark m={m} to="page" />
             <MatchLink m={m} />
             <SeriesChip m={m} />
             <DerbyTag m={m} />
@@ -226,6 +227,21 @@ function NoneOnDay({ lines, what, days, day, onDay }: { lines: string[]; /** "ma
   );
 }
 
+/** The Slate's top line, "SLATE · 09-12 · LaLiga". FK-110: on a competition's Slate its name opens the competition's own
+ * page (its table, its cup page), as its entry in the Tables menu does; it looks like a link. */
+function SlateHeaderLabel({ day, comp, mine }: { day: string; comp?: string; mine?: boolean }) {
+  const { model, onCompPage, compHref } = useFooty();
+  const name = comp ? model.comp(comp).name : undefined;
+  const label = slateHeaderLabel(day, mine ? [MY_SLATE] : name ? [name] : undefined);
+  const href = comp && !onCompPage ? compHref?.(comp) : undefined;
+  if (!comp || !name || !hasCompPage(comp) || (!onCompPage && !href)) return <span data-testid="slate-header">{label}</span>;
+  const tip = `Open the ${name} page${href ? ' in a new tab' : ''}`;
+  const link = href
+    ? <a className="fk-slate-comp" href={href} target="_blank" rel="noopener noreferrer" title={tip} data-testid="slate-comp-link" draggable={false}>{name}</a>
+    : <button type="button" className="fk-slate-comp" title={tip} data-testid="slate-comp-link" onClick={() => onCompPage!(comp)}>{name}</button>;
+  return <span data-testid="slate-header">{label.slice(0, label.length - name.length)}{link}</span>;
+}
+
 export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, mine, onDay, notesBar }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-62 */ popout?: PopoutCtl; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-97: "My Slate": only the picked matches, any competition */ mine?: boolean; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void; /** FK-98: the notes bar above the cards (footykit's own Slates) */ notesBar?: NotesBarCtl }) {
   const { model, live, weather, now, picks } = useFooty();
   // only "My Slate" follows the picks: on the other Slates a pick re-draws its star alone
@@ -243,7 +259,7 @@ export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, mine, o
   if (!list.length) return withBar(<p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>);
   return withBar(
     <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" data-comp={comp} data-mine={mine || undefined} style={SLATE_VARS}>
-      <div className="fk-slate-header"><span data-testid="slate-header">{slateHeaderLabel(day, mine ? [MY_SLATE] : comp ? [model.comp(comp).name] : undefined)}</span><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <PlaceSwitch />}{lookSwitch && <HaSwitch />}</div>
+      <div className="fk-slate-header"><SlateHeaderLabel day={day} comp={mine ? undefined : comp} mine={mine} /><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <PlaceSwitch />}{lookSwitch && <HaSwitch />}</div>
       {list.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} wx={wx.get(m.id)} />)}
     </div>,
   );

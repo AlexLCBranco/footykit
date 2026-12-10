@@ -19,6 +19,10 @@ export interface FootyCtx {
   /** …or, for a host outside the app (the gauntlet's Slate widget), the address a team link opens in a new tab.
    *  Neither: team names are plain text. */
   teamHref?: (teamId: string, day: string) => string;
+  /** FK-110: opens a competition's own page (its table, its cup page); footykit's own pages */
+  onCompPage?: (comp: string) => void;
+  /** FK-110: the address a competition's name or mark opens in a new tab (the Slate kit's hosts) */
+  compHref?: (comp: string) => string | undefined;
   /** open the season series popup of two teams */
   onSeries: (a: string, b: string, anchor: HTMLElement, current?: string, hover?: boolean) => void;
   /** FK-37: the pointer left the chip (a hover-opened popup closes shortly unless the pointer is in it) */

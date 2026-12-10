@@ -89,18 +89,18 @@ async function hoverComp(page: Page, gameId: string) {
 }
 
 test('FK-82: a competition icon\'s hover names the competition (no table since FK-104) or shows the tie; a click outlines the teams in the League view', async ({ page }) => {
-  // a league match: Man City v Fulham on the Slate
-  const errors = await open(page, '?view=slate');
-  const icon = page.locator('[data-testid="slate-card"][data-match-id="401879233"]').getByTestId('comp-link');
+  // a league match: Man City v Fulham in Man City's List (FK-110: on the Slate the icon opens the competition's own
+  // page instead, e2e/fk110.spec.ts)
+  const errors = await open(page, '?view=list&team=382&on=2026-11-21');
+  const icon = page.locator('[data-testid="team-row"][data-game-id="401879233"]').getByTestId('comp-link');
   await icon.hover();
   const pop = page.getByTestId('comp-popup');
   await expect(pop.getByTestId('comp-popup-label')).toHaveText(/^Premier League · Round \d+$/);
   await expect(pop).toContainText('Click: Premier League in the League view');
   // FK-104: no table in the pop-up
   await expect(pop.getByTestId('cc-row')).toHaveCount(0);
-  const card = await page.locator('[data-testid="slate-card"][data-match-id="401879233"]').textContent();
-  expect(card).toMatch(/Man(chester)? City/);
-  expect(card).toContain('Fulham');
+  const row = await page.locator('[data-testid="team-row"][data-game-id="401879233"]').textContent();
+  expect(row).toContain('Fulham');
   // it closes as soon as the pointer leaves
   await page.mouse.move(5, 5);
   await expect(pop).toHaveCount(0);
