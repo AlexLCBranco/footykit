@@ -44,8 +44,9 @@ const localData: Plugin = {
   },
   configurePreviewServer(server) {
     // FK-109: the e2e build's stand-in for ESPN's image server (FK_LOGO_CDN, playwright.config.ts): no picture, so a team
-    // without its own logo file shows its short name; a test that wants a picture routes this address itself
-    server.middlewares.use(`${FOOTYKIT_BASE}test-cdn`, (_req, res) => { res.statusCode = 404; res.end(); });
+    // without its own logo file shows its short name; a test that wants a picture routes this address itself. An empty
+    // answer that is not an image, not a 404: the picture fails the same way, without a console error in every test.
+    server.middlewares.use(`${FOOTYKIT_BASE}test-cdn`, (_req, res) => { res.setHeader('content-type', 'text/plain'); res.end(); });
     server.middlewares.use(SNAPSHOT_PATH, (_req, res) => {
       res.setHeader('content-type', 'application/json');
       res.end(readFileSync(FIXTURE));
