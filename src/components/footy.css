@@ -2468,6 +2468,25 @@ button.fk-chip:hover {
   font-weight: 800;
   color: #111;
 }
+/* FK-109: a club with no badge anywhere: its short name in a fixed box inside the square, squeezed to fit (CrestText),
+   so it is never cut by the square's edge and never sits on the score tab */
+.fk-crest-text {
+  display: block;
+  flex: none;
+  width: 17px;
+  height: 8.5px;
+  overflow: visible;
+}
+.fk-crest-text text {
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  fill: var(--fk-text, #e8ecf1);
+}
+.fk-fg-half .fk-crest-text {
+  width: 9px;
+  height: 4.5px;
+}
 
 /* FK-33: calendarkit's season series popup (.ck-series-pop: header with the state, one card per meeting) */
 .fk-pop.fk-series-pop {

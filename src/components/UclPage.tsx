@@ -6,10 +6,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEve
 import { UCL_KNOCKOUT_SOURCE, UCL_POTS, UCL_POTS_SOURCE, UCL_TIEBREAKERS, UCL_REGS, UCL_TIEBREAKERS_SOURCE, UCL_ZONES } from '../../config/ucl';
 import { dayLabel, kickoffTime, shortDay } from '../data/model';
 import { matchUrl } from '../data/snapshot';
-import { teamLogoUrl } from '../address';
 import { positionPath, remaining, uclBoxWidth, uclTable, zoneOf, type UclSlot } from '../data/ucl';
 import { finishRange, stakeChips } from '../data/uclStakes';
-import { TeamLink } from './Bits';
+import { TeamLink, useLogo } from './Bits';
 import { HaMark } from './HaMark';
 import { haWords } from '../data/homeAway';
 import { useFooty } from './ctx';
@@ -46,7 +45,7 @@ function CanFinish({ best, worst }: { best: number; worst: number }) {
  * place now (FK-92: the "Left" column that had them is gone). A logo file that is missing falls back to the letters. */
 function Square({ s, team, today, place }: { s: UclSlot; team: string; today: string; place?: number }) {
   const { model, timeZone } = useFooty();
-  const [noLogo, setNoLogo] = useState(false);
+  const [logo, nextLogo] = useLogo(s.opp);
   const opp = model.team(s.opp);
   const day = model.dayOf(s.m);
   const when = `${dayLabel(day)}${s.m.tbd ? '' : `, ${kickoffTime(s.m.t, timeZone)}`}`;
@@ -62,7 +61,7 @@ function Square({ s, team, today, place }: { s: UclSlot; team: string; today: st
   const now = s.m.st === 'in' || (!s.played && day === today);
   return (
     <a className={`fk-usq fk-usq-${s.res ?? 'next'}${now ? ' fk-usq-now' : ''}`} href={matchUrl(s.m, model)} target="_blank" rel="noopener noreferrer" draggable={false} title={tip} data-testid="ucl-square" data-opp={opp.abbr}>
-      <span className="fk-usq-opp fk-usq-crest">{noLogo ? opp.abbr : <span className="fk-usq-logo"><img src={teamLogoUrl(s.opp)} alt={opp.name} width={16} height={16} loading="lazy" decoding="async" draggable={false} onError={() => setNoLogo(true)} /></span>}</span>
+      <span className="fk-usq-opp fk-usq-crest">{!logo ? opp.abbr : <span className="fk-usq-logo"><img key={logo} src={logo} alt={opp.name} width={16} height={16} loading="lazy" decoding="async" draggable={false} onError={nextLogo} /></span>}</span>
       <span className="fk-usq-res">{s.played ? `${s.gf}-${s.ga}` : shortDay(day)}</span>
       <HaMark home={s.home} />
     </a>

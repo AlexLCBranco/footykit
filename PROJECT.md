@@ -144,6 +144,9 @@ into gauntlet-home at `/football`, like calendarkit at `/calendar`. The full pla
 - `config/neutral.ts`, `config/fifa-windows.ts`, `config/relegation.ts` (zone sizes, Z4R rule),
   `config/ucl.ts` (UCL pots, zones, tiebreakers, knockout pairings), `config/rivalries.ts` (derby list; `npm run check-rivalries` checks its sources answer) — researched facts with
   sources (for Alex to confirm).
+- Team logos (FK-109): `src/data/crest.ts` — footykit's own file (`public/logos`, the list read at build time by
+  `vite.logos.ts`), else ESPN's picture, else the short name drawn to fit (`CrestText` in Bits.tsx). e2e builds point ESPN's
+  image server at the preview server (`FK_LOGO_CDN`, playwright.config.ts), which answers "no picture".
 - `config/injuryLinks.ts` — each followed club's Transfermarkt injuries page (FK-40, Wikidata P7223, each page checked).
 - Weather (FK-39): `src/data/weather.ts` (Open-Meteo request / answer, forecasts only), `src/slate/weather.ts` (the
   page's store: one request for a day's venues, a venue at most hourly); `npm run check-weather` is the live check.

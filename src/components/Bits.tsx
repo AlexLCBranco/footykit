@@ -4,7 +4,8 @@
 
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { compColor } from '../data/compColors';
-import { compLogoUrl, teamLogoUrl } from '../address';
+import { compLogoUrl } from '../address';
+import { CREST_TEXT_BOX, crestText, crestTextLength, logoSources } from '../data/crest';
 import { formAt, noResults, noResultsText, playedUpTo, recordText, type FormLine } from '../data/form';
 import { squareResult } from '../data/stripLook';
 import { haWords } from '../data/homeAway';
@@ -25,13 +26,32 @@ import { claimPopup, releasePopup } from './popupGate';
 import { DerbyTag, TeamTags } from './Tags';
 import { StreakChip } from './Streak';
 
-/** A team's logo on a light disc (dark logos stay readable on the dark theme); a plain disc when there is no file. */
+/** FK-109: the picture to show for a team, moving on to the next source when one fails (`logoSources`); undefined
+ * once none is left. The count is kept per team, so a reused part showing another team starts again. */
+export function useLogo(id: string): [string | undefined, () => void] {
+  const [miss, setMiss] = useState({ id, n: 0 });
+  const n = miss.id === id ? miss.n : 0;
+  return [logoSources(id)[n], () => setMiss({ id, n: n + 1 })];
+}
+
+/** A team's logo straight on the dark background (FK-100); a plain ring when no picture exists anywhere. */
 export function TeamLogo({ id, size = 20 }: { id: string; size?: number }) {
-  const [failed, setFailed] = useState(false);
+  const [src, next] = useLogo(id);
   return (
     <span className="fk-logo" style={{ width: size, height: size }} aria-hidden="true">
-      {!failed && <img src={teamLogoUrl(id)} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
+      {src && <img key={src} src={src} alt="" width={size} height={size} loading="lazy" decoding="async" onError={next} />}
     </span>
+  );
+}
+
+/** FK-109: a club's short name in place of its badge, when no picture exists anywhere: drawn inside a fixed box and
+ * squeezed to fit it, so it is never cut and never covers what sits beside it. */
+export function CrestText({ text, title, team }: { text: string; title?: string; team?: string }) {
+  const { w, h } = CREST_TEXT_BOX;
+  return (
+    <svg className="fk-crest-text" data-testid="crest-text" data-team={team} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={title ?? text}>
+      <text x={w / 2} y={h / 2} dominantBaseline="central" textAnchor="middle" textLength={crestTextLength(text)} lengthAdjust="spacingAndGlyphs">{text}</text>
+    </svg>
   );
 }
 
@@ -255,11 +275,14 @@ export function StripCompIcon({ slug }: { slug: string }) {
   return <img src={compLogoUrl(slug)} alt={model.comp(slug).code} width={14} height={14} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }
 
-function GameCrest({ id }: { id: string }) {
+/** A game square's badge: the opponent's own logo file, else ESPN's picture of it, else its short name drawn to fit
+ * (FK-109). */
+export function GameCrest({ id, size = 16 }: { id: string; size?: number }) {
   const { model } = useFooty();
-  const [failed, setFailed] = useState(false);
-  if (failed) return <span className="fk-fg-name">{model.team(id).abbr}</span>;
-  return <img src={teamLogoUrl(id)} alt={model.team(id).abbr} width={16} height={16} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+  const [src, next] = useLogo(id);
+  const t = model.team(id);
+  if (!src) return <CrestText text={crestText(t)} title={t.name} team={id} />;
+  return <img key={src} src={src} alt={t.abbr} width={size} height={size} loading="lazy" decoding="async" data-testid="crest-img" data-team={id} onError={next} />;
 }
 
 /** FK-28: a team's current place in its domestic league, small and muted beside its name ("3rd"); nothing for a team

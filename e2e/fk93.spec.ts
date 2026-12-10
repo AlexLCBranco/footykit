@@ -32,7 +32,7 @@ const squares = (page: Page, sel: string) => page.locator(sel).evaluateAll((els)
     tabFill: tab ? getComputedStyle(tab).backgroundColor : null, tabInk: tab ? getComputedStyle(tab).color : null,
     // the tab runs the square's full width along its bottom edge, under the badge
     tabAtBottom: !!t && Math.abs(t.bottom - box.bottom) < 0.6 && Math.abs(t.left - box.left) < 0.6 && Math.abs(t.right - box.right) < 0.6,
-    badgeAboveTab: !!t && (e.querySelector('img, .fk-fg-name')?.getBoundingClientRect().bottom ?? 0) <= t.top + 0.6,
+    badgeAboveTab: !!t && (e.querySelector('img, .fk-fg-name, .fk-crest-text')?.getBoundingClientRect().bottom ?? 0) <= t.top + 0.6,
     fill: getComputedStyle(e).backgroundColor, border: getComputedStyle(e).boxShadow, borderOnTop: getComputedStyle(e, '::after').boxShadow, h: box.height, w: box.width,
   };
 }));

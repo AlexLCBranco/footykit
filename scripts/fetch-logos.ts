@@ -1,5 +1,6 @@
 // Downloads team and competition logos into public/logos/ (teams: <espnId>.png, competitions: c-<slug>.png), 80 px,
-// through ESPN's image resizer. The app only ever loads these local files, never ESPN's CDN. Already-present files are
+// through ESPN's image resizer. The app loads these local files first; a team with none (an opponent of a club that
+// is not followed) has its picture read from the same ESPN address by the app itself (FK-109, src/data/crest.ts). Already-present files are
 // kept, so a run only fetches what is new (a promoted club, a new cup opponent).
 // Usage: npm run fetch-logos [snapshot.json]   (default test-output/snapshot.json, else tests/fixtures/snapshot.json)
 // Logos are trademarks of their clubs and competitions; stored locally for this personal project.

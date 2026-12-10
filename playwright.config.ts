@@ -9,5 +9,5 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: 'http://localhost:4190', timezoneId: 'America/Sao_Paulo', locale: 'en-US' },
   projects: [{ name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 911 } } }],
-  webServer: { command: 'npm run build && npm run preview', url: 'http://localhost:4190/football/', reuseExistingServer: !process.env.CI, timeout: 180_000 },
+  webServer: { command: 'npm run build && npm run preview', url: 'http://localhost:4190/football/', reuseExistingServer: !process.env.CI, timeout: 180_000, env: { FK_LOGO_CDN: '/football/test-cdn' } },
 });

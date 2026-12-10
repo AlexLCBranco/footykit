@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-10
+- FK-109 — Game squares: clubs footykit doesn't follow get a real badge, never spilled letters (v0.120.0) — The last / next games squares of a club footykit doesn't follow (like Toluca's) now show each opponent's badge, read from ESPN; a club with no badge anywhere shows its short name, small enough to fit inside its square above the score.
+
 ## 2026-12-09
 - FK-108 — Slate kit: hover windows a host can close at once, one at a time, on top (v0.119.0) — Nothing changes on screen in footykit: the football cards on the gauntlet whiteboard can now close their hover windows at once on a pan or zoom, never show two together, and draw them above every other item (the gauntlet uses this in GT-30).
 - FK-107 — Champions League page: a better right side (v0.118.0) — The box right of the Champions League table now starts right after the table and fills the width left: with no team picked it draws the "if it ended now" play-offs as a small bracket, a click on a team's row keeps that team there (a points bar from its points now to the most it can reach, with last season's 8th and 24th marked, its games left and its path), and "Compare" puts a second clicked team beside it.

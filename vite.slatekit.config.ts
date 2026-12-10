@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import { FOOTYKIT_BASE } from './src/address';
+import { logoDefines } from './vite.logos';
 
 // FK-76 (gauntlet GT-14): the Slate kit (src/slate/kit.ts) as one ES module and its stylesheet in dist/slatekit/, with
 // dist/slatekit/manifest.json ({ api, version, js, css }), built after the app (`npm run build`, emptyOutDir off).
@@ -51,6 +52,7 @@ function manifest(): Plugin {
 export default defineConfig({
   base: FOOTYKIT_BASE,
   plugins: [hostReact(), react({ jsxRuntime: 'automatic' }), manifest()],
+  define: logoDefines(),
   build: {
     // public/ is seen (logo and font addresses resolve to /football/…) but not copied: the app's build did that
     copyPublicDir: false,

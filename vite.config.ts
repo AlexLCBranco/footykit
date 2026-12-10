@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { FOOTYKIT_BASE } from './src/address';
+import { logoDefines } from './vite.logos';
 
 // Site version: package.json's "version" (bumped with every app change; scripts/check-version.ts enforces it in CI),
 // shown bottom-right, plus the commit it was built from (Vercel and GitHub Actions pass it; locally git, "+" when the
@@ -42,6 +43,9 @@ const localData: Plugin = {
     });
   },
   configurePreviewServer(server) {
+    // FK-109: the e2e build's stand-in for ESPN's image server (FK_LOGO_CDN, playwright.config.ts): no picture, so a team
+    // without its own logo file shows its short name; a test that wants a picture routes this address itself
+    server.middlewares.use(`${FOOTYKIT_BASE}test-cdn`, (_req, res) => { res.statusCode = 404; res.end(); });
     server.middlewares.use(SNAPSHOT_PATH, (_req, res) => {
       res.setHeader('content-type', 'application/json');
       res.end(readFileSync(FIXTURE));
@@ -60,7 +64,7 @@ const TZ_TESTS = ['tests/**/*.tz.test.ts', 'tests/**/*.tz.test.tsx'];
 export default defineConfig({
   base: FOOTYKIT_BASE,
   plugins: [react(), localData, { name: 'version-json', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(BUILD) }); } }],
-  define: { __APP_VERSION__: JSON.stringify(BUILD.version), __APP_COMMIT__: JSON.stringify(BUILD.commit), __BUILT_AT__: JSON.stringify(BUILD.builtAt) },
+  define: { ...logoDefines(), __APP_VERSION__: JSON.stringify(BUILD.version), __APP_COMMIT__: JSON.stringify(BUILD.commit), __BUILT_AT__: JSON.stringify(BUILD.builtAt) },
   test: {
     projects: [
       { extends: true, test: { name: 'unit', include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'], exclude: TZ_TESTS, env: { TZ: 'UTC' }, environment: 'jsdom' } },

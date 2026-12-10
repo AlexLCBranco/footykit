@@ -8,23 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-109 — Game squares: clubs footykit doesn't follow get a real badge, never spilled letters
-**In short:** The 5 game squares of a team like Toluca show each opponent's badge like everyone else's, instead of three letters spilling out of the square.
-**Batch:** A
-From the owner, 2026-12-10, with a screenshot of Palmeiras × Toluca (Intercontinental Cup, Doha, 14:00): "the 5 squares
-is glitched for teams that aint a regular on footykit". In the screenshot Toluca's five squares show letters ("PAC",
-"ATS", "ATS", "CAZ", "CAZ") where the opponent's badge should be; the letters are wider than the square, are cut by its
-edge and sit on top of the score. Palmeiras' squares on the same card show badges and look right.
-- An opponent with no badge in footykit's own data gets its badge from the same place FK-102 reads these clubs'
-  results from (ESPN), with the white background removed as everywhere (FK-100).
-- Only when no badge exists at all: the club's short name, sized to fit inside the square, never over the score and
-  never cut. The hover still says the full name, the score and the competition.
-- Same squares everywhere they are drawn (Slate, My Slate, tables, cup pages, History, World Cup, the kit the gauntlet
-  uses).
-- Never invent a badge or a result (owner's rule): no source, then the short name.
-**Tests:** unit for the badge lookup and the fallback; e2e with a fixture match of a followed club against one that is
-not followed: every square holds a badge or a name that fits (no child wider than its square).
-
 ### FK-110 — Slate: the competition's name is a link to its page
 **In short:** Click a competition's name or icon on the Slate and its league or cup page opens.
 **Batch:** A

@@ -32,6 +32,7 @@
     "e2e",
     "vite.config.ts",
     "vite.slatekit.config.ts",
+    "vite.logos.ts",
     "playwright.config.ts"
   ]
 }
