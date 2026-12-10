@@ -2,6 +2,14 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-10 — Batch A: FK-109, FK-110, FK-111
+
+**Built:** v0.120.0 FK-109 (game squares of clubs footykit doesn't follow: footykit's own logo file, else ESPN's picture, else the short name drawn to fit inside the square above the score). v0.121.0 FK-110 (the competition's name on a league's or cup's Slate, and the competition icon on every Slate card, open its table or cup page; new tab on the gauntlet's cards; no page = no link). v0.122.0 FK-111 (option B: the day picker leads the "Notes · Switch all" row on every Slate; on Today it sits at the left of the row of days; the header stays 92 px).
+**How I read the gaps (say if any is wrong):** FK-109: a team with no local logo file loads ESPN's picture straight away (the list of local files is read at build time), so it costs no request to the Vercel site; the league / cup / History / World Cup table boxes kept their designed three letters (they are wide enough and never spilled). FK-110: list rows (Today, a club's List) still open the League view on a click (FK-46); only Slate cards changed. FK-111: on the all-matches Slate the picker is in the notes row, under the row of days.
+**Checked automatically:** lint, typecheck, unit (833), Playwright (210). New: tests/fk109.test.tsx, e2e/fk109.spec.ts, tests/fk110.test.tsx, e2e/fk110.spec.ts, e2e/fk111.spec.ts; FK-46 / FK-82 click tests moved to a club's List, FK-75 / FK-98 tests read the new picker place. e2e builds point ESPN's image server at the local preview server (FK_LOGO_CDN), so no test calls ESPN.
+**Blocked / ideas added:** none. **Batches still waiting:** B (FK-112). calendarkit needs its own CK item to move its day picker the same way (FK-111).
+**Test by hand:** only taste: a Slate with a club footykit doesn't follow (badges), and the new day picker place.
+
 ## 2026-12-09 — Batch FK-108: FK-108
 
 **Built:** v0.119.0 FK-108 (the Slate kit's hover windows, for gauntlet GT-30): `closeSlatePopups()` closes the open window at once; one window at a time across every card of the page (calendarkit's `claimPopup` / `releasePopup`, same names); `setSlatePopupLayer(el)` draws them, the season series too, in the host's layer. SLATEKIT_API stays 1. Guide: docs/slate-in-gauntlet.md.
