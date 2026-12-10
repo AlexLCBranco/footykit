@@ -182,7 +182,7 @@ function PlaceSwitch() {
 const SLOT_WORDS: Record<Slot, string> = { pre: 'before the match', live: 'during the match', post: 'after the match' };
 
 /** FK-98: what footykit's own Slates pass to get the notes bar: the store (it has "Switch all") and the show / hide switch. */
-export interface NotesBarCtl { store: NotesStore; onShow: (show: boolean) => void }
+export interface NotesBarCtl { store: NotesStore; onShow: (show: boolean) => void; /** FK-111: the day picker, at the row's left end */ lead?: ReactNode }
 
 /**
  * FK-98: the notes bar above the cards, calendarkit's (NotesTools in its SlateView.tsx) without Export / Import:
@@ -194,6 +194,7 @@ function NotesBar({ ctl, ids, hidden }: { ctl: NotesBarCtl; ids: readonly string
   const off = hidden ? 'Show the notes first: click "Show notes".' : !ids.length ? 'No matches on this day.' : undefined;
   return (
     <div className="fk-slate-tools" data-testid="notes-tools" data-capture-exclude="true">
+      {ctl.lead && <span className="fk-day-picker" data-testid="day-picker">{ctl.lead}</span>}
       <span className="fk-slate-tools-label">Notes</span>
       <span className="fk-slate-switch-all" role="group" aria-label="Switch all notes to">
         <span title="Each card has three notes: PRE (before the match), LIVE (during it), POST (after it). These buttons switch every card at once.">Switch all:</span>

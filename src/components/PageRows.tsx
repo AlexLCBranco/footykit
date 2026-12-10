@@ -34,7 +34,9 @@ const Row = ({ label, children }: { label: string; children: ReactNode }) => (
 );
 
 /** `stepTo`: the page one step back / forward; the same page = nowhere to go, and that arrow is off. */
-function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: string; onPage: (p: Page) => void; stepTo: (dir: 1 | -1) => Page }) {
+/** ‹ date › · date box · Today. FK-111: on a page with a day (a Slate, Today) it is not in the menu: Footy puts it at the
+ * left of the row under the menu, where the eye is when the day changes. */
+export function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: string; onPage: (p: Page) => void; stepTo: (dir: 1 | -1) => Page }) {
   const prev = stepTo(-1), next = stepTo(1);
   // FK-95: a Slate that shows only some matches (one competition's) steps to the nearest day that has one
   const jumps = page.view === 'slate' && (!!page.scomp || !!page.smine);
@@ -69,9 +71,8 @@ export function PageRows({ page, today, onPage, stepTo, extra, inHeader = false 
     const c = page.scomp;
     if (c && isLeague(c)) how = <Switch label="How" testId="how" value={'slate' as const} options={LEAGUE_HOWS} onChange={(x) => onPage(leaguePage(page, c, x, today))} />;
     else if (c) how = <Switch label="How" testId="how" value={'slate' as const} options={cupHows(c)} onChange={(x) => onPage(cupHowPage(page, c, x, today))} />;
-    more = <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />;
   } else if (where === 'today') {
-    more = <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />;
+    // FK-111: Today's day picker is at the left of the day strip (Footy), nothing else here
   } else if (where === 'clubs') {
     // the club box picks a club; the open one is lit on the parts row, its × goes back to every club (FK-106)
     const team = page.view === 'cal' || page.view === 'list' ? page.team : undefined;

@@ -8,18 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-111 — The day picker moves to a better place
-**In short:** The arrows, the day, the calendar box and "Today" leave the far right corner of the menu and sit where you look when you change the day.
-**Batch:** A
-From the owner, 2026-12-10, with a screenshot of the LaLiga Slate (the day controls at the far right end of the second
-menu row, after Table / Relegation / Calendar / Slate / Simulator / History): "the date picker is poorly placed gimme
-some options".
-**Answered (2026-12-10):** which place? → "i think B", after seeing A and B drawn in chat. B as drawn: the day picker (‹ day ›, the calendar box, Today) leaves the far right of the menu and sits at the left end of the "Notes · Switch all" row, the row right under the menu and right above the Slate's top line; the Notes controls follow it on the same row. On pages with a day but no Notes row (Today, all matches without notes), it sits at the left of the first row under the menu, in the same spot.
-- Whatever is picked: the header keeps its 92 px (FK-106), nothing drops under the header line, and the same place is
-  used on every page that has a day (Slate, My Slate, all matches, Today).
-- calendarkit should get the same place afterwards (the two apps look the same): say so in the report, it needs its
-  own CK item.
-
 ### FK-112 — Libertadores and Sudamericana simulator (qualifying rounds + groups), to try on the 2026 edition
 **In short:** A what-if simulator for the Libertadores and Sudamericana, from the qualifying rounds through the groups, opened on the 2026 edition so the mode can be tried now.
 **Batch:** B

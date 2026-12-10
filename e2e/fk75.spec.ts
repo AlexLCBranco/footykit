@@ -83,6 +83,8 @@ test('FK-75: on every page of every section the controls sit in the second row; 
   const out: string[] = [];
   for (const [name, search] of pages) {
     await page.goto(`/football/${search}`);
+    // FK-111: on Today, All matches and My Slate the only control was the day picker, now under the menu: no controls there
+    if (['today-list', 'all-matches', 'my-slate'].includes(name)) { await expect(page.getByTestId('day-picker')).toBeVisible(); await expect(page.locator('.fk-head-controls > *')).toHaveCount(0); continue; }
     await expect(page.getByTestId('page-rows'), name).toBeVisible();
     const l = await layout(page);
     expect(l, name).toMatchObject({ height: 92, inHeader: true, headerOverflows: false, labels: 0, inside: true, inOrder: true, cut: 0 });

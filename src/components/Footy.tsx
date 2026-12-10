@@ -21,7 +21,7 @@ import type { LeagueSlug } from '../../config/season';
 import { ClubsPage } from './ClubsPage';
 import { Header, type History } from './Header';
 import { controlsInHeader, tablesPage } from './nav';
-import { PageRows } from './PageRows';
+import { DateBlock, PageRows } from './PageRows';
 import { StandingsPopup, useSeriesPopup } from './Popups';
 import { Slate } from './Slate';
 import { SideArrows } from './SideArrows';
@@ -126,7 +126,6 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const notes = useMemo(() => localNotesStore(), []);
   // FK-98: the Slates' note boxes: hidden when the page opens, shown / hidden from the notes bar, never remembered (calendarkit's rule)
   const [showNotes, setShowNotes] = useState(false);
-  const notesBar = useMemo(() => ({ store: notes, onShow: setShowNotes }), [notes]);
   // Team List rest rows: on at every load, unchecking lasts until a reload (calendarkit's rule; not in the address)
   const [showRest, setShowRest] = useState(true);
   const [tags, setTags] = useState<TagVariant>(savedTagVariant);
@@ -176,11 +175,15 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'trailing') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><TrailingPage comp={page.comp ?? DEFAULT_TRAILING} today={today} /></Suspense>;
   else if (page.view === 'league') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueView comp={page.lcomp ?? DEFAULT_LEAGUE} mode={page.lmode ?? 'list'} day={page.day} today={today} mark={page.lmark?.comp === page.lcomp ? page.lmark?.mark : undefined} onList={(d) => onPage({ ...page, day: d, lmode: undefined })} side={side} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;
-  else if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} popout={popCtl} lookSwitch onDay={(d) => onPage({ ...page, day: d })} notesBar={notesBar} />;
-  else view = <DayList key={page.day} day={page.day} width={width} />;
+  else if (page.view !== 'slate') view = <DayList key={page.day} day={page.day} width={width} />;
 
   // FK-97: "My Slate" steps to the nearest day with a picked match (no such day: the same page, the arrow is off)
   const stepTo = (d: 1 | -1): Page => { if (!mine) return stepPage(page, d, model); const day = stepDay(pickedDays(model, picked), page.day, d); return day ? { ...page, day } : page; };
+  // FK-111: the day picker (‹ day ›, the date box, Today) is not in the menu on a page with a day: on a Slate it leads
+  // the notes row (the row right above the Slate's top line), on Today the day strip's row (the first under the menu)
+  const dayPicker = dayView ? <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} /> : undefined;
+  const notesBar = { store: notes, onShow: setShowNotes, lead: dayPicker };
+  if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} popout={popCtl} lookSwitch onDay={(d) => onPage({ ...page, day: d })} notesBar={notesBar} />;
   // FK-75: Today's and Clubs' controls sit in the header's tabs row; the other places keep their rows under the header
   const inHeader = controlsInHeader(page, width);
   const rows = (
@@ -205,7 +208,12 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
           </>} />
         {!inHeader && rows}
         {/* the strip counts every followed club's matches: not shown on one competition's Slate (FK-95) */}
-        {dayView && !(page.view === 'slate' && (page.scomp || page.smine)) && <DayStrip day={page.day} today={today} onDay={(d) => onPage({ ...page, day: d })} />}
+        {page.view === 'day' ? (
+          <div className="fk-day-row">
+            <span className="fk-day-picker" data-testid="day-picker" data-capture-exclude="true">{dayPicker}</span>
+            <DayStrip day={page.day} today={today} onDay={(d) => onPage({ ...page, day: d })} />
+          </div>
+        ) : dayView && !(page.scomp || page.smine) && <DayStrip day={page.day} today={today} onDay={(d) => onPage({ ...page, day: d })} />}
         <div className="fk-capture fk-select-area" key={page.view} onPointerDown={onMarquee}>{view}</div>
         <div ref={marquee} className="fk-marquee" aria-hidden="true" data-testid="marquee" />
         <SelectionStyle store={selection} />

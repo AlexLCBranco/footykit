@@ -24,7 +24,9 @@ test('FK-98: the bar is above the cards on every Slate, with calendarkit\'s word
     await page.goto(`/football/${search}`);
     const bar = page.getByTestId('notes-tools');
     await expect(bar, name).toBeVisible();
-    await expect(bar, name).toHaveText('NotesSwitch all:PRELIVEPOSTShow notes');
+    // FK-111: the day picker leads the bar
+    await expect(bar.getByTestId('day-picker'), name).toBeVisible();
+    await expect(bar, name).toContainText('NotesSwitch all:PRELIVEPOSTShow notes');
     await expect(page.getByTestId('slate-card'), name).toHaveCount(cards);
     // hidden at first: no note box, "Show notes", and Switch all is off
     await expect(page.getByTestId('note-text'), name).toHaveCount(0);

@@ -3665,6 +3665,33 @@ button.fk-pos-btn:focus-visible {
   font-size: 13px;
   color: var(--fk-muted);
 }
+/* FK-111: the day picker leads the row under the menu (the notes row on a Slate, the day strip's row on Today) */
+.fk-day-picker {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 8px;
+  color: var(--fk-text);
+}
+.fk-day-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 4px;
+  margin-bottom: 12px;
+}
+/* the strip takes the rest of the row; a narrow window puts it under the picker */
+.fk-day-row .fk-strip {
+  flex: 1 1 640px;
+  min-width: 0;
+  margin-bottom: 0;
+}
+.fk-day-picker,
+.fk-day-picker .fk-date-block {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
 .fk-slate-tools-label {
   font-weight: 700;
   color: var(--fk-text);
