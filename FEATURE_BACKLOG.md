@@ -15,8 +15,9 @@ From the owner, 2026-12-10 (the request names the Slates of calendarkit and foot
 spec is the design. Read it with `git -C ../calendarkit show origin/main:FEATURE_BACKLOG.md` or, once built, its BUILT.md
 and code.
 Blocked: waits for calendarkit CK-55
-- The same buttons, states, look, hover texts, top-bar counts with filter, storage next to the match's notes and "Copy
-  as image" behaviour as CK-55, on every football Slate (the full Slate, the per-competition Slates, My Slate).
+- The same single spot under the switch-description button, the same menu, marks, look, hover texts, counts rule,
+  storage next to the match's notes and "Copy as image" behaviour as CK-55 (owner, 2026-12-10: no card and no Slate
+  may grow; everything sits in that dead space), on every football Slate (the full Slate, the per-competition Slates, My Slate).
 - Football has no quarters: the "will watch" choice is "whole match · 2nd half only".
 - Card size does not change; the Slate speed tests still pass.
 **Tests:** as CK-55, on the full Slate and on My Slate.
@@ -30,3 +31,14 @@ Blocked: waits for calendarkit CK-56
   gauntlet's widgets of both), on every football Slate that has notes.
 - Old notes open unchanged; the note keeps its fixed size and own scroll.
 **Tests:** as CK-56.
+
+### FK-115 — The name is written "FootyKit"
+**In short:** Everywhere the site shows its own name it reads "FootyKit", with the two capital letters.
+**Batch:** B
+From the owner, 2026-12-10, about backlogkit BL-46 ("should be written like BacklogKit low caps feels stupid"): "that
+should be a standard for all apps with like first letter caps in that situation and if theres a secondary letter that
+deserves caps do that too".
+Today: the browser tab's base title is "footykit" (`index.html`, `pageTitle`).
+- The browser tab's titles, the header and any other text the owner reads say "FootyKit".
+- Nothing in addresses, file names, the repo name, package names or storage keys changes.
+**Tests:** unit for the page titles; e2e: the tab title on two pages starts with "FootyKit".
