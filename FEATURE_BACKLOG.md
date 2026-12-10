@@ -47,7 +47,7 @@ Slate; a competition without a page has no link.
 From the owner, 2026-12-10, with a screenshot of the LaLiga Slate (the day controls at the far right end of the second
 menu row, after Table / Relegation / Calendar / Slate / Simulator / History): "the date picker is poorly placed gimme
 some options".
-Blocked: which place? Options given in chat 2026-12-10: (A) in the Slate's own top line: "SLATE · 09-12 · LaLiga" becomes "‹ Wed, Dec 9 ›" with the calendar box and Today, right above the cards; (B) on the second menu row at the left, straight after the page tabs, instead of the far right; (C) a slim bar of its own under the menu, centred over the cards, with the days of the week to click.
+**Answered (2026-12-10):** which place? → "i think B", after seeing A and B drawn in chat. B as drawn: the day picker (‹ day ›, the calendar box, Today) leaves the far right of the menu and sits at the left end of the "Notes · Switch all" row, the row right under the menu and right above the Slate's top line; the Notes controls follow it on the same row. On pages with a day but no Notes row (Today, all matches without notes), it sits at the left of the first row under the menu, in the same spot.
 - Whatever is picked: the header keeps its 92 px (FK-106), nothing drops under the header line, and the same place is
   used on every page that has a day (Slate, My Slate, all matches, Today).
 - calendarkit should get the same place afterwards (the two apps look the same): say so in the report, it needs its
