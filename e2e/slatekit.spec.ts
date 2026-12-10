@@ -25,7 +25,18 @@ const host = () => (hostScript ??= build({
 }).then((r) => r.outputFiles[0]!.text));
 
 interface Card { id: string; label: string; w: number; h: number; text: string }
-const cards = (page: Page, scope: string) => page.locator(`${scope} [data-testid="slate-card"]`).evaluateAll((els) => els.map((e) => {
+/** Every picture on the cards finished: loaded, or failed and swapped for the club's short name (FK-109). Read before
+ * that, a badge that fails late on one page reads as letters on the other (the CI failure of 2026-12-10, "KSC"). */
+async function settled(page: Page, scope: string) {
+  await page.locator(`${scope} [data-testid="slate-card"] img`).evaluateAll((imgs) => { for (const i of imgs) (i as HTMLImageElement).loading = 'eager'; });
+  await expect.poll(() => page.locator(`${scope} [data-testid="slate-card"] img`).evaluateAll((imgs) => imgs.filter((i) => !(i as HTMLImageElement).complete).length), { timeout: 15_000 }).toBe(0);
+  // the swap to the next source or to the name is a re-render after the error event
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await expect.poll(() => page.locator(`${scope} [data-testid="slate-card"] img`).evaluateAll((imgs) => imgs.filter((i) => !(i as HTMLImageElement).complete).length), { timeout: 15_000 }).toBe(0);
+}
+
+const cards = async (page: Page, scope: string) => { await settled(page, scope); return readCards(page, scope); };
+const readCards = (page: Page, scope: string) => page.locator(`${scope} [data-testid="slate-card"]`).evaluateAll((els) => els.map((e) => {
   const r = e.getBoundingClientRect();
   // the time, the two team rows and the stadium line: what the card says
   // FK-97: the site's own cards also carry the My Slate star (☆ / ★); the kit's cards have none, the rest is the same

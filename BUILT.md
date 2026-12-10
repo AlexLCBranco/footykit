@@ -9,6 +9,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - FK-110 — Slate: the competition's name is a link to its page (v0.121.0) — On a league's or cup's Slate the name in the top line ("SLATE · 09-12 · LaLiga") opens that league's table or the cup's page, and on every Slate a card's competition icon does the same (in a new tab on the gauntlet's cards); a competition with no page in footykit, like the Intercontinental Cup, stays plain.
 - FK-109 — Game squares: clubs footykit doesn't follow get a real badge, never spilled letters (v0.120.0) — The last / next games squares of a club footykit doesn't follow (like Toluca's) now show each opponent's badge, read from ESPN; a club with no badge anywhere shows its short name, small enough to fit inside its square above the score.
 
+### Internal
+- Tests: the Slate kit test waits until every badge on the cards has loaded or failed before comparing the kit with the site (it failed in CI when one page read a failed badge as letters before the other)
+
 ## 2026-12-09
 - FK-108 — Slate kit: hover windows a host can close at once, one at a time, on top (v0.119.0) — Nothing changes on screen in footykit: the football cards on the gauntlet whiteboard can now close their hover windows at once on a pan or zoom, never show two together, and draw them above every other item (the gauntlet uses this in GT-30).
 - FK-107 — Champions League page: a better right side (v0.118.0) — The box right of the Champions League table now starts right after the table and fills the width left: with no team picked it draws the "if it ended now" play-offs as a small bracket, a click on a team's row keeps that team there (a points bar from its points now to the most it can reach, with last season's 8th and 24th marked, its games left and its path), and "Compare" puts a second clicked team beside it.
