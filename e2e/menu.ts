@@ -7,6 +7,8 @@ export const section = (page: Page, s: SectionId) => page.getByTestId(`section-$
 
 /** A part of the open section by its value (a competition's slug, "all", "mine", "today", "clubs", "trailing"). */
 export async function part(page: Page, value: string) {
+  // the row is empty until the header has measured its parts: wait for it, or a part that fits looks like one in "More"
+  await page.locator('[data-testid="sub-nav"] > [data-testid="sub-item"]').first().waitFor();
   const onRow = page.locator(`[data-testid="sub-nav"] > [data-testid="sub-item"][data-value="${value}"]`);
   if (await onRow.count()) return onRow.click();
   await page.getByTestId('sub-more').click();
