@@ -132,7 +132,7 @@ describe('the page\'s place in the app', () => {
     expect(pageSearch(p)).toBe('?view=relegation&league=bra.1');
     expect(whereOf(p)).toBe('leagues');
     expect(leagueHowOf(p)).toBe('race');
-    expect(pageTitle(p, model)).toBe('Brasileirão relegation race — footykit');
+    expect(pageTitle(p, model)).toBe('Brasileirão relegation race — FootyKit');
     expect(pageFromSearch('?view=relegation&league=nope', today, model).league).toBe('eng.1');
     // the How switch keeps the league; another league keeps the How
     expect(leaguePage(p, 'ger.1', 'race', today)).toMatchObject({ view: 'relegation', league: 'ger.1' });

@@ -30,7 +30,7 @@ test('FK-95: "All matches" is in the menu on every page and opens the day\'s ful
     await expect(tab, search).toBeVisible();
     await expect(tab, search).toHaveText('Slate');
     await tab.click();
-    await expect(page, search).toHaveTitle('All matches · Nov 21 — footykit');
+    await expect(page, search).toHaveTitle('All matches · Nov 21 — FootyKit');
     await expect(page.getByTestId('slate-card'), search).toHaveCount(20);
     await expect(tab, search).toHaveAttribute('aria-current', 'page');
     await expect(litPart(page), search).toHaveText('All matches');
@@ -47,7 +47,7 @@ test('FK-95: "All matches" is in the menu on every page and opens the day\'s ful
 test("FK-95: a league's Slate and a cup's Slate show only their own matches", async ({ page }) => {
   const errors = await open(page, '?view=table&league=eng.1');
   await how(page, 'Slate');
-  await expect(page).toHaveTitle('Premier League Slate · Nov 21 — footykit');
+  await expect(page).toHaveTitle('Premier League Slate · Nov 21 — FootyKit');
   await expect(page.getByTestId('slate-card')).toHaveCount(7);
   expect(await comps(page)).toEqual(['eng.1']);
   await expect(page.getByTestId('slate-header')).toHaveText('SLATE · 21-11 · Premier League');
@@ -69,7 +69,7 @@ test("FK-95: a league's Slate and a cup's Slate show only their own matches", as
   await expect(litPart(page)).toHaveAttribute('data-value', 'uefa.champions');
   await expect(page.getByTestId('no-matches')).toContainText('No Champions League matches on Sat, Nov 21.');
   await page.getByTestId('slate-go-next').click();
-  await expect(page).toHaveTitle('Champions League Slate · Nov 24 — footykit');
+  await expect(page).toHaveTitle('Champions League Slate · Nov 24 — FootyKit');
   await expect(page.getByTestId('slate-card')).toHaveCount(9);
   expect(await comps(page)).toEqual(['uefa.champions']);
   // the address round-trips
@@ -104,7 +104,7 @@ test("FK-95: the arrows of a competition's Slate jump to the next day with match
   await expect(page.getByTestId('slate-card')).toHaveCount(9);
   // "All matches" keeps stepping day by day
   await section(page, 'slate');
-  await expect(page).toHaveTitle('All matches · Dec 8 — footykit');
+  await expect(page).toHaveTitle('All matches · Dec 8 — FootyKit');
   await page.getByLabel('Next').click();
   await expect(date).toHaveText('Wed, Dec 9');
   expect(errors).toEqual([]);

@@ -249,7 +249,7 @@ function ContinentalCupPage({ cup, today, fit, simOn }: { cup: string; today: st
           <h3>Knockout</h3>
           <p>{cfg.bracketText}</p>
           <p>{cfg.tieText}</p>
-          <p>ESPN has the ties but not the bracket's letters: footykit orders the bracket from them, each tie beside the one it feeds.</p>
+          <p>ESPN has the ties but not the bracket's letters: FootyKit orders the bracket from them, each tie beside the one it feeds.</p>
           <p className="fk-ucl-src">Sources: {cfg.sources.map((s, i) => <a key={s} href={s} target="_blank" rel="noopener noreferrer" style={{ marginRight: 8 }}>{i ? 'final stages' : 'group stage'} (Wikipedia)</a>)}</p>
         </section>
       </div>

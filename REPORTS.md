@@ -2,6 +2,15 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-11 — Batch B: FK-115
+
+**Built:** v0.124.0 FK-115 (the site's name reads "FootyKit" in the browser tab on every page, the header, the live-scores window's title and the three help texts that named it). Addresses (/football/), file, repo and package names and storage keys (fk:…) keep "footykit".
+**How I read the gaps (say if any is wrong):** the spec's e2e line says the tab title "starts with FootyKit", but page titles are "<page> — FootyKit" (the first title before the app loads is plain "FootyKit"); the test checks they end with " — FootyKit". Code comments were left as they were.
+**Checked automatically:** lint, typecheck, unit (850), Playwright (213). New: tests/fk115.test.ts, e2e/fk115.spec.ts; every e2e title check now reads "— FootyKit".
+**Blocked / ideas added:** none built from Batch A: FK-113 and FK-114 still wait for calendarkit CK-55 and CK-56. **Batches still waiting:** A (blocked).
+**Also fixed (tests only):** the click-speed test failed once: the e2e menu helper looked for a league on the row before the header had drawn it, then searched "More" for it. It now waits for the row.
+**Test by hand:** nothing.
+
 ## 2026-12-10 — Batch B: FK-112
 
 **Built:** v0.123.0 FK-112 (the Libertadores / Sudamericana "Simulator" now starts at the first qualifying round: every 2026 tie and group game with its real result, a click changes a score, the ties, group tables and "where they go next" move at once; Clear every result / Back to the real results; saved scenarios; the rules in plain words with real 2026 examples). The FK-30 knockout picks stay below it.

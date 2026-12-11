@@ -51,7 +51,7 @@ test('FK-97: pick on one Slate, see it on "My Slate" and on the other Slates; un
   await section(page, 'slate');
   await expect(page.locator('[data-testid="sub-nav"] > [data-testid="sub-item"]').nth(1)).toHaveText('★ My Slate');
   await part(page, 'mine');
-  await expect(page).toHaveTitle('My Slate · Nov 27 — footykit');
+  await expect(page).toHaveTitle('My Slate · Nov 27 — FootyKit');
   await expect(page.getByTestId('slate-card')).toHaveCount(1);
   await expect(card(page, b)).toBeVisible();
   await expect(page.getByTestId('slate-header')).toHaveText('SLATE · 27-11 · My Slate');
@@ -69,7 +69,7 @@ test('FK-97: pick on one Slate, see it on "My Slate" and on the other Slates; un
 
   // picks survive a reload (and so does the address)
   await page.reload();
-  await expect(page).toHaveTitle('My Slate · Nov 21 — footykit');
+  await expect(page).toHaveTitle('My Slate · Nov 21 — FootyKit');
   await expect(card(page, a).getByTestId('pick-star')).toHaveAttribute('aria-pressed', 'true');
 
   // unpick on "My Slate": the card goes, the day says how to pick, and offers the other day with a pick

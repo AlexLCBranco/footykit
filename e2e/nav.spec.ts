@@ -133,7 +133,7 @@ test('the World Cup: one edition dropdown showing the open year (FK-74); the two
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('sub-more-menu')).toHaveCount(0);
   await part(page, 'eng.1');
-  await expect(page).toHaveTitle('Premier League table — footykit');
+  await expect(page).toHaveTitle('Premier League table — FootyKit');
   expect(errors).toEqual([]);
 });
 
@@ -156,7 +156,7 @@ test('Go anywhere (Ctrl+K): "brazil 2002" opens Brazil\'s 2002 World Cup; a club
   await page.keyboard.press('Control+k');
   await page.getByTestId('go-input').fill('bundesliga sim');
   await page.getByTestId('go-item').first().click();
-  await expect(page).toHaveTitle('Bundesliga simulator — footykit');
+  await expect(page).toHaveTitle('Bundesliga simulator — FootyKit');
   await page.keyboard.press('Control+k');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('go-dialog')).toHaveCount(0);

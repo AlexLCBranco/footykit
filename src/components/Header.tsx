@@ -173,7 +173,7 @@ export function Header({ page, today, history, onPage, end, controls }: { page: 
           <button type="button" className="fk-hist-btn" disabled={!history.back} title={history.back ? `Back to ${history.back}` : 'Nothing to go back to'} aria-label="Back" onClick={history.onBack}>←</button>
           <button type="button" className="fk-hist-btn" disabled={!history.forward} title={history.forward ? `Forward to ${history.forward}` : 'Nothing to go forward to'} aria-label="Forward" onClick={history.onForward}>→</button>
         </span>
-        <span className="fk-app-name" data-testid="app-name">footykit</span>
+        <span className="fk-app-name" data-testid="app-name">FootyKit</span>
         <nav className="fk-sections" aria-label="Main sections" data-testid="sections">
           {SECTIONS.map(([s, label, tip]) => (
             <button key={s} type="button" className={`fk-section${s === section ? ' fk-section-on' : ''}`} aria-current={s === section ? 'page' : undefined} title={tip}

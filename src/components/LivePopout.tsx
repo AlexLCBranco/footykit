@@ -39,7 +39,7 @@ export function usePopout() {
     try { win = (await api.requestWindow({ width: 340, height: Math.min(640, 58 + 25 * Math.max(rows, 3)) })) as PopWindow; } catch { return; }
     // the page's styles, so the window looks like footykit
     for (const s of document.querySelectorAll('style, link[rel="stylesheet"]')) win.document.head.appendChild(s.cloneNode(true));
-    win.document.title = 'footykit · live scores';
+    win.document.title = 'FootyKit · live scores';
     const el = win.document.createElement('div');
     el.className = 'fk-root fk-lpop-root';
     win.document.body.className = 'fk-lpop-body';

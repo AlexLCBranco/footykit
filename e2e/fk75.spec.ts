@@ -59,7 +59,7 @@ test("FK-75: a club's month at 1912 × 913: header 92 px, no control row under t
 
   await expect(litPart(page)).toHaveAttribute('data-value', PALMEIRAS);
   await page.getByTestId('sub-close').click();
-  await expect(page).toHaveTitle('Clubs — footykit');
+  await expect(page).toHaveTitle('Clubs — FootyKit');
   await expect(page.getByTestId('clubs-page')).toBeVisible();
   await expect(litPart(page)).toHaveAttribute('data-value', 'clubs'); // "Clubs" lit, still on screen
   expect((await layout(page)).inside).toBe(true);
@@ -168,7 +168,7 @@ test('FK-75: the World Cup open: header 92 px, nothing under the line, every com
   await expect(litPart(page)).toHaveAttribute('data-value', 'fifa.world');
   await expect(page.getByTestId('what-edition').getByTestId('edition-now')).toHaveText('2022');
   await part(page, 'eng.fa');
-  await expect(page).toHaveTitle('FA Cup — footykit');
+  await expect(page).toHaveTitle('FA Cup — FootyKit');
   await expect(page.getByTestId('what-edition')).toHaveCount(0); // the year box is the World Cup's only
   expect(await layout(page)).toMatchObject({ height: 92, inHeader: true, inside: true, cut: 0 });
   for (const c of CUPS) {

@@ -76,7 +76,7 @@ export interface Page {
   listFrom: string;
 }
 
-export const SITE_NAME = 'footykit';
+export const SITE_NAME = 'FootyKit';
 export { ALL_MATCHES, MY_SLATE };
 /** FK-95: the Slate with every followed club's match of `day`. */
 export const allMatchesPage = (p: Page, day: string): Page => ({ ...p, view: 'slate', scomp: undefined, smine: undefined, team: undefined, day, hl: undefined });

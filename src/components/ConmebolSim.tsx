@@ -82,7 +82,7 @@ function Group({ g, cfg, view, change }: { g: QgView['groups'][number]; cfg: Cup
             const z = cfg.groupZones.find((x) => x.place === i + 1);
             return (
               <tr key={r.team} className={z ? `fk-lz-${z.kind}` : ''} data-testid="qg-row" data-team={r.team} title={z?.label}>
-                <td className="fk-rank">{r.rank}{r.level && <span className="fk-ucl-eq" title="Level on every rule footykit can check">=</span>}</td>
+                <td className="fk-rank">{r.rank}{r.level && <span className="fk-ucl-eq" title="Level on every rule FootyKit can check">=</span>}</td>
                 <td className="fk-tl"><Name id={r.team} view={view} /></td>
                 <td>{r.p}</td><td>{r.gf - r.ga > 0 ? '+' : ''}{r.gf - r.ga}</td><td className="fk-pts" data-testid="qg-pts">{r.pts}</td>
               </tr>
@@ -142,7 +142,7 @@ export default function ConmebolSim({ cfg }: { cfg: CupConfig }) {
     <section className="fk-qg" data-testid="qg-sim" data-cup={cfg.slug}>
       <div className="fk-qg-top">
         <p className="fk-qg-edition" data-testid="qg-edition">
-          This is the {year} {name}. Every game of it has been played already: footykit uses it to try the simulator.
+          This is the {year} {name}. Every game of it has been played already: FootyKit uses it to try the simulator.
           The real results are filled in. Click a score to change it, and watch the tables and the places move.
         </p>
         <div className="fk-qg-bar">

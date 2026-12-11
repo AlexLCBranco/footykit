@@ -266,7 +266,7 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
         <section>
           <h3>Equal on points</h3>
           <ol>{rules.tiebreakText.map((t) => <li key={t}>{t}</li>)}</ol>
-          <p>Teams still level on every rule footykit can apply (cards, fair play and lots aren't in the data) share a place (=).</p>
+          <p>Teams still level on every rule FootyKit can apply (cards, fair play and lots aren't in the data) share a place (=).</p>
           <p className="fk-ucl-src">Source: <a href={rules.source} target="_blank" rel="noopener noreferrer">Wikipedia, {comp.name}</a></p>
         </section>
       </div>

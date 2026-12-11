@@ -31,7 +31,7 @@ async function open(page: Page, search = '') {
 
 test('day list: the day\'s matches of the followed clubs, by kickoff, in Brazil time', async ({ page }) => {
   const errors = await open(page);
-  await expect(page).toHaveTitle('Day · Nov 21 — footykit');
+  await expect(page).toHaveTitle('Day · Nov 21 — FootyKit');
   const rows = page.getByTestId('match-row');
   await expect(rows).toHaveCount(20);
   await expect(rows.first()).toContainText('09:30');
@@ -45,7 +45,7 @@ test('day list: the day\'s matches of the followed clubs, by kickoff, in Brazil 
 test('days are never skipped: a day without matches says so', async ({ page }) => {
   const errors = await open(page);
   await page.locator('.fk-strip-day', { hasText: '16' }).first().click();
-  await expect(page).toHaveTitle('Day · Nov 16 — footykit');
+  await expect(page).toHaveTitle('Day · Nov 16 — FootyKit');
   await expect(page.getByTestId('no-matches')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -62,13 +62,13 @@ test('a team link opens its Team Calendar; ← comes back', async ({ page }) => 
   await page.getByTestId('page-history').getByLabel('Back').click();
   await expect(page).toHaveTitle(/^ARS schedule · Nov 2026/);
   await page.getByTestId('page-history').getByLabel('Back').click();
-  await expect(page).toHaveTitle('Day · Nov 21 — footykit');
+  await expect(page).toHaveTitle('Day · Nov 21 — FootyKit');
   expect(errors).toEqual([]);
 });
 
 test('team calendar month and team list', async ({ page }) => {
   const errors = await open(page, '?view=cal&team=359&span=month');
-  await expect(page).toHaveTitle('ARS schedule · Nov 2026 — footykit');
+  await expect(page).toHaveTitle('ARS schedule · Nov 2026 — FootyKit');
   await expect(page.getByTestId('cal-match').first()).toBeVisible();
   await page.getByTestId('team-views').getByText('List').click();
   await expect(page).toHaveTitle(/^ARS list · Nov 2026/);
@@ -112,9 +112,9 @@ test('season series popup and quick standings', async ({ page }) => {
 test('a reload keeps the page; the version is shown', async ({ page }) => {
   await open(page);
   await page.getByLabel('Next').click();
-  await expect(page).toHaveTitle('Day · Nov 22 — footykit');
+  await expect(page).toHaveTitle('Day · Nov 22 — FootyKit');
   await page.reload();
-  await expect(page).toHaveTitle('Day · Nov 22 — footykit');
+  await expect(page).toHaveTitle('Day · Nov 22 — FootyKit');
   const v = (await import('../package.json', { with: { type: 'json' } })).default.version;
   await expect(page.getByTestId('site-version')).toHaveText(`v${v}`);
 });
@@ -218,7 +218,7 @@ test('context tags: hovering a team\'s tags opens the detailed popup; the Slate 
 
 test('Champions League page: 36 rows, 8 squares each, zones and paths', async ({ page }) => {
   const errors = await open(page, '?view=ucl');
-  await expect(page).toHaveTitle('Champions League — footykit');
+  await expect(page).toHaveTitle('Champions League — FootyKit');
   await expect(page.getByTestId('ucl-matchday')).toHaveText('after matchday 4 of 8');
   const rows = page.getByTestId('ucl-row');
   await expect(rows).toHaveCount(36);
@@ -229,7 +229,7 @@ test('Champions League page: 36 rows, 8 squares each, zones and paths', async ({
   await expect(page.getByTestId('ucl-knockout')).toContainText('if the league phase ended now');
   // reached from the header too, and back
   await where(page, 'today');
-  await expect(page).toHaveTitle('Day · Nov 21 — footykit');
+  await expect(page).toHaveTitle('Day · Nov 21 — FootyKit');
   await where(page, 'cups');
   await expect(rows).toHaveCount(36);
   expect(errors).toEqual([]);
@@ -238,7 +238,7 @@ test('Champions League page: 36 rows, 8 squares each, zones and paths', async ({
 test('UCL what-if: picks move the table, keys move on, bulk fill, undo, filter, kept in fk:whatif:v1', async ({ page }) => {
   const errors = await open(page, '?view=ucl');
   await how(page, 'Simulator');
-  await expect(page).toHaveTitle('UCL simulator — footykit');
+  await expect(page).toHaveTitle('UCL simulator — FootyKit');
   const matches = page.getByTestId('wi-match');
   // one matchday on screen at a time; the counts and fills cover every match left
   await expect(page.getByTestId('wi-nav-title')).toContainText('Matchday');
@@ -310,7 +310,7 @@ test('UCL what-if scenarios: save, switch in one click, a team\'s place in each,
 
 test('league tables: the picker switches leagues; rows, squares, zones, Brasileirão extras', async ({ page }) => {
   const errors = await open(page, '?view=table&league=eng.1');
-  await expect(page).toHaveTitle('Premier League table — footykit');
+  await expect(page).toHaveTitle('Premier League table — FootyKit');
   await expect(page.getByTestId('league-row')).toHaveCount(20);
   await expect(page.getByTestId('league-row').first().getByTestId('league-square')).toHaveCount(8);
   await what(page, 'what-league', 'bra.1');
@@ -327,7 +327,7 @@ test('league tables: the picker switches leagues; rows, squares, zones, Brasilei
 test('league what-if: from the Tables page, windows, picks move the table, kept apart from the UCL\'s', async ({ page }) => {
   const errors = await open(page, '?view=table&league=eng.1');
   await how(page, 'Simulator');
-  await expect(page).toHaveTitle('Premier League simulator — footykit');
+  await expect(page).toHaveTitle('Premier League simulator — FootyKit');
   await expect(page.getByTestId('whatif-page')).toHaveAttribute('data-league', 'eng.1');
   const matches = page.getByTestId('wi-match');
   await expect(page.getByTestId('wi-count')).toHaveText('0 of 280 picked');
@@ -357,14 +357,14 @@ test('a trip to the UCL what-if and back to the league on the Tables row (FK-106
   const errors = await open(page, '?view=table&league=bra.1');
   await where(page, 'cups');
   await how(page, 'Simulator');
-  await expect(page).toHaveTitle('UCL simulator — footykit');
+  await expect(page).toHaveTitle('UCL simulator — FootyKit');
   await how(page, 'League phase');
   await part(page, 'bra.1');
   await expect(page.getByTestId('league-page')).toHaveAttribute('data-league', 'bra.1');
   // and the bar's ← back to the UCL what-if still opens the UCL's, not the league's
   await page.goBack();
   await page.goBack();
-  await expect(page).toHaveTitle('UCL simulator — footykit');
+  await expect(page).toHaveTitle('UCL simulator — FootyKit');
   expect(errors).toEqual([]);
 });
 
@@ -388,7 +388,7 @@ test('Brasileirão what-if: picking a final settles a hatched place; kept with t
 
 test('cups: Libertadores and Sudamericana — bracket, 8 groups, qualifying', async ({ page }) => {
   const errors = await open(page, '?view=cups&cup=conmebol.libertadores');
-  await expect(page).toHaveTitle(/^.*Libertadores — footykit$/);
+  await expect(page).toHaveTitle(/^.*Libertadores — FootyKit$/);
   await expect(page.getByTestId('cup-group')).toHaveCount(8);
   await expect(page.getByTestId('cup-group').first().getByTestId('cup-square')).toHaveCount(4 * 6);
   // round of 16 to the final, then 3 + 8 + 4 qualifying ties
@@ -413,7 +413,7 @@ test('domestic cups: Copa do Brasil bracket to the final, earlier rounds folded;
 test('goals while trailing: from the Tools place, per competition, sorted, the missing-goals note', async ({ page }) => {
   const errors = await open(page);
   await where(page, 'tools');
-  await expect(page).toHaveTitle('Premier League goals while trailing — footykit');
+  await expect(page).toHaveTitle('Premier League goals while trailing — FootyKit');
   await expect(page.getByTestId('trailing-row')).toHaveCount(20);
   await what(page, 'what-comp', 'uefa.champions');
   await expect(page.getByTestId('trailing-page')).toHaveAttribute('data-comp', 'uefa.champions');
@@ -438,10 +438,10 @@ test('the simulator is called "Simulator" everywhere it shows; old ?view=whatif 
   await expect(page.getByTestId('how').getByRole('tab', { name: 'Simulator' })).toBeVisible();
   await how(page, 'Simulator');
   await expect(page.locator('body')).not.toContainText(/what-if/i);
-  await expect(page).toHaveTitle('Premier League simulator — footykit'); // FK-106: another competition on the row keeps the Simulator
+  await expect(page).toHaveTitle('Premier League simulator — FootyKit'); // FK-106: another competition on the row keeps the Simulator
   await expect(page.getByLabel('Back')).toHaveAttribute('title', 'Back to UCL simulator');
   await open(page, '?view=whatif&league=bra.1');
-  await expect(page).toHaveTitle('Brasileirão simulator — footykit');
+  await expect(page).toHaveTitle('Brasileirão simulator — FootyKit');
   await expect(page.locator('[title]').filter({ hasText: /./ })).not.toHaveCount(0);
   const titles = await page.locator('[title]').evaluateAll((els) => els.map((e) => e.getAttribute('title') ?? ''));
   expect(titles.filter((t) => /what-if/i.test(t))).toEqual([]);
@@ -610,7 +610,7 @@ test('pots: no pot badges on the UCL page or the simulator (kept in tooltips); t
   await expect(page.getByTestId('ucl-row').first().locator('.fk-ucl-team')).toHaveAttribute('title', /pot \d/);
   // the Pots tab
   await how(page, 'Pots');
-  await expect(page).toHaveTitle('Champions League pots — footykit');
+  await expect(page).toHaveTitle('Champions League pots — FootyKit');
   await expect(page.getByTestId('ucl-pot')).toHaveCount(4);
   for (let i = 0; i < 4; i++) await expect(page.getByTestId('ucl-pot').nth(i).getByTestId('ucl-pot-team')).toHaveCount(9);
   await expect(page.getByTestId('ucl-pot').first()).toContainText('Paris Saint-Germain');

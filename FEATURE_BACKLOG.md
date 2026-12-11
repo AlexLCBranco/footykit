@@ -31,14 +31,3 @@ Blocked: waits for calendarkit CK-56
   gauntlet's widgets of both), on every football Slate that has notes.
 - Old notes open unchanged; the note keeps its fixed size and own scroll.
 **Tests:** as CK-56.
-
-### FK-115 — The name is written "FootyKit"
-**In short:** Everywhere the site shows its own name it reads "FootyKit", with the two capital letters.
-**Batch:** B
-From the owner, 2026-12-10, about backlogkit BL-46 ("should be written like BacklogKit low caps feels stupid"): "that
-should be a standard for all apps with like first letter caps in that situation and if theres a secondary letter that
-deserves caps do that too".
-Today: the browser tab's base title is "footykit" (`index.html`, `pageTitle`).
-- The browser tab's titles, the header and any other text the owner reads say "FootyKit".
-- Nothing in addresses, file names, the repo name, package names or storage keys changes.
-**Tests:** unit for the page titles; e2e: the tab title on two pages starts with "FootyKit".

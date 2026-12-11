@@ -30,7 +30,7 @@ test('2026 after matchday 2: tables as they stood, statuses, the cut line, match
 
   await point(page, 'After matchday 2').click();
   await expect(page).toHaveURL(/[?&]at=2/);
-  await expect(page).toHaveTitle('World Cup 2026 groups after matchday 2 — footykit');
+  await expect(page).toHaveTitle('World Cup 2026 groups after matchday 2 — FootyKit');
   const race = page.getByTestId('wc-race');
   await expect(race).toBeVisible();
   await expect(page.getByTestId('wc-race-note')).toContainText('after matchday 2');

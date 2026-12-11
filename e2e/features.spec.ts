@@ -66,7 +66,7 @@ test('FK-12: the club picker takes typing, accentless, and Enter picks the club'
   await picker.press('ArrowDown');
   await picker.press('ArrowUp');
   await picker.press('Enter');
-  await expect(page).toHaveTitle("Clubs — footykit");
+  await expect(page).toHaveTitle("Clubs — FootyKit");
   expect(errors).toEqual([]);
 });
 
@@ -155,7 +155,7 @@ test('FK-16 / FK-106: from a team page, one click on a section or the club\'s ×
   // the club's × goes back to every club; a club there opens its calendar
   await page.goto('/football/?view=list&team=359');
   await page.getByTestId('sub-close').click();
-  await expect(page).toHaveTitle('Clubs — footykit');
+  await expect(page).toHaveTitle('Clubs — FootyKit');
   await expect(page.getByTestId('clubs-page')).toBeVisible();
   await page.getByTestId('club-chip').filter({ hasText: /^Arsenal$/ }).click();
   await expect(page).toHaveTitle(/^ARS schedule/);
@@ -205,7 +205,7 @@ test('FK-18: the team Calendar fills the window down to the bottom; a short wind
 
 test('FK-19: the tab title follows every navigation, worded like calendarkit', async ({ page }) => {
   const errors = await open(page);
-  const title = (t: string) => expect(page).toHaveTitle(`${t} — footykit`);
+  const title = (t: string) => expect(page).toHaveTitle(`${t} — FootyKit`);
   await title('Day · Nov 21');
   await page.getByLabel('Next').click(); await title('Day · Nov 22');
   await page.getByTestId('today').click(); await title('Day · Nov 21');
@@ -224,7 +224,7 @@ test('FK-19: the tab title follows every navigation, worded like calendarkit', a
   await page.getByLabel('Next').click(); await title('ARS schedule · Nov 23 – 29');
   await page.getByLabel('Next').click(); await title('ARS schedule · Nov 30 – Dec 6');
   await page.getByTestId('team-views').getByRole('tab', { name: 'List' }).click(); await expect(page).toHaveTitle(/^ARS list · /);
-  await page.getByText(/Load earlier/).click(); await expect(page).toHaveTitle(/^ARS list · \w{3} – \w{3} 2026 — footykit$/);
+  await page.getByText(/Load earlier/).click(); await expect(page).toHaveTitle(/^ARS list · \w{3} – \w{3} 2026 — FootyKit$/);
   await page.getByTestId('sub-close').click(); await title('Clubs');
   // the other places and their What chips
   await where(page, 'cups'); await title('Champions League');
@@ -232,7 +232,7 @@ test('FK-19: the tab title follows every navigation, worded like calendarkit', a
   await what(page, 'what-league', 'bra.1'); await title('Brasileirão table');
   await where(page, 'cups'); await title('Champions League');
   await what(page, 'what-cup', 'eng.fa'); await title('FA Cup');
-  await where(page, 'tools'); await expect(page).toHaveTitle(/goals while trailing — footykit$/);
+  await where(page, 'tools'); await expect(page).toHaveTitle(/goals while trailing — FootyKit$/);
   // back / forward and a direct load
   await page.goBack(); await title('FA Cup');
   await page.goForward(); await expect(page).toHaveTitle(/goals while trailing/);
@@ -384,7 +384,7 @@ test('FK-25: calendarkit\'s surfaces: card rows, table panels, the Quick standin
 
 test('FK-29 / FK-106: the UCL is in Tables, the first of the cups after the leagues', async ({ page }) => {
   const errors = await open(page, '?view=cups');
-  const title = (t: string) => expect(page).toHaveTitle(`${t} — footykit`);
+  const title = (t: string) => expect(page).toHaveTitle(`${t} — FootyKit`);
   const current = page.getByTestId('sections').locator('[aria-current="page"]');
   await expect(current).toHaveText('Tables');
   // the Champions League is the first cup on the row, right after the six leagues
@@ -395,7 +395,7 @@ test('FK-29 / FK-106: the UCL is in Tables, the first of the cups after the leag
   await expect(litPart(page)).toHaveAttribute('data-value', 'uefa.champions');
   // its simulator stays in the place; another cup keeps the How
   await how(page, 'Simulator');
-  await expect(page).toHaveTitle('UCL simulator — footykit');
+  await expect(page).toHaveTitle('UCL simulator — FootyKit');
   await expect(current).toHaveText('Tables');
   await what(page, 'what-cup', 'eng.fa');
   await expect(page.getByTestId('cups-page')).toHaveAttribute('data-cup', 'eng.fa');
@@ -1228,7 +1228,7 @@ test('FK-58 / FK-106: Trailing lives in the Tools section; old links still open 
   const errors = await open(page);
   await where(page, 'tools');
   await expect(page.getByTestId('trailing-page')).toBeVisible();
-  await expect(page).toHaveTitle('Premier League goals while trailing — footykit');
+  await expect(page).toHaveTitle('Premier League goals while trailing — FootyKit');
   await expect(litPart(page)).toHaveText('Trailing');
   await what(page, 'what-comp', 'uefa.champions');
   await expect(page.getByTestId('trailing-page')).toHaveAttribute('data-comp', 'uefa.champions');
@@ -1244,7 +1244,7 @@ test('FK-59: World Cup history: pick 2014 from the edition strip, group tables, 
   await where(page, 'cups');
   await what(page, 'what-cup', 'fifa.world');
   await expect(page.getByTestId('wc-page')).toHaveAttribute('data-year', '2026');
-  await expect(page).toHaveTitle('World Cup 2026 — footykit');
+  await expect(page).toHaveTitle('World Cup 2026 — FootyKit');
   // 2026: a round of 32 (the Bracket first); Groups: 12 groups, the thirds table with 8 through
   await expect(page.getByTestId('wc-bracket').locator('.fk-ko-col-title').first()).toHaveText('Round of 32');
   await expect(page.getByTestId('wc-group')).toHaveCount(0);
@@ -1252,14 +1252,14 @@ test('FK-59: World Cup history: pick 2014 from the edition strip, group tables, 
   await expect(page.getByTestId('wc-group')).toHaveCount(12);
   await expect(page.getByTestId('wc-third')).toHaveCount(12);
   await expect(page.getByTestId('wc-bracket')).toHaveCount(0);
-  await expect(page).toHaveTitle('World Cup 2026 groups — footykit');
+  await expect(page).toHaveTitle('World Cup 2026 groups — FootyKit');
   // FK-74: the edition dropdown: newest first, the open one on the button
   await page.getByTestId('what-edition').getByTestId('edition-btn').click();
   const years = await page.getByTestId('what-edition').getByRole('option').allTextContents();
   expect(years[0]).toBe('2026');
   expect(years[years.length - 1]).toBe('1930');
   await page.getByTestId('what-edition').locator('[data-value="2014"]').click();
-  await expect(page).toHaveTitle('World Cup 2014 groups — footykit');
+  await expect(page).toHaveTitle('World Cup 2014 groups — FootyKit');
   await expect(page).toHaveURL(/view=wc&year=2014&how=groups/);
   await expect(page.getByTestId('what-edition').getByTestId('edition-now')).toHaveText('2014');
   const groupA = page.locator('[data-testid="wc-group"][data-group="Group A"]');
@@ -1328,7 +1328,7 @@ test('FK-60: World Cup simulator — change a result, the table and the bracket 
   const errors = await open(page, '?view=wc&year=2022');
   await how(page, 'Simulator');
   await expect(page).toHaveURL(/year=2022&sim=1/);
-  await expect(page).toHaveTitle('World Cup 2022 simulator — footykit');
+  await expect(page).toHaveTitle('World Cup 2022 simulator — FootyKit');
   const sim = page.getByTestId('wc-sim');
   await expect(page.getByTestId('wc-sim-champion')).toContainText('Champion: Argentina');
   await expect(page.getByTestId('wc-sim-changed')).toHaveText('The real results');

@@ -4,6 +4,12 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-11
+- FK-115 — The name is written "FootyKit" (v0.124.0) — The browser tab, the header, the live-scores window and the help texts now write the site's name as "FootyKit"; web addresses and saved data are unchanged.
+
+### Internal
+- Tests: the e2e menu helper waits for the header row before looking for a part on it
+
 ## 2026-12-10
 - FK-112 — Libertadores and Sudamericana simulator (qualifying rounds + groups), to try on the 2026 edition (v0.123.0) — "Simulator" on the Libertadores and Sudamericana pages now starts at the first qualifying round with every real 2026 result filled in: click any score and the ties, the group tables and the "where they go next" places move at once; "Clear every result" and "Back to the real results", saved scenarios, the rules in plain words with real 2026 examples.
 - FK-111 — The day picker moves to a better place (v0.122.0) — The arrows, the day, the calendar box and "Today" have left the far right of the menu: on every Slate (All matches, My Slate, each league and cup) they sit at the left end of the "Notes · Switch all" row right above the cards, and on Today at the left of the row of days.

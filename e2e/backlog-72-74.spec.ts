@@ -21,7 +21,7 @@ test('FK-72: the Brasileirão relegation race lists the bottom teams with their 
   // from the league's page
   await page.getByTestId('lt-race').click();
   await expect(page).toHaveURL(/view=relegation&league=bra\.1/);
-  await expect(page).toHaveTitle('Brasileirão relegation race — footykit');
+  await expect(page).toHaveTitle('Brasileirão relegation race — FootyKit');
   await expect(page.getByTestId('section-tables')).toHaveAttribute('aria-current', 'page');
   await expect(litPart(page)).toHaveAttribute('data-value', 'bra.1');
   await expect(page.getByTestId('how').getByRole('tab', { name: 'Relegation' })).toHaveAttribute('aria-selected', 'true');
