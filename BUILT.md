@@ -5,7 +5,11 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-12
+- FK-114 — Slate notes: colour or style only the words you selected (v0.126.0) — Select words in a match's note and a small bar above them colours them (white, red, yellow, green, blue, grey) or makes them bold, italic, underlined, struck through or highlighted; the rest stays as it was, old notes open unchanged, and the styles show in Copy as image.
 - FK-113 — Slate: mark a match with the eyes, stay away and more (v0.125.0) — With notes shown, each card has faint cartoon eyes right above PRE ⇄: a click opens a small menu (will watch / watched, live or recorded, whole match or 2nd half only, stay away, the one bet); set marks show as bright icons, stay away dims the card, they are saved with the match's note on every Slate, the notes bar counts them ("eyes 2 · stay away 1 · one bet 1") and a click there shows only those matches.
+
+### Internal
+- Tests: FK-113's copy test waits for the copy button's ✓ before reading the clipboard; the note tests read the note as an editable box (FK-114)
 
 ## 2026-12-11
 - FK-115 — The name is written "FootyKit" (v0.124.0) — The browser tab, the header, the live-scores window and the help texts now write the site's name as "FootyKit"; web addresses and saved data are unchanged.

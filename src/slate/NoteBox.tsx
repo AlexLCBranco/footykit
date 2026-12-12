@@ -1,4 +1,5 @@
-// Slate note box: the game's note under its team rows, the card's full width — a text field the person types in,
+// Slate note box: the game's note under its team rows, the card's full width — a text field the person types in (FK-114:
+// selected words can be styled, RichField),
 // three spaces (PRE / LIVE / POST) switched with [⇄], the space on show saved with the note. The label and the switch
 // sit in the card's top-right corner (beside the odds), not in the box. It subscribes to its own game only
 // (useSyncExternalStore on the notes store), so typing re-renders this box and nothing else. The box grows with its
@@ -8,6 +9,8 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { nextSlot, SLOT_LABEL, type GameNote, type SlateNotes } from './notes';
 import { MarksSpot } from './MarksSpot';
+import { RichField, RichText } from './RichField';
+import type { NoteFmt } from './richNote';
 
 const LABEL: Record<string, string> = { pre: 'pregame', live: 'live', post: 'postgame' };
 /** The on-screen box's height cap in lines (notes.css reads the same number). Copies are never capped. */
@@ -24,7 +27,7 @@ function scroller(el: HTMLElement): Element {
 
 /** A wheel over an unfocused note scrolls what is behind it, as if the note weren't a scroll box. */
 export function wheelPastNote(e: WheelEvent) {
-  const t = e.currentTarget as HTMLTextAreaElement;
+  const t = e.currentTarget as HTMLElement;
   if (document.activeElement === t || e.ctrlKey) return;
   e.preventDefault();
   const target = scroller(t);
@@ -55,7 +58,8 @@ export function NoteBox({ store, gameId, label }: { store: SlateNotes; gameId: s
     () => store.get(gameId),
   );
   const slot = note.shown;
-  const field = useRef<HTMLTextAreaElement>(null);
+  const field = useRef<HTMLDivElement>(null);
+  const onChange = useCallback((text: string, fmt: NoteFmt | undefined) => store.set(gameId, { [slot]: text, fmt } as Partial<GameNote>), [store, gameId, slot]);
   // non-passive (React's onWheel can't preventDefault)
   useEffect(() => {
     const t = field.current;
@@ -69,16 +73,7 @@ export function NoteBox({ store, gameId, label }: { store: SlateNotes; gameId: s
       <MarksSpot store={store} gameId={gameId} note={note} label={label} />
       <div className="fk-gnote" data-testid="note" data-slot={slot}>
         <span className="fk-gnote-grow" data-text={`${note[slot]} `}>
-          <textarea
-            ref={field}
-            className="fk-gnote-text"
-            data-testid="note-text"
-            aria-label={`${SLOT_LABEL[slot]} note, ${label}`}
-            spellCheck={false}
-            value={note[slot]}
-            onChange={(e) => store.set(gameId, { [slot]: e.target.value } as Partial<GameNote>)}
-            onBlur={() => store.flush()}
-          />
+          <RichField note={note} slot={slot} fieldRef={field} label={`${SLOT_LABEL[slot]} note, ${label}`} onChange={onChange} onBlur={() => store.flush()} />
         </span>
       </div>
     </>
@@ -93,7 +88,7 @@ export function NoteCopy({ note }: { note: GameNote }) {
       <div className="fk-gnote fk-gnote-copy" data-testid="note" data-slot={note.shown}>
         <span className="fk-gnote-grow">
           <span className="fk-gnote-text fk-gnote-static" data-testid="note-text">
-            {note[note.shown]}
+            <RichText note={note} slot={note.shown} />
           </span>
         </span>
       </div>

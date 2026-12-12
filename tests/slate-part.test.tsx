@@ -48,9 +48,10 @@ describe('Slate part', () => {
     const notes = createNotesStore(localStorage, window);
     render(<SlateDay data={data} day={DAY} timeZone={TZ} now={NOW} notes={notes} />);
     const card = screen.getAllByTestId('slate-card')[0]!;
-    const box = card.querySelector('textarea')!;
+    // FK-114: the field is an editable box (RichField), no longer a <textarea>
+    const box = screen.getAllByTestId('note-text')[0]!;
     act(() => { notes.set(card.dataset.matchId!, { pre: 'ESPN lineups at 13:45' }, true); });
-    expect(box.value).toBe('ESPN lineups at 13:45');
+    expect(box.textContent).toBe('ESPN lineups at 13:45');
     expect(JSON.parse(localStorage.getItem(NOTES_KEY)!)[card.dataset.matchId!]).toMatchObject({ pre: 'ESPN lineups at 13:45', shown: 'pre' });
   });
 

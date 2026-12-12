@@ -65,7 +65,7 @@ test('FK-98: Switch all to LIVE on one Slate: every card there, seen on the othe
 
   await bar.getByTestId('notes-all-live').click();
   expect(await slots(page)).toEqual(Array(7).fill('live'));
-  await expect(first.getByTestId('note-text')).toHaveValue(''); // the LIVE note is empty; the PRE text is kept
+  await expect(first.getByTestId('note-text')).toHaveText(''); // the LIVE note is empty; the PRE text is kept
   // saved at once: all 7, the typed text with them
   const s = await stored(page);
   expect(Object.values(s).filter((n) => n.shown === 'live')).toHaveLength(7);
@@ -93,7 +93,7 @@ test('FK-98: Switch all to LIVE on one Slate: every card there, seen on the othe
   expect(await slots(page)).toEqual(Array(20).fill('post'));
   await bar.getByTestId('notes-all-pre').click();
   expect(await slots(page)).toEqual(Array(20).fill('pre'));
-  await expect(page.locator(`[data-testid="slate-card"][data-match-id="${id}"]`).getByTestId('note-text')).toHaveValue('typed before the match');
+  await expect(page.locator(`[data-testid="slate-card"][data-match-id="${id}"]`).getByTestId('note-text')).toHaveText('typed before the match');
   // a card's own switch still works on its own
   await page.getByTestId('slate-card').nth(3).getByTestId('note-switch').click();
   expect((await slots(page)).filter((x) => x === 'live')).toHaveLength(1);
@@ -104,7 +104,7 @@ test('FK-98: Switch all to LIVE on one Slate: every card there, seen on the othe
   await expect(bar.getByTestId('notes-all-live')).toBeDisabled();
   expect((await stored(page))[id]!.pre).toBe('typed before the match');
   await bar.getByTestId('notes-hide').click();
-  await expect(page.locator(`[data-testid="slate-card"][data-match-id="${id}"]`).getByTestId('note-text')).toHaveValue('typed before the match');
+  await expect(page.locator(`[data-testid="slate-card"][data-match-id="${id}"]`).getByTestId('note-text')).toHaveText('typed before the match');
 
   await page.evaluate(() => localStorage.removeItem('fk:notes:v1'));
   expect(errors).toEqual([]);

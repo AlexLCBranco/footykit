@@ -8,16 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-114 — Slate notes: colour or style only the words you selected
-**In short:** In a match's note, select a few words and make just those red, bold and so on, as on the NBA Slate.
-**Batch:** A
-From the owner, 2026-12-10: see calendarkit CK-56, whose spec is the design.
-Blocked: waits for calendarkit CK-56
-- The same bar, the same styles, the same saved form as CK-56 (a note styled on one site must read right in the
-  gauntlet's widgets of both), on every football Slate that has notes.
-- Old notes open unchanged; the note keeps its fixed size and own scroll.
-**Tests:** as CK-56.
-
 ### FK-116 — Slate hover windows can be drawn smaller or bigger, for the whiteboard
 **In short:** Nothing changes on the FootyKit site: a football card's hover windows can follow the size of a Slate drawn small or big on the whiteboard.
 From the owner, 2026-12-12, for gauntlet GT-39 ("popups have to be dynamic with widget sizes"): see calendarkit CK-66,

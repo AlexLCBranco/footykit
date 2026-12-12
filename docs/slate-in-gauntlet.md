@@ -80,7 +80,11 @@ render, whichever card it belongs to.
 
 **Notes format** — `localStorage["fk:notes:v1"]`: `{ "<ESPN match id>": { "pre", "live", "post": string, "shown":
 "pre" | "live" | "post", "marks"?: string[] } }` (FK-113: the match's marks, ids from `src/slate/marks.ts`, e.g.
-`["will-live", "part-2h", "stay-away", "one-bet"]`; calendarkit CK-55's ids, football has no `part-4q`), the same rules as calendarkit's `ck:notes:v1` (three slots, only the person switches
+`["will-live", "part-2h", "stay-away", "one-bet"]`; calendarkit CK-55's ids, football has no `part-4q`; `"fmt"?: { "pre"?: Seg[], "live"?: Seg[], "post"?: Seg[] }`, FK-114: a slot's styled
+words, `Seg` = a plain string or `[text, { c?: "white"|"red"|"yellow"|"green"|"blue"|"grey", b?, i?, u?, s?, h?: 1 }]`
+(`src/slate/richNote.ts`, calendarkit CK-56's form), used only while its texts put together are exactly that slot's
+text, so a writer that changes the text without it makes the slot plain again, never wrongly styled; a reader that
+doesn't know `marks` or `fmt` must keep them when it saves the note), the same rules as calendarkit's `ck:notes:v1` (three slots, only the person switches
 them; a note belongs to the match). The gauntlet's backup already saves and restores it: it exports every localStorage
 key and saves on any change, footykit's tab included.
 
