@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-12 — Batch A: FK-113, FK-114
+
+**Unblocked (2026-12-12):** calendarkit CK-55 shipped (v1.110.0), CK-56 shipped (v1.111.0), so both items were built in this run.
+**Built:** v0.125.0 FK-113 (each card's marks: faint cartoon eyes open a small menu — will watch / watched, live or recorded, whole match or 2nd half only, stay away, the one bet; stay away dims the card; counts "eyes · stay away · one bet" in the notes bar filter the day; saved with the match's note on every Slate, My Slate included). v0.126.0 FK-114 (select words in a note → a bar colours them or makes them bold, italic, underlined, struck through or highlighted; same saved form as calendarkit's).
+**How I read the gaps (say if any is wrong):** football's card has PRE ⇄ just above the note box, so "under ⇄" is the note itself; the marks sit in the empty corner right above ⇄ instead (no card or Slate grew; a test compares the sizes). The marks show only while notes are shown, as on the NBA Slate.
+**Checked automatically:** lint, typecheck, unit (869), Playwright (222). New: tests/marks.test.ts, tests/richnote.test.ts, e2e/fk113.spec.ts, e2e/fk114.spec.ts.
+**Flaky:** FK-109's ESPN-badge test failed once in the full run and passed 5 reruns (game squares, not touched here).
+**Batches still waiting:** FK-116 (no batch letter).
+**Test by hand:** nothing.
+
 ## 2026-12-11 — Batch B: FK-115
 
 **Built:** v0.124.0 FK-115 (the site's name reads "FootyKit" in the browser tab on every page, the header, the live-scores window's title and the three help texts that named it). Addresses (/football/), file, repo and package names and storage keys (fk:…) keep "footykit".
