@@ -2,6 +2,13 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-12 — Batch FK-117: FK-117
+
+**Built:** v0.128.0 FK-117 (the marks menu measures the scaled box it sits in and is placed and drawn to open right under the eyes at `--slate-pop-scale`, inside the window; Escape, a click outside and a scroll still close it). When the host gives its layer (`setSlatePopupLayer`) the menu is drawn there too, like the hover windows, so a widget's edge can't cut it. Kit API stays 1; nothing changes on the site.
+**Checked automatically:** lint, typecheck, unit (876), Playwright (227). New: e2e/fk117.spec.ts on the kit in a blank page (box scaled 0.5 + property 0.5: half size, beside the eyes, inside the window, closes, sets a mark; box scaled without the property: full size beside the eyes; in the host's layer). All three fail on the old code.
+**Batches still waiting:** none.
+**Test by hand:** nothing.
+
 ## 2026-12-12 — Batch FK-116: FK-116
 
 **Built:** v0.127.0 FK-116 (every hover window of a football card reads `--slate-pop-scale` from what was hovered or a parent, is drawn at that scale, also in the host's layer, and is placed by its drawn size: inside the browser window, beside what was hovered). Nothing sets it on the site, so nothing changes there.

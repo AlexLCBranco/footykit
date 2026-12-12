@@ -3,6 +3,7 @@
 
 .fk-root,
 .fk-pop,
+.fk-marks-menu,
 .fk-float {
   --fk-bg: #0f1115;
   --fk-surface: #171a21;
@@ -1038,6 +1039,7 @@ button.fk-chip:hover {
 }
 .fk-marks-menu {
   position: fixed;
+  pointer-events: auto; /* FK-117: clickable in a host layer that lets clicks through */
   z-index: 60;
   display: flex;
   flex-direction: column;

@@ -7,7 +7,9 @@
 // draws the set marks. The icons' colours are the SVG's own attributes, not CSS: the image copier draws an SVG's
 // shapes without their stylesheet rules.
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
+import { popScale, slatePopupLayer } from '../components/popupGate';
 import { MARKS, markIcons, markWords, partAllowed, shownIcons, toggleMark, WHOLE_MATCH, wholeMatch, type MarkDef, type MarkIcon } from './marks';
 import type { GameNote, SlateNotes } from './notes';
 
@@ -98,15 +100,30 @@ export function MarksSpot({ store, gameId, note, label }: { store: SlateNotes; g
   const marks = note.marks ?? [];
   const words = markWords(marks);
   const set = (next: string[]) => store.set(gameId, { marks: next.length ? next : undefined }, true);
-  // under the spot, its right edge on the spot's, kept inside the window (above the spot when there's no room below)
+  // under the spot, its right edge on the spot's, kept inside the window (above the spot when there's no room below).
+  // FK-117 (gauntlet GT-41, calendarkit CK-67): drawn at --slate-pop-scale (FK-116; none = 1). A host's whiteboard
+  // draws the Slate inside a scaled box (transform: scale()), and there position: fixed is measured in that box and
+  // scaled with it: the menu first sits at its box's 0,0 unscaled (hidden), which gives the box's corner on screen and
+  // its scale; the menu is then placed and scaled to land where it would on a plain page. Plain page: corner 0,0,
+  // scale 1, so nothing changes on the FootyKit site.
   useLayoutEffect(() => {
-    if (!open || !spot.current) return;
+    if (!open) {
+      setPos(undefined); // the next open measures from 0,0 again
+      return;
+    }
+    const el = menu.current;
+    if (!spot.current || !el) return;
     const r = spot.current.getBoundingClientRect();
-    const h = menu.current?.offsetHeight ?? 0;
-    const left = Math.max(4, Math.min(r.right - MENU_W, window.innerWidth - MENU_W - 4));
+    const box = el.getBoundingClientRect();
+    const k = el.offsetWidth > 0 && box.width > 0 ? box.width / el.offsetWidth : 1; // the box's own scale
+    const s = popScale(spot.current);
+    const w = el.offsetWidth * s; // its border and padding too
+    const h = el.offsetHeight * s;
+    const left = Math.max(4, Math.min(r.right - w, window.innerWidth - w - 4));
     const below = r.bottom + 4;
     const top = h && below + h > window.innerHeight - 4 ? Math.max(4, r.top - 4 - h) : below;
-    setPos({ left, top, width: MENU_W });
+    const t = s / k;
+    setPos({ left: (left - box.left) / k, top: (top - box.top) / k, width: MENU_W, ...(Math.abs(t - 1) > 1e-6 ? { transform: `scale(${t})`, transformOrigin: '0 0' } : {}) });
   }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -155,7 +172,7 @@ export function MarksSpot({ store, gameId, note, label }: { store: SlateNotes; g
       >
         {marks.length ? <MarkIcons marks={marks} /> : <Eyes faint />}
       </button>
-      {open && (
+      {open && inLayer(
         <div ref={menu} className="fk-marks-menu" role="dialog" aria-label={`Marks for ${label}`} data-testid="marks-menu" data-capture-exclude="true" style={pos ?? { visibility: 'hidden', left: 0, top: 0, width: MENU_W }}>
           <div className="fk-marks-sec">Watch</div>
           <div className="fk-marks-watch">{group('watch').map(btn)}</div>
@@ -173,8 +190,15 @@ export function MarksSpot({ store, gameId, note, label }: { store: SlateNotes; g
             {group('away').map(btn)}
             {group('bet').map(btn)}
           </div>
-        </div>
+        </div>,
       )}
     </>
   );
 }
+
+/** FK-117: in the host's layer when it gave one (setSlatePopupLayer: over everything, never cut by a widget's edge),
+ *  else where it always was. Nothing on the FootyKit site gives a layer. */
+const inLayer = (node: ReactElement) => {
+  const layer = slatePopupLayer();
+  return layer ? createPortal(node, layer) : node;
+};
