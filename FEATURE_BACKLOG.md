@@ -8,20 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-113 — Slate: mark a match with the eyes, stay away and more
-**In short:** Each match on the Slate gets the same mark buttons as the NBA Slate: "I'll watch", "I watched", "stay away", "one bet".
-**Batch:** A
-From the owner, 2026-12-10 (the request names the Slates of calendarkit and footykit): see calendarkit CK-55, whose
-spec is the design. Read it with `git -C ../calendarkit show origin/main:FEATURE_BACKLOG.md` or, once built, its BUILT.md
-and code.
-Blocked: waits for calendarkit CK-55
-- The same single spot under the switch-description button, the same menu, marks, look, hover texts, counts rule,
-  storage next to the match's notes and "Copy as image" behaviour as CK-55 (owner, 2026-12-10: no card and no Slate
-  may grow; everything sits in that dead space), on every football Slate (the full Slate, the per-competition Slates, My Slate).
-- Football has no quarters: the "will watch" choice is "whole match · 2nd half only".
-- Card size does not change; the Slate speed tests still pass.
-**Tests:** as CK-55, on the full Slate and on My Slate.
-
 ### FK-114 — Slate notes: colour or style only the words you selected
 **In short:** In a match's note, select a few words and make just those red, bold and so on, as on the NBA Slate.
 **Batch:** A

@@ -984,6 +984,144 @@ button.fk-chip:hover {
   gap: 4px;
   align-items: center;
 }
+/* FK-113: a match's marks (src/slate/MarksSpot.tsx, calendarkit CK-55's look): the spot right above PRE ⇄, in the
+   empty corner right of the team rows (absolutely placed: the card, the note and the Slate keep their sizes); its menu
+   floats over the card */
+.fk-marks {
+  position: absolute;
+  right: 0;
+  top: -26px;
+  transform: translateY(-100%);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 1px 2px;
+  margin: 0;
+  font: inherit;
+  color: var(--fk-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.fk-marks:hover,
+.fk-marks:focus-visible,
+.fk-marks[aria-expanded='true'] {
+  border-color: var(--fk-border);
+  outline: none;
+}
+.fk-marks:hover .fk-mark-faint,
+.fk-marks:focus-visible .fk-mark-faint {
+  opacity: 0.75;
+}
+/* the icons' colours are the SVGs' own attributes (MarksSpot.tsx: the image copier ignores CSS on SVG shapes) */
+.fk-marks svg {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.fk-mark-faint {
+  opacity: 0.32;
+}
+.fk-mark-more {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--fk-text);
+}
+/* stay away: the card's team names and odds a little dimmer (the marks stay bright) */
+.fk-card:has(.fk-marks[data-away]) .fk-card-team,
+.fk-card:has(.fk-marks[data-away]) .fk-card-odds {
+  opacity: 0.5;
+}
+.fk-marks-menu {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--fk-surface);
+  border: 1px solid var(--fk-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  color: var(--fk-text);
+  font-size: 12px;
+}
+.fk-marks-sec {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fk-muted);
+}
+.fk-marks-watch,
+.fk-marks-more {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.fk-marks-more {
+  padding-top: 6px;
+  border-top: 1px solid var(--fk-border);
+}
+.fk-mark-opt,
+.fk-mark-part {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-align: left;
+  color: var(--fk-text);
+  background: transparent;
+  border: 1px solid var(--fk-border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.fk-mark-opt svg {
+  flex: none;
+}
+.fk-mark-opt:hover,
+.fk-mark-part:hover:not(:disabled),
+.fk-mark-opt:focus-visible,
+.fk-mark-part:focus-visible {
+  border-color: var(--fk-accent);
+  outline: none;
+}
+.fk-mark-opt[aria-pressed='true'],
+.fk-mark-part[aria-pressed='true'] {
+  border-color: var(--fk-accent);
+  background: color-mix(in srgb, var(--fk-accent) 18%, transparent);
+}
+.fk-marks-part {
+  display: flex;
+  gap: 4px;
+}
+.fk-mark-part {
+  flex: 1;
+  justify-content: center;
+}
+.fk-mark-part:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* the counts in the notes bar (Slate.tsx MarkCounts): a click shows only those matches */
+.fk-mark-counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.fk-mark-count[aria-pressed='true'] {
+  border-color: var(--fk-accent);
+  color: var(--fk-text);
+}
 .fk-gnote-slot {
   font-size: 10px;
   font-weight: 800;

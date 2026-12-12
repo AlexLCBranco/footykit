@@ -1,0 +1,120 @@
+// FK-113: a match's marks on the Slate (calendarkit CK-55's design): watch it (planned or watched, live or recorded,
+// the whole match or the 2nd half only), stay away from it, the one bet on it. Saved with the match's note (notes.ts,
+// `marks`), so they follow the match wherever its note goes (every Slate, the gauntlet's widget, the backup).
+// MARKS is the one list: a mark is added or renamed here and nowhere else. Football has no quarters, so the part
+// choice is "Whole match · 2nd half only" (calendarkit's 4Q is left out; the ids match calendarkit's where they exist).
+
+/** A group's marks exclude each other (one watch state, one part); the menu shows the groups in this order. */
+export type MarkGroup = 'watch' | 'part' | 'away' | 'bet';
+
+export interface MarkDef {
+  id: string;
+  group: MarkGroup;
+  /** The menu's words and the hover text's. */
+  label: string;
+  /** watch: watched (filled with a tick) rather than planned (open, outlined); recorded (a small dot) rather than live */
+  watched?: boolean;
+  recorded?: boolean;
+  /** part: the letters drawn on the eyes */
+  letters?: string;
+}
+
+export const MARKS: readonly MarkDef[] = [
+  { id: 'will-live', group: 'watch', label: 'Will watch live' },
+  { id: 'will-rec', group: 'watch', label: 'Will watch recorded', recorded: true },
+  { id: 'watched-live', group: 'watch', label: 'Watched live', watched: true },
+  { id: 'watched-rec', group: 'watch', label: 'Watched recorded', watched: true, recorded: true },
+  { id: 'part-2h', group: 'part', label: '2nd half only', letters: '2H' },
+  { id: 'stay-away', group: 'away', label: 'Stay away' },
+  { id: 'one-bet', group: 'bet', label: 'The one bet' },
+];
+/** The part choice's first button: no part mark. */
+export const WHOLE_MATCH = 'Whole match';
+
+const BY_ID = new Map(MARKS.map((m) => [m.id, m]));
+export const markDef = (id: string) => BY_ID.get(id);
+
+/** The known marks of a stored list, in MARKS order, one per group, a part only beside a planned watch. */
+export function normalizeMarks(marks: readonly string[] | undefined): string[] {
+  if (!marks?.length) return [];
+  const seen = new Set<MarkGroup>();
+  const out: MarkDef[] = [];
+  for (const m of MARKS) {
+    if (!marks.includes(m.id) || seen.has(m.group)) continue;
+    seen.add(m.group);
+    out.push(m);
+  }
+  const watch = out.find((m) => m.group === 'watch');
+  return out.filter((m) => m.group !== 'part' || (watch && !watch.watched)).map((m) => m.id);
+}
+
+/** Can the part (2nd half) be chosen: only beside a planned watch. */
+export const partAllowed = (marks: readonly string[]) =>
+  marks.some((id) => {
+    const m = BY_ID.get(id);
+    return m?.group === 'watch' && !m.watched;
+  });
+
+/** One click on a mark in the menu: sets it (replacing its group's other mark) or, when set, clears it. Clearing the
+    watch, or turning it into a watched one, clears the part too. */
+export function toggleMark(marks: readonly string[] | undefined, id: string): string[] {
+  const m = BY_ID.get(id);
+  const cur = normalizeMarks(marks);
+  if (!m) return cur;
+  if (cur.includes(id)) return normalizeMarks(cur.filter((x) => x !== id));
+  if (m.group === 'part' && !partAllowed(cur)) return cur;
+  return normalizeMarks([...cur.filter((x) => BY_ID.get(x)?.group !== m.group), id]);
+}
+
+/** The menu's "Whole match": clears the part. */
+export const wholeMatch = (marks: readonly string[] | undefined) => normalizeMarks(marks).filter((x) => BY_ID.get(x)?.group !== 'part');
+
+/** The marks in words, for the hover: "Will watch live · 2nd half only · Stay away" ('' with none). */
+export const markWords = (marks: readonly string[] | undefined) =>
+  normalizeMarks(marks)
+    .map((id) => BY_ID.get(id)!.label)
+    .join(' · ');
+
+/** One icon of the spot: the eyes (watch, with the part's letters on them), the crossed circle, the target. */
+export type MarkIcon = { kind: 'eyes'; watched: boolean; recorded: boolean; letters?: string } | { kind: 'away' } | { kind: 'bet' } | { kind: 'more'; n: number };
+
+/** The set marks as icons, in MARKS order (the part is drawn on the eyes, not as an icon of its own). */
+export function markIcons(marks: readonly string[] | undefined): MarkIcon[] {
+  const cur = normalizeMarks(marks).map((id) => BY_ID.get(id)!);
+  const part = cur.find((m) => m.group === 'part');
+  const out: MarkIcon[] = [];
+  for (const m of cur) {
+    if (m.group === 'watch') out.push({ kind: 'eyes', watched: !!m.watched, recorded: !!m.recorded, letters: part?.letters });
+    else if (m.group === 'away') out.push({ kind: 'away' });
+    else if (m.group === 'bet') out.push({ kind: 'bet' });
+  }
+  return out;
+}
+
+/** The spot holds at most MARKS_SHOWN icons; with more, the last place says how many more ("+2"). */
+export const MARKS_SHOWN = 3;
+export function shownIcons(icons: readonly MarkIcon[], max = MARKS_SHOWN): MarkIcon[] {
+  if (icons.length <= max) return [...icons];
+  return [...icons.slice(0, max - 1), { kind: 'more', n: icons.length - (max - 1) }];
+}
+
+/** The Slate's counts and filters: matches with a watch mark, stayed away from, the one bet. */
+export const MARK_FILTERS = [
+  { id: 'eyes', label: 'eyes', tip: 'Matches you will watch or watched', group: 'watch' },
+  { id: 'away', label: 'stay away', tip: 'Matches to stay away from', group: 'away' },
+  { id: 'bet', label: 'one bet', tip: 'The one bet', group: 'bet' },
+] as const satisfies readonly { id: string; label: string; tip: string; group: MarkGroup }[];
+export type MarkFilter = (typeof MARK_FILTERS)[number]['id'];
+
+/** Does a match's marks pass a filter. */
+export function passes(marks: readonly string[] | undefined, filter: MarkFilter): boolean {
+  const g = MARK_FILTERS.find((f) => f.id === filter)!.group;
+  return normalizeMarks(marks).some((id) => BY_ID.get(id)?.group === g);
+}
+
+/** How many of the matches pass each filter. */
+export function markCounts(ids: readonly string[], marksOf: (id: string) => readonly string[] | undefined): Record<MarkFilter, number> {
+  const out = { eyes: 0, away: 0, bet: 0 } as Record<MarkFilter, number>;
+  for (const id of ids) for (const f of MARK_FILTERS) if (passes(marksOf(id), f.id)) out[f.id]++;
+  return out;
+}

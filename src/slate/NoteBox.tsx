@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { nextSlot, SLOT_LABEL, type GameNote, type SlateNotes } from './notes';
+import { MarksSpot } from './MarksSpot';
 
 const LABEL: Record<string, string> = { pre: 'pregame', live: 'live', post: 'postgame' };
 /** The on-screen box's height cap in lines (notes.css reads the same number). Copies are never capped. */
@@ -64,6 +65,8 @@ export function NoteBox({ store, gameId, label }: { store: SlateNotes; gameId: s
   return (
     <>
       <NoteHead slot={slot} onSwitch={() => store.set(gameId, { shown: nextSlot(slot) }, true)} />
+      {/* FK-113: the match's marks, in the empty corner right above PRE ⇄ */}
+      <MarksSpot store={store} gameId={gameId} note={note} label={label} />
       <div className="fk-gnote" data-testid="note" data-slot={slot}>
         <span className="fk-gnote-grow" data-text={`${note[slot]} `}>
           <textarea

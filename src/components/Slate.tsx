@@ -8,7 +8,8 @@
 // Weather (FK-39): the sky at kick-off in the second line's empty cell, the full forecast in the game pop-up.
 // Odds: ESPN's DraftKings lines (decimal), free, Slate only.
 
-import { useEffect, useMemo, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { markCounts, MARK_FILTERS, passes, type MarkFilter } from '../slate/marks';
 import { countdownLink } from '../data/countdownLink';
 import { dayLabel, isPlayed } from '../data/model';
 import { withLive } from '../data/live';
@@ -190,10 +191,11 @@ export interface NotesBarCtl { store: NotesStore; onShow: (show: boolean) => voi
  * switch, no text lost; one button shows or hides every note box (hidden when the page opens, never remembered, never
  * deletes a note). Never in a copy or a capture (it sits outside the grid a copy takes, and is marked).
  */
-function NotesBar({ ctl, ids, hidden }: { ctl: NotesBarCtl; ids: readonly string[]; hidden: boolean }) {
+function NotesBar({ ctl, ids, hidden, filter, onFilter }: { ctl: NotesBarCtl; ids: readonly string[]; hidden: boolean; /** FK-113: the marks' filter */ filter?: MarkFilter; onFilter: (f: MarkFilter | undefined) => void }) {
   const off = hidden ? 'Show the notes first: click "Show notes".' : !ids.length ? 'No matches on this day.' : undefined;
+  const bar = useRef<HTMLDivElement>(null);
   return (
-    <div className="fk-slate-tools" data-testid="notes-tools" data-capture-exclude="true">
+    <div className="fk-slate-tools" data-testid="notes-tools" data-capture-exclude="true" ref={bar}>
       {ctl.lead && <span className="fk-day-picker" data-testid="day-picker">{ctl.lead}</span>}
       <span className="fk-slate-tools-label">Notes</span>
       <span className="fk-slate-switch-all" role="group" aria-label="Switch all notes to">
@@ -207,7 +209,53 @@ function NotesBar({ ctl, ids, hidden }: { ctl: NotesBarCtl; ids: readonly string
       <button type="button" className="fk-tool" aria-pressed={hidden} data-testid="notes-hide"
         title={hidden ? 'Show the note box under every card.' : 'Hide every note box. Your notes are kept.'}
         onClick={() => ctl.onShow(hidden)}>{hidden ? 'Show notes' : 'Hide all notes'}</button>
+      <MarkCounts store={ctl.store} ids={ids} filter={filter} onFilter={onFilter} bar={bar} />
     </div>
+  );
+}
+
+/**
+ * FK-113 (calendarkit CK-55): the day's marks counted ("eyes 3 · stay away 2 · one bet 1"), in the notes bar; a click on
+ * one shows only those matches, a second shows all. Only in the bar's free room: when they would push anything onto a
+ * new row they are left out (measured on every resize). Re-rendered only when the day's marks change (the snapshot is a
+ * string), never on typing.
+ */
+function MarkCounts({ store, ids, filter, onFilter, bar }: { store: NotesStore; ids: readonly string[]; filter?: MarkFilter; onFilter: (f: MarkFilter | undefined) => void; bar: RefObject<HTMLDivElement | null> }) {
+  const key = useSyncExternalStore(
+    useCallback((fn: () => void) => store.subscribe('*', fn), [store]),
+    () => ids.map((id) => (store.get(id).marks ?? []).join(',')).join('|'),
+  );
+  const counts = markCounts(ids, (id) => store.get(id).marks);
+  const any = !!filter || MARK_FILTERS.some((f) => counts[f.id] > 0);
+  const el = useRef<HTMLSpanElement>(null);
+  // in the bar's free room only: shown when the bar has no more rows with it than without it
+  useLayoutEffect(() => {
+    const b = bar.current;
+    const c = el.current;
+    if (!b || !c) return;
+    const rows = () => new Set([...b.children].filter((x) => (x as HTMLElement).offsetParent && getComputedStyle(x).display !== 'none').map((x) => (x as HTMLElement).offsetTop)).size;
+    const check = () => {
+      c.style.display = 'none';
+      const without = rows();
+      c.style.display = '';
+      const fits = rows() <= without;
+      c.style.display = fits ? '' : 'none';
+      c.dataset.fits = String(fits);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(b);
+    return () => ro.disconnect();
+  }, [bar, key, any, filter]);
+  if (!any) return null;
+  return (
+    <span className="fk-mark-counts" data-testid="mark-counts" ref={el} role="group" aria-label="Marked matches">
+      {MARK_FILTERS.map((f) => (
+        <button key={f.id} type="button" className="fk-tool fk-mark-count" data-testid={`mark-count-${f.id}`} title={filter === f.id ? 'Show all matches again' : `${f.tip}: click to show only these`} aria-pressed={filter === f.id} disabled={!counts[f.id] && filter !== f.id} onClick={() => onFilter(filter === f.id ? undefined : f.id)}>
+          {f.label} {counts[f.id]}
+        </button>
+      ))}
+    </span>
   );
 }
 
@@ -252,8 +300,17 @@ export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, mine, o
   const list = useMemo(() => withLive(slateMatchesOn(model, day, comp, mine ? picked : undefined), live), [model, day, live, comp, mine, picked]);
   const wx = useMatchWeather(list, weather, now);
   const ids = useMemo(() => list.map((m) => m.id), [list]);
+  // FK-113: the marks' filter (a click on a count in the notes bar): this day's matches with that mark only; another day
+  // starts unfiltered. While it is on, the Slate follows the day's marks (a string, so typing re-renders nothing).
+  const [filter, setFilter] = useState<MarkFilter>();
+  useEffect(() => setFilter(undefined), [day]);
+  useSyncExternalStore(
+    useCallback((fn: () => void) => (filter ? notes.subscribe('*', fn) : () => {}), [notes, filter]),
+    () => (filter ? ids.map((id) => (notes.get(id).marks ?? []).join(',')).join('|') : ''),
+  );
+  const shown = filter ? list.filter((m) => passes(notes.get(m.id).marks, filter)) : list;
   // the bar is there on a day without matches too (its "Switch all" is then off)
-  const bar = notesBar && <NotesBar ctl={notesBar} ids={ids} hidden={!showNotes} />;
+  const bar = notesBar && <NotesBar ctl={notesBar} ids={ids} hidden={!showNotes} filter={filter} onFilter={setFilter} />;
   const withBar = (body: ReactNode) => (bar ? <>{bar}{body}</> : body);
   if (!list.length && mine) return withBar(<NoneOnDay what="picked matches" days={pickedDays(model, picked)} day={day} onDay={onDay} lines={['No matches picked for this day. Click the star on a card.', `The cards are on "${ALL_MATCHES}" and on each league's and cup's Slate.`]} />);
   if (!list.length && comp) { const name = model.comp(comp).name; const days = compMatchDays(model, comp); return withBar(<NoneOnDay what="matches" days={days} day={day} onDay={onDay} lines={[`No ${name} matches on ${dayLabel(day)}.`, ...(days.length ? [] : [`There are no ${name} matches to show yet.`])]} />); }
@@ -261,7 +318,7 @@ export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, mine, o
   return withBar(
     <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" data-comp={comp} data-mine={mine || undefined} style={SLATE_VARS}>
       <div className="fk-slate-header"><SlateHeaderLabel day={day} comp={mine ? undefined : comp} mine={mine} /><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <PlaceSwitch />}{lookSwitch && <HaSwitch />}</div>
-      {list.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} wx={wx.get(m.id)} />)}
+      {shown.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} wx={wx.get(m.id)} />)}
     </div>,
   );
 }

@@ -79,7 +79,8 @@ render, whichever card it belongs to.
   only while a match is live or about to start. Default off: no request at all.
 
 **Notes format** — `localStorage["fk:notes:v1"]`: `{ "<ESPN match id>": { "pre", "live", "post": string, "shown":
-"pre" | "live" | "post" } }`, the same rules as calendarkit's `ck:notes:v1` (three slots, only the person switches
+"pre" | "live" | "post", "marks"?: string[] } }` (FK-113: the match's marks, ids from `src/slate/marks.ts`, e.g.
+`["will-live", "part-2h", "stay-away", "one-bet"]`; calendarkit CK-55's ids, football has no `part-4q`), the same rules as calendarkit's `ck:notes:v1` (three slots, only the person switches
 them; a note belongs to the match). The gauntlet's backup already saves and restores it: it exports every localStorage
 key and saves on any change, footykit's tab included.
 
