@@ -13,12 +13,12 @@ import type { Model } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
 import { EDGES, useFloatBox } from './floatBox';
-import { claimPopup, releasePopup, slatePopupLayer } from './popupGate';
+import { claimPopup, popScale, popScaleStyle, releasePopup, slatePopupLayer } from './popupGate';
 import { createPortal } from 'react-dom';
 import { SplitTable } from './SplitTable';
 
 /** The season series popup: where, the chip that opened it (its match outlined). */
-export interface SeriesOpen { a: string; b: string; x: number; y: number; /** the chip's top: the popup goes above it when there is no room below */ top?: number; current?: string; /** opened by hovering the chip (FK-37): closes when the pointer leaves */ hover?: boolean }
+export interface SeriesOpen { a: string; b: string; x: number; y: number; /** the chip's top: the popup goes above it when there is no room below */ top?: number; current?: string; /** opened by hovering the chip (FK-37): closes when the pointer leaves */ hover?: boolean; /** FK-116: the host's --slate-pop-scale */ s?: number }
 
 /** FK-37: how long the series popup stays after the pointer leaves the chip and the popup (calendarkit CK-6). */
 export const SERIES_CLOSE_MS = 100;
@@ -48,7 +48,7 @@ export function useSeriesPopup(): { onSeries: (a: string, b: string, el: HTMLEle
     hover.current = byHover;
     if (byHover) claimPopup(close); else releasePopup(close);
     const r = el.getBoundingClientRect();
-    setOpen({ a, b, x: r.left, y: r.bottom, top: r.top, current, hover: byHover });
+    setOpen({ a, b, x: r.left, y: r.bottom, top: r.top, current, hover: byHover, s: popScale(el) });
   }, [open, close]);
   useEffect(() => () => { clearTimeout(timer.current); releasePopup(close); }, [close]);
   // FK-108: in the host's layer when it gave one (an item over the cards never covers it), else inside the widget
@@ -113,6 +113,8 @@ export function SeriesPopup({ open, onClose, onEnter, onLeave }: { open: SeriesO
   const [back, setBack] = useState(0);
   // FK-78: never off the window: below the chip when it fits, else above it, else pinned to the window's bottom
   const [size, setSize] = useState({ w: 0, h: 0 });
+  // FK-116: drawn at the host's --slate-pop-scale, placed by its drawn size
+  const s = open.s ?? 1;
   const past = usePastSeason(model, open.a, open.b, back);
   useLayoutEffect(() => setSize({ w: ref.current?.offsetWidth ?? 0, h: ref.current?.offsetHeight ?? 0 }), [back, past, open]);
   useEffect(() => {
@@ -137,7 +139,7 @@ export function SeriesPopup({ open, onClose, onEnter, onLeave }: { open: SeriesO
   const ties = pastList ? pastTies(pastList) : [];
   const compName = (slug: string) => model.comp(slug).name;
   return (
-    <div ref={ref} className="fk-pop fk-series-pop" role="dialog" aria-label={`${ta.abbr} – ${tb.abbr}, ${seasonName}`} data-testid="series-popup" data-hover={open.hover || undefined} onMouseEnter={onEnter} onMouseLeave={onLeave} style={{ left: Math.max(8, Math.min(open.x, innerWidth - size.w - 8)), top: popupTop(open, size.h) }}>
+    <div ref={ref} className="fk-pop fk-series-pop" role="dialog" aria-label={`${ta.abbr} – ${tb.abbr}, ${seasonName}`} data-testid="series-popup" data-hover={open.hover || undefined} onMouseEnter={onEnter} onMouseLeave={onLeave} style={{ left: Math.max(8, Math.min(open.x, innerWidth - size.w * s - 8)), top: popupTop(open, size.h * s), ...popScaleStyle(s, '720px') }}>
       <div className="fk-series-head">
         <span className="fk-series-title">{name(open.a)} – {name(open.b)}<span data-testid="series-count">{shownCount === undefined ? '' : ` · ${shownCount} meeting${shownCount === 1 ? '' : 's'}`}</span></span>
         <span className="fk-series-seasons" role="group" aria-label="Season">

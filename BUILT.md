@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-12
+- FK-116 — Slate hover windows can be drawn smaller or bigger, for the whiteboard (v0.127.0) — Nothing changes on the FootyKit site: when the whiteboard draws a football Slate small or big, the card's hover windows (streak, season series, competition, game links, team tags) are drawn at the same size and still fit inside the browser window.
 - FK-114 — Slate notes: colour or style only the words you selected (v0.126.0) — Select words in a match's note and a small bar above them colours them (white, red, yellow, green, blue, grey) or makes them bold, italic, underlined, struck through or highlighted; the rest stays as it was, old notes open unchanged, and the styles show in Copy as image.
 - FK-113 — Slate: mark a match with the eyes, stay away and more (v0.125.0) — With notes shown, each card has faint cartoon eyes right above PRE ⇄: a click opens a small menu (will watch / watched, live or recorded, whole match or 2nd half only, stay away, the one bet); set marks show as bright icons, stay away dims the card, they are saved with the match's note on every Slate, the notes bar counts them ("eyes 2 · stay away 1 · one bet 1") and a click there shows only those matches.
 

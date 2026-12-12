@@ -9,7 +9,7 @@ import { compContext } from '../data/compContext';
 import { isPlayed, shortDay } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
-import { slatePopupLayer } from './popupGate';
+import { popPlace, popScaleStyle, slatePopupLayer } from './popupGate';
 
 const LEG = ['', '1st leg', '2nd leg'];
 
@@ -46,18 +46,18 @@ export function CompPopupBody({ m }: { m: Match }) {
 }
 
 /** The pop-up beside the icon `at` (its rectangle when hovered): below it, above it when there is no room below. */
-export function CompPopup({ m, at, label, hint }: { m: Match; at: DOMRect; label: string; hint?: string }) {
+export function CompPopup({ m, at, label, hint, scale = 1 }: { m: Match; at: DOMRect; label: string; hint?: string; /** FK-116: the host's --slate-pop-scale */ scale?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const w = el.offsetWidth, h = el.offsetHeight;
-    el.style.left = `${Math.max(8, Math.min(at.left, window.innerWidth - w - 8))}px`;
-    const below = at.bottom + 6;
-    el.style.top = `${below + h <= window.innerHeight - 8 ? below : at.top - 6 - h >= 8 ? at.top - 6 - h : Math.max(8, window.innerHeight - 8 - h)}px`;
+    // FK-116: placed by its drawn size (its size times the scale)
+    const { left, top } = popPlace(at, at.left, el.offsetWidth * scale, el.offsetHeight * scale);
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
   });
   return createPortal(
-    <div ref={ref} className="fk-pop fk-cc-pop" role="tooltip" data-testid="comp-popup" data-capture-exclude="true" data-no-marquee="true">
+    <div ref={ref} className="fk-pop fk-cc-pop" role="tooltip" data-testid="comp-popup" data-capture-exclude="true" data-no-marquee="true" style={popScaleStyle(scale)}>
       <div className="fk-cc-label" data-testid="comp-popup-label">{label}</div>
       {hint && <div className="fk-muted fk-cc-hint">{hint}</div>}
       <CompPopupBody m={m} />

@@ -2,6 +2,14 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-12 — Batch FK-116: FK-116
+
+**Built:** v0.127.0 FK-116 (every hover window of a football card reads `--slate-pop-scale` from what was hovered or a parent, is drawn at that scale, also in the host's layer, and is placed by its drawn size: inside the browser window, beside what was hovered). Nothing sets it on the site, so nothing changes there.
+**How I read the gaps (say if any is wrong):** "the small hints" read as the team tags window (the hover window beside a team's name); the marks menu is a click menu, not a hover window, and the browser's own tooltips cannot be scaled. The game links and team tags windows keep their old placement at full size and are measured and placed by their drawn size at any other scale. calendarkit CK-66 is not built yet, so this was written from the spec.
+**Checked automatically:** lint, typecheck, unit (876), Playwright (224). New: tests/fk116.test.tsx, e2e/fk116.spec.ts (half as wide and tall at 0.5 within 1 %, fully inside a 900×700 window at 1.6 near its bottom edge, unchanged without the property).
+**Batches still waiting:** none.
+**Test by hand:** nothing.
+
 ## 2026-12-12 — Batch A: FK-113, FK-114
 
 **Unblocked (2026-12-12):** calendarkit CK-55 shipped (v1.110.0), CK-56 shipped (v1.111.0), so both items were built in this run.

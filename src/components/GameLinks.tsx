@@ -11,7 +11,7 @@ import { BETTING_FOOTBALL_URL, TRANSFERMARKT } from '../../config/injuryLinks';
 import type { Model } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
-import { claimPopup, releasePopup, slatePopupLayer } from './popupGate';
+import { claimPopup, popScale, popScaleStyle, releasePopup, slatePopupLayer, useScaledPlace } from './popupGate';
 
 const CLOSE_MS = 100;
 
@@ -35,11 +35,13 @@ export function gameLinks(model: Model, m: Match): { label: string; url: string;
 export function GameMenu({ m, extra, mark }: { m: Match; extra?: ReactNode; mark?: ReactNode }) {
   const { model } = useFooty();
   const [at, setAt] = useState<DOMRect>();
+  const [s, setS] = useState(1);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const btn = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
   // FK-108: the page's one-window gate closes it at once when another window opens
   const [close] = useState(() => { const c = () => { clearTimeout(timer.current); releasePopup(c); setAt(undefined); }; return c; });
-  const open = () => { clearTimeout(timer.current); claimPopup(close); setAt(btn.current!.getBoundingClientRect()); };
+  const open = () => { clearTimeout(timer.current); claimPopup(close); setS(popScale(btn.current)); setAt(btn.current!.getBoundingClientRect()); };
   const leave = () => { clearTimeout(timer.current); timer.current = setTimeout(close, CLOSE_MS); };
   const stay = () => clearTimeout(timer.current);
   useEffect(() => {
@@ -53,6 +55,8 @@ export function GameMenu({ m, extra, mark }: { m: Match; extra?: ReactNode; mark
   const width = 320;
   const left = at ? Math.max(8, Math.min(at.left, innerWidth - width - 8)) : 0;
   const below = at ? at.bottom + 160 < innerHeight : true;
+  // FK-116: drawn at the host's --slate-pop-scale, measured and placed by its drawn size
+  useScaledPlace(pop, at, s, 4);
   return (
     <>
       <button ref={btn} type="button" className="fk-game-menu" data-testid="game-menu" data-capture-exclude="true" aria-haspopup="dialog" aria-expanded={!!at}
@@ -61,8 +65,8 @@ export function GameMenu({ m, extra, mark }: { m: Match; extra?: ReactNode; mark
         {mark ?? '⋯'}
       </button>
       {at && createPortal(
-        <div className="fk-pop fk-game-links-pop" role="dialog" aria-label={`Links for ${label}`} data-testid="game-links-popup" data-capture-exclude="true"
-          style={{ left, width, ...(below ? { top: at.bottom + 4 } : { bottom: innerHeight - at.top + 4 }) }} onMouseEnter={stay} onMouseLeave={leave}>
+        <div ref={pop} className="fk-pop fk-game-links-pop" role="dialog" aria-label={`Links for ${label}`} data-testid="game-links-popup" data-capture-exclude="true"
+          style={{ left, width, ...(below ? { top: at.bottom + 4 } : { bottom: innerHeight - at.top + 4 }), ...popScaleStyle(s) }} onMouseEnter={stay} onMouseLeave={leave}>
           <strong className="fk-game-links-title">{label}</strong>
           {extra}
           <ul className="fk-game-links">

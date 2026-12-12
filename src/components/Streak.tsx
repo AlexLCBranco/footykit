@@ -14,7 +14,7 @@ import { noResults, noResultsText } from '../data/form';
 import { streakAt, streakGames } from '../data/streak';
 import { TeamLogo } from './Bits';
 import { useFooty } from './ctx';
-import { claimPopup, releasePopup, slatePopupLayer } from './popupGate';
+import { claimPopup, popScale, popScaleStyle, releasePopup, slatePopupLayer } from './popupGate';
 
 /** How long the popup stays after the pointer leaves the chip and the popup (calendarkit's grace). */
 export const STREAK_CLOSE_MS = 100;
@@ -64,7 +64,7 @@ function StreakList({ teamId, matchId }: { teamId: string; matchId?: string }) {
 
 /** The widget's one streak popup: put `onOver` (mouseover and focus) and `onLeave` on the wrapper, render `node` inside it. */
 export function useStreakPopup(): { onOver: (e: SyntheticEvent) => void; onLeave: () => void; node: ReactNode } {
-  const [open, setOpen] = useState<{ value: string; x: number; top: number; bottom: number }>();
+  const [open, setOpen] = useState<{ value: string; x: number; top: number; bottom: number; s: number }>();
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isOpen = useRef(false);
@@ -83,14 +83,18 @@ export function useStreakPopup(): { onOver: (e: SyntheticEvent) => void; onLeave
     claimPopup(close);
     const r = el.getBoundingClientRect();
     const value = el.getAttribute('data-streak')!;
-    setOpen((o) => (o && o.value === value && o.top === r.top ? o : { value, x: r.left + r.width / 2, top: r.top, bottom: r.bottom }));
+    // FK-116: drawn at the host's --slate-pop-scale
+    const s = popScale(el);
+    setOpen((o) => (o && o.value === value && o.top === r.top && o.s === s ? o : { value, x: r.left + r.width / 2, top: r.top, bottom: r.bottom, s }));
   };
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !open) return;
-    el.style.left = `${Math.max(8, Math.min(open.x - el.offsetWidth / 2, innerWidth - el.offsetWidth - 8))}px`;
+    // FK-116: placed by its drawn size (its size times the scale)
+    const w = el.offsetWidth * open.s, h = el.offsetHeight * open.s;
+    el.style.left = `${Math.max(8, Math.min(open.x - w / 2, innerWidth - w - 8))}px`;
     const below = open.bottom + 6;
-    el.style.top = `${below + el.offsetHeight <= innerHeight - 4 ? below : Math.max(4, open.top - el.offsetHeight - 6)}px`;
+    el.style.top = `${below + h <= innerHeight - 4 ? below : Math.max(4, open.top - h - 6)}px`;
   });
   useEffect(() => {
     if (!open) return;
@@ -102,7 +106,7 @@ export function useStreakPopup(): { onOver: (e: SyntheticEvent) => void; onLeave
   const onLeave = () => { clearTimeout(timer.current); if (isOpen.current) timer.current = setTimeout(close, STREAK_CLOSE_MS); };
   const [team, matchId] = open?.value.split('|') ?? [];
   const node = open && createPortal(
-    <div ref={ref} className="fk-pop fk-series-pop fk-streak-pop" role="dialog" aria-label="Streak" data-testid="streak-popup" data-capture-exclude="true"
+    <div ref={ref} className="fk-pop fk-series-pop fk-streak-pop" role="dialog" aria-label="Streak" data-testid="streak-popup" data-capture-exclude="true" style={popScaleStyle(open.s)}
       onMouseOver={onOver} onMouseLeave={onLeave}>
       <StreakList teamId={team!} matchId={matchId || undefined} />
     </div>,

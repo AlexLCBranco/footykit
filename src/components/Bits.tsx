@@ -23,7 +23,7 @@ import { CompPopup } from './CompPopup';
 import { isLeagueViewComp } from './page';
 import { hasCompPage } from '../data/compPage';
 import { useFooty } from './ctx';
-import { claimPopup, releasePopup } from './popupGate';
+import { claimPopup, popScale, releasePopup } from './popupGate';
 import { DerbyTag, TeamTags } from './Tags';
 import { StreakChip } from './Streak';
 
@@ -98,7 +98,7 @@ export function CompMark({ m, showName = false, to = 'league' }: { m: Match; sho
   const label = compLabel(model.snap, m, c.name);
   // FK-46: a click opens the League view on this competition and the match's day (competitions it has)
   // FK-82: the hover pop-up (label, then the table or tie) instead of the browser's tooltip; gone as the pointer leaves
-  const [hover, setHover] = useState<DOMRect>();
+  const [hover, setHover] = useState<{ at: DOMRect; s: number }>();
   // FK-108: the page's one-window gate closes it at once when another window opens
   const [close] = useState(() => { const c = () => { releasePopup(c); setHover(undefined); }; return c; });
   useEffect(() => () => releasePopup(close), [close]);
@@ -109,8 +109,8 @@ export function CompMark({ m, showName = false, to = 'league' }: { m: Match; sho
     : onLeague && isLeagueViewComp(slug) ? (e: MouseEvent) => { e.stopPropagation(); close(); onLeague(slug, model.dayOf(m), markFor(model.snap, m)); } : undefined;
   const hint = !open ? undefined : to === 'page' ? `Click: the ${c.name} page${href ? ' (in a new tab)' : ''}` : `Click: ${c.name} in the League view`;
   const title = hint ? `${label}\n${hint}` : label;
-  const hoverProps = { onMouseEnter: (e: MouseEvent<HTMLElement>) => { claimPopup(close); setHover(e.currentTarget.getBoundingClientRect()); }, onMouseLeave: close };
-  const pop = hover && <CompPopup m={m} at={hover} label={label} hint={hint} />;
+  const hoverProps = { onMouseEnter: (e: MouseEvent<HTMLElement>) => { claimPopup(close); setHover({ at: e.currentTarget.getBoundingClientRect(), s: popScale(e.currentTarget) }); }, onMouseLeave: close };
+  const pop = hover && <CompPopup m={m} at={hover.at} scale={hover.s} label={label} hint={hint} />;
   const mark = (
     <span className={`fk-comp fk-comp-${c.kind}`} data-comp={showName ? undefined : c.code} data-testid={showName ? undefined : 'comp-mark'} {...(showName || open ? {} : hoverProps)}>
       {failed ? <span className="fk-comp-code">{c.code}</span> : <img src={compLogoUrl(slug)} alt={c.code} width={16} height={16} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
