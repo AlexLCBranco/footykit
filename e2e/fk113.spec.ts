@@ -191,8 +191,11 @@ test('FK-113 copy as image: the set marks are drawn, the faint unset eyes and th
   await expect(page.getByTestId('slate-card')).toHaveCount(7);
   /** The copied image's pixels, and how many are the one bet's gold (#f4b740) or stay away's red (#ff5a5a). */
   const copy = async () => {
-    await page.getByTestId('copy').first().click();
-    await expect(page.getByTestId('copy').first()).toBeEnabled();
+    // the button shows ✓ once the image is on the clipboard (and for 1.5 s after): wait for it to be ready, then for ✓
+    const btn = page.getByTestId('copy').first();
+    await expect(btn).not.toHaveText('✓');
+    await btn.click();
+    await expect(btn).toHaveText('✓');
     return page.evaluate(async () => {
       const items = await navigator.clipboard.read();
       const bmp = await createImageBitmap(await items[0]!.getType('image/png'));
