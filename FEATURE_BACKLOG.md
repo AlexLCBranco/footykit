@@ -31,3 +31,15 @@ Blocked: waits for calendarkit CK-56
   gauntlet's widgets of both), on every football Slate that has notes.
 - Old notes open unchanged; the note keeps its fixed size and own scroll.
 **Tests:** as CK-56.
+
+### FK-116 — Slate hover windows can be drawn smaller or bigger, for the whiteboard
+**In short:** Nothing changes on the FootyKit site: a football card's hover windows can follow the size of a Slate drawn small or big on the whiteboard.
+From the owner, 2026-12-12, for gauntlet GT-39 ("popups have to be dynamic with widget sizes"): see calendarkit CK-66,
+the same change for the NBA Slate.
+- Every hover window of a football card (the streak, the season series, the competition's table, the game links, the
+  small hints) reads, when it opens, the CSS custom property `--slate-pop-scale` from the hovered element (set on it or
+  on any parent; none = 1) and is drawn at that scale, also inside the host's layer (setSlatePopupLayer).
+- Where it goes is worked out from its drawn size: a scaled window still stays inside the window of the browser and
+  still sits next to what was hovered.
+- On the FootyKit site nothing sets the property, so nothing changes there.
+**Tests:** as CK-66: half as wide at 0.5 (within 2 %), fully visible near the edge, unchanged without the property.
