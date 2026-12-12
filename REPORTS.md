@@ -2,6 +2,14 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-12 — Batch FK-118: FK-118
+
+**Built:** v0.129.0 FK-118 (the note style bar measures the scaled box it sits in, as FK-117's marks menu does, and is placed just over the selected words, else just under them, inside the window, drawn at `--slate-pop-scale`). Nothing changes on the site; kit API stays 1.
+**Not done (not in the spec):** the bar is not moved into the host's layer (`setSlatePopupLayer`) the way the marks menu is, so a widget that cuts what sticks out of it could still cut the bar. Say if you want that.
+**Checked automatically:** lint, typecheck, unit, Playwright. New: e2e/fk118.spec.ts (box scaled 0.5 + property 0.5: half size, just over the words, inside the window, a later card too, Bold works; box scaled without the property: full size over the words; Slate page: exactly where it was). The two whiteboard tests fail on the old code.
+**Batches still waiting:** none.
+**Test by hand:** nothing.
+
 ## 2026-12-12 — Batch FK-117: FK-117
 
 **Built:** v0.128.0 FK-117 (the marks menu measures the scaled box it sits in and is placed and drawn to open right under the eyes at `--slate-pop-scale`, inside the window; Escape, a click outside and a scroll still close it). When the host gives its layer (`setSlatePopupLayer`) the menu is drawn there too, like the hover windows, so a widget's edge can't cut it. Kit API stays 1; nothing changes on the site.

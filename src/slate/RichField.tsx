@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react';
 import { fromSegs, HIGHLIGHT_CSS, NOTE_COLORS, readDom, renderSegs, segsFor, segText, styleCss, type NoteFmt, type Seg } from './richNote';
 import type { GameNote, Slot } from './notes';
+import { popScale } from '../components/popupGate';
 
 /** Runs a formatting command on the selection, with inline styles (not <b> / <font> tags). */
 function format(cmd: string, value?: string) {
@@ -17,17 +18,17 @@ const BAR_H = 34;
 
 /** The bar over a selection inside `field` (fixed, so it takes no room); hidden without one. */
 function StyleBar({ field, onApply }: { field: React.RefObject<HTMLDivElement | null>; onApply: () => void }) {
-  const [at, setAt] = useState<{ left: number; top: number }>();
-  const [, redraw] = useState(0);
+  // the selection's box in window coordinates, and a count that redraws the bar (its buttons' on/off) on every change
+  const [sel, setSel] = useState<{ r: DOMRect; n: number }>();
+  const [pos, setPos] = useState<CSSProperties>();
+  const bar = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const update = () => {
       const f = field.current;
       const sel = document.getSelection();
-      if (!f || !sel || sel.isCollapsed || !sel.rangeCount || document.activeElement !== f || !f.contains(sel.anchorNode) || !f.contains(sel.focusNode)) return setAt(undefined);
+      if (!f || !sel || sel.isCollapsed || !sel.rangeCount || document.activeElement !== f || !f.contains(sel.anchorNode) || !f.contains(sel.focusNode)) return setSel(undefined);
       const r = sel.getRangeAt(0).getBoundingClientRect();
-      const top = r.top - BAR_H - 6 >= 4 ? r.top - BAR_H - 6 : r.bottom + 6;
-      setAt({ left: Math.max(4, Math.min(r.left, window.innerWidth - 330)), top });
-      redraw((n) => n + 1);
+      setSel((o) => ({ r, n: (o?.n ?? 0) + 1 }));
     };
     document.addEventListener('selectionchange', update);
     const f = field.current;
@@ -39,7 +40,26 @@ function StyleBar({ field, onApply }: { field: React.RefObject<HTMLDivElement | 
       window.removeEventListener('scroll', update, true);
     };
   }, [field]);
-  if (!at) return null;
+  // FK-118 (gauntlet GT-41), as FK-117 places the marks menu: a host's whiteboard draws the Slate inside a scaled box
+  // (transform: scale()), and there position: fixed is measured in that box and scaled with it. The bar first sits at
+  // its box's 0,0 unscaled (hidden), which gives the box's corner on screen and its scale; it is then placed in window
+  // coordinates (just over the selection, else just under it, inside the window) and drawn at --slate-pop-scale
+  // (FK-116; none = 1). Plain page: corner 0,0, scales 1, so nothing changes on the FootyKit site.
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!sel || !el) return setPos(undefined);
+    const { r } = sel;
+    const box = el.getBoundingClientRect();
+    const k = el.offsetWidth > 0 && box.width > 0 ? box.width / el.offsetWidth : 1; // the box's own scale
+    const s = popScale(field.current);
+    const w = el.offsetWidth * s; // drawn width
+    const h = BAR_H * s;
+    const top = r.top - h - 6 >= 4 ? r.top - h - 6 : r.bottom + 6;
+    const left = Math.max(4, Math.min(r.left, window.innerWidth - Math.max(330 * s, w + 4)));
+    const t = s / k;
+    setPos({ left: (left - box.left) / k, top: (top - box.top) / k, ...(Math.abs(t - 1) > 1e-6 ? { transform: `scale(${t})`, transformOrigin: '0 0' } : {}) });
+  }, [sel, field]);
+  if (!sel) return null;
   const apply = (cmd: string, value?: string) => {
     format(cmd, value);
     onApply();
@@ -67,7 +87,7 @@ function StyleBar({ field, onApply }: { field: React.RefObject<HTMLDivElement | 
     </button>
   );
   return (
-    <div className="fk-style-bar" role="toolbar" aria-label="Style the selected words" data-testid="style-bar" data-capture-exclude="true" style={{ left: at.left, top: at.top }}>
+    <div className="fk-style-bar" role="toolbar" aria-label="Style the selected words" data-testid="style-bar" data-capture-exclude="true" ref={bar} style={pos ?? { visibility: 'hidden', left: 0, top: 0 }}>
       {NOTE_COLORS.map((c) => (
         <button key={c.id} type="button" className="fk-style-swatch" data-testid={`style-color-${c.id}`} title={c.label} aria-label={`${c.label} text`} onMouseDown={keep} onClick={() => apply('foreColor', c.css)} style={{ background: c.css }} />
       ))}
