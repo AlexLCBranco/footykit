@@ -11,9 +11,9 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 ### FK-120 — The line of leagues shows only leagues that play that day
 **In short:** The line with the leagues lists only the leagues that have a game on the day you are looking at.
 **Batch:** G
-From the owner, 2026-12-13: "this line withh the leagues should only display the leagues that have a game that day". The picture for this one did not arrive in the chat.
-Blocked: which line is it? The league line on top of the football Slate, the one in the whiteboard's "which Slate" picker, or another one? (Send the picture again or name the page.)
-- Once answered: a league with no game on the shown day is left out of the line (not greyed). "All" stays. If the day has no game at all, the line says so in one short sentence.
+From the owner, 2026-12-13: "this line withh the leagues should only display the leagues that have a game that day". **Answered (2026-12-13):** which line is it? → the Slate's line of tabs: "All matches · ★ My Slate · Premier League · LaLiga · Serie A · Bundesliga · Ligue 1 · Brasileirão · Champions League · Libertadores · Sudamericana · Copa do Brasil · FA Cup · EFL Cup · Copa del Rey · Coppa Italia · DFB-Pokal · Coupe de France" (picture sent).
+- A league or cup with no game on the shown day is left out of the line (not greyed); the rest keep their usual order. "All matches" and "★ My Slate" always stay. Change day → the line changes. If the open tab's league has no game on the new day, go to "All matches".
+- Same line wherever the Slate shows it (the site and the gauntlet widget).
 **Tests:** e2e: a day with games in 2 leagues shows exactly those 2; change day → the line changes.
 
 ### FK-122 — The "…" buttons of the NBA Slate on the football Slate
@@ -40,7 +40,7 @@ From the owner, 2026-12-13. Same change as calendarkit CK-72, in this repo's cop
 ### FK-121 — Top scorers and assist leaders next to each league table
 **In short:** Next to a league's table, in the empty space, you see who has the most goals and the most assists.
 **Batch:** H
-From the owner, 2026-12-13: "can we put goal leaders and assist leaders next to each team standing on that dead space in the standings tabs ... next to the actual standings table" (he wrote "calendarkits"; goals and assists are football, so it is here).
+From the owner, 2026-12-13: "can we put goal leaders and assist leaders next to each team standing on that dead space in the standings tabs ... next to the actual standings table" (he wrote "calendarkits" and confirmed the same day that he meant footykit).
 - First, check whether the source the app already uses (ESPN's free feed) gives goal and assist leaders for each league the app has. Never invent a number. If a league has goals but no assists, show goals only for it; if it has neither, show nothing there and say which leagues in the report.
 - Right of the table, two short lists: "Goals" and "Assists", top 10 each: player, club logo, number. Clicking a club logo goes to the club. The table itself does not get narrower or move.
 - Refreshed with the table's own refresh, no extra live requests (Vercel budget).
@@ -63,7 +63,7 @@ From the owner, 2026-12-13 (picture: the grid of result boxes with logos): "go b
 ### FK-126 — A special-event tag shows only where it matters to that team
 **In short:** A team's calendar shows a special-event tag only when the event is about a competition that team plays in.
 **Batch:** H
-From the owner, 2026-12-13 (picture: Liverpool 2 × 1 Sunderland, Dec 2, with a "Brasileirão last ro…" tag): "if the special event isnt remotely close doesnt matter to the claendar team then dont show it".
+From the owner, 2026-12-13 (picture: Liverpool 2 × 1 Sunderland, Dec 2, with a "Brasileirão last ro…" tag): "if the special event isnt remotely close doesnt matter to the claendar team then dont show it"; and: "if im seeing liverpools calendar then the palmeiras game isnt an interesting event so it shouldnt appear there in that way".
 - In a team's calendar and list: an event tag is shown only if the team plays in that event's competition (FIFA dates: only if the team's leagues stop for them or it is a national team). Liverpool never gets a Brasileirão tag.
 - League-wide pages and the Slate keep every event of the competitions they show. A tag's text is never cut with "…": if it does not fit, it goes on its own line.
 **Tests:** unit: the event filter for an English club, a Brazilian club and a national team; e2e: Liverpool's December has no Brasileirão tag.
