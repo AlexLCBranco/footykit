@@ -8,12 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-127 — Slate card: bigger eyes, starting a little above the note
-**In short:** The eyes mark on a football Slate card is a little bigger and sits a little higher, like on the NBA Slate.
-**Batch:** G
-From the owner, 2026-12-13. Same change as calendarkit CK-72, in this repo's copy (`src/slate/MarksSpot.tsx`): about 24px, top edge a few pixels above the note box's top, card height unchanged.
-**Tests:** e2e: as CK-72.
-
 ### FK-121 — Top scorers and assist leaders next to each league table
 **In short:** Next to a league's table, in the empty space, you see who has the most goals and the most assists.
 **Batch:** H

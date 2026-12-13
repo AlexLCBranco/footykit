@@ -997,7 +997,9 @@ button.fk-chip:hover {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  height: 22px;
+  /* FK-127 (calendarkit CK-72): the eyes are 24 px tall (were 18); the spot grows upwards from the same bottom edge, so
+     the eyes start a little higher and PRE ⇄, the note and the card stay where they were */
+  height: 28px;
   padding: 1px 2px;
   margin: 0;
   font: inherit;

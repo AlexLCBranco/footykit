@@ -21,9 +21,9 @@ const GOLD = '#f4b740';
 
 /** The cartoon eyes: open and outlined = planned, filled with a tick = watched, a small dot = recorded, the part's
     letters ("2H") under them. Our own drawing (no emoji: the same everywhere, in images too). */
-export function Eyes({ watched = false, recorded = false, letters, faint = false }: { watched?: boolean; recorded?: boolean; letters?: string; faint?: boolean }) {
+export function Eyes({ watched = false, recorded = false, letters, faint = false, big = false }: { watched?: boolean; recorded?: boolean; letters?: string; faint?: boolean; /** FK-127 (calendarkit CK-72): the card's spot draws them 24 px tall (40 × 24) instead of 18; the menu keeps 18 */ big?: boolean }) {
   return (
-    <svg className={`fk-mark-eyes${faint ? ' fk-mark-faint' : ''}`} viewBox="0 0 30 18" width="30" height="18" aria-hidden="true" data-mark="eyes" data-watched={watched || undefined} data-recorded={recorded || undefined} data-letters={letters}>
+    <svg className={`fk-mark-eyes${faint ? ' fk-mark-faint' : ''}`} viewBox="0 0 30 18" width={big ? 40 : 30} height={big ? 24 : 18} aria-hidden="true" data-mark="eyes" data-watched={watched || undefined} data-recorded={recorded || undefined} data-letters={letters}>
       {/* two tall eyes leaning together, the pupils glancing up and to the side */}
       <ellipse cx="8.5" cy="8" rx="5.2" ry="6.6" fill={watched ? INK : 'none'} stroke={INK} strokeWidth="1.4" />
       <ellipse cx="19.5" cy="8" rx="5.2" ry="6.6" fill={watched ? INK : 'none'} stroke={INK} strokeWidth="1.4" />
@@ -60,7 +60,7 @@ export const BetIcon = () => (
 );
 
 function Icon({ i }: { i: MarkIcon }) {
-  if (i.kind === 'eyes') return <Eyes watched={i.watched} recorded={i.recorded} letters={i.letters} />;
+  if (i.kind === 'eyes') return <Eyes watched={i.watched} recorded={i.recorded} letters={i.letters} big />;
   if (i.kind === 'away') return <AwayIcon />;
   if (i.kind === 'bet') return <BetIcon />;
   return (
@@ -170,7 +170,7 @@ export function MarksSpot({ store, gameId, note, label }: { store: SlateNotes; g
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        {marks.length ? <MarkIcons marks={marks} /> : <Eyes faint />}
+        {marks.length ? <MarkIcons marks={marks} /> : <Eyes faint big />}
       </button>
       {open && inLayer(
         <div ref={menu} className="fk-marks-menu" role="dialog" aria-label={`Marks for ${label}`} data-testid="marks-menu" data-capture-exclude="true" style={pos ?? { visibility: 'hidden', left: 0, top: 0, width: MENU_W }}>
