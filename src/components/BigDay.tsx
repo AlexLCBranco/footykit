@@ -5,14 +5,16 @@
 
 import type { MouseEvent } from 'react';
 import { bigDayOf } from '../data/bigDays';
+import { teamEvents } from '../data/eventFor';
 import { useFooty } from './ctx';
 
 export const BIG_DAY_LINK_TIP = 'Click to open this day’s Slate (every game of the day as cards).';
 
-/** `inButton`: the label sits inside a <button> (a day-strip day), where another button isn't allowed: a span link. */
-export function BigDayLabel({ day, className = '', inButton = false }: { day: string; className?: string; inButton?: boolean }) {
+/** `inButton`: the label sits inside a <button> (a day-strip day), where another button isn't allowed: a span link.
+ * `team`: on a team's own Calendar or List, only the events about a competition it plays in (FK-126). */
+export function BigDayLabel({ day, className = '', inButton = false, team }: { day: string; className?: string; inButton?: boolean; team?: string }) {
   const { model, onBigDay } = useFooty();
-  const d = bigDayOf(model, day);
+  const d = bigDayOf(model, day, team ? teamEvents(model, team) : undefined);
   if (!d) return null;
   const tip = onBigDay ? `${d.tip}\n${BIG_DAY_LINK_TIP}` : d.tip;
   const shared = { className: `fk-bigday${onBigDay ? ' fk-bigday-link' : ''}${className ? ` ${className}` : ''}`, title: tip, 'aria-label': tip.replace(/\n/g, ' '), 'data-testid': 'big-day', 'data-day': day, 'data-kind': d.days[0]!.kind, 'data-capture-exclude': 'true' };

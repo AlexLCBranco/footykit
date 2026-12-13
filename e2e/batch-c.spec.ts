@@ -26,8 +26,8 @@ test('FK-84: a club calendar shows a final\'s label; a click opens that day\'s S
   await expect(label).toHaveAttribute('data-kind', 'final');
   // the hover says why in a plain sentence, and what a click does
   await expect(label).toHaveAttribute('title', /^Libertadores final: Palmeiras play Estudiantes de La Plata, the winner lifts the cup\.\nClick to open this day’s Slate/);
-  // a UCL matchday and FIFA windows are marked too (FIFA as before)
-  await expect(cal.locator('[data-testid="big-day"][data-day="2026-11-24"]')).toHaveText('UCL matchday 5');
+  // FK-126: a UCL matchday is not marked on a club that doesn't play the Champions League
+  await expect(cal.locator('[data-testid="big-day"][data-day="2026-11-24"]')).toHaveCount(0);
   // never in a copied image: tagged for the capture to skip, and the copy still works
   await expect(label).toHaveAttribute('data-capture-exclude', 'true');
   await page.getByTestId('top-bar').getByTestId('copy').click();

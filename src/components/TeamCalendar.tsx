@@ -6,7 +6,8 @@ import { addDays, addMonths, isPlayed, kickoffTime, monthLabel, monthOf, mondayO
 import { formAt } from '../data/form';
 import { neutralVenue } from '../data/neutral';
 import { BigDayLabel } from './BigDay';
-import { fifaWindowOn, isFreeWindowDay, windowOf } from '../data/windows';
+import { isFreeWindowDay, windowOf } from '../data/windows';
+import { teamEvents, teamFifaOn } from '../data/eventFor';
 import { matchUrl, type Match } from '../data/snapshot';
 import { withLive } from '../data/live';
 import { CompMark, FormSquares, LeaguePos, MatchTime, SeriesChip, TeamLink, TeamLogo, tieNote } from './Bits';
@@ -178,6 +179,8 @@ export function TeamCalendar({ team, span, week, month, today, showFree = true, 
   const weeks = days.length / 7;
   const fill = useFillHeight(weeks);
   const byDay = byDayFor(model, team, live);
+  // FK-126: the FIFA windows and big days that matter to this team only
+  const events = teamEvents(model, team);
   // FK-80: the opponent line in every cell, unless a cell of this span can't hold it at the smallest scale
   const spanKey = `${team}|${span}|${days[0]}|${now}|${tags}|${[...(hiddenTags ?? [])].join()}|${fill.height}`;
   const [noOpp, setNoOpp] = useState<string>();
@@ -192,7 +195,7 @@ export function TeamCalendar({ team, span, week, month, today, showFree = true, 
         {days.slice(0, 7).map((d) => <div key={`h${d}`} className="fk-cal-wd" role="columnheader">{weekdayShort(d)}</div>)}
         {days.map((d) => {
           const matches = byDay.get(d) ?? [];
-          const fifa = fifaWindowOn(d);
+          const fifa = teamFifaOn(events, d);
           const free = showFree && matches.length === 0 && isFreeWindowDay(model, team, d);
           const w = windowOf(d);
           const hl = highlight !== undefined && w.start === highlight;
@@ -205,7 +208,7 @@ export function TeamCalendar({ team, span, week, month, today, showFree = true, 
               <div className="fk-cal-date">
                 <span className="fk-daynum">{num}</span>
                 {matches.length > 0 && <span className="fk-cal-runs">{matches.map((x) => <RunLabel key={x.id} m={x} team={team} />)}</span>}
-                <BigDayLabel day={d} className="fk-bigday-cell" />
+                <BigDayLabel day={d} className="fk-bigday-cell" team={team} />
                 {fifa && <span className="fk-fifa-dot" aria-label={fifa.label}>FIFA</span>}
               </div>
               <div className="fk-cell-body">{matches.map((x) => <CellMatch key={x.id} m={x} team={team} day={d} oppLine={oppLine} />)}</div>

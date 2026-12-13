@@ -679,6 +679,8 @@ button.fk-chip:hover {
 }
 .fk-cal-date {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 2px;
   justify-content: space-between;
   color: var(--fk-muted);
   font-size: 12px;
@@ -3647,9 +3649,10 @@ a.fk-lpop-btn {
   font-size: 11px;
   font-weight: 600;
   line-height: 15px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* FK-126: never cut with "…": a label too long for its room wraps (its holder puts it on its own line first) */
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: center;
   vertical-align: middle;
   cursor: help;
 }
@@ -3663,7 +3666,7 @@ a.fk-lpop-btn {
   margin-left: auto;
   font-size: 10px;
   line-height: 13px;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
 }
 .fk-bigday-line,
 .fk-bigday-head {

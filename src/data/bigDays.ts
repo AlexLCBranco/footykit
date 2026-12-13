@@ -16,6 +16,7 @@ import { TRANSFER_DEADLINES } from '../../config/transferDeadlines.ts';
 import { matchdays } from './leagueRounds.ts';
 import type { Model } from './model.ts';
 import type { Match } from './snapshot.ts';
+import { eventMatters, type TeamEvents } from './eventFor.ts';
 
 export type BigDayKind = 'final' | 'last-round' | 'ucl' | 'deadline';
 
@@ -28,6 +29,8 @@ export interface BigDay {
   why: string;
   /** where it comes from: "match:<id>" (the snapshot) or a config source link */
   source: string;
+  /** FK-126: the competitions the day is about (a team's own pages show it only if the team plays in one of them) */
+  comps: string[];
 }
 
 const SIX = ['eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'bra.1'];
@@ -55,7 +58,7 @@ function finalOf(model: Model, m: Match): BigDay | undefined {
   const leg = m.leg === 1 ? 'the first of the two final games' : m.leg === 2 ? 'the second of the two final games, the winner lifts the cup' : 'the winner lifts the cup';
   // ESPN names a final's teams "TBD …" until they are known (an open slot, cups.ts)
   const who = /^TBD /.test(h) || /^TBD /.test(a) ? 'the teams are not known yet' : `${h} play ${a}`;
-  return { date: model.dayOf(m), kind: 'final', label: `${name} final`, why: `${name} final: ${who}, ${leg}.`, source: `match:${m.id}` };
+  return { date: model.dayOf(m), kind: 'final', label: `${name} final`, why: `${name} final: ${who}, ${leg}.`, source: `match:${m.id}`, comps: [m.c] };
 }
 
 /** Days holding at least 2 of these matches, each with its first match (for the source). */
@@ -80,7 +83,7 @@ function lastRounds(model: Model): BigDay[] {
     const last = [...list].sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)).slice(-Math.floor(members.length / 2));
     const name = compName(model, slug);
     for (const [date, m] of busyDays(model, last))
-      out.push({ date, kind: 'last-round', label: `${name} last round`, why: `${name} last round: every team plays its last league game of the season, so the title, the places in Europe and who drops down are settled.`, source: `match:${m.id}` });
+      out.push({ date, kind: 'last-round', label: `${name} last round`, why: `${name} last round: every team plays its last league game of the season, so the title, the places in Europe and who drops down are settled.`, source: `match:${m.id}`, comps: [slug] });
   }
   return out;
 }
@@ -93,7 +96,7 @@ function uclMatchdays(model: Model): BigDay[] {
   const out: BigDay[] = [];
   rounds.forEach((round, i) => {
     for (const [date, m] of busyDays(model, round))
-      out.push({ date, kind: 'ucl', label: `UCL matchday ${i + 1}`, why: `Champions League (UCL) matchday ${i + 1} of ${rounds.length}: every team in the league plays one game across these days.`, source: `match:${m.id}` });
+      out.push({ date, kind: 'ucl', label: `UCL matchday ${i + 1}`, why: `Champions League (UCL) matchday ${i + 1} of ${rounds.length}: every team in the league plays one game across these days.`, source: `match:${m.id}`, comps: [UCL] });
   });
   return out;
 }
@@ -102,7 +105,7 @@ function deadlines(model: Model): BigDay[] {
   return TRANSFER_DEADLINES.map((d) => {
     const names = d.leagues.map((l) => compName(model, l));
     const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]!;
-    return { date: d.date, kind: 'deadline' as const, label: 'Deadline day', why: `Transfer deadline day: the last day ${list} clubs can sign new players, ${d.until}.`, source: d.source };
+    return { date: d.date, kind: 'deadline' as const, label: 'Deadline day', why: `Transfer deadline day: the last day ${list} clubs can sign new players, ${d.until}.`, source: d.source, comps: [...d.leagues] };
   });
 }
 
@@ -130,9 +133,11 @@ export function bigDays(model: Model): Map<string, BigDay[]> {
   return byDay;
 }
 
-/** One day's big-day label (the first reason, "+N" for the others) and its hover (every reason, one per line). */
-export function bigDayOf(model: Model, date: string): { label: string; tip: string; days: BigDay[] } | undefined {
-  const days = bigDays(model).get(date);
+/** One day's big-day label (the first reason, "+N" for the others) and its hover (every reason, one per line).
+ * FK-126: `team` (a team's own Calendar or List): only the reasons about a competition the team plays in. */
+export function bigDayOf(model: Model, date: string, team?: TeamEvents): { label: string; tip: string; days: BigDay[] } | undefined {
+  const all = bigDays(model).get(date);
+  const days = team ? all?.filter((d) => eventMatters(team, d)) : all;
   if (!days?.length) return undefined;
   return { label: days.length > 1 ? `${days[0]!.label} +${days.length - 1}` : days[0]!.label, tip: days.map((d) => d.why).join('\n'), days };
 }
