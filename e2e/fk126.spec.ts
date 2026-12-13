@@ -39,6 +39,7 @@ test('FK-126: Liverpool\'s December has no Brasileirão tag; Palmeiras\'s has it
 
   // the day strip is league-wide: it keeps the Brasileirão's last round
   await page.goto('/football/');
+  await expect(page.getByTestId('day-strip').locator(`[data-testid="big-day"][data-day="${last!.day}"]`)).toBeVisible();
   const strip = await tags(page);
   expect(strip.some((t) => t.day === last!.day && /Brasileirão last round/.test(t.text))).toBe(true);
   for (const t of strip) expect(t.cut, t.text).toBe(false);
