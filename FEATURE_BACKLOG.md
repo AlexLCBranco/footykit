@@ -8,13 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-124 — The little squares of last and next games are clickable
-**In short:** Clicking one of the small last-games / next-games squares opens that game, on the Slate and everywhere else in FootyKit.
-**Batch:** G
-From the owner, 2026-12-13 (picture: rows of squares with results 0-3, 1-2, 2-1 and empty next games): "these games supposed to be clickable in the slate and on footykit".
-- Every square (played or still to play) is a link to that game, by the same rule as every other game click in the app (FK-91). Also in the Slate widget in gauntlet. The hover popup stays.
-**Tests:** e2e: a played and a future square each have the game's link, on the Slate and on one other page that shows squares.
-
 ### FK-127 — Slate card: bigger eyes, starting a little above the note
 **In short:** The eyes mark on a football Slate card is a little bigger and sits a little higher, like on the NBA Slate.
 **Batch:** G

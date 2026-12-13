@@ -16,7 +16,7 @@ import { neutralVenue } from '../data/neutral';
 import { leaguePosition, matchPlace, placeTip, usePlaceMode } from '../data/position';
 import { ordinal } from '../data/tags';
 import { seasonSeries } from '../data/series';
-import { matchUrl, type Match } from '../data/snapshot';
+import { googleMatchUrl, matchUrl, type Match } from '../data/snapshot';
 import { compLabel } from '../data/compLabel';
 import { markFor } from '../data/compContext';
 import { CompPopup } from './CompPopup';
@@ -140,6 +140,13 @@ export function CompMark({ m, showName = false, to = 'league' }: { m: Match; sho
 
 const RESULT_TEXT = { W: 'win', D: 'draw', L: 'defeat' } as const;
 
+/** FK-124: a strip square's game, by the app's one rule for a game click (FK-91: the Google search, a new tab); the same
+ * address as matchUrl gives that match. */
+export const stripGameUrl = (model: { team: (id: string) => { name: string } }, teamId: string, g: StripGame) =>
+  googleMatchUrl(model.team(g.home ? teamId : g.opp).name, model.team(g.home ? g.opp : teamId).name, g.day);
+/** FK-124: a square's own click opens its game and nothing else (not the strip's window or standings). */
+const stopClick = (e: MouseEvent) => e.stopPropagation();
+
 /** Last 5 results as squares (oldest first); record, streak and runs in the tooltip; a click opens the standings. */
 export function FormSquares({ line, teamId }: { line: FormLine; teamId: string }) {
   const { model, onStandings } = useFooty();
@@ -193,14 +200,16 @@ export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
   const square = (g: StripGame, half: boolean) => {
     const cup = g.now ? undefined : compColor(g.c);
     const res = squareResult(g);
+    // FK-124: every square is its game's link; this match's square, while the strip is moved, centres it instead
+    const click = (e: MouseEvent) => { e.stopPropagation(); if (shift && g.now) { e.preventDefault(); setShift(0); } };
     return (
-    <span key={g.id} className={`fk-fg-sq${half ? ' fk-fg-half' : ''}${g.now ? ' fk-fg-this' : g.r ? ` fk-form-${g.r}` : ' fk-fg-next'}${g.now ? '' : cup ? ' fk-fg-cup' : ' fk-fg-league'}`} style={cup ? ({ '--fk-cup': cup } as CSSProperties) : undefined} data-testid="form-game" data-comp={g.c} data-border={g.now ? undefined : (cup ?? 'league')} data-result={g.r} data-home={g.home || undefined} data-now={g.now || undefined}>
+    <a key={g.id} href={stripGameUrl(model, teamId, g)} target="_blank" rel="noopener noreferrer" draggable={false} onClick={click} data-match={g.id} className={`fk-fg-sq${half ? ' fk-fg-half' : ''}${g.now ? ' fk-fg-this' : g.r ? ` fk-form-${g.r}` : ' fk-fg-next'}${g.now ? '' : cup ? ' fk-fg-cup' : ' fk-fg-league'}`} style={cup ? ({ '--fk-cup': cup } as CSSProperties) : undefined} data-testid="form-game" data-comp={g.c} data-border={g.now ? undefined : (cup ?? 'league')} data-result={g.r} data-home={g.home || undefined} data-now={g.now || undefined}>
       {g.now ? <StripCompIcon slug={g.c} /> : <GameCrest id={g.opp} />}
       <HaMark home={g.home} />
       {/* FK-93: the result on show without pointing: a tab in the result's colour with the score on it (the team's
           goals first); the same in words for a screen reader, and in the hover */}
       {res && <span className="fk-fg-score" data-testid="form-score" aria-label={res.words}>{res.score}</span>}
-    </span>
+    </a>
     );
   };
   const slots = windows.map((w) => {
@@ -220,19 +229,15 @@ export function FormGames({ m, teamId }: { m: Match; teamId: string }) {
       </span>
     );
   });
-  // a click on this match's square while the strip is moved centres it; any other click opens the standings
+  // a click beside the squares (a window without a match, a slot's edge): that window on the club's calendar, else the
+  // standings. FK-124: the squares are links, so the strip is no longer one button (a link can't sit in a button).
   const onClick = (e: MouseEvent) => {
     e.stopPropagation();
-    const target = e.target as HTMLElement;
-    if (shift && target.closest('[data-now]')) return setShift(0);
-    // a window: the club's Team Calendar with that window highlighted
-    const slot = target.closest<HTMLElement>('[data-window]');
+    const slot = (e.target as HTMLElement).closest<HTMLElement>('[data-window]');
     if (onWindow && slot) onWindow(teamId, slot.dataset.window!);
     else onStandings?.(teamId);
   };
-  const strip = onStandings || onWindow || shift
-    ? <button type="button" className={`fk-form fk-form-games${onStandings || onWindow ? '' : ' fk-form-plain'}`} title={tip} data-testid="form" data-shift={shift} onClick={onClick}>{slots}</button>
-    : <span className="fk-form fk-form-games fk-form-plain" title={tip} data-testid="form" data-shift={shift}>{slots}</span>;
+  const strip = <span className={`fk-form fk-form-games${onStandings || onWindow ? '' : ' fk-form-plain'}`} title={tip} data-testid="form" data-shift={shift} onClick={onStandings || onWindow ? onClick : undefined}>{slots}</span>;
   const arrow = (dir: -1 | 1) => (
     <button type="button" className={`fk-fgstrip-arrow fk-fgstrip-${dir < 0 ? 'prev' : 'next'}`} data-testid={`strip-${dir < 0 ? 'prev' : 'next'}`} data-capture-exclude="true"
       aria-label={`${t.name}: one window ${dir < 0 ? 'earlier' : 'later'}`} title={`One window ${dir < 0 ? 'earlier' : 'later'}`}
@@ -266,11 +271,11 @@ export function LastFiveGames({ m, teamId }: { m: Match; teamId: string }) {
     const res = squareResult(g)!;
     return (
       <span key={g.id} className="fk-fg" data-testid="strip-slot">
-        <span className={`fk-fg-sq fk-form-${g.r}${cup ? ' fk-fg-cup' : ' fk-fg-league'}`} style={cup ? ({ '--fk-cup': cup } as CSSProperties) : undefined} data-testid="form-game" data-comp={g.c} data-border={cup ?? 'league'} data-result={g.r} data-home={g.home || undefined}>
+        <a href={stripGameUrl(model, teamId, g)} target="_blank" rel="noopener noreferrer" draggable={false} onClick={stopClick} data-match={g.id} className={`fk-fg-sq fk-form-${g.r}${cup ? ' fk-fg-cup' : ' fk-fg-league'}`} style={cup ? ({ '--fk-cup': cup } as CSSProperties) : undefined} data-testid="form-game" data-comp={g.c} data-border={cup ?? 'league'} data-result={g.r} data-home={g.home || undefined}>
           <GameCrest id={g.opp} />
           <HaMark home={g.home} />
           <span className="fk-fg-score" data-testid="form-score" aria-label={res.words}>{res.score}</span>
-        </span>
+        </a>
       </span>
     );
   });

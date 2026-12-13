@@ -877,7 +877,8 @@ test('Slate strip: a window opens the club\'s Team Calendar with that window hig
   // the first slot: the weekend of Nov 13–16
   const slot = strip.getByTestId('strip-slot').first();
   await expect(slot).toHaveAttribute('data-window', '2026-11-13');
-  await slot.click();
+  // FK-124: the square in it is its game's link; the slot's edge beside it opens the window
+  await slot.click({ position: { x: 2, y: 10 } });
   await expect(page).toHaveURL(/view=cal&team=382&span=month/);
   const cal = page.getByTestId('team-calendar');
   const hl = await cal.locator('[data-hl]').evaluateAll((els) => els.map((e) => e.getAttribute('data-day')));

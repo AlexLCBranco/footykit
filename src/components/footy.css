@@ -2660,6 +2660,12 @@ button.fk-chip:hover {
   border-radius: 4px;
   background: var(--fk-border);
 }
+/* FK-124: a square is its game's link: no link colour or underline, the pointer says it opens */
+a.fk-fg-sq {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
 .fk-fg-sq img {
   width: 15px;
   height: 15px;

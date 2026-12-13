@@ -224,3 +224,15 @@ test('FK-122: the kit\'s card has the "⋯" game button by default, as calendark
   await expect(page.getByTestId('game-menu')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("FK-124: the kit's card squares (last and next games) are links to their game, as on the site", async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const { day } = await blankHost(page);
+  await draw(page, 'SlateDay', { day });
+  const squares = page.getByTestId('slate-day').locator('[data-testid="strip"] .fk-fg-sq:not(.fk-fg-free):not(.fk-fg-none)');
+  expect(await squares.count()).toBeGreaterThan(0);
+  const tags = await squares.evaluateAll((els) => els.map((e) => `${e.tagName}|${(e as HTMLAnchorElement).target}|${/^https:\/\/www\.google\.com\/search\?q=.+-ai$/.test((e as HTMLAnchorElement).href)}`));
+  expect(new Set(tags)).toEqual(new Set(['A|_blank|true']));
+  expect(errors).toEqual([]);
+});
