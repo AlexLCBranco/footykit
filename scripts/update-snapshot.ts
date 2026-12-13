@@ -15,7 +15,7 @@ import { DROPPED } from '../config/competitions.ts';
 import { CONTINENTAL, DOMESTIC_CUPS, FOLLOWED, LEAGUE_SEASON_YEAR, SEASON_CALENDAR_YEARS, type LeagueSlug } from '../config/season.ts';
 import { SITE, STANDINGS, type EspnEvent } from '../src/data/espn.ts';
 import type { Snapshot } from '../src/data/snapshot.ts';
-import { buildSnapshot, resolveClubs, type RawInput, type StandingsJson, type TeamLite } from './snapshot/build.ts';
+import { buildSnapshot, resolveClubs, type RawInput, type StandingsJson, type StatsJson, type TeamLite } from './snapshot/build.ts';
 import { get, requestCount, type Json } from './snapshot/fetch.ts';
 
 export const BLOB_PATH = 'footykit/snapshot.json';
@@ -82,7 +82,13 @@ export async function fetchRaw(): Promise<RawInput> {
     const j = await get(`${SITE}/all/teams/${id}/schedule`);
     return { id, events: j.__status ? null : ((j.events as EspnEvent[] | undefined) ?? []) };
   }));
-  return { generatedAt, teamLists, feeds, boards, standings, teamFeeds };
+  // FK-121: each followed league's top scorers and assists (one ESPN request per league); a league ESPN can't answer
+  // shows no lists, it never fails the run
+  const leaders = (await Promise.all(followedLeagues.map(async (slug) => {
+    const j = await get(`${SITE}/${slug}/statistics`);
+    return j.__status ? undefined : { slug, json: j as StatsJson };
+  }))).filter((x) => !!x);
+  return { generatedAt, teamLists, feeds, boards, standings, teamFeeds, leaders };
 }
 
 /** Reasons the snapshot must not replace the live one. */
@@ -107,6 +113,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   console.log(`${snapshot.clubs.length} clubs, ${snapshot.matches.length} matches, ${Object.keys(snapshot.teams).length} teams, ${Object.keys(snapshot.comps).length} competitions; ${(json.length / 1024).toFixed(0)} KB (${(gzipSync(json).length / 1024).toFixed(0)} KB gzipped); ${requestCount()} requests, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   if (report.unknownComps.length) console.log(`WARN competitions not in config/competitions.ts (shown with a generic code): ${report.unknownComps.join(', ')}`);
   if (report.noResults.length) console.log(`teams with no results from ESPN (${report.noResults.length}): ${report.noResults.join(', ')}`);
+  { const none = [...new Set(snapshot.clubs.map((c) => c.league))].filter((l) => !snapshot.leaders?.[l]?.g.length || !snapshot.leaders?.[l]?.a.length); if (none.length) console.log(`FK-121: leagues missing goal or assist leaders: ${none.join(', ')}`); }
   if (snapshot.more) console.log(`FK-102: ${snapshot.more.length} extra results kept, ${snapshot.noForm?.length ?? 0} team schedules not read`);
   if (report.droppedPostponed.length) console.log(`postponed copies dropped (rescheduled under a new id): ${report.droppedPostponed.join(', ')}`);
   const rawOut = arg('--raw');

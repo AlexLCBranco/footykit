@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-13
+- FK-121 — Top scorers and assist leaders next to each league table (v0.134.0) — Each league's table page (Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Brasileirão) shows the season's top 10 goal scorers and top 10 assist makers in the empty space to the right of the table, each with the club badge (a click opens a followed club's calendar); the table itself does not move or shrink.
 - FK-127 — Slate card: bigger eyes, starting a little above the note (v0.133.0) — The eyes mark on a football Slate card is bigger (24 px tall instead of 18) and starts a little higher above PRE ⇄ and the note; the card and the note stay the same size, on the site, on the whiteboard and in copied images.
 - FK-124 — The little squares of last and next games are clickable (v0.132.0) — On a Slate card, a click on any small last-game or next-game square opens that game (the Google search, in a new tab), on the FootyKit site and on the whiteboard; the hover text stays, and a window's days on the calendar now open from the slot's edge or an empty window.
 - FK-122 — The "…" buttons of the NBA Slate on the football Slate (v0.131.0) — Each football Slate card's "⋯" button lists its links in the NBA Slate's order (odds & player props first, then each club's injuries), and the whiteboard's football cards now get the same "⋯" button as its NBA cards.

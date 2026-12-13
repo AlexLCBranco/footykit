@@ -102,7 +102,14 @@ export interface Snapshot {
   more?: Match[];
   /** FK-102: teams whose own schedule could not be read: shown as "no results from the source" */
   noForm?: string[];
+  /** FK-121: a league's top scorers (g) and assist makers (a) this season, top 10 each, as ESPN lists them; a league
+   * missing here (or one list empty) had none in the feed: nothing is shown for it */
+  leaders?: Record<string, Leaders>;
 }
+
+/** FK-121: one leader: player name, club id, goals (or assists) */
+export interface Leader { p: string; t: string; v: number }
+export interface Leaders { g: Leader[]; a: Leader[] }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

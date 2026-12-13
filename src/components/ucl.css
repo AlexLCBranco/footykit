@@ -1002,3 +1002,55 @@ button.fk-rail-past-line:hover {
   margin: 8px 0 0;
   font-size: 14px;
 }
+
+/* ---------- FK-121: top scorers and assists beside a league table (LeagueLeaders.tsx) ---------- */
+.fk-ll-holder {
+  position: relative;
+}
+.fk-ll {
+  width: max-content;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.fk-ll-beside {
+  position: absolute;
+  top: 0;
+  margin-top: 0;
+}
+.fk-ll-head {
+  margin: 0 0 6px;
+  color: var(--fk-muted);
+  font-size: 12px;
+}
+.fk-ll-lists {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+.fk-ll-list h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  cursor: help;
+}
+.fk-ll-list ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fk-ll-list li {
+  display: grid;
+  grid-template-columns: 20px 170px 26px;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+}
+.fk-ll-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fk-ll-v {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

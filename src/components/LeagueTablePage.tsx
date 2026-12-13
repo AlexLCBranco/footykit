@@ -23,6 +23,7 @@ import { countedMatches, LEAGUE_SETS, resultOf, setRecords, splitGames, topHalf,
 import { useHoverPopup } from './hoverPopup';
 import { useLvMark } from './markCtx';
 import { rowMarked } from '../data/compContext';
+import { LeagueLeaders } from './LeagueLeaders';
 
 /** FK-81: the attribute a record cell carries: "<team>:<which games>:<which result>". */
 const GAMES_ATTR = 'data-lt-games';
@@ -217,6 +218,7 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
           {rules.zones.some((z) => z.maybe) && <span className="fk-ucl-zone-key fk-lz-maybe-key">hatched: only with some outcomes</span>}
         </span>
       </div>
+      <LeagueLeaders league={league} today={today}>
       <SplitTable key={set} className="fk-table fk-ucl-table" testId="league-split" head={set === 'main' ? <tr>
             <th>#</th><th className="fk-lt-move" title="Places moved since the round before"></th><th className="fk-tl">Team</th><th title="Points">Pts</th><th title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th><th title="Goals scored">GF</th><th title="Goals let in">GA</th><th title="Goal difference: scored minus let in">GD</th>
             <th className="fk-tl" title="The last 5 league results and the next 3 league matches">Last 5 · next 3</th>
@@ -255,6 +257,7 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
               </tr>
             );
           })} />
+      </LeagueLeaders>
       {gamesPop.node}
       {bra && <BraFinals finals={bra.finals} />}
       <div className="fk-ucl-rules" data-testid="league-rules">

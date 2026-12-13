@@ -1,0 +1,708 @@
+{
+ "eng.1": {
+  "season": {
+   "year": 2026
+  },
+  "stats": [
+   {
+    "name": "goalsLeaders",
+    "leaders": [
+     {
+      "displayValue": "Matches: 15, Goals: 13",
+      "value": 13,
+      "athlete": {
+       "id": "253989",
+       "displayName": "Erling Haaland",
+       "team": {
+        "id": "382",
+        "abbreviation": "MNC",
+        "displayName": "Manchester City",
+        "name": "Manchester City"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 15, Goals: 7",
+      "value": 7,
+      "athlete": {
+       "id": "197717",
+       "displayName": "Dominic Calvert-Lewin",
+       "team": {
+        "id": "357",
+        "abbreviation": "LEE",
+        "displayName": "Leeds United",
+        "name": "Leeds United"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 14, Goals: 7",
+      "value": 7,
+      "athlete": {
+       "id": "301166",
+       "displayName": "Thierno Barry",
+       "team": {
+        "id": "368",
+        "abbreviation": "EVE",
+        "displayName": "Everton",
+        "name": "Everton"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 14, Goals: 7",
+      "value": 7,
+      "athlete": {
+       "id": "235662",
+       "displayName": "Alexander Isak",
+       "team": {
+        "id": "364",
+        "abbreviation": "LIV",
+        "displayName": "Liverpool",
+        "name": "Liverpool"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 15, Goals: 6",
+      "value": 6,
+      "athlete": {
+       "id": "265653",
+       "displayName": "Morgan Rogers",
+       "team": {
+        "id": "363",
+        "abbreviation": "CHE",
+        "displayName": "Chelsea",
+        "name": "Chelsea"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 15, Goals: 6",
+      "value": 6,
+      "athlete": {
+       "id": "243386",
+       "displayName": "Harvey Barnes",
+       "team": {
+        "id": "361",
+        "abbreviation": "NEW",
+        "displayName": "Newcastle United",
+        "name": "Newcastle United"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 14, Goals: 6",
+      "value": 6,
+      "athlete": {
+       "id": "102368",
+       "displayName": "Evanilson",
+       "team": {
+        "id": "349",
+        "abbreviation": "BOU",
+        "displayName": "AFC Bournemouth",
+        "name": "AFC Bournemouth"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 14, Goals: 6",
+      "value": 6,
+      "athlete": {
+       "id": "243364",
+       "displayName": "Marcus Tavernier",
+       "team": {
+        "id": "349",
+        "abbreviation": "BOU",
+        "displayName": "AFC Bournemouth",
+        "name": "AFC Bournemouth"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 13, Goals: 6",
+      "value": 6,
+      "athlete": {
+       "id": "193010",
+       "displayName": "Oliver McBurnie",
+       "team": {
+        "id": "306",
+        "abbreviation": "HUL",
+        "displayName": "Hull City",
+        "name": "Hull City"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 13, Goals: 6",
+      "value": 6,
+      "athlete": {
+       "id": "308524",
+       "displayName": "Nicolas Jackson",
+       "team": {
+        "id": "362",
+        "abbreviation": "AVL",
+        "displayName": "Aston Villa",
+        "name": "Aston Villa"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 15, Goals: 5",
+      "value": 5,
+      "athlete": {
+       "id": "284490",
+       "displayName": "Keane Lewis-Potter",
+       "team": {
+        "id": "337",
+        "abbreviation": "BRE",
+        "displayName": "Brentford",
+        "name": "Brentford"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 13, Goals: 5",
+      "value": 5,
+      "athlete": {
+       "id": "124091",
+       "displayName": "Bruno Fernandes",
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "name": "Manchester United"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "name": "assistsLeaders",
+    "leaders": [
+     {
+      "displayValue": "Matches: 13, Assists: 6",
+      "value": 6,
+      "athlete": {
+       "id": "238262",
+       "displayName": "Declan Rice",
+       "team": {
+        "id": "359",
+        "abbreviation": "ARS",
+        "displayName": "Arsenal",
+        "name": "Arsenal"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 15, Assists: 5",
+      "value": 5,
+      "athlete": {
+       "id": "303748",
+       "displayName": "Florian Wirtz",
+       "team": {
+        "id": "364",
+        "abbreviation": "LIV",
+        "displayName": "Liverpool",
+        "name": "Liverpool"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 15, Assists: 5",
+      "value": 5,
+      "athlete": {
+       "id": "256115",
+       "displayName": "Pedro Neto",
+       "team": {
+        "id": "363",
+        "abbreviation": "CHE",
+        "displayName": "Chelsea",
+        "name": "Chelsea"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 14, Assists: 5",
+      "value": 5,
+      "athlete": {
+       "id": "102368",
+       "displayName": "Evanilson",
+       "team": {
+        "id": "349",
+        "abbreviation": "BOU",
+        "displayName": "AFC Bournemouth",
+        "name": "AFC Bournemouth"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 15, Assists: 4",
+      "value": 4,
+      "athlete": {
+       "id": "299910",
+       "displayName": "Josko Gvardiol",
+       "team": {
+        "id": "382",
+        "abbreviation": "MNC",
+        "displayName": "Manchester City",
+        "name": "Manchester City"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 14, Assists: 4",
+      "value": 4,
+      "athlete": {
+       "id": "132659",
+       "displayName": "Pascal Gross",
+       "team": {
+        "id": "331",
+        "abbreviation": "BHA",
+        "displayName": "Brighton & Hove Albion",
+        "name": "Brighton & Hove Albion"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 14, Assists: 4",
+      "value": 4,
+      "athlete": {
+       "id": "162843",
+       "displayName": "John McGinn",
+       "team": {
+        "id": "362",
+        "abbreviation": "AVL",
+        "displayName": "Aston Villa",
+        "name": "Aston Villa"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 14, Assists: 4",
+      "value": 4,
+      "athlete": {
+       "id": "307657",
+       "displayName": "Jaidon Anthony",
+       "team": {
+        "id": "337",
+        "abbreviation": "BRE",
+        "displayName": "Brentford",
+        "name": "Brentford"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 13, Assists: 4",
+      "value": 4,
+      "athlete": {
+       "id": "243396",
+       "displayName": "Morgan Gibbs-White",
+       "team": {
+        "id": "393",
+        "abbreviation": "NFO",
+        "displayName": "Nottingham Forest",
+        "name": "Nottingham Forest"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 13, Assists: 4",
+      "value": 4,
+      "athlete": {
+       "id": "124091",
+       "displayName": "Bruno Fernandes",
+       "team": {
+        "id": "360",
+        "abbreviation": "MAN",
+        "displayName": "Manchester United",
+        "name": "Manchester United"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 13, Assists: 4",
+      "value": 4,
+      "athlete": {
+       "id": "104943",
+       "displayName": "Andy Robertson",
+       "team": {
+        "id": "367",
+        "abbreviation": "TOT",
+        "displayName": "Tottenham Hotspur",
+        "name": "Tottenham Hotspur"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 12, Assists: 4",
+      "value": 4,
+      "athlete": {
+       "id": "328238",
+       "displayName": "Bradley Barcola",
+       "team": {
+        "id": "364",
+        "abbreviation": "LIV",
+        "displayName": "Liverpool",
+        "name": "Liverpool"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "bra.1": {
+  "season": {
+   "year": 2026
+  },
+  "stats": [
+   {
+    "name": "goalsLeaders",
+    "leaders": [
+     {
+      "displayValue": "Matches: 38, Goals: 21",
+      "value": 21,
+      "athlete": {
+       "id": "235017",
+       "displayName": "Pedro",
+       "team": {
+        "id": "819",
+        "abbreviation": "FLA",
+        "displayName": "Flamengo",
+        "name": "Flamengo"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 32, Goals: 21",
+      "value": 21,
+      "athlete": {
+       "id": "268476",
+       "displayName": "Kevin Viveros",
+       "team": {
+        "id": "3458",
+        "abbreviation": "CAP",
+        "displayName": "Athletico Paranaense",
+        "name": "Athletico Paranaense"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 30, Goals: 16",
+      "value": 16,
+      "athlete": {
+       "id": "280978",
+       "displayName": "Kaio Jorge",
+       "team": {
+        "id": "2022",
+        "abbreviation": "CRU",
+        "displayName": "Cruzeiro",
+        "name": "Cruzeiro"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 30, Goals: 16",
+      "value": 16,
+      "athlete": {
+       "id": "182522",
+       "displayName": "Gabriel Barbosa",
+       "team": {
+        "id": "2674",
+        "abbreviation": "SAN",
+        "displayName": "Santos",
+        "name": "Santos"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 37, Goals: 14",
+      "value": 14,
+      "athlete": {
+       "id": "253937",
+       "displayName": "Samuel Lino",
+       "team": {
+        "id": "819",
+        "abbreviation": "FLA",
+        "displayName": "Flamengo",
+        "name": "Flamengo"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 30, Goals: 13",
+      "value": 13,
+      "athlete": {
+       "id": "379359",
+       "displayName": "Renê",
+       "team": {
+        "id": "3457",
+        "abbreviation": "VIT",
+        "displayName": "Vitória",
+        "name": "Vitória"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 31, Goals: 12",
+      "value": 12,
+      "athlete": {
+       "id": "162558",
+       "displayName": "Jonathan Calleri",
+       "team": {
+        "id": "2026",
+        "abbreviation": "SAO",
+        "displayName": "São Paulo",
+        "name": "São Paulo"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 36, Goals: 11",
+      "value": 11,
+      "athlete": {
+       "id": "252576",
+       "displayName": "Carlos Vinícius",
+       "team": {
+        "id": "6273",
+        "abbreviation": "GRE",
+        "displayName": "Grêmio",
+        "name": "Grêmio"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 34, Goals: 11",
+      "value": 11,
+      "athlete": {
+       "id": "216098",
+       "displayName": "Matheus Pereira",
+       "team": {
+        "id": "2022",
+        "abbreviation": "CRU",
+        "displayName": "Cruzeiro",
+        "name": "Cruzeiro"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 34, Goals: 11",
+      "value": 11,
+      "athlete": {
+       "id": "304757",
+       "displayName": "Luciano Juba",
+       "team": {
+        "id": "9967",
+        "abbreviation": "BAH",
+        "displayName": "Bahia",
+        "name": "Bahia"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 34, Goals: 10",
+      "value": 10,
+      "athlete": {
+       "id": "236324",
+       "displayName": "Breno",
+       "team": {
+        "id": "3456",
+        "abbreviation": "CFC",
+        "displayName": "Coritiba",
+        "name": "Coritiba"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 33, Goals: 10",
+      "value": 10,
+      "athlete": {
+       "id": "311743",
+       "displayName": "José Manuel López",
+       "team": {
+        "id": "2029",
+        "abbreviation": "PAL",
+        "displayName": "Palmeiras",
+        "name": "Palmeiras"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "name": "assistsLeaders",
+    "leaders": [
+     {
+      "displayValue": "Matches: 35, Assists: 12",
+      "value": 12,
+      "athlete": {
+       "id": "150215",
+       "displayName": "Josué Pesqueira",
+       "team": {
+        "id": "3456",
+        "abbreviation": "CFC",
+        "displayName": "Coritiba",
+        "name": "Coritiba"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 35, Assists: 10",
+      "value": 10,
+      "athlete": {
+       "id": "210143",
+       "displayName": "Andreas Pereira",
+       "team": {
+        "id": "2029",
+        "abbreviation": "PAL",
+        "displayName": "Palmeiras",
+        "name": "Palmeiras"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 37, Assists: 9",
+      "value": 9,
+      "athlete": {
+       "id": "253937",
+       "displayName": "Samuel Lino",
+       "team": {
+        "id": "819",
+        "abbreviation": "FLA",
+        "displayName": "Flamengo",
+        "name": "Flamengo"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 31, Assists: 9",
+      "value": 9,
+      "athlete": {
+       "id": "208700",
+       "displayName": "Jorge Carrascal",
+       "team": {
+        "id": "819",
+        "abbreviation": "FLA",
+        "displayName": "Flamengo",
+        "name": "Flamengo"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 34, Assists: 8",
+      "value": 8,
+      "athlete": {
+       "id": "270562",
+       "displayName": "Rodrigo Garro",
+       "team": {
+        "id": "874",
+        "abbreviation": "COR",
+        "displayName": "Corinthians",
+        "name": "Corinthians"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 28, Assists: 8",
+      "value": 8,
+      "athlete": {
+       "id": "140012",
+       "displayName": "Giovanni Augusto",
+       "team": {
+        "id": "9318",
+        "abbreviation": "CHA",
+        "displayName": "Chapecoense",
+        "name": "Chapecoense"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 36, Assists: 7",
+      "value": 7,
+      "athlete": {
+       "id": "256044",
+       "displayName": "Erick",
+       "team": {
+        "id": "3457",
+        "abbreviation": "VIT",
+        "displayName": "Vitória",
+        "name": "Vitória"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 34, Assists: 7",
+      "value": 7,
+      "athlete": {
+       "id": "216098",
+       "displayName": "Matheus Pereira",
+       "team": {
+        "id": "2022",
+        "abbreviation": "CRU",
+        "displayName": "Cruzeiro",
+        "name": "Cruzeiro"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 33, Assists: 7",
+      "value": 7,
+      "athlete": {
+       "id": "311743",
+       "displayName": "José Manuel López",
+       "team": {
+        "id": "2029",
+        "abbreviation": "PAL",
+        "displayName": "Palmeiras",
+        "name": "Palmeiras"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 31, Assists: 7",
+      "value": 7,
+      "athlete": {
+       "id": "361359",
+       "displayName": "João Cruz",
+       "team": {
+        "id": "3458",
+        "abbreviation": "CAP",
+        "displayName": "Athletico Paranaense",
+        "name": "Athletico Paranaense"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 29, Assists: 7",
+      "value": 7,
+      "athlete": {
+       "id": "188368",
+       "displayName": "Guillermo Varela",
+       "team": {
+        "id": "819",
+        "abbreviation": "FLA",
+        "displayName": "Flamengo",
+        "name": "Flamengo"
+       }
+      }
+     },
+     {
+      "displayValue": "Matches: 29, Assists: 7",
+      "value": 7,
+      "athlete": {
+       "id": "371534",
+       "displayName": "Keny Arroyo",
+       "team": {
+        "id": "2022",
+        "abbreviation": "CRU",
+        "displayName": "Cruzeiro",
+        "name": "Cruzeiro"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

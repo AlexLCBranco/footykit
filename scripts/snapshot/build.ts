@@ -2,10 +2,10 @@
 // scripts/update-snapshot.ts, so this runs in unit tests on recorded payloads.
 
 import { COMPETITIONS as COMPS_KNOWN, DROPPED, compInfo, type CompKind } from '../../config/competitions.ts';
-import { FOLLOWED, SEASON_ID, type LeagueSlug } from '../../config/season.ts';
+import { FOLLOWED, LEAGUE_SEASON_YEAR, SEASON_ID, type LeagueSlug } from '../../config/season.ts';
 import { slimMatch, teamsOf, type EspnEvent } from '../../src/data/espn.ts';
 import { formExtras } from './formExtras.ts';
-import type { Club, Comp, Match, Snapshot, Table, Team } from '../../src/data/snapshot.ts';
+import type { Club, Comp, Leader, Leaders, Match, Snapshot, Table, Team } from '../../src/data/snapshot.ts';
 
 export interface TeamLite { id: string; abbreviation: string; displayName: string; shortDisplayName?: string }
 
@@ -20,6 +20,35 @@ export interface RawInput {
   standings: { slug: string; json: StandingsJson }[];
   /** FK-102: every other team's own schedule (null: it could not be read); absent in raw files saved before FK-102 */
   teamFeeds?: { id: string; events: EspnEvent[] | null }[];
+  /** FK-121: each followed league's statistics answer (top scorers and assists); absent in raw files saved before */
+  leaders?: { slug: string; json: StatsJson }[];
+}
+
+type LeaderTeam = { id?: string; abbreviation?: string; displayName?: string; shortDisplayName?: string; name?: string };
+export type StatsJson = {
+  season?: { year?: number };
+  stats?: { name?: string; leaders?: { value?: number; athlete?: { displayName?: string; team?: LeaderTeam } }[] }[];
+};
+
+/** FK-121: ESPN's statistics answer → the top 10 scorers and assist makers. Never invents a number: an entry without a
+ * player, a club or a value is skipped, and an answer for another season gives nothing (so last season's numbers never
+ * show as this one's). The clubs met are returned too, for the snapshot's team list. */
+export function leadersOf(json: StatsJson, seasonYear: number): { leaders: Leaders; teams: Team[] } {
+  const teams = new Map<string, Team>();
+  const list = (name: string): Leader[] => {
+    if (json.season?.year !== seasonYear) return [];
+    const out: Leader[] = [];
+    for (const l of json.stats?.find((x) => x.name === name)?.leaders ?? []) {
+      const t = l.athlete?.team, p = l.athlete?.displayName;
+      if (!t?.id || !p || typeof l.value !== 'number' || l.value <= 0) continue;
+      const name = t.displayName ?? t.name ?? t.id;
+      teams.set(t.id, { id: t.id, abbr: t.abbreviation ?? name.slice(0, 3).toUpperCase(), name, short: t.shortDisplayName ?? name });
+      out.push({ p, t: t.id, v: l.value });
+      if (out.length === 10) break;
+    }
+    return out;
+  };
+  return { leaders: { g: list('goalsLeaders'), a: list('assistsLeaders') }, teams: [...teams.values()] };
 }
 
 export type StandingsJson = {
@@ -103,6 +132,12 @@ export function buildSnapshot(raw: RawInput): { snapshot: Snapshot; report: Buil
   for (const s of raw.standings) { const t = tablesOf(s.json); if (t.length) tables[s.slug] = t; }
 
   const snapshot: Snapshot = { v: 1, generatedAt: raw.generatedAt, season: SEASON_ID, clubs, teams, comps, matches, tables };
+  for (const s of raw.leaders ?? []) {
+    const { leaders, teams: met } = leadersOf(s.json, LEAGUE_SEASON_YEAR[s.slug as LeagueSlug] ?? -1);
+    if (!leaders.g.length && !leaders.a.length) continue;
+    (snapshot.leaders ??= {})[s.slug] = leaders;
+    for (const t of met) teams[t.id] ??= t;
+  }
   const noResults: string[] = [];
   if (raw.teamFeeds) {
     const x = formExtras(matches, new Set(clubs.map((c) => c.id)), raw.teamFeeds);

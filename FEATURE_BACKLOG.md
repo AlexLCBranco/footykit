@@ -8,15 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-121 — Top scorers and assist leaders next to each league table
-**In short:** Next to a league's table, in the empty space, you see who has the most goals and the most assists.
-**Batch:** H
-From the owner, 2026-12-13: "can we put goal leaders and assist leaders next to each team standing on that dead space in the standings tabs ... next to the actual standings table" (he wrote "calendarkits" and confirmed the same day that he meant footykit).
-- First, check whether the source the app already uses (ESPN's free feed) gives goal and assist leaders for each league the app has. Never invent a number. If a league has goals but no assists, show goals only for it; if it has neither, show nothing there and say which leagues in the report.
-- Right of the table, two short lists: "Goals" and "Assists", top 10 each: player, club logo, number. Clicking a club logo goes to the club. The table itself does not get narrower or move.
-- Refreshed with the table's own refresh, no extra live requests (Vercel budget).
-**Tests:** unit: parsing on a saved real answer; e2e: the two lists show for a league that has them and the table's width is unchanged.
-
 ### FK-123 — Clicking a team's place opens the table with that team marked
 **In short:** Clicking a team's place (like "3rd") opens that league's table with the team highlighted.
 **Batch:** H
