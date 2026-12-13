@@ -242,3 +242,18 @@ describe('FK-75: the league / competition boxes list what the buttons they repla
     for (const o of toolCompOptions(model)) expect(o.name).toBe(model.comp(o.value).name);
   });
 });
+
+describe('FK-123: a place chip\'s marked team is in the address', () => {
+  it('the League view keeps one marked team through the address, and drops a two-team mark', () => {
+    const p = open('?view=league&comp=uefa.champions&team=359');
+    expect(p.lmark).toEqual({ comp: 'uefa.champions', mark: { kind: 'rows', teams: ['359', '359'] } });
+    expect(pageSearch(p)).toContain('team=359');
+    expect(pageSearch({ ...p, lmark: { comp: 'uefa.champions', mark: { kind: 'rows', teams: ['359', '360'] } } })).not.toContain('team=');
+    expect(open('?view=league&comp=uefa.champions').lmark).toBeUndefined();
+  });
+  it('the league table keeps its marked team', () => {
+    const p = open('?view=table&league=eng.1&team=366');
+    expect(p.mark).toBe('366');
+    expect(pageSearch(p)).toBe('?view=table&league=eng.1&team=366');
+  });
+});

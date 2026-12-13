@@ -47,7 +47,8 @@ export interface Page {
   scomp?: string;
   /** FK-97: view `slate` shows "My Slate": only the matches the person picked (never together with `scomp`) */
   smine?: boolean;
-  /** FK-82: the rows or tie the League view outlines (a competition icon's click), for that competition only; not in the address */
+  /** FK-82: the rows or tie the League view outlines (a competition icon's click), for that competition only; FK-123: in the
+   * address (`team=`) when it is one team's row (a place chip's click) */
   lmark?: { comp: string; mark: LvMark };
   /** a window picked on a Slate strip: its first day, highlighted on that club's Team Calendar (not in the address) */
   hl?: { team: string; start: string };
@@ -130,6 +131,9 @@ export function windowClickPage(p: Page, team: string, start: string): Page {
   return { ...teamPage(p, team, start, 'cal'), span: 'month', month: monthOf(start), hl: { team, start } };
 }
 
+/** FK-123: the one team a League view outlines (a place chip's click), the part of its mark the address keeps. */
+const markedTeam = (p: Page) => (p.lmark && p.lmark.comp === p.lcomp && p.lmark.mark.kind === 'rows' && p.lmark.mark.teams[0] === p.lmark.mark.teams[1] ? p.lmark.mark.teams[0] : undefined);
+
 /** The address of a page. The date is written for sharing but never read back: a fresh visit opens on today. */
 export function pageSearch(p: Page): string {
   const q = new URLSearchParams();
@@ -145,7 +149,7 @@ export function pageSearch(p: Page): string {
   if (p.view === 'trailing') { q.set('comp', p.comp ?? DEFAULT_TRAILING); return `?${q}`; }
   if (p.view === 'wc') { q.set('year', String(p.wcYear ?? WC_LATEST)); if (p.wcTeam) q.set('team', p.wcTeam); if (p.wcSim) q.set('sim', '1'); else if (p.wcHow) q.set('how', p.wcHow); if (p.wcAt) q.set('at', String(p.wcAt)); return `?${q}`; }
   if (p.view === 'history') { q.set('comp', p.hcomp ?? DEFAULT_LEAGUE); if (p.hseason) q.set('season', String(p.hseason)); if (p.htie) q.set('tie', p.htie); return `?${q}`; }
-  if (p.view === 'league') { q.set('comp', p.lcomp ?? DEFAULT_LEAGUE); if (p.lmode === 'cal') q.set('mode', 'cal'); }
+  if (p.view === 'league') { q.set('comp', p.lcomp ?? DEFAULT_LEAGUE); if (p.lmode === 'cal') q.set('mode', 'cal'); const t = markedTeam(p); if (t) q.set('team', t); }
   if (p.view === 'slate' && p.scomp) q.set('comp', p.scomp);
   else if (p.view === 'slate' && p.smine) q.set('mine', '1');
   q.set('date', p.view === 'cal' ? (p.span === 'month' ? p.month : p.week) : p.view === 'list' ? p.month : p.day);
@@ -179,7 +183,10 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
   if (view === 'history') { const c = q.get('comp'); const y = Number(q.get('season')); return { ...p, view, hcomp: c && /^[a-z]+.[a-z_]+$/.test(c) ? c : DEFAULT_LEAGUE, ...(y > 1900 ? { hseason: y } : {}), ...(/^\d+-\d+$/.test(q.get('tie') ?? '') ? { htie: q.get('tie')! } : {}) }; }
   if (view === 'cups') { const c = q.get('cup'); if (c === UCL_SLUG) return { ...p, view: 'ucl', cup: UCL_SLUG }; return { ...p, view, cup: c && CUP_SLUGS.includes(c) ? c : DEFAULT_CUP, ...(q.get('sim') === '1' ? { cupSim: true } : {}) }; }
   if (view === 'trailing') { const c = q.get('comp'); return { ...p, view, comp: c && TRAILING_COMPS.includes(c) ? c : DEFAULT_TRAILING }; }
-  if (view === 'league') { const c = q.get('comp'); return { ...p, view, lcomp: isLeagueViewComp(c) ? c : DEFAULT_LEAGUE, lmode: q.get('mode') === 'cal' ? 'cal' : undefined }; }
+  if (view === 'league') {
+    const lcomp = isLeagueViewComp(q.get('comp')) ? q.get('comp')! : DEFAULT_LEAGUE;
+    return { ...p, view, lcomp, lmode: q.get('mode') === 'cal' ? 'cal' : undefined, ...(team && /^\d+$/.test(team) ? { lmark: { comp: lcomp, mark: { kind: 'rows' as const, teams: [team, team] as [string, string] } } } : {}) };
+  }
   if (view === 'table' || view === 'relegation') { const l = q.get('league'); return { ...p, view, league: isLeague(l) ? l : DEFAULT_LEAGUE, ...(view === 'table' && team && /^\d+$/.test(team) ? { mark: team } : {}) }; }
   return p;
 }

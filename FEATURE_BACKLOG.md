@@ -8,13 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-123 — Clicking a team's place opens the table with that team marked
-**In short:** Clicking a team's place (like "3rd") opens that league's table with the team highlighted.
-**Batch:** H
-From the owner, 2026-12-13 (picture: "Liverpool 3rd 2 × 1 18th Sunderland"): "if i click the placement of the team in the standings i shoudl get directed to that leagues standings page with that team selected/highlighted".
-- Every place chip in the app is a link: it opens the table of the competition that place is from, scrolled so the team's row is visible and highlighted. The address carries the team, so ← / → and reload keep it.
-**Tests:** e2e: click "18th" on a list row → the league table opens with that row highlighted; reload keeps it.
-
 ### FK-125 — Champions League table: team abbreviations back in the game boxes
 **In short:** The game boxes in the Champions League table show the teams' short names again, not their logos.
 **Batch:** H

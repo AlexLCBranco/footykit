@@ -5,7 +5,7 @@
 // FK-43's step-through), the UCL's page or a cup's bracket / groups (the Cups tab's own pages, reused as they are).
 // A first version (the owner redesigns it by using it live). Its own chunk, like the other competition pages.
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { SideHost } from './SideArrows';
 import { addDays, dayLabel, isPlayed, kickoffTime, mondayOf, shortDay } from '../data/model';
 import { matchUrl, type Match } from '../data/snapshot';
@@ -81,6 +81,9 @@ export default function LeagueView({ comp, mode, day, today, onList, side, mark 
   const teams = useMemo(() => compTeams(model.snap.matches, comp, (id) => model.team(id).short), [model, comp]);
   // the UCL page's League phase / Pots tabs, kept here (not in the address)
   const [uclTab, setUclTab] = useState<'table' | 'pots'>('table');
+  // FK-123: the outlined row (a place chip's click) is brought into view once
+  const markKey = mark ? `${mark.kind}:${mark.teams.join('-')}` : '';
+  useEffect(() => { if (markKey) document.querySelector('[data-testid="league-standings"] [data-outline]')?.scrollIntoView({ block: 'center' }); }, [markKey, comp]);
   return (
     <div className="fk-lv" data-testid="league-view" data-comp={comp}>
       {/* FK-79: the day's matches that can settle something (nothing when none can) */}

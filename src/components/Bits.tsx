@@ -305,10 +305,17 @@ export function GameCrest({ id, size = 16 }: { id: string; size?: number }) {
 /** FK-28: a team's current place in its domestic league, small and muted beside its name ("3rd"); nothing for a team
  * in no followed league's table. */
 export function LeaguePos({ id }: { id: string }) {
-  const { model } = useFooty();
+  const { model, onLeagueTable } = useFooty();
   const p = leaguePosition(model, id);
   if (!p) return null;
-  return <span className="fk-pos" data-testid="league-pos" title={`${model.team(id).name}: ${ordinal(p.rank)} of ${p.teams} in the ${model.comp(p.league).name} now`}>{ordinal(p.rank)}</span>;
+  const tip = `${model.team(id).name}: ${ordinal(p.rank)} of ${p.teams} in the ${model.comp(p.league).name} now`;
+  // FK-123: a click opens that league's table with the team's row marked (the address carries the team)
+  if (!onLeagueTable) return <span className="fk-pos" data-testid="league-pos" title={tip}>{ordinal(p.rank)}</span>;
+  return (
+    <button type="button" className="fk-pos fk-pos-btn" data-testid="league-pos" data-comp={p.league} data-team={model.team(id).abbr} title={`${tip}\nClick to open that table.`} onClick={(e) => { e.stopPropagation(); onLeagueTable(p.league, id); }}>
+      {ordinal(p.rank)}
+    </button>
+  );
 }
 
 /** FK-94: the place on a Slate card: in the match's own table or the home league (the Slate's "Place" switch). A place
