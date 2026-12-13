@@ -312,7 +312,7 @@ export function LeaguePos({ id }: { id: string }) {
   // FK-123: a click opens that league's table with the team's row marked (the address carries the team)
   if (!onLeagueTable) return <span className="fk-pos" data-testid="league-pos" title={tip}>{ordinal(p.rank)}</span>;
   return (
-    <button type="button" className="fk-pos fk-pos-btn" data-testid="league-pos" data-comp={p.league} data-team={model.team(id).abbr} title={`${tip}\nClick to open that table.`} onClick={(e) => { e.stopPropagation(); onLeagueTable(p.league, id); }}>
+    <button type="button" className="fk-pos fk-pos-btn" data-testid="league-pos" data-comp={p.league} data-pos-team={model.team(id).abbr} title={`${tip}\nClick to open that table.`} onClick={(e) => { e.stopPropagation(); onLeagueTable(p.league, id); }}>
       {ordinal(p.rank)}
     </button>
   );

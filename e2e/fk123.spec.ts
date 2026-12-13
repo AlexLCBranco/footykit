@@ -21,7 +21,7 @@ test('FK-123: a list row\'s "18th" opens that league\'s table with the team mark
   const chip = page.getByTestId('day-list').getByTestId('league-pos').filter({ hasText: /^18th$/ }).first();
   await expect(chip).toBeVisible();
   const league = await chip.getAttribute('data-comp');
-  const team = await chip.getAttribute('data-team');
+  const team = await chip.getAttribute('data-pos-team');
   await chip.click();
   await expect(page).toHaveURL(new RegExp(`view=table&league=${league!.replace('.', '\\.')}&team=\\d+`));
   const row = page.locator('[data-testid="league-row"][data-mark]');
