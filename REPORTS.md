@@ -2,6 +2,15 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-13 — Batch G: FK-120, FK-122, FK-124, FK-127
+
+**Built:** v0.130.0 FK-120 (the Slate line lists only the leagues and cups with a game on the day shown; a day change the open league has no game on goes to All matches; the open league stays lit if its Slate is opened on a day it has none). v0.131.0 FK-122 (calendarkit's Slate "⋯" read on GitHub main: player props, each team's injuries, the official NBA injury report. The football "⋯" already had the first two (FK-40); now in calendarkit's order, props first. **Left out:** the official injury report: no football league publishes one list for all its clubs. The whiteboard drew football cards without "⋯" (gauntlet passes `gameMenu` only to NBA cards), so the kit now draws it by default.) v0.132.0 FK-124 (every last/next-game square on Slate cards is a link to its game, on the site and the whiteboard; the table, cup, UCL and history squares already were). v0.133.0 FK-127 (eyes 24 px tall instead of 18, growing up from the same bottom edge: 6 px higher; built before calendarkit CK-72, which is still in its backlog).
+**Changed on the side:** FK-124: a click on a strip slot with a game now opens the game; the club's calendar on that window opens from the slot's left edge or an empty window.
+**Not changed (say if you want it):** the small W/D/L colour dots in Today's list and the Team Calendar have no opponent and open the standings; they are not links. The whiteboard's football "⋯" shows no weather (the gauntlet doesn't turn weather on for football).
+**Checked automatically:** lint, typecheck, unit (879), Playwright (244). New: e2e/fk120, fk122, fk124, fk127 specs, two kit tests in slatekit.spec.ts, nav unit tests.
+**Batches still waiting:** H (FK-121, FK-123, FK-125, FK-126).
+**Test by hand:** nothing.
+
 ## 2026-12-12 — Batch FK-119: FK-119
 
 **Built:** v0.129.1 FK-119. Cause: the style bar measured its own box while it still sat where the last change put it (and scaled), so from the second change on it landed by the difference. It now goes back to 0,0 unscaled before measuring, as calendarkit CK-68. The FootyKit site had the same bug (bar about 250 px off after a second change); fixed too. Kit API stays 1.
