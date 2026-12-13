@@ -197,3 +197,30 @@ test('FK-99: "My Slate" through the kit: a picked match of a club that is not fo
   expect(after.all.sort()).toEqual(pick.before.filter((x) => x !== pick.id).sort());
   expect(errors).toEqual([]);
 });
+
+test('FK-122: the kit\'s card has the "⋯" game button by default, as calendarkit\'s cards on the whiteboard; gameMenu false hides it', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const { day } = await blankHost(page);
+  const id = await page.evaluate((d) => (window as unknown as { __kit: { slateMatches: (data: unknown, day: string) => { id: string }[] }; __data: unknown }).__kit.slateMatches((window as unknown as { __data: unknown }).__data, d)[0]!.id, day);
+  // the gauntlet's football card today: no gameMenu prop
+  await draw(page, 'SlateMatchCard', { matchId: id });
+  const btn = page.getByTestId('slate-match').getByTestId('game-menu');
+  await expect(btn).toHaveCount(1);
+  await expect(btn).toHaveText('⋯');
+  await btn.hover();
+  const pop = page.getByTestId('game-links-popup');
+  await expect(pop).toBeVisible();
+  await expect(pop.locator('a')).toHaveCount(3);
+  await expect(pop.locator('a').nth(0)).toHaveAttribute('data-testid', 'props-link');
+  await expect(pop.getByTestId('injury-link')).toHaveCount(2);
+  await page.mouse.move(5, 5);
+  await expect(pop).toHaveCount(0);
+  // the whole day too, and a host can still turn it off
+  await draw(page, 'SlateDay', { day });
+  await expect(page.getByTestId('slate-day').getByTestId('game-menu').first()).toBeVisible();
+  await draw(page, 'SlateMatchCard', { matchId: id, gameMenu: false });
+  await expect(page.getByTestId('slate-match')).toBeVisible();
+  await expect(page.getByTestId('game-menu')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-13
+- FK-122 — The "…" buttons of the NBA Slate on the football Slate (v0.131.0) — Each football Slate card's "⋯" button lists its links in the NBA Slate's order (odds & player props first, then each club's injuries), and the whiteboard's football cards now get the same "⋯" button as its NBA cards.
 - FK-120 — The line of leagues shows only leagues that play that day (v0.130.0) — On the Slate, the line under the menu lists only the leagues and cups with a game on the day you are looking at (All matches and My Slate always stay); change the day and the line changes, and if the league you had open has no game that day you land on All matches.
 
 ## 2026-12-12

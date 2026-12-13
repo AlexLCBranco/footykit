@@ -8,14 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-122 — The "…" buttons of the NBA Slate on the football Slate
-**In short:** The football Slate gets the same "…" button with extra actions that the NBA Slate has.
-**Batch:** G
-From the owner, 2026-12-13: "imma need that ... extra buttons that the calendarkit slate has for the football slate too".
-- Read calendarkit's Slate "…" menu in its repo (GitHub main) and bring every entry that makes sense for football, in the same order, same look, same place. The report lists any entry left out and why.
-- Works the same in the gauntlet widget.
-**Tests:** e2e: the "…" opens; one test per entry brought over.
-
 ### FK-124 — The little squares of last and next games are clickable
 **In short:** Clicking one of the small last-games / next-games squares opens that game, on the Slate and everywhere else in FootyKit.
 **Batch:** G

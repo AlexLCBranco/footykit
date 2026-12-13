@@ -28,10 +28,10 @@ describe('injury links (FK-40)', () => {
     expect(l.exact).toBe(false);
     expect(l.url).toBe(`https://www.transfermarkt.com/schnellsuche/ergebnis/schnellsuche?query=${encodeURIComponent(snap.teams[other]!.name).replace(/%20/g, '+')}`);
   });
-  it('a match: home club, away club, then the betting site\'s football page', () => {
+  it('a match (FK-122: calendarkit\'s order): the betting site\'s football page, then the home club, the away club', () => {
     const m = snap.matches.find((x) => x.h === '382' && x.a === '370')!; // Man City v Fulham
     const links = gameLinks(model, m);
-    expect(links.map((l) => l.label)).toEqual(['Man City: injuries & suspensions', 'Fulham: injuries & suspensions', 'Match odds & player props (FanDuel soccer)']);
-    expect(links[2]!.url).toBe(BETTING_FOOTBALL_URL);
+    expect(links.map((l) => l.label)).toEqual(['Match odds & player props (FanDuel soccer)', 'Man City: injuries & suspensions', 'Fulham: injuries & suspensions']);
+    expect(links[0]!.url).toBe(BETTING_FOOTBALL_URL);
   });
 });

@@ -32,6 +32,9 @@ gauntlet is updated; names are only ever added without a bump.
 - `SlateMatchCard` draws any match of the snapshot (FK-99, v0.112.0), also one of a club that is not followed (before,
   only the followed clubs' matches; such an id drew nothing).
 - Neither the kit's cards nor `SlateDay` draw the small tags beside the teams (the site's own Slate does).
+- The game button "⋯" (FK-40) is on by default since FK-122 (v0.131.0), as on calendarkit's cards: a host that leaves
+  `gameMenu` out gets it; `gameMenu: false` hides it. Its pop-up lists, in calendarkit's order, the betting site's
+  football page, then the home club's and the away club's injuries and suspensions.
 
 **My Slate (FK-99, v0.112.0; for gauntlet GT-33).** footykit's "My Slate" (FK-97) is the matches the person starred;
 a star belongs to the match and can be on any match of the snapshot (also a club that is not followed, starred on a

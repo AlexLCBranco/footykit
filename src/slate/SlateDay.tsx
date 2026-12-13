@@ -37,7 +37,8 @@ export interface SlateHostProps {
   /** fetch the day's live scores and 3-way odds (/football/api/day, CDN-cached; one request per minute only while a
    *  match is live or about to start); off: no request, the odds column stays empty */
   live?: boolean;
-  /** FK-40: each card's game button (injury pages, the betting site's football section); default off */
+  /** FK-40: each card's game button "⋯" (injury pages, the betting site's football section); FK-122: default on, like
+   *  calendarkit's cards on the whiteboard; `false` hides it. Never in a copy (data-capture-exclude). */
   gameMenu?: boolean;
   /** FK-39: the weather at kick-off (Open-Meteo, one request for the day's venues, at most hourly); default off: no request */
   weather?: boolean;
@@ -57,7 +58,7 @@ export interface SlateDayProps extends SlateHostProps {
 
 /** The cards' surroundings (data, clock, live layer, the host's choices, the hover popups), for `day`. */
 function SlateFrame({ day, className, width, children, host }: { day: string; className: string; width?: number; children: (live: FootyCtx['live']) => ReactNode; host: SlateHostProps }) {
-  const { data, timeZone, teamLink, compLink, live: liveOn = false, now, gameMenu = false, weather = false, picks } = host;
+  const { data, timeZone, teamLink, compLink, live: liveOn = false, now, gameMenu = true, weather = false, picks } = host;
   const live = useLive(day, timeZone, liveOn);
   const series = useSeriesPopup();
   const streak = useStreakPopup();
