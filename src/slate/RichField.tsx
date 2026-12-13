@@ -49,6 +49,9 @@ function StyleBar({ field, onApply }: { field: React.RefObject<HTMLDivElement | 
     const el = bar.current;
     if (!sel || !el) return setPos(undefined);
     const { r } = sel;
+    // FK-119: after the first change the bar still sits where the last one put it, scaled: put it back at its box's
+    // 0,0, unscaled, before measuring (as calendarkit CK-68), else the new place comes out minus the old one
+    Object.assign(el.style, { left: '0px', top: '0px', transform: 'none', transformOrigin: '' });
     const box = el.getBoundingClientRect();
     const k = el.offsetWidth > 0 && box.width > 0 ? box.width / el.offsetWidth : 1; // the box's own scale
     const s = popScale(field.current);
@@ -57,7 +60,10 @@ function StyleBar({ field, onApply }: { field: React.RefObject<HTMLDivElement | 
     const top = r.top - h - 6 >= 4 ? r.top - h - 6 : r.bottom + 6;
     const left = Math.max(4, Math.min(r.left, window.innerWidth - Math.max(330 * s, w + 4)));
     const t = s / k;
-    setPos({ left: (left - box.left) / k, top: (top - box.top) / k, ...(Math.abs(t - 1) > 1e-6 ? { transform: `scale(${t})`, transformOrigin: '0 0' } : {}) });
+    const next: CSSProperties = { left: (left - box.left) / k, top: (top - box.top) / k, ...(Math.abs(t - 1) > 1e-6 ? { transform: `scale(${t})`, transformOrigin: '0 0' } : {}) };
+    // written straight away too: React skips the style it thinks is already there, and the reset above changed it
+    Object.assign(el.style, { left: `${next.left}px`, top: `${next.top}px`, transform: next.transform ?? '', transformOrigin: next.transformOrigin ?? '' });
+    setPos(next);
   }, [sel, field]);
   if (!sel) return null;
   const apply = (cmd: string, value?: string) => {

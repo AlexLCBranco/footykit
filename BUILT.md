@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-12
+- FK-119 — Slate notes: the style bar stays next to the words while the selection grows (v0.129.1) — Selecting more words in a note keeps the small style bar right above them, on the FootyKit site and on the whiteboard (before, it jumped away after the first change).
 - FK-118 — Slate notes: the style bar opens next to the selected words on the whiteboard (v0.129.0) — Nothing changes on the FootyKit site: on the whiteboard, selecting words in a football card's note opens the small style bar right above them, inside the window, at the Slate's size.
 - FK-117 — Slate marks menu works on the whiteboard (v0.128.0) — Nothing changes on the FootyKit site: on the whiteboard, a football card's marks menu opens right next to its eyes, inside the window, at the Slate's size.
 - FK-116 — Slate hover windows can be drawn smaller or bigger, for the whiteboard (v0.127.0) — Nothing changes on the FootyKit site: when the whiteboard draws a football Slate small or big, the card's hover windows (streak, season series, competition, game links, team tags) are drawn at the same size and still fit inside the browser window.

@@ -2,6 +2,13 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-12 — Batch FK-119: FK-119
+
+**Built:** v0.129.1 FK-119. Cause: the style bar measured its own box while it still sat where the last change put it (and scaled), so from the second change on it landed by the difference. It now goes back to 0,0 unscaled before measuring, as calendarkit CK-68. The FootyKit site had the same bug (bar about 250 px off after a second change); fixed too. Kit API stays 1.
+**Checked automatically:** lint, typecheck, unit, Playwright. New: e2e/fk119.spec.ts (box scaled 0.5 with --slate-pop-scale 0.5, box scaled 0.75 without it, the Slate page: selection grown letter by letter, bar just over the words and inside the window after every step). All three fail on the old code.
+**Batches still waiting:** none.
+**Test by hand:** nothing.
+
 ## 2026-12-12 — Batch FK-118: FK-118
 
 **Built:** v0.129.0 FK-118 (the note style bar measures the scaled box it sits in, as FK-117's marks menu does, and is placed just over the selected words, else just under them, inside the window, drawn at `--slate-pop-scale`). Nothing changes on the site; kit API stays 1.
