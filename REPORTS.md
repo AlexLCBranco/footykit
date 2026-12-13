@@ -2,6 +2,15 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-13 — Batch H: FK-121, FK-123, FK-125, FK-126
+
+**Built:** v0.134.0 FK-121 (ESPN's free feed has goal and assist leaders for all six leagues, and for the UCL, UEL, UECL, Libertadores and Sudamericana; the six league table pages now show top 10 Goals and Assists right of the table, measured so the table never moves or narrows; one ESPN request per league in the snapshot job, no Vercel request). v0.135.0 FK-123 (every place chip opens its table with the team's row marked and scrolled into view: the day list and Team Calendar open the league table page, the Slate opens the League view as before; the team is in the address both ways). v0.136.0 FK-125 (UCL boxes show the three letters again; colours, H/A mark, link and hover stay). v0.137.0 FK-126 (a team's Calendar and List show a big-day tag only for a competition it plays in; the FIFA mark only when its league stops for that window; tags wrap instead of "…"). v0.137.1: a test-only clash from FK-123 fixed.
+**Not changed (say if you want it):** leaders on the Champions League / Libertadores pages (ESPN has them; the spec said league tables). A badge of a club FootyKit doesn't follow (e.g. a Bundesliga club not in the UCL) is not a link: only followed clubs have a calendar. In this season's data every league, the Brasileirão too, stopped for every FIFA window, so no FIFA mark disappears today.
+**Changed on the side:** day-strip tags now wrap onto 2–4 short lines in a narrow window instead of ending in "…", so the strip gets taller there. The old FK-84 test that expected a UCL matchday tag on Palmeiras's calendar now expects none.
+**Checked automatically:** lint, typecheck, unit (890), Playwright (249). New: tests/fk121, fk126; e2e/fk121, fk123, fk125 (replaces fk96), fk126.
+**Batches still waiting:** none in Ready.
+**Test by hand:** nothing.
+
 ## 2026-12-13 — Batch G: FK-120, FK-122, FK-124, FK-127
 
 **Built:** v0.130.0 FK-120 (the Slate line lists only the leagues and cups with a game on the day shown; a day change the open league has no game on goes to All matches; the open league stays lit if its Slate is opened on a day it has none). v0.131.0 FK-122 (calendarkit's Slate "⋯" read on GitHub main: player props, each team's injuries, the official NBA injury report. The football "⋯" already had the first two (FK-40); now in calendarkit's order, props first. **Left out:** the official injury report: no football league publishes one list for all its clubs. The whiteboard drew football cards without "⋯" (gauntlet passes `gameMenu` only to NBA cards), so the kit now draws it by default.) v0.132.0 FK-124 (every last/next-game square on Slate cards is a link to its game, on the site and the whiteboard; the table, cup, UCL and history squares already were). v0.133.0 FK-127 (eyes 24 px tall instead of 18, growing up from the same bottom edge: 6 px higher; built before calendarkit CK-72, which is still in its backlog).
