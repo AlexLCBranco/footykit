@@ -61,7 +61,7 @@ test.describe('FK-88: the rail follows the hovered team', () => {
       await expect(g).toContainText(new RegExp(`${place}(st|nd|rd|th)`));
       await expect(g.locator('.fk-form-sq')).toHaveCount(5);
       // the same opponent, home or away, as the square in the row
-      await expect(rows.nth(9).locator('.fk-usq-next').nth(i)).toHaveAttribute('data-opp', o!); // FK-96: the box shows the logo, its code is on the box
+      await expect(rows.nth(9).locator('.fk-usq-next').nth(i)).toHaveAttribute('data-opp', o!); // the box's code (FK-125: shown again as its text)
     }
 
     // hovering a row away from its place lights nothing; on the place (#) the related places light up, as before

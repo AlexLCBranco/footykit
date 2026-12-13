@@ -8,13 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-125 — Champions League table: team abbreviations back in the game boxes
-**In short:** The game boxes in the Champions League table show the teams' short names again, not their logos.
-**Batch:** H
-From the owner, 2026-12-13 (picture: the grid of result boxes with logos): "go back to team abbreviations here in the champions league". Undoes FK-96.
-- Abbreviations as before FK-96; everything added since (colours, H/A mark, click, hover) stays.
-**Tests:** e2e: a box shows the abbreviation text and no logo image.
-
 ### FK-126 — A special-event tag shows only where it matters to that team
 **In short:** A team's calendar shows a special-event tag only when the event is about a competition that team plays in.
 **Batch:** H

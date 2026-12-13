@@ -52,7 +52,7 @@ test.describe('FK-92: no "Left" column', () => {
     const squares = rows.first().getByTestId('ucl-square');
     for (let i = 0; i < 8; i++) {
       const sq = squares.nth(i);
-      const opp = (await sq.getAttribute('data-opp'))!; // FK-96: the box shows the logo, its code is on the box
+      const opp = (await sq.getAttribute('data-opp'))!; // the box's code (FK-125: shown again as its text)
       const title = (await sq.getAttribute('title'))!;
       expect(title).toMatch(/pot [1-4]\b/);
       expect(title).toContain(`${ord(place.get(opp)!)} in the table now`);
