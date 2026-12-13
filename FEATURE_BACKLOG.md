@@ -8,14 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-120 — The line of leagues shows only leagues that play that day
-**In short:** The line with the leagues lists only the leagues that have a game on the day you are looking at.
-**Batch:** G
-From the owner, 2026-12-13: "this line withh the leagues should only display the leagues that have a game that day". **Answered (2026-12-13):** which line is it? → the Slate's line of tabs: "All matches · ★ My Slate · Premier League · LaLiga · Serie A · Bundesliga · Ligue 1 · Brasileirão · Champions League · Libertadores · Sudamericana · Copa do Brasil · FA Cup · EFL Cup · Copa del Rey · Coppa Italia · DFB-Pokal · Coupe de France" (picture sent).
-- A league or cup with no game on the shown day is left out of the line (not greyed); the rest keep their usual order. "All matches" and "★ My Slate" always stay. Change day → the line changes. If the open tab's league has no game on the new day, go to "All matches".
-- Same line wherever the Slate shows it (the site and the gauntlet widget).
-**Tests:** e2e: a day with games in 2 leagues shows exactly those 2; change day → the line changes.
-
 ### FK-122 — The "…" buttons of the NBA Slate on the football Slate
 **In short:** The football Slate gets the same "…" button with extra actions that the NBA Slate has.
 **Batch:** G

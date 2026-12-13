@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-13
+- FK-120 — The line of leagues shows only leagues that play that day (v0.130.0) — On the Slate, the line under the menu lists only the leagues and cups with a game on the day you are looking at (All matches and My Slate always stay); change the day and the line changes, and if the league you had open has no game that day you land on All matches.
+
 ## 2026-12-12
 - FK-119 — Slate notes: the style bar stays next to the words while the selection grows (v0.129.1) — Selecting more words in a note keeps the small style bar right above them, on the FootyKit site and on the whiteboard (before, it jumped away after the first change).
 - FK-118 — Slate notes: the style bar opens next to the selected words on the whiteboard (v0.129.0) — Nothing changes on the FootyKit site: on the whiteboard, selecting words in a football card's note opens the small style bar right above them, inside the window, at the Slate's size.

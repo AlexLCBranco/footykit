@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { buildModel } from '../src/data/model';
 import type { Snapshot } from '../src/data/snapshot';
 import { bracket, type WcEdition } from '../src/data/worldcup';
-import { controlsInHeader, CUP_WHAT, cupOptions, HEADER_CONTROLS_MIN, leagueOptions, toolCompOptions, trailingComps, fitParts, sectionOf, sectionTarget, SECTIONS, subItems, cupHowOf, cupHowPage, cupOf, leagueHowOf, leagueOf, leaguePage, searchEntries, searchFind, whereOf, whereTarget, type WcTeamEdition } from '../src/components/nav';
+import { controlsInHeader, CUP_WHAT, dayChangePage, cupOptions, HEADER_CONTROLS_MIN, leagueOptions, toolCompOptions, trailingComps, fitParts, sectionOf, sectionTarget, SECTIONS, subItems, cupHowOf, cupHowPage, cupOf, leagueHowOf, leagueOf, leaguePage, searchEntries, searchFind, whereOf, whereTarget, type WcTeamEdition } from '../src/components/nav';
 import { LEAGUE_SLUGS, pageFromSearch, pageSearch, WC_NO_BRACKET, WC_YEARS, type Page } from '../src/components/page';
 
 const snap = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/snapshot.json'), 'utf8')) as Snapshot;
@@ -15,6 +15,29 @@ const model = buildModel(snap, 'America/Sao_Paulo');
 const today = '2026-11-20';
 const team = model.clubs[0]!.id;
 const open = (search: string) => pageFromSearch(search, today, model);
+
+describe('FK-120: the Slate line lists only the competitions that play on the day shown', () => {
+  const at = (q: string, day: string) => ({ ...open(q), day });
+  const values = (q: string, day: string) => subItems(at(q, day), model, today).map((x) => x.value);
+  it('a day with games in two leagues lists exactly those two, in the usual order', () => {
+    expect(values('?view=slate', '2026-11-30')).toEqual(['all', 'mine', 'esp.1', 'ita.1']);
+    expect(values('?view=slate&mine=1', '2026-11-19')).toEqual(['all', 'mine', 'bra.1']);
+    expect(values('?view=slate', '2026-12-01')).toEqual(['all', 'mine', 'eng.1', 'ita.coppa_italia', 'ger.dfb_pokal']);
+  });
+  it('the open competition stays lit on a day it does not play (its Slate opened from Tables on such a day)', () => {
+    expect(values('?view=slate&comp=eng.1', '2026-11-30')).toEqual(['all', 'mine', 'eng.1', 'esp.1', 'ita.1']);
+  });
+  it('a day change the open competition does not play on goes to "All matches"; one it plays on stays', () => {
+    const from = at('?view=slate&comp=eng.1', '2026-11-29');
+    expect(pageSearch(dayChangePage(from, { ...from, day: '2026-11-30' }, model))).toBe('?view=slate&date=2026-11-30');
+    expect(pageSearch(dayChangePage(from, { ...from, day: '2026-12-01' }, model))).toBe('?view=slate&comp=eng.1&date=2026-12-01');
+    // not a day change (a Slate opened on an empty day) or not a competition's Slate: unchanged
+    const empty = at('?view=slate&comp=eng.1', '2026-11-30');
+    expect(dayChangePage(empty, empty, model)).toBe(empty);
+    const all = at('?view=slate', '2026-11-29');
+    expect(dayChangePage(all, { ...all, day: '2026-11-30' }, model).scomp).toBeUndefined();
+  });
+});
 
 describe('every old address form lands on the right page (FK-65 redirects)', () => {
   const cases: [string, string, Partial<Page>, string][] = [
@@ -102,14 +125,14 @@ describe('FK-106: the four main sections and their parts', () => {
     for (const q of [`?view=cal&team=${team}`, '?view=table&league=eng.1', '?view=trailing']) expect(sectionTarget(open(q), 'slate', today).view, q).toBe('slate');
   });
   it('Slate: All matches · ★ My Slate · each league · each cup, the open one lit', () => {
-    const items = subItems(open('?view=slate'), model, today);
+    const items = subItems({ ...open('?view=slate'), day: '2026-11-22' }, model, today);
     expect(items.slice(0, 2).map((x) => x.label)).toEqual(['All matches', '★ My Slate']);
     expect(items.slice(2, 8).map((x) => x.value)).toEqual([...LEAGUE_SLUGS]);
     expect(items.some((x) => x.value === 'fifa.world')).toBe(false);
     expect(on(open('?view=slate'))).toEqual(['all']);
     expect(on(open('?view=slate&mine=1'))).toEqual(['mine']);
     expect(on(open('?view=slate&comp=eng.fa'))).toEqual(['eng.fa']);
-    expect(pageSearch(items.find((x) => x.value === 'eng.1')!.page)).toBe('?view=slate&comp=eng.1&date=2026-11-20');
+    expect(pageSearch(items.find((x) => x.value === 'eng.1')!.page)).toBe('?view=slate&comp=eng.1&date=2026-11-22');
   });
   it('Matches: Today · Clubs, and a picked club lit with an × back to every club', () => {
     expect(subItems(open(''), model, today).map((x) => x.label)).toEqual(['Today', 'Clubs']);

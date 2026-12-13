@@ -20,7 +20,7 @@ import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, wi
 import type { LeagueSlug } from '../../config/season';
 import { ClubsPage } from './ClubsPage';
 import { Header, type History } from './Header';
-import { controlsInHeader, tablesPage } from './nav';
+import { controlsInHeader, dayChangePage, tablesPage } from './nav';
 import { DateBlock, PageRows } from './PageRows';
 import { StandingsPopup, useSeriesPopup } from './Popups';
 import { Slate } from './Slate';
@@ -181,13 +181,15 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const stepTo = (d: 1 | -1): Page => { if (!mine) return stepPage(page, d, model); const day = stepDay(pickedDays(model, picked), page.day, d); return day ? { ...page, day } : page; };
   // FK-111: the day picker (‹ day ›, the date box, Today) is not in the menu on a page with a day: on a Slate it leads
   // the notes row (the row right above the Slate's top line), on Today the day strip's row (the first under the menu)
-  const dayPicker = dayView ? <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} /> : undefined;
+  // FK-120: a new day the open competition doesn't play on goes to "All matches"
+  const onDayPage = (p: Page) => onPage(dayChangePage(page, p, model));
+  const dayPicker = dayView ? <DateBlock page={page} today={today} onPage={onDayPage} stepTo={stepTo} /> : undefined;
   const notesBar = { store: notes, onShow: setShowNotes, lead: dayPicker };
-  if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} popout={popCtl} lookSwitch onDay={(d) => onPage({ ...page, day: d })} notesBar={notesBar} />;
+  if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} popout={popCtl} lookSwitch onDay={(d) => onDayPage({ ...page, day: d })} notesBar={notesBar} />;
   // FK-75: Today's and Clubs' controls sit in the header's tabs row; the other places keep their rows under the header
   const inHeader = controlsInHeader(page, width);
   const rows = (
-    <PageRows page={page} today={today} onPage={onPage} stepTo={stepTo} inHeader={inHeader} extra={<>
+    <PageRows page={page} today={today} onPage={onDayPage} stepTo={stepTo} inHeader={inHeader} extra={<>
       {page.view === 'list' && page.team && (
         <label className="fk-check" title="A quiet row for each day without a match between the club's first and last match (until a reload)"><input type="checkbox" checked={showRest} onChange={(e) => setShowRest(e.target.checked)} data-testid="show-rest" aria-label="Rest days" /> Rest days</label>
       )}

@@ -6,6 +6,7 @@ import type { LeagueSlug } from '../../config/season';
 import type { Model } from '../data/model';
 import { DEFAULT_TRAILING, TRAILING_COMPS } from '../data/trailing';
 import { fold } from '../data/fold';
+import { compDayIndex } from '../data/slateDays';
 import {
   CUP_SLUGS, DEFAULT_CUP, DEFAULT_LEAGUE, LEAGUE_SLUGS, UCL_SLUG, WC_LATEST, WC_NO_BRACKET, WC_SLUG, WC_YEARS, cupPage, historyPage, isLeague,
   ALL_MATCHES, allMatchesPage, compSlatePage, MY_SLATE, mySlatePage, simLeague, teamClickPage, type Page,
@@ -229,12 +230,23 @@ export interface SubItem {
   close?: Page;
 }
 
+/** FK-120: whether competition `comp` has a match on `day` (every match of it, like its Slate). */
+export const playsOn = (model: Model, comp: string, day: string) => !!compDayIndex(model, comp).get(day)?.length;
+
+/** FK-120: a day change (`from` → `to`) on a competition's Slate that has no match on the new day goes to "All matches". */
+export function dayChangePage(from: Page, to: Page, model: Model): Page {
+  if (to.view !== 'slate' || !to.scomp || to.day === from.day || playsOn(model, to.scomp, to.day)) return to;
+  return allMatchesPage(to, to.day);
+}
+
 /** The open section's parts, in order (the second row; the ones that don't fit go in "More"). */
 export function subItems(p: Page, model: Model, today: string): SubItem[] {
   const s = sectionOf(p);
   if (s === 'slate') {
     const day = shownDay(p, today);
-    const comps = [...LEAGUE_SLUGS, UCL_SLUG, ...CUP_SLUGS] as string[];
+    // FK-120: only the competitions with a match on the day shown (the lit one stays, so a link to an empty day still
+    // shows where you are)
+    const comps = ([...LEAGUE_SLUGS, UCL_SLUG, ...CUP_SLUGS] as string[]).filter((c) => p.scomp === c || playsOn(model, c, day));
     return [
       { value: 'all', label: ALL_MATCHES, tip: 'Every match of the day as cards', page: allMatchesPage(p, day), on: !p.scomp && !p.smine },
       { value: 'mine', label: `★ ${MY_SLATE}`, tip: 'Only the matches you picked: click the star on a card to pick it', page: mySlatePage(p, day), on: !p.scomp && !!p.smine },
