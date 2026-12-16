@@ -20,7 +20,9 @@ import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, wi
 import type { LeagueSlug } from '../../config/season';
 import { ClubsPage } from './ClubsPage';
 import { Header, type History } from './Header';
-import { controlsInHeader, dayChangePage, tablesPage } from './nav';
+import { compName, controlsInHeader, dayChangePage, rulesTargetOf, tablesPage } from './nav';
+import type { RulesTarget } from './RulesBox';
+import { editionOn } from '../data/edition';
 import { DateBlock, PageRows } from './PageRows';
 import { StandingsPopup, useSeriesPopup } from './Popups';
 import { Slate } from './Slate';
@@ -39,6 +41,7 @@ import './footy.css';
 // the Champions League page is its own chunk: the day views never download it
 const UclPage = lazy(() => import('./UclPage'));
 const WhatIfPage = lazy(() => import('./WhatIfPage'));
+const RulesBox = lazy(() => import('./RulesBox').then((m) => ({ default: m.RulesBox })));
 const LeagueTablePage = lazy(() => import('./LeagueTablePage'));
 const RelegationPage = lazy(() => import('./RelegationPage'));
 const LeagueWhatIfPage = lazy(() => import('./LeagueWhatIfPage'));
@@ -123,6 +126,13 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const series = useSeriesPopup();
   const streak = useStreakPopup();
   const [standings, setStandings] = useState<{ team?: string } | null>(null);
+  // FK-128: the Rules box: 'page' = the competition and edition the page is about (it follows the page); a target = one
+  // opened from a Slate card's competition pop-up (that match's competition and edition)
+  const [rulesOn, setRulesOn] = useState<'page' | { comp: string; edition: string }>();
+  const pageRules = rulesTargetOf(page);
+  const rulesAt = rulesOn === 'page' ? pageRules : rulesOn;
+  const rulesTarget: RulesTarget | undefined = rulesAt && { ...rulesAt, name: compName(model, rulesAt.comp) };
+  const closeRules = useMemo(() => () => setRulesOn(undefined), []);
   const notes = useMemo(() => localNotesStore(), []);
   // FK-98: the Slates' note boxes: hidden when the page opens, shown / hidden from the notes bar, never remembered (calendarkit's rule)
   const [showNotes, setShowNotes] = useState(false);
@@ -156,6 +166,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     onTeamList: (team) => onPage(teamPage(page, team, today, 'list')),
     onBigDay: (day) => onPage(allMatchesPage(page, day)),
     onCompPage: (comp) => onPage(tablesPage(page, comp, today)),
+    onRules: (comp, day) => setRulesOn({ comp, edition: editionOn(comp, day) }),
   }), [model, now, timeZone, live, tags, hiddenTags, picks, page, onPage, today, series.onSeries, series.onSeriesLeave]);
 
   // FK-49: a month back / forward beside every calendar view (disabled at the data's first / last month)
@@ -189,7 +200,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   // FK-75: Today's and Clubs' controls sit in the header's tabs row; the other places keep their rows under the header
   const inHeader = controlsInHeader(page, width);
   const rows = (
-    <PageRows page={page} today={today} onPage={onDayPage} stepTo={stepTo} inHeader={inHeader} extra={<>
+    <PageRows page={page} today={today} onPage={onDayPage} stepTo={stepTo} inHeader={inHeader} rules={pageRules && { on: rulesOn === 'page', toggle: () => setRulesOn(rulesOn === 'page' ? undefined : 'page') }} extra={<>
       {page.view === 'list' && page.team && (
         <label className="fk-check" title="A quiet row for each day without a match between the club's first and last match (until a reload)"><input type="checkbox" checked={showRest} onChange={(e) => setShowRest(e.target.checked)} data-testid="show-rest" aria-label="Rest days" /> Rest days</label>
       )}
@@ -223,6 +234,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
         {series.node}
         {streak.node}
         {popOn && pop.target && <PopoutPortal el={pop.target.el} list={popList} day={popDay!} />}
+        {rulesTarget && <Suspense fallback={null}><RulesBox target={rulesTarget} onClose={closeRules} /></Suspense>}
         {standings && <StandingsPopup team={standings.team} onClose={() => setStandings(null)} />}
       </div>
     </Ctx.Provider>

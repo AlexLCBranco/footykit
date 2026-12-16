@@ -61,7 +61,7 @@ export function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: 
   );
 }
 
-export function PageRows({ page, today, onPage, stepTo, extra, inHeader = false }: { page: Page; today: string; onPage: (p: Page) => void; /** the page one step back / forward (the same page when there is none) */ stepTo: (dir: 1 | -1) => Page; /** the page's own checkboxes */ extra?: ReactNode; /** drawn inside the header's tabs row (FK-75) */ inHeader?: boolean }) {
+export function PageRows({ page, today, onPage, stepTo, extra, rules, inHeader = false }: { page: Page; /** FK-128: the Rules button (a page about one competition) */ rules?: { on: boolean; toggle: () => void }; today: string; onPage: (p: Page) => void; /** the page one step back / forward (the same page when there is none) */ stepTo: (dir: 1 | -1) => Page; /** the page's own checkboxes */ extra?: ReactNode; /** drawn inside the header's tabs row (FK-75) */ inHeader?: boolean }) {
   const { model } = useFooty();
   const where = whereOf(page), section = sectionOf(page);
   let what: ReactNode = null, what2: ReactNode = null, how: ReactNode = null, more: ReactNode = null;
@@ -105,8 +105,13 @@ export function PageRows({ page, today, onPage, stepTo, extra, inHeader = false 
       </>
     );
   }
+  // FK-128: the Rules button, last in the row: the box opens at the window's right, the page doesn't move
+  const rulesBtn = rules && (
+    <button type="button" className={`fk-btn fk-rules-btn${rules.on ? ' fk-btn-on' : ''}`} aria-pressed={rules.on} onClick={rules.toggle} data-testid="rules-btn"
+      title={rules.on ? 'Hide the rules' : 'How this competition works: the rules, in short sentences'}>Rules</button>
+  );
   // the World Cup's year box sits between the competition box and the views
-  if (inHeader) return <div className="fk-head-controls" data-testid="page-rows">{what}{what2}{how}{more}{extra}</div>;
+  if (inHeader) return <div className="fk-head-controls" data-testid="page-rows">{what}{what2}{how}{more}{extra}{rulesBtn}</div>;
   // a window too narrow for the tabs row: the same controls in rows under the header
   return (
     <div className="fk-prows" data-testid="page-rows" data-capture-exclude="true">
@@ -116,6 +121,7 @@ export function PageRows({ page, today, onPage, stepTo, extra, inHeader = false 
         {how && <Row label="How">{how}</Row>}
         {more}
         {extra}
+        {rulesBtn}
       </div>
     </div>
   );

@@ -21,6 +21,8 @@ export interface FootyCtx {
   teamHref?: (teamId: string, day: string) => string;
   /** FK-110: opens a competition's own page (its table, its cup page); footykit's own pages */
   onCompPage?: (comp: string) => void;
+  /** FK-128: open the Rules box of a match's competition, for the edition its day belongs to (the app); unset = no rules key */
+  onRules?: (comp: string, day: string) => void;
   /** FK-110: the address a competition's name or mark opens in a new tab (the Slate kit's hosts) */
   compHref?: (comp: string) => string | undefined;
   /** open the season series popup of two teams */

@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-16
+- FK-128 — Rules of every league and cup, in plain words (v0.138.0) — Every league and cup page (and the World Cup) has a "Rules" button that opens a box at the right saying, in short sentences and always in the same order, how this season works: the rounds, one game or two, who plays at home, extra time or penalties, away goals, ties on points, what each place gets and how the draw works, with the sources and the day they were checked; on a Slate card, hover the competition icon and press R. A season not yet written says so.
+- A Serie A tie on points for 17th is 2 games, not 1 (v0.138.0) — The Serie A relegation page's rules said "one more game"; FIGC's 2026-27 rule is two games, one at each ground.
+
 ## 2026-12-13
 - FK-126 — A special-event tag shows only where it matters to that team (v0.137.0) — On a team's Calendar and List, a special-day tag (a final, a league's last round, a Champions League matchday, a transfer deadline) shows only if the team plays in that competition, so Liverpool never gets a Brasileirão tag, and the FIFA mark shows only when the team's league stops for that window; the day strip, league pages and the Slate keep every tag, and a tag's words are never cut with "…" (a long one wraps instead).
 - FK-125 — Champions League table: team abbreviations back in the game boxes (v0.136.0) — The little game boxes in the Champions League table show the other team's three letters again (like "ARS") instead of its logo; the colours, the home/away corner mark, the click and the hover stay.

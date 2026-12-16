@@ -3994,3 +3994,77 @@ button.fk-pos-btn:focus-visible {
 .fk-usq .fk-ha[data-look='icon'] {
   width: 11px;
 }
+
+/* FK-128: the Rules box, at the window's right under the header: over the empty space beside a table or bracket, so
+   the page never moves. No scroll bar inside it (e2e/fk128.spec.ts checks it fits the owner's window). */
+.fk-cc-hint {
+  white-space: pre-line;
+}
+.fk-rules {
+  position: fixed;
+  z-index: 45;
+  top: calc(var(--fk-header-h, 92px) + 8px);
+  right: 12px;
+  width: 470px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px 8px;
+  background: var(--fk-surface);
+  border: 1px solid var(--fk-border);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--fk-text);
+}
+.fk-rules-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fk-rules-title {
+  margin: 0;
+  font-size: 15px;
+}
+.fk-rules-wide {
+  width: 940px;
+}
+.fk-rules-wide .fk-rules-body {
+  column-count: 2;
+  column-gap: 24px;
+}
+.fk-rules-q {
+  break-inside: avoid;
+}
+.fk-rules-q h4 {
+  margin: 7px 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fk-accent);
+}
+.fk-rules-q ul {
+  margin: 0;
+  padding-left: 16px;
+}
+.fk-rules-q li {
+  margin: 1px 0;
+}
+.fk-rules-unsure {
+  color: var(--fk-muted);
+}
+.fk-rules-flag {
+  font-style: italic;
+}
+.fk-rules-src,
+.fk-rules-none {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--fk-muted);
+}
+.fk-rules-src a {
+  color: var(--fk-link);
+}
+.fk-rules-btn.fk-btn-on {
+  border-color: var(--fk-accent);
+  color: var(--fk-accent);
+}

@@ -2,6 +2,17 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-16 — Batch I: FK-128
+
+**Built:** v0.138.0 FK-128. A "Rules" button on every league, cup, Champions League and World Cup page (also History, Calendar, Slate and Simulator of one competition) opens a box at the right: the same 8 questions in the same order, one short line each, sources and "checked on 16 December 2026". On a Slate card, hover the competition icon and press R (that pop-up can't be clicked). A long box goes into two columns so it never scrolls.
+**Written (17):** the 6 leagues 2026-27 (Brasileirão 2026), the 7 domestic cups, Champions League 2026-27, Libertadores and Sudamericana 2026, World Cup 2026. Simulator rules (two-game rounds, UCL play-off pairs, CONMEBOL rounds, World Cup group order and thirds, league tie-breakers) are built from the simulators' own config, tested.
+**Not written yet (399, the test prints them):** every past season (History) and World Cups 1930–2022; Slate-only competitions (state championships, super cups, Europa / Conference League, Copa do Nordeste, Club World Cup). Say which you want next.
+**Not confirmed (grey in the box):** EFL Cup: penalties after 90 min before the semis, semi-final extra time, away goals, home side (efl.com rules page unreadable); Ligue 1 play-off home side / extra time / away goals (only 2025-26 found); FA Cup "drawn first plays at home"; Copa del Rey preliminary round (RFEF rules say both 1 and 2 games); UCL same-country knockout ties (allowed by silence). Libertadores / Sudamericana and Coupe de France rest on Wikipedia (CONMEBOL and FFF blocked automated reading).
+**Fixed on the side:** Serie A relegation rules said a tie for 17th is 1 more game; FIGC 2026-27 says 2 games (test added).
+**Checked automatically:** lint, typecheck, unit (903), Playwright (255). New: tests/rules.test.ts, e2e/fk128.spec.ts.
+**Batches still waiting:** J (FK-129, FK-130), K (FK-131, FK-132).
+**Test by hand:** nothing.
+
 ## 2026-12-13 — Batch H: FK-121, FK-123, FK-125, FK-126
 
 **Built:** v0.134.0 FK-121 (ESPN's free feed has goal and assist leaders for all six leagues, and for the UCL, UEL, UECL, Libertadores and Sudamericana; the six league table pages now show top 10 Goals and Assists right of the table, measured so the table never moves or narrows; one ESPN request per league in the snapshot job, no Vercel request). v0.135.0 FK-123 (every place chip opens its table with the team's row marked and scrolled into view: the day list and Team Calendar open the league table page, the Slate opens the League view as before; the team is in the address both ways). v0.136.0 FK-125 (UCL boxes show the three letters again; colours, H/A mark, link and hover stay). v0.137.0 FK-126 (a team's Calendar and List show a big-day tag only for a competition it plays in; the FIFA mark only when its league stops for that window; tags wrap instead of "…"). v0.137.1: a test-only clash from FK-123 fixed.

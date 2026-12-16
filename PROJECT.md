@@ -148,6 +148,7 @@ into gauntlet-home at `/football`, like calendarkit at `/calendar`. The full pla
 - Team logos (FK-109): `src/data/crest.ts` — footykit's own file (`public/logos`, the list read at build time by
   `vite.logos.ts`), else ESPN's picture, else the short name drawn to fit (`CrestText` in Bits.tsx). e2e builds point ESPN's
   image server at the preview server (`FK_LOGO_CDN`, playwright.config.ts), which answers "no picture".
+- Rules box (FK-128): `config/rules.ts` (researched lines per `<slug>@<edition>`, sources, checked date; `unsure` = grey "not confirmed"), `src/data/rules.ts` (the 8 questions; lines a simulator or table holds are built from its config), `src/data/edition.ts` (page / match → edition), `RulesBox.tsx` (lazy; `rulesTargetOf` in nav.ts; R on a Slate competition pop-up via `ctx.onRules`).
 - `config/injuryLinks.ts` — each followed club's Transfermarkt injuries page (FK-40, Wikidata P7223, each page checked).
 - Weather (FK-39): `src/data/weather.ts` (Open-Meteo request / answer, forecasts only), `src/slate/weather.ts` (the
   page's store: one request for a day's venues, a venue at most hourly); `npm run check-weather` is the live check.

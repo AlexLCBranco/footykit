@@ -36,7 +36,8 @@ export const PLAIN_TIEBREAK: Record<string, string> = {
     'Still level after the last game, and it decides who goes down? Look only at the games between the level teams: more points in them is higher, then more goals scored away from home in them. Still level? They play one more game.',
   'Head-to-head only once all the matches between the tied teams are played': 'The games between the level teams count only after they have all been played.',
   'Head-to-head and away goals only once both matches between the tied teams are played': 'The games between the level teams, and goals away from home, count only after those games have all been played.',
-  'A tie on points for 1st or 17th at the end is settled by a play-off match': 'Two teams level on points for 17th place after the last game? They play one more game. The loser goes down.',
+  // FIGC CU 244/A for 2026-27: the title play-off is 1 game, the one for 17th is 2 games (home and away)
+  'A tie on points for 1st or 17th at the end is settled by a play-off match': 'Two teams level on points for 17th place after the last game? They play 2 more games against each other, one at each ground. The loser goes down. (Level for 1st? They play 1 more game for the title.)',
 };
 
 export interface RulesBox {

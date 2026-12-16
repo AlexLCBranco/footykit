@@ -90,7 +90,7 @@ export function TeamLink({ id, day, label = 'abbr', logo = 'before', logoSize, c
  * `showName`: the name spelled out after the logo, in a fixed-width cell (list rows, so the team columns line up;
  * a long name ends in "…", the tooltip keeps it whole). */
 export function CompMark({ m, showName = false, to = 'league' }: { m: Match; showName?: boolean; /** FK-110: what a click opens: the League view (FK-46), or the competition's own page (the Slate's cards) */ to?: 'league' | 'page' }) {
-  const { model, onLeague, onCompPage, compHref } = useFooty();
+  const { model, onLeague, onCompPage, compHref, onRules } = useFooty();
   const slug = m.c;
   const c = model.comp(slug);
   const [failed, setFailed] = useState(false);
@@ -107,7 +107,16 @@ export function CompMark({ m, showName = false, to = 'league' }: { m: Match; sho
   const open = to === 'page'
     ? (onCompPage && hasCompPage(slug) ? (e: MouseEvent) => { e.stopPropagation(); close(); onCompPage(slug); } : href ? (e: MouseEvent) => { e.stopPropagation(); close(); } : undefined)
     : onLeague && isLeagueViewComp(slug) ? (e: MouseEvent) => { e.stopPropagation(); close(); onLeague(slug, model.dayOf(m), markFor(model.snap, m)); } : undefined;
-  const hint = !open ? undefined : to === 'page' ? `Click: the ${c.name} page${href ? ' (in a new tab)' : ''}` : `Click: ${c.name} in the League view`;
+  const clickHint = !open ? undefined : to === 'page' ? `Click: the ${c.name} page${href ? ' (in a new tab)' : ''}` : `Click: ${c.name} in the League view`;
+  // FK-128: the pop-up takes no pointer (it follows the icon), so the rules open with a key while the icon is hovered
+  const rulesKey = !!onRules && !!hover;
+  useEffect(() => {
+    if (!rulesKey) return;
+    const key = (e: KeyboardEvent) => { if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) { close(); onRules!(slug, model.dayOf(m)); } };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [rulesKey, onRules, slug, model, m, close]);
+  const hint = onRules ? [clickHint, `Press R: how the ${c.name} works (the rules)`].filter(Boolean).join('\n') : clickHint;
   const title = hint ? `${label}\n${hint}` : label;
   const hoverProps = { onMouseEnter: (e: MouseEvent<HTMLElement>) => { claimPopup(close); setHover({ at: e.currentTarget.getBoundingClientRect(), s: popScale(e.currentTarget) }); }, onMouseLeave: close };
   const pop = hover && <CompPopup m={m} at={hover.at} scale={hover.s} label={label} hint={hint} />;

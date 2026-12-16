@@ -7,6 +7,7 @@ import type { Model } from '../data/model';
 import { DEFAULT_TRAILING, TRAILING_COMPS } from '../data/trailing';
 import { fold } from '../data/fold';
 import { compDayIndex } from '../data/slateDays';
+import { currentEdition, currentYear, editionLabel, editionOn } from '../data/edition';
 import {
   CUP_SLUGS, DEFAULT_CUP, DEFAULT_LEAGUE, LEAGUE_SLUGS, UCL_SLUG, WC_LATEST, WC_NO_BRACKET, WC_SLUG, WC_YEARS, cupPage, historyPage, isLeague,
   ALL_MATCHES, allMatchesPage, compSlatePage, MY_SLATE, mySlatePage, simLeague, teamClickPage, type Page,
@@ -335,4 +336,22 @@ export function searchFind(entries: SearchEntry[], query: string, limit = 12): S
     .sort((a, b) => a.s - b.s || a.e.label.length - b.e.label.length)
     .slice(0, limit)
     .map((x) => x.e);
+}
+
+// ---------- FK-128: the Rules box ----------
+/** The competition and edition a page is about (its "Rules" button), or undefined on a page about no one competition. */
+export function rulesTargetOf(p: Page): { comp: string; edition: string } | undefined {
+  const now = (comp: string) => ({ comp, edition: currentEdition(comp) });
+  switch (p.view) {
+    case 'table': case 'relegation': return now(p.league ?? DEFAULT_LEAGUE);
+    case 'whatif': return now(simLeague(p) ?? UCL_SLUG);
+    case 'ucl': return now(UCL_SLUG);
+    case 'cups': return now(p.cup ?? DEFAULT_CUP);
+    case 'wc': return { comp: WC_SLUG, edition: String(wcYearOf(p)) };
+    // History opens on its newest season, the one before the season being played
+    case 'history': { const c = p.hcomp ?? DEFAULT_LEAGUE; return { comp: c, edition: editionLabel(c, p.hseason ?? currentYear(c) - 1) }; }
+    case 'league': { const c = p.lcomp ?? DEFAULT_LEAGUE; return { comp: c, edition: editionOn(c, p.day) }; }
+    case 'slate': return p.scomp ? { comp: p.scomp, edition: editionOn(p.scomp, p.day) } : undefined;
+    default: return undefined;
+  }
 }
