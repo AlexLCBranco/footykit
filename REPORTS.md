@@ -2,6 +2,14 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-16 — Batch J: FK-129, FK-130
+
+**Built:** v0.139.0 FK-129: on a club's Calendar or List, drag a box over 2 to 14 days (or select matches) → "Zoom on these days": big boxes with the competition in its colour, the opponent's place and last 5, home / away (and the stadium when it is not the usual one), first-leg score, days since the last match, km from it; ← / → move a day, "Back to month" / "Back to list"; more than 14 days greys the button. v0.140.0 FK-130: "Compare with…" in a club's header, or the "×" of a match between two followed clubs, opens both clubs' Calendars (or Lists) side by side for a month: same day on the same row, their meetings outlined on both sides, ‹ › moves both, "Swap sides", "Only <club>".
+**Choices to check:** the "×" of a match with a club footykit doesn't follow still opens the Google search (only its games against followed clubs are known). Compare is a month at a time (calendarkit's is 14 days), since the spec says "changing month moves both". "Days since the last match" counts like the Team List (Sat → Tue = 3).
+**Checked automatically:** lint, typecheck, unit (915), Playwright (260). New: tests/zoom.test.ts, tests/compare-zoom-page.test.ts, e2e/fk129.spec.ts, e2e/fk130.spec.ts.
+**By hand:** only whether the big boxes and the side-by-side pages feel right to read.
+**Batches still waiting:** K (FK-131, FK-132).
+
 ## 2026-12-16 — Batch I: FK-128
 
 **Built:** v0.138.0 FK-128. A "Rules" button on every league, cup, Champions League and World Cup page (also History, Calendar, Slate and Simulator of one competition) opens a box at the right: the same 8 questions in the same order, one short line each, sources and "checked on 16 December 2026". On a Slate card, hover the competition icon and press R (that pop-up can't be clicked). A long box goes into two columns so it never scrolls.
