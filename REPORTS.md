@@ -2,6 +2,15 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-16 — Batch K: FK-131, FK-132
+
+**Built:** v0.141.0 FK-131: the name "FootyKit" opens the start page (today's matches); in a club's calendar today has a thick light-blue frame and its day number in a filled chip, stronger than any marked match (a side-by-side meeting's outline is now 2px at most); the Slate's grey eyes are almost invisible until you point at the card, and the four watch marks differ (white = live, red = recorded, outlined = planned, filled with a green tick = watched); a copied league table, Champions League page or cup page carries its day for the gauntlet. v0.142.0 FK-132: the selection box can start anywhere on the page below the header (margins, gaps, under the last row), never on a button, link, field, note or scroll bar; a click on empty space clears.
+**Skipped:** FK-131's third touch (the month calendar showing the next-door months' days, greyed) was already there since v0.2.0; now guarded by a test.
+**Choices to check:** a copied table's day is the day of that competition's latest played match (calendarkit's "Through" day); the World Cup and History pages and the simulators carry no day (past seasons or picks, not a day on the whiteboard).
+**Checked automatically:** lint, typecheck, unit (919), Playwright (268). New: tests/fk131.test.tsx, e2e/fk131.spec.ts, e2e/fk132.spec.ts.
+**By hand:** only whether today's frame and the fainter eyes feel right.
+**Batches still waiting:** none.
+
 ## 2026-12-16 — Batch J: FK-129, FK-130
 
 **Built:** v0.139.0 FK-129: on a club's Calendar or List, drag a box over 2 to 14 days (or select matches) → "Zoom on these days": big boxes with the competition in its colour, the opponent's place and last 5, home / away (and the stadium when it is not the usual one), first-leg score, days since the last match, km from it; ← / → move a day, "Back to month" / "Back to list"; more than 14 days greys the button. v0.140.0 FK-130: "Compare with…" in a club's header, or the "×" of a match between two followed clubs, opens both clubs' Calendars (or Lists) side by side for a month: same day on the same row, their meetings outlined on both sides, ‹ › moves both, "Swap sides", "Only <club>".
