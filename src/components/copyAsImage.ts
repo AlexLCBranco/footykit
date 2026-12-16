@@ -159,16 +159,35 @@ export function slackWrappingRows(node: HTMLElement): () => void {
   return () => rows.forEach((el, i) => (el.style.width = widths[i]![0]));
 }
 
+/** Text entries put on the clipboard beside the PNG (format → text), e.g. the picture's day for the gauntlet (FK-131). */
+export type ClipboardExtras = Record<string, string>;
+
 /**
  * Rasterises `node` and puts the PNG on the clipboard. `finish`, if given, gets the captured canvas first and
- * returns the one to copy (here: the dark background behind it).
+ * returns the one to copy (here: the dark background behind it). `extras` go in the same clipboard item; a browser
+ * that refuses one of them still gets the picture alone (never a failed copy).
  */
-export async function copyAsImage(node: HTMLElement, options: RenderOptions, finish?: (captured: HTMLCanvasElement) => Promise<HTMLCanvasElement> | HTMLCanvasElement): Promise<HTMLCanvasElement> {
+export async function copyAsImage(node: HTMLElement, options: RenderOptions, finish?: (captured: HTMLCanvasElement) => Promise<HTMLCanvasElement> | HTMLCanvasElement, extras?: ClipboardExtras): Promise<HTMLCanvasElement> {
   const captured = await renderToCanvas(node, options);
   const canvas = finish ? await finish(captured) : captured;
   const blob = await canvasToBlob(canvas, 'image/png');
-  await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+  await writePng(blob, extras);
   return canvas;
+}
+
+/** `png` (and `extras`, if the browser takes them) to the clipboard (calendarkit's writePng). */
+export async function writePng(png: Blob, extras?: ClipboardExtras): Promise<void> {
+  const entries = Object.entries(extras ?? {});
+  if (entries.length) {
+    try {
+      const item = new ClipboardItem({ [png.type]: png, ...Object.fromEntries(entries.map(([type, text]) => [type, new Blob([text], { type: type.replace(/^web /, '') })])) });
+      await navigator.clipboard.write([item]);
+      return;
+    } catch {
+      // an unknown format (an older browser, no web custom formats): the picture alone, below
+    }
+  }
+  await navigator.clipboard.write([new ClipboardItem({ [png.type]: png })]);
 }
 
 export function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {

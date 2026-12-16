@@ -8,17 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-131 — Small things CalendarKit has and FootyKit does not
-**In short:** Five small touches copied from CalendarKit so the two sites keep looking like one.
-**Batch:** K
-Same request as FK-129. Each one: check first that footykit really lacks it; if it is already there, say so in the report and skip it.
-- The name "FootyKit" in the header is a link to the start page (CK-71).
-- Club calendar: today stands out more than any tagged match (CK-74).
-- Club month calendar: the empty boxes at the start and end show the neighbouring months' days, greyed (CK-77).
-- Slate eyes: the empty spot fades back and the four watch marks cannot be mixed up (CK-80; FK-127 only took CK-72).
-- A copied table or bracket carries its day to the gauntlet (CK-76, `calendarkit/src/data/gauntletDay.ts`).
-**Tests:** one e2e per bullet built (the link lands on the start page; today's cell has the strongest outline; a month starting on Thursday shows three greyed days before it; a copied table's clipboard data holds the day).
-
 ### FK-132 — The selection box can start outside the list
 **In short:** Dragging a box to select matches works when the drag starts in the empty space around the list, as asked for CalendarKit.
 **Batch:** K

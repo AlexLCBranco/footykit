@@ -5,6 +5,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { compColorKey } from '../data/compColors';
 import { dayLabel } from '../data/model';
+import { GAUNTLET_DAY_TYPE, gauntletDayText, throughDay } from '../data/gauntletDay';
 import { DEFAULT_TRAILING } from '../data/trailing';
 import { localNotesStore } from '../slate/notes';
 import { pageWeatherStore } from '../slate/weather';
@@ -155,6 +156,14 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     return root?.querySelector<HTMLElement>('.fk-slate, .fk-daylist') ?? root;
   };
 
+  // FK-131 (calendarkit CK-76): a copied table or bracket carries the day it shows, for the gauntlet's whiteboard: the
+  // day of the competition's latest played match. Simulators show picks, not a day: their copies carry none.
+  const [copyComp, copyWhat] = page.view === 'table' || page.view === 'relegation' ? [page.league ?? DEFAULT_LEAGUE, 'table']
+    : page.view === 'ucl' ? ['uefa.champions', 'ucl']
+    : page.view === 'cups' && !page.cupSim ? [page.cup ?? DEFAULT_CUP, 'cup']
+    : [];
+  const copyDay = useMemo(() => copyComp && copyWhat ? { day: throughDay(model, copyComp, today), what: copyWhat } : undefined, [model, copyComp, copyWhat, today]);
+
   const ctx: FootyCtx = useMemo(() => ({
     model, now, timeZone, live, tags, hiddenTags, gameMenu: true, weather: pageWeatherStore(), picks,
     onTeam: (id, day) => onPage(teamClickPage(page, id, day, today)),
@@ -224,7 +233,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
           end={<>
             <TagVariantPicker value={tags} onChange={(v) => { setTags(v); saveTagVariant(v); }} />
             {tags !== 'off' && <TagMenu hidden={hiddenTags} onChange={(s) => { setHiddenTags(s); saveHiddenTags(s); }} />}
-            <CopyButton target={captureTarget} label={`Copy ${dayView ? dayLabel(page.day) : 'this view'} as an image`} />
+            <CopyButton target={captureTarget} extras={copyDay ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(copyDay.day, copyDay.what) } : undefined} label={`Copy ${dayView ? dayLabel(page.day) : 'this view'} as an image`} />
             <button type="button" className="fk-icon-btn" title="Quick standings" aria-label="Quick standings" onClick={() => setStandings(standings ? null : { team: page.team })} data-testid="standings-button">
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M2 2.5h12v2H2zM2 6.5h12v1.6H2zM2 10h12v1.6H2zM2 13.4h12V15H2z" /><path fill="currentColor" d="M5.2 6.5h1.2V15H5.2z" opacity=".55" /></svg>
             </button>

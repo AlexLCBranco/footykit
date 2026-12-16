@@ -4,7 +4,7 @@
 // shows the cards largest.
 
 import { useState } from 'react';
-import { COPY_PIXEL_RATIO, copyAsImage } from './copyAsImage';
+import { COPY_PIXEL_RATIO, copyAsImage, type ClipboardExtras } from './copyAsImage';
 
 /** FK-35: calendarkit's tight copy (CK-7): the cards share one 1 px divider line (a gap of -1, each card reaching 1 px
  * into the next), with COPY_MARGIN of transparent page around them. */
@@ -28,7 +28,7 @@ export function copyColumns(n: number, card: { width: number; height: number }, 
 
 /** Copies `node` (with `only`: just those matches, see isolate()). A Slate's cards are first laid out by
  * copyColumns; everything is put back after. */
-export async function copyNode(node: HTMLElement, only?: ReadonlySet<string>): Promise<void> {
+export async function copyNode(node: HTMLElement, only?: ReadonlySet<string>, extras?: ClipboardExtras): Promise<void> {
   const restore: (() => void)[] = [];
   if (only) restore.push(isolate(node, only));
   const cards = [...node.querySelectorAll<HTMLElement>(':scope > .fk-card')].filter((c) => c.style.display !== 'none');
@@ -41,7 +41,7 @@ export async function copyNode(node: HTMLElement, only?: ReadonlySet<string>): P
     restore.push(() => (old === null ? node.removeAttribute('style') : node.setAttribute('style', old)));
   }
   try {
-    await copyAsImage(node, { pixelRatio: COPY_PIXEL_RATIO });
+    await copyAsImage(node, { pixelRatio: COPY_PIXEL_RATIO }, undefined, extras);
   } finally {
     restore.reverse().forEach((f) => f());
   }
@@ -78,7 +78,7 @@ export function isolate(node: HTMLElement, ids: ReadonlySet<string>): () => void
 }
 
 /** A copy button: `target` finds what to copy from the button. Shows ✓ for a moment, "!" on failure. */
-export function CopyButton({ target, label, small, only }: { target: (button: HTMLElement) => HTMLElement | null; label: string; small?: boolean; only?: ReadonlySet<string> }) {
+export function CopyButton({ target, label, small, only, extras }: { target: (button: HTMLElement) => HTMLElement | null; label: string; small?: boolean; only?: ReadonlySet<string>; /** FK-131: text entries copied beside the picture (the gauntlet's day) */ extras?: ClipboardExtras }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'fail'>('idle');
   return (
     <button type="button" className={`fk-icon-btn fk-copy${small ? ' fk-copy-small' : ''}`} data-capture-exclude="true" title={state === 'fail' ? 'Copy failed' : label} aria-label={label} data-testid="copy" disabled={state === 'busy'}
@@ -86,7 +86,7 @@ export function CopyButton({ target, label, small, only }: { target: (button: HT
         const node = target(e.currentTarget);
         if (!node) return;
         setState('busy');
-        try { await copyNode(node, only); setState('done'); } catch { setState('fail'); }
+        try { await copyNode(node, only, extras); setState('done'); } catch { setState('fail'); }
         setTimeout(() => setState('idle'), 1500);
       }}>
       {state === 'done' ? '✓' : state === 'fail' ? '!' : (

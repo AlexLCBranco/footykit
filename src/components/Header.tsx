@@ -8,7 +8,7 @@ import type { WcIndexEntry } from '../data/worldcup';
 import { TeamLogo } from './Bits';
 import { useFooty } from './ctx';
 import { fitParts, searchEntries, searchFind, SECTIONS, sectionOf, sectionTarget, subItems, type Section, type SubItem, type WcTeamEdition } from './nav';
-import type { Page } from './page';
+import { defaultPage, type Page } from './page';
 import './nav.css';
 
 export interface History { back?: string; forward?: string; onBack: () => void; onForward: () => void }
@@ -173,7 +173,14 @@ export function Header({ page, today, history, onPage, end, controls }: { page: 
           <button type="button" className="fk-hist-btn" disabled={!history.back} title={history.back ? `Back to ${history.back}` : 'Nothing to go back to'} aria-label="Back" onClick={history.onBack}>←</button>
           <button type="button" className="fk-hist-btn" disabled={!history.forward} title={history.forward ? `Forward to ${history.forward}` : 'Nothing to go forward to'} aria-label="Forward" onClick={history.onForward}>→</button>
         </span>
-        <span className="fk-app-name" data-testid="app-name">FootyKit</span>
+        {/* FK-131 (calendarkit CK-71): the name opens the start page (what a fresh visit shows: today's matches) as a new page,
+            so ← comes back; a ctrl / middle click is the browser's own (a new tab) */}
+        <a className="fk-app-name" data-testid="app-name" href={window.location.pathname} title="Start page: today's matches"
+          onClick={(e) => {
+            if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            onPage(defaultPage(today));
+          }}>FootyKit</a>
         <nav className="fk-sections" aria-label="Main sections" data-testid="sections">
           {SECTIONS.map(([s, label, tip]) => (
             <button key={s} type="button" className={`fk-section${s === section ? ' fk-section-on' : ''}`} aria-current={s === section ? 'page' : undefined} title={tip}

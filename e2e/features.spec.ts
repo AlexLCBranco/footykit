@@ -330,10 +330,10 @@ test('FK-24: Team Calendar cells on calendarkit design: scaled content, pills, t
   // every cell's content fits its cell
   const over = await page.locator('.fk-cal-cell').evaluateAll((cells) => cells.filter((c) => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1).length);
   expect(over).toBe(0);
-  // today: the accent border and number
+  // today: a 3px light-blue outline and the number in a filled chip (FK-131)
   const today = page.locator('.fk-cal-cell[data-day="2026-11-21"]');
-  await expect(today).toHaveCSS('border-top-color', 'rgb(78, 161, 255)');
-  await expect(today.locator('.fk-daynum')).toHaveCSS('color', 'rgb(78, 161, 255)');
+  await expect(today).toHaveCSS('outline-color', 'rgb(124, 192, 255)');
+  await expect(today.locator('.fk-daynum')).toHaveCSS('background-color', 'rgb(124, 192, 255)');
   // kickoff on top, played or not; the competition as a marker pill
   const played = page.locator('.fk-cal-cell[data-day="2026-11-04"]').getByTestId('cal-match');
   await expect(played.locator('.fk-cell-time')).toHaveText(/^\d\d:\d\d$/);
@@ -884,10 +884,11 @@ test('Slate strip: a window opens the club\'s Team Calendar with that window hig
   const hl = await cal.locator('[data-hl]').evaluateAll((els) => els.map((e) => e.getAttribute('data-day')));
   expect(hl).toEqual(['2026-11-13', '2026-11-14', '2026-11-15', '2026-11-16']);
   await expect(page.getByTestId('standings-popup')).toHaveCount(0);
-  const colour = (sel: string) => cal.locator(sel).first().evaluate((e) => getComputedStyle(e).boxShadow);
+  const colour = (sel: string) => cal.locator(sel).first().evaluate((e) => `${getComputedStyle(e).boxShadow} ${getComputedStyle(e).outlineColor}`);
   const [picked, today] = [await colour('[data-hl]'), await colour('.fk-today')];
   expect(picked).toContain('232, 121, 249');
-  expect(today).toContain('78, 161, 255');
+  // today keeps its own colour (FK-131: a light-blue outline)
+  expect(today).toContain('124, 192, 255');
   expect(today).not.toContain('232, 121, 249');
   // a team-name click opens the calendar without a highlight
   await page.goto('/football/?view=slate');
