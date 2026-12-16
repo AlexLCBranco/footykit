@@ -22,7 +22,8 @@ describe('FK-115: the name is written "FootyKit"', () => {
   });
   it('the tab\'s first title, the header and the live-scores window say "FootyKit"', () => {
     expect(read('index.html')).toContain('<title>FootyKit</title>');
-    expect(read('src/components/Header.tsx')).toContain('data-testid="app-name">FootyKit<');
+    // FK-131: the name is a link to the start page (an <a>, its click handler between the attributes and the text)
+    expect(read('src/components/Header.tsx')).toMatch(/data-testid="app-name"[\s\S]*?>FootyKit<\/a>/);
     expect(read('src/components/LivePopout.tsx')).toContain("'FootyKit · live scores'");
   });
   it('no text the owner reads says "footykit" in small letters (code comments, addresses and keys aside)', () => {
