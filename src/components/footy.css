@@ -4068,3 +4068,124 @@ button.fk-pos-btn:focus-visible {
   border-color: var(--fk-accent);
   color: var(--fk-accent);
 }
+
+/* ---------- FK-129: a zoomed stretch of a club's Calendar or List (ZoomView.tsx, calendarkit's zoom.css) ---------- */
+.fk-zoom-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 18px;
+  padding: 2px 6px 6px;
+  white-space: nowrap;
+}
+.fk-zoom-title {
+  font-size: clamp(16px, 1.2vw, 22px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fk-zoom-hint {
+  font-size: 12px;
+}
+.fk-zoom-grid {
+  display: grid;
+  gap: 4px;
+  min-height: 0;
+}
+.fk-zoom-cell {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  padding: 6px 8px;
+  border: 1px solid var(--fk-border);
+  border-radius: 8px;
+  background: var(--fk-surface);
+}
+.fk-zoom-cell.fk-cell-past {
+  opacity: 0.75;
+}
+.fk-zoom-cell.fk-fifa {
+  border-color: var(--fk-fifa);
+}
+.fk-zoom-cell.fk-today {
+  border-color: var(--fk-accent);
+  box-shadow: inset 0 0 0 2px var(--fk-accent);
+}
+.fk-zoom-in {
+  zoom: var(--fk-zoom-scale, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+.fk-zoom-dayline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.fk-zoom-day {
+  font-size: 12px;
+  font-weight: 700;
+}
+.fk-zoom-cell.fk-today .fk-zoom-day {
+  color: var(--fk-accent);
+}
+.fk-zoom-match {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.fk-zoom-more {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  line-height: 1.35;
+  border-top: 1px solid var(--fk-border);
+  padding-top: 3px;
+  min-width: 0;
+}
+.fk-zoom-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.fk-zoom-comp {
+  align-self: flex-start;
+  padding: 0 6px;
+  border-left: 3px solid var(--fk-zoom-comp);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--fk-zoom-comp) 16%, transparent);
+  font-weight: 600;
+}
+.fk-zoom-key {
+  font-weight: 700;
+}
+.fk-zoom-muted {
+  color: var(--fk-muted);
+}
+.fk-zoom-rest {
+  font-size: 13px;
+  color: var(--fk-muted);
+  white-space: nowrap;
+}
+.fk-selbar-zoom:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* big cells: a long line wraps rather than holding the text size down */
+.fk-zoom-line {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+.fk-zoom-match .fk-cell-tags,
+.fk-zoom-match .fk-cell-line {
+  flex-wrap: wrap;
+}

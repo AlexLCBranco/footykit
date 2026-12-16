@@ -1,9 +1,10 @@
 // The marquee selection's visible parts: the selected matches' highlight (one generated rule per selection, so a
-// change re-renders nothing else), and the floating bar ("3 matches selected · Copy · ×"). The copy shows only the
-// selected matches, without the gaps of the ones left out (isolate()).
+// change re-renders nothing else), and the floating bar ("3 matches selected · Copy · Zoom on these days · ×"). The copy
+// shows only the selected matches, without the gaps of the ones left out (isolate()).
 
 import { CopyButton } from './Copy';
-import { useSelection, type SelectionStore } from './selection';
+import { useSelection, useSelectionDays, type SelectionStore } from './selection';
+import { spanLength, spanOf, ZOOM_MAX_DAYS, type ZoomSpan } from '../data/zoom';
 
 const cssId = (id: string) => id.replace(/[^\w-]/g, '');
 
@@ -14,14 +15,30 @@ export function SelectionStyle({ store }: { store: SelectionStore }) {
   return <style>{`${sel}{outline:2px solid var(--fk-link);outline-offset:-1px;background-color:rgb(124 184 255 / 0.1)}`}</style>;
 }
 
-export function SelectionBar({ store, target }: { store: SelectionStore; target: () => HTMLElement | null }) {
+/**
+ * `zoom` (FK-129, a club's Calendar or List): "Zoom on these days" once the box touched two or more days (day cells,
+ * rest rows, or the days of the selected matches): the stretch from the first to the last, rest days included; greyed
+ * past ZOOM_MAX_DAYS. `dayOf`: a selected match's day.
+ */
+export function SelectionBar({ store, target, zoom, dayOf }: { store: SelectionStore; target: () => HTMLElement | null; zoom?: (span: ZoomSpan) => void; dayOf?: (id: string) => string | undefined }) {
   const ids = useSelection(store);
-  if (!ids.size) return null;
+  const touched = useSelectionDays(store);
+  const span = zoom ? spanOf([...touched, ...[...ids].flatMap((id) => dayOf?.(id) ?? [])]) : undefined;
   const n = ids.size;
+  if (!n && !span) return null;
+  const len = span ? spanLength(span) : 0;
+  const tooLong = len > ZOOM_MAX_DAYS;
   return (
     <div className="fk-selbar" role="toolbar" aria-label="Selected matches" data-testid="selection-bar" data-capture-exclude="true" data-no-marquee="true">
-      <span className="fk-selbar-count">{n} match{n === 1 ? '' : 'es'} selected</span>
-      <CopyButton target={target} only={ids} label={`Copy the ${n} selected match${n === 1 ? '' : 'es'} as an image`} />
+      <span className="fk-selbar-count" data-testid="selection-count">{n ? `${n} match${n === 1 ? '' : 'es'} selected` : `${len} days`}</span>
+      {n > 0 && <CopyButton target={target} only={ids} label={`Copy the ${n} selected match${n === 1 ? '' : 'es'} as an image`} />}
+      {span && zoom && (
+        <button type="button" className="fk-btn fk-selbar-zoom" data-testid="zoom-days" data-days={len} disabled={tooLong}
+          title={tooLong ? `You can zoom on ${ZOOM_MAX_DAYS} days at most. These are ${len} days, from the first to the last one you touched.` : `Show these ${len} days as big boxes, one box per day`}
+          onClick={() => { store.clear(); zoom(span); }}>
+          {tooLong ? `${ZOOM_MAX_DAYS} days at most` : 'Zoom on these days'}
+        </button>
+      )}
       <button type="button" className="fk-icon-btn" aria-label="Clear the selection" title="Clear the selection (or click anywhere)" onClick={() => store.clear()}>×</button>
     </div>
   );

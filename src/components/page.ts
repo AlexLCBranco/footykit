@@ -7,6 +7,7 @@ import type { LvMark } from '../data/compContext';
 import { addDays, addMonths, monthLabel, monthOf, mondayOf, shortDay, type Model } from '../data/model';
 import { compMatchDays, stepDay } from '../data/slateDays';
 import { ALL_MATCHES, MY_SLATE } from '../slate/names';
+import { addDaysToSpan, parseZoom, zoomParam, zoomRange, type ZoomSpan } from '../data/zoom';
 
 /** day = the day's matches (list), slate = the day as cards, cal = Team Calendar, list = Team List, ucl = the Champions
  * League page, whatif = a what-if simulator (the UCL's, or with `league` a league's), table = a league table, cups = the
@@ -75,6 +76,8 @@ export interface Page {
   month: string;
   /** Team List's first month ("load earlier" moves it back) */
   listFrom: string;
+  /** FK-129: the club's Calendar or List shows only this stretch of days, as big cells (cut with the selection box) */
+  zoom?: ZoomSpan;
 }
 
 export const SITE_NAME = 'FootyKit';
@@ -116,7 +119,7 @@ export function defaultPage(today: string): Page {
 
 /** A team view of `team` around `day` (team names and logos open the Team Calendar, keeping the span shown). */
 export function teamPage(p: Page, team: string, day: string, view: View = 'cal'): Page {
-  return { ...p, view, team, day, week: mondayOf(day), month: monthOf(day), listFrom: monthOf(day) };
+  return { ...p, view, team, day, week: mondayOf(day), month: monthOf(day), listFrom: monthOf(day), zoom: undefined };
 }
 
 /** What a click on a team name opens, anywhere: its Team Calendar in month span on the current month (Alex). The 1 /
@@ -140,6 +143,7 @@ export function pageSearch(p: Page): string {
   if (p.view !== 'day') q.set('view', p.view);
   if (p.team && (p.view === 'cal' || p.view === 'list')) q.set('team', p.team);
   if (p.view === 'cal') q.set('span', String(p.span));
+  if (zoomOf(p)) { q.set('zoom', zoomParam(p.zoom!)); return `?${q}`; }
   if (p.view === 'whatif' && simLeague(p)) { q.set('league', simLeague(p)!); return `?${q}`; }
   if (p.view === 'ucl' && p.uclTab === 'pots') q.set('tab', 'pots');
   if (p.view === 'ucl' || p.view === 'whatif') return `?${q}`;
@@ -156,6 +160,9 @@ export function pageSearch(p: Page): string {
   return `?${q}`;
 }
 
+/** FK-129: the stretch a club page shows zoomed, if any (only the club's Calendar and List have one). */
+export const zoomOf = (p: Page): ZoomSpan | undefined => ((p.view === 'cal' || p.view === 'list') && p.team ? p.zoom : undefined);
+
 /** The page a fresh visit opens: the address's view, team and span, on today. */
 export function pageFromSearch(search: string, today: string, model: Model): Page {
   const q = new URLSearchParams(search);
@@ -168,6 +175,9 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
   if ((view === 'cal' || view === 'list') && team && model.followed.has(team)) {
     // a team link from another page (the Slate part's teamCalendarUrl) names the day to open around: `on=`.
     // A bookmark's `date=` is still never read.
+    // FK-129: a zoomed stretch is read back (a reload or a shared link shows the same days)
+    const zoom = parseZoom(q.get('zoom'));
+    if (zoom) return { ...teamPage(p, team, zoom.from, view), zoom };
     const on = q.get('on');
     if (on && /^\d{4}-\d{2}-\d{2}$/.test(on)) return view === 'cal' && !span ? teamClickPage(p, team, on, today) : teamPage(p, team, on, view);
     return { ...p, view, team };
@@ -206,6 +216,7 @@ const monthRange = (from: string, to: string) =>
  * Oct – Nov 2026", "Day · Nov 21", "Slate · Nov 21"). */
 export function pagePart(p: Page, model: Model): string {
   const abbr = p.team ? model.team(p.team).abbr : '';
+  if (zoomOf(p)) return `${abbr} · ${zoomRange(p.zoom!)}`;
   if (p.view === 'cal') return `${abbr} schedule · ${p.span === 'month' ? monthLabel(p.month, false) : dayRange(p.week, addDays(p.week, 7 * p.span - 1))}`;
   if (p.view === 'list') return `${abbr} list · ${monthRange(p.listFrom, p.month)}`;
   if (p.view === 'slate') return `${p.scomp ? `${model.comp(p.scomp).name} Slate` : p.smine ? MY_SLATE : ALL_MATCHES} · ${shortDay(p.day)}`;
@@ -227,6 +238,8 @@ export const pageTitle = (p: Page, model: Model) => `${pagePart(p, model)} — $
 /** One step of the bar's ‹ › in the current view. */
 export function stepPage(p: Page, dir: 1 | -1, model: Model): Page {
   if (p.view === 'clubs' || p.view === 'ucl' || p.view === 'whatif' || p.view === 'table' || p.view === 'relegation' || p.view === 'cups' || p.view === 'trailing' || p.view === 'wc' || p.view === 'history') return p;
+  // FK-129: a zoomed stretch moves a day (calendarkit's ← / →)
+  if (zoomOf(p)) return { ...p, zoom: addDaysToSpan(p.zoom!, dir) };
   if (p.view === 'cal') return p.span === 'month' ? { ...p, month: addMonths(p.month, dir) } : { ...p, week: addDays(p.week, 7 * dir * p.span) };
   if (p.view === 'list') return { ...p, month: addMonths(p.month, dir), listFrom: addMonths(p.month, dir) };
   // FK-45: the League view steps a day (List) or a week (Calendar), "no games" days included; no season bounds (a cup's

@@ -16,7 +16,8 @@ import { pickedDays, slateMatchesOn, stepDay } from '../data/slateDays';
 import { localPicksStore, usePicks } from '../slate/picks';
 import { PopoutPortal, usePopout } from './LivePopout';
 import { DayStrip } from './DayStrip';
-import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, monthStep, simLeague, stepPage, teamClickPage, teamPage, type Page } from './page';
+import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, monthStep, simLeague, stepPage, teamClickPage, teamPage, zoomOf, type Page } from './page';
+import { ZoomView } from './ZoomView';
 import type { LeagueSlug } from '../../config/season';
 import { ClubsPage } from './ClubsPage';
 import { Header, type History } from './Header';
@@ -144,7 +145,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const [selection] = useState(createSelectionStore);
   const marquee = useRef<HTMLDivElement>(null);
   const onMarquee = useMarqueeSelection(selection, marquee);
-  const viewKey = `${page.view}|${page.scomp}|${page.smine}|${page.lcomp}|${page.lmode}|${page.league}|${page.cup}|${page.comp}|${page.uclTab}|${page.wcYear}|${page.wcTeam}|${page.wcSim}|${page.wcAt}|${page.hcomp}|${page.hseason}|${page.day}|${page.team}|${page.span}|${page.week}|${page.month}`;
+  const viewKey = `${page.view}|${page.scomp}|${page.smine}|${page.lcomp}|${page.lmode}|${page.league}|${page.cup}|${page.comp}|${page.uclTab}|${page.wcYear}|${page.wcTeam}|${page.wcSim}|${page.wcAt}|${page.hcomp}|${page.hseason}|${page.day}|${page.team}|${page.span}|${page.week}|${page.month}|${page.zoom?.from}|${page.zoom?.to}`;
   useEffect(() => selection.clear(), [viewKey, selection]);
   // What a copy takes: the Slate's cards, the day's list (not the map column beside it: the map is never in a copy, and
   // its space shouldn't be either), else the whole view.
@@ -171,9 +172,13 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
 
   // FK-49: a month back / forward beside every calendar view (disabled at the data's first / last month)
   const monthNav = (dir: 1 | -1) => { const p = monthStep(page, dir, model); return p && (() => onPage(p)); };
-  const side = (page.view === 'cal' && page.team) || (page.view === 'league' && page.lmode === 'cal') ? <SideArrows onPrev={monthNav(-1)} onNext={monthNav(1)} /> : undefined;
+  const zoom = zoomOf(page);
+  const side = (page.view === 'cal' && page.team && !zoom) || (page.view === 'league' && page.lmode === 'cal') ? <SideArrows onPrev={monthNav(-1)} onNext={monthNav(1)} /> : undefined;
   let view: ReactNode;
-  if (page.view === 'cal' && page.team) view = <TeamCalendar team={page.team} span={page.span} week={page.week} month={page.month} today={today} highlight={page.hl?.team === page.team ? page.hl.start : undefined} side={side} />;
+  // FK-129: a zoomed stretch of the club's Calendar or List
+  if (zoom && page.team) view = <ZoomView team={page.team} span={zoom} today={today} onBack={() => onPage({ ...page, zoom: undefined })} onMove={(d) => onPage(stepPage(page, d, model))}
+    backLabel={page.view === 'list' ? 'Back to list' : page.span === 'month' ? 'Back to month' : page.span === 1 ? 'Back to week' : 'Back to 2 weeks'} />;
+  else if (page.view === 'cal' && page.team) view = <TeamCalendar team={page.team} span={page.span} week={page.week} month={page.month} today={today} highlight={page.hl?.team === page.team ? page.hl.start : undefined} side={side} />;
   else if (page.view === 'list' && page.team) view = <TeamList team={page.team} today={today} from={page.listFrom} to={page.month} showRest={showRest} onEarlier={() => onPage({ ...page, listFrom: addMonths(page.listFrom, -1) })} />;
   else if (page.view === 'ucl') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><UclPage today={today} tab={page.uclTab ?? 'table'} /></Suspense>;
   else if (page.view === 'whatif' && simLeague(page)) view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueWhatIfPage key={simLeague(page)} league={simLeague(page)!} today={today} /></Suspense>;
@@ -230,7 +235,10 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
         <div className="fk-capture fk-select-area" key={page.view} onPointerDown={onMarquee}>{view}</div>
         <div ref={marquee} className="fk-marquee" aria-hidden="true" data-testid="marquee" />
         <SelectionStyle store={selection} />
-        <SelectionBar store={selection} target={captureTarget} />
+        <SelectionBar store={selection} target={captureTarget} {...(page.team && (page.view === 'cal' || page.view === 'list') && !zoom ? {
+          zoom: (z) => onPage({ ...page, zoom: z }),
+          dayOf: (id) => { const m = model.byTeam.get(page.team!)?.find((x) => x.id === id); return m && model.dayOf(m); },
+        } : {})} />
         {series.node}
         {streak.node}
         {popOn && pop.target && <PopoutPortal el={pop.target.el} list={popList} day={popDay!} />}

@@ -37,7 +37,7 @@ export function calendarDays(span: Span, week: string, month: string): { days: s
 /** A cell's match as calendarkit's compact GameCard (FK-24): the one-line matchup with logos
  * (FK-20: the club first, the winner bright, the loser muted); the kickoff above it, played or not, then the chips where calendarkit puts its streak, series,
  * fatigue chips and game marker: W/D/L and form, the season series, the context tags, the competition, a derby. */
-function CellMatch({ m, team, day, oppLine }: { m: Match; team: string; day: string; /** FK-80: the opponent's line (else its words in the match's hover) */ oppLine: boolean }) {
+export function CellMatch({ m, team, day, oppLine }: { m: Match; team: string; day: string; /** FK-80: the opponent's line (else its words in the match's hover) */ oppLine: boolean }) {
   const { model, timeZone } = useFooty();
   const home = m.h === team;
   const opp = home ? m.a : m.h;

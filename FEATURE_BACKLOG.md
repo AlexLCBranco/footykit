@@ -8,14 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-129 — Zoom on any stretch of a club's calendar
-**In short:** In a club's calendar, drag a box over some days and press "Zoom on these days" to see just those days as big cells, as in CalendarKit.
-**Batch:** J
-From the owner, 2026-12-15: "look for any features that are inside calendarkit that would translate well to footykit and lets add them". Checked 2026-12-15: calendarkit built this as CK-79 (v1.133.0; `TeamZoomView.tsx`, `src/data/zoom.ts`); footykit has the selection box (`selection.ts`) but no zoom view.
-- Port CK-79 with the same rules (2 to 14 days, ← / → move a day, "Back to month"). Each big cell shows what matters in football: competition (own colour, FK-86), opponent with league place and last 5, home / away and the ground when it is not the usual one (FK-73), first-match score in a two-match tie, days of rest since the last match and travel when `travel.ts` has it.
-- Also from the club's List selection bar (calendarkit CK-83).
-**Tests:** e2e: select 6 days on a club calendar, zoom, the cells show competition and rest days; arrows move one day; Back returns to the same month.
-
 ### FK-130 — Two clubs' schedules side by side
 **In short:** Pick two clubs and see their calendars or lists next to each other, to compare what each has before they meet.
 **Batch:** J

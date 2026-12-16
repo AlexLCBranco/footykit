@@ -14,7 +14,8 @@ import {
   CLUB_HOWS, cupHowOf, cupHowPage, cupHows, cupOf, LEAGUE_HOWS, leagueHowOf, leagueOf, leaguePage, sectionOf, toolCompOptions,
   wcEditionPage, wcYearOf, whereOf,
 } from './nav';
-import { isLeague, WC_SLUG, WC_YEARS, type LeagueMode, type Page, type Span } from './page';
+import { isLeague, WC_SLUG, WC_YEARS, zoomOf, type LeagueMode, type Page, type Span } from './page';
+import { zoomRange } from '../data/zoom';
 
 /** A segmented switch (How, and the smaller switches beside it). */
 export function Switch<T extends string | number>({ value, options, onChange, label, testId }: { value: T; options: [T, string, string?][]; onChange: (v: T) => void; label: string; testId?: string }) {
@@ -42,11 +43,12 @@ export function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: 
   const jumps = page.view === 'slate' && (!!page.scomp || !!page.smine);
   const what = page.view === 'slate' && !page.scomp && page.smine ? 'a picked match' : 'matches';
   const leagueWeek = page.view === 'league' && page.lmode === 'cal' ? mondayOf(page.day) : undefined;
-  const dateText = leagueWeek ? `${shortDay(leagueWeek)} – ${shortDay(addDays(leagueWeek, 6))}` : page.view === 'cal'
+  const zoom = zoomOf(page);
+  const dateText = zoom ? zoomRange(zoom) : leagueWeek ? `${shortDay(leagueWeek)} – ${shortDay(addDays(leagueWeek, 6))}` : page.view === 'cal'
     ? page.span === 'month' ? monthLabel(page.month) : `${shortDay(page.week)} – ${shortDay(addDays(page.week, 7 * page.span - 1))}`
     : page.view === 'list' ? monthLabel(page.month) : dayLabel(page.day);
-  const isToday = leagueWeek ? today >= leagueWeek && today <= addDays(leagueWeek, 6) : page.view === 'cal' ? (page.span === 'month' ? page.month === today.slice(0, 7) : today >= page.week && today <= addDays(page.week, 7 * page.span - 1)) : page.view === 'list' ? page.month === today.slice(0, 7) : page.day === today;
-  const goToday = () => onPage({ ...page, day: today, week: mondayOf(today), month: today.slice(0, 7), listFrom: today.slice(0, 7) });
+  const isToday = zoom ? today >= zoom.from && today <= zoom.to : leagueWeek ? today >= leagueWeek && today <= addDays(leagueWeek, 6) : page.view === 'cal' ? (page.span === 'month' ? page.month === today.slice(0, 7) : today >= page.week && today <= addDays(page.week, 7 * page.span - 1)) : page.view === 'list' ? page.month === today.slice(0, 7) : page.day === today;
+  const goToday = () => onPage({ ...page, day: today, week: mondayOf(today), month: today.slice(0, 7), listFrom: today.slice(0, 7), zoom: undefined });
   return (
     <span className="fk-date-block">
       <button type="button" className="fk-step" aria-label="Previous" disabled={prev === page} title={prev === page ? (jumps ? `No earlier day with ${what}` : 'Nothing earlier') : jumps ? `The day before with ${what}: ${dayLabel(prev.day)}` : 'Previous'} onClick={() => onPage(prev)}>‹</button>
@@ -76,12 +78,12 @@ export function PageRows({ page, today, onPage, stepTo, extra, rules, inHeader =
   } else if (where === 'clubs') {
     // the club box picks a club; the open one is lit on the parts row, its × goes back to every club (FK-106)
     const team = page.view === 'cal' || page.view === 'list' ? page.team : undefined;
-    what = <ClubPicker team={team} onPick={(id) => onPage(id ? { ...page, view: page.view === 'list' ? 'list' : 'cal', team: id } : { ...page, view: 'clubs', team: undefined })} />;
+    what = <ClubPicker team={team} onPick={(id) => onPage(id ? { ...page, view: page.view === 'list' ? 'list' : 'cal', team: id, zoom: undefined } : { ...page, view: 'clubs', team: undefined })} />;
     if (team) {
-      how = <Switch label="How" testId="team-views" value={page.view as 'cal' | 'list'} options={CLUB_HOWS} onChange={(v) => onPage({ ...page, view: v })} />;
+      how = <Switch label="How" testId="team-views" value={page.view as 'cal' | 'list'} options={CLUB_HOWS} onChange={(v) => onPage({ ...page, view: v, zoom: undefined })} />;
       more = (
         <>
-          {page.view === 'cal' && <Switch<Span> label="Span" testId="span" value={page.span} options={[[1, '1 week'], [2, '2 weeks'], ['month', 'Month']]} onChange={(s) => onPage({ ...page, span: s, week: page.span === 'month' && s !== 'month' ? mondayOf(today.slice(0, 7) === page.month ? today : `${page.month}-01`) : page.week, month: s === 'month' && page.span !== 'month' ? addDays(page.week, 3).slice(0, 7) : page.month })} />}
+          {page.view === 'cal' && <Switch<Span> label="Span" testId="span" value={page.span} options={[[1, '1 week'], [2, '2 weeks'], ['month', 'Month']]} onChange={(s) => onPage({ ...page, zoom: undefined, span: s, week: page.span === 'month' && s !== 'month' ? mondayOf(today.slice(0, 7) === page.month ? today : `${page.month}-01`) : page.week, month: s === 'month' && page.span !== 'month' ? addDays(page.week, 3).slice(0, 7) : page.month })} />}
           <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />
         </>
       );

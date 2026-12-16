@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- FK-129 — Zoom on any stretch of a club's calendar (v0.139.0) — On a club's Calendar or List, drag a box over 2 to 14 days (or select matches) and press "Zoom on these days": those days show as big boxes, each match with its competition in its colour, the opponent's place and last 5, home or away (and the stadium when it is not the usual one), the first-leg score, the days since the last match and the km from it; ← / → move a day, "Back to month" (or "Back to list") goes back.
 - FK-128 — Rules of every league and cup, in plain words (v0.138.0) — Every league and cup page (and the World Cup) has a "Rules" button that opens a box at the right saying, in short sentences and always in the same order, how this season works: the rounds, one game or two, who plays at home, extra time or penalties, away goals, ties on points, what each place gets and how the draw works, with the sources and the day they were checked; on a Slate card, hover the competition icon and press R. A season not yet written says so.
 - A Serie A tie on points for 17th is 2 games, not 1 (v0.138.0) — The Serie A relegation page's rules said "one more game"; FIGC's 2026-27 rule is two games, one at each ground.
 

@@ -13,24 +13,36 @@ export interface SelectionStore {
   get(): ReadonlySet<string>;
   /** Replaces the selection; no-op (and no notification) when the set is unchanged. */
   set(ids: Iterable<string>): void;
+  /** FK-129: the club Calendar's day cells and the club List's rest rows the box touched (for "Zoom on these days"), sorted */
+  days(): readonly string[];
+  setDays(days: Iterable<string>): void;
   clear(): void;
   subscribe(listener: () => void): () => void;
 }
 
 const EMPTY: ReadonlySet<string> = new Set();
+const NO_DAYS: readonly string[] = [];
 
 export function createSelectionStore(): SelectionStore {
   let current = EMPTY;
+  let days = NO_DAYS;
   const listeners = new Set<() => void>();
   const store: SelectionStore = {
     get: () => current,
+    days: () => days,
+    setDays(list) {
+      const next = [...new Set(list)].sort();
+      if (next.length === days.length && next.every((d, i) => d === days[i])) return;
+      days = next.length ? next : NO_DAYS;
+      listeners.forEach((l) => l());
+    },
     set(ids) {
       const next = new Set(ids);
       if (next.size === current.size && [...next].every((id) => current.has(id))) return;
       current = next.size ? next : EMPTY;
       listeners.forEach((l) => l());
     },
-    clear: () => store.set([]),
+    clear: () => (store.set([]), store.setDays([])),
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -40,6 +52,21 @@ export function createSelectionStore(): SelectionStore {
 }
 
 export const useSelection = (store: SelectionStore) => useSyncExternalStore(store.subscribe, store.get, store.get);
+export const useSelectionDays = (store: SelectionStore) => useSyncExternalStore(store.subscribe, store.days, store.days);
+
+/** FK-129: the days a box can touch: a club Calendar's day cells and a club List's rest rows (a match row's day comes
+ * from its match). */
+export const DAY_ITEM = '.fk-cal-grid > .fk-cal-cell[data-day], [data-testid="rest-row"][data-rest]';
+
+/** The days of the day cells / rest rows in `root` that the box (client px) touches. */
+export function daysTouching(root: ParentNode, box: Box): string[] {
+  const out: string[] = [];
+  for (const el of root.querySelectorAll<HTMLElement>(DAY_ITEM)) {
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height && touches(box, r)) out.push(el.dataset.day ?? el.dataset.rest!);
+  }
+  return out;
+}
 
 /** Pointer travel (px) before a press becomes a marquee; less is a click (which clears the selection). */
 export const MARQUEE_THRESHOLD = 4;
@@ -122,6 +149,7 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
     }
     const additive = event.shiftKey;
     const base = additive ? [...store.get()] : [];
+    const baseDays = additive ? store.days() : [];
     const start = { x: event.clientX, y: event.clientY };
     // The start point stays on the content it was pressed on: it follows the pressed element (the League List's
     // virtualizer changes scrollTop by itself to keep its top day in place, so scrollTop alone can't tell how far
@@ -165,6 +193,8 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
       boxEl!.style.width = `${rect.right - rect.left}px`;
       boxEl!.style.height = `${Math.max(0, bottom - top)}px`;
       store.set(additive ? [...base, ...ids] : ids);
+      const days = daysTouching(area, rect);
+      store.setDays(additive ? [...baseDays, ...days] : days);
       if (step) schedule(); // keep scrolling while the pointer rests at the edge
     }
     const schedule = () => {
