@@ -678,10 +678,11 @@ test('match links search Google ("Home vs Away Mon D YYYY -ai", new tab), never 
       expect(new URL(l.href).searchParams.get('q')).toMatch(/^.+ vs .+ (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2} 20\d\d -ai$/);
     }
   }
-  // the "@" of a day-list row opens the search in a new tab
+  // the "×" of a day-list row with a club footykit doesn't follow opens the search in a new tab (FK-130: between two
+  // followed clubs it opens their schedules side by side instead, e2e/fk130.spec.ts)
   await open(page);
   const popup = context.waitForEvent('page');
-  await page.locator('.fk-at').first().click();
+  await page.locator('[data-testid="match-x"]:not([data-compare])').first().click();
   const q = new URL((await popup).url()).searchParams.get('q');
   expect(q).toMatch(/ vs .+ Nov 21 2026 -ai$/);
   expect(errors).toEqual([]);

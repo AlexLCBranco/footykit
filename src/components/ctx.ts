@@ -35,6 +35,9 @@ export interface FootyCtx {
   onHistory?: (comp: string, season: number, tie?: string) => void;
   /** a window slot on a Slate strip was clicked: open the club's Team Calendar with that window highlighted (the app) */
   onWindow?: (teamId: string, start: string) => void;
+  /** FK-130: two followed clubs' schedules side by side (`a` on the left), on `day`'s month (empty: the month on show),
+   * `match` lit (the app) */
+  onCompare?: (a: string, b: string, day: string, match?: string) => void;
   /** open the quick standings popup on a team's league */
   onStandings?: (teamId: string) => void;
   /** FK-85: a club header's league place: that league's table with the club's row outlined */

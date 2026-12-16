@@ -10,6 +10,7 @@ import { monthLabel } from '../data/model';
 import { leaguePosition } from '../data/position';
 import { ordinal } from '../data/tags';
 import { useFooty } from './ctx';
+import { ClubPicker } from './ClubPicker';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const md = (d: string) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8, 10))}`;
@@ -28,8 +29,20 @@ export function fmtMonthSpan(from: string, to: string): string {
   return from.slice(0, 4) === to.slice(0, 4) ? `${a.replace(/ \d{4}$/, '')} – ${b}` : `${a} – ${b}`;
 }
 
-export function TeamHeader({ team, period }: { team: string; period: string }) {
-  const { model, onLeagueTable, onTeamList } = useFooty();
+/** FK-130: "Compare with…": a club box; the club picked opens beside this one. */
+function CompareWith({ team, onCompare }: { team: string; onCompare: (other: string) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="fk-compare" data-capture-exclude="true">
+      {open
+        ? <span onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}><ClubPicker compareWith={team} autoFocus onPick={(id) => { setOpen(false); if (id) onCompare(id); }} /></span>
+        : <button type="button" className="fk-team-header-chip" data-testid="compare-with" onClick={() => setOpen(true)} title="See this club's matches next to another club's, day by day">Compare with…</button>}
+    </span>
+  );
+}
+
+export function TeamHeader({ team, period, compare = true }: { team: string; period: string; /** FK-130: the "Compare with…" box */ compare?: boolean }) {
+  const { model, onLeagueTable, onTeamList, onCompare } = useFooty();
   const [failed, setFailed] = useState(false);
   const p = leaguePosition(model, team);
   const name = model.team(team).name;
@@ -54,6 +67,7 @@ Click: see all of ${name}'s matches in a list.`}>
           </button>
         </span>
       )}
+      {compare && onCompare && <CompareWith team={team} onCompare={(other) => onCompare(team, other, '')} />}
       <span className="fk-team-period" data-testid="team-period">{period}</span>
     </div>
   );

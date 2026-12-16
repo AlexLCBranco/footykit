@@ -8,15 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-130 — Two clubs' schedules side by side
-**In short:** Pick two clubs and see their calendars or lists next to each other, to compare what each has before they meet.
-**Batch:** J
-Same request as FK-129. calendarkit: CK-62 (both schedules at once) and CK-63 (the two lists side by side). Not in footykit (checked 2026-12-15).
-- Port both. Entry points: a "Compare with…" control in the club header, and a click on the "×" between the two clubs of any match (opens the two clubs with that match lit).
-- The days line up row by row; the match between the two is marked on both sides; rest days and competition windows (FK-13) stay visible so "who rests, who plays a cup tie midweek" is read at a glance.
-- Desktop only uses the full width; nothing scrolls sideways.
-**Tests:** e2e: open a match's compare view: two columns, same dates on the same rows, the shared match marked twice; changing month moves both.
-
 ### FK-131 — Small things CalendarKit has and FootyKit does not
 **In short:** Five small touches copied from CalendarKit so the two sites keep looking like one.
 **Batch:** K

@@ -384,7 +384,10 @@ const openMatch = (url: string) => (e: MouseEvent) => {
 /** FK-101: HOME 2 × 1 AWAY, the home team on the left, the scores against the "×" (none before kickoff: no empty space
  * around it). A match on neutral ground keeps the competition's order (its home team first) and says "neutral". */
 export function Scoreline({ m, day, label = 'abbr', form = true, logoSize = 20, tags = true }: { m: Match; day: string; label?: 'abbr' | 'short'; form?: boolean; logoSize?: number; tags?: boolean }) {
-  const { model } = useFooty();
+  const { model, onCompare } = useFooty();
+  // FK-130: between two followed clubs the "×" opens their schedules side by side; with a club footykit doesn't follow
+  // (only its matches against followed clubs are known) it searches the match on Google, as before
+  const compare = onCompare && model.followed.has(m.h) && model.followed.has(m.a);
   const scored = m.hs !== undefined && m.as !== undefined && (isPlayed(m) || m.st === 'in' || m.st === 'abd' || m.st === 'susp');
   const neutral = neutralVenue(m);
   const tie = tieNote(m);
@@ -401,7 +404,9 @@ export function Scoreline({ m, day, label = 'abbr', form = true, logoSize = 20, 
         <TeamLink id={m.h} day={day} label={label} logoSize={logoSize} />
         <LeaguePos id={m.h} />
       </span>
-      <button type="button" className="fk-at" title={`${matchWords(m, model)}${venue ? ` — ${venue}` : ''}${neutral ? ` (neutral ground: ${neutral.why})` : ''}${tie ? `\n${tie}` : ''}\nSearch the match on Google`} onClick={openMatch(matchUrl(m, model))}>
+      <button type="button" className="fk-at" title={`${matchWords(m, model)}${venue ? ` — ${venue}` : ''}${neutral ? ` (neutral ground: ${neutral.why})` : ''}${tie ? `\n${tie}` : ''}\n${compare ? `Click: see ${model.team(m.h).short} and ${model.team(m.a).short}'s matches side by side` : 'Search the match on Google'}`}
+        data-testid="match-x" data-compare={compare || undefined}
+        onClick={compare ? (e) => { e.stopPropagation(); onCompare(m.h, m.a, day, m.id); } : openMatch(matchUrl(m, model))}>
         {scored && <span className="fk-score">{m.hs}</span>}
         <span className="fk-at-sign">×</span>
         {scored && <span className="fk-score">{m.as}</span>}

@@ -78,6 +78,10 @@ export interface Page {
   listFrom: string;
   /** FK-129: the club's Calendar or List shows only this stretch of days, as big cells (cut with the selection box) */
   zoom?: ZoomSpan;
+  /** FK-130: the club's Calendar or List shows a second club beside it (its id), a month at a time */
+  vs?: string;
+  /** FK-130: the match the two clubs' side-by-side view was opened from (lit on both sides) */
+  vsMatch?: string;
 }
 
 export const SITE_NAME = 'FootyKit';
@@ -119,7 +123,7 @@ export function defaultPage(today: string): Page {
 
 /** A team view of `team` around `day` (team names and logos open the Team Calendar, keeping the span shown). */
 export function teamPage(p: Page, team: string, day: string, view: View = 'cal'): Page {
-  return { ...p, view, team, day, week: mondayOf(day), month: monthOf(day), listFrom: monthOf(day), zoom: undefined };
+  return { ...p, view, team, day, week: mondayOf(day), month: monthOf(day), listFrom: monthOf(day), zoom: undefined, vs: undefined, vsMatch: undefined };
 }
 
 /** What a click on a team name opens, anywhere: its Team Calendar in month span on the current month (Alex). The 1 /
@@ -144,6 +148,7 @@ export function pageSearch(p: Page): string {
   if (p.team && (p.view === 'cal' || p.view === 'list')) q.set('team', p.team);
   if (p.view === 'cal') q.set('span', String(p.span));
   if (zoomOf(p)) { q.set('zoom', zoomParam(p.zoom!)); return `?${q}`; }
+  if (vsOf(p)) { q.set('vs', p.vs!); if (p.vsMatch) q.set('match', p.vsMatch); }
   if (p.view === 'whatif' && simLeague(p)) { q.set('league', simLeague(p)!); return `?${q}`; }
   if (p.view === 'ucl' && p.uclTab === 'pots') q.set('tab', 'pots');
   if (p.view === 'ucl' || p.view === 'whatif') return `?${q}`;
@@ -160,8 +165,17 @@ export function pageSearch(p: Page): string {
   return `?${q}`;
 }
 
+/** FK-130: the second club a club page shows beside its own, if any. */
+export const vsOf = (p: Page): string | undefined => ((p.view === 'cal' || p.view === 'list') && p.team && p.vs && p.vs !== p.team ? p.vs : undefined);
+
+/** FK-130: clubs `a` (left) and `b` (right) side by side on `day`'s month (from a match: that match lit). A List stays a
+ * List; anything else opens the two Calendars. */
+export function comparePage(p: Page, a: string, b: string, day: string, match?: string): Page {
+  return { ...teamPage(p, a, day, p.view === 'list' ? 'list' : 'cal'), span: 'month', vs: b, vsMatch: match };
+}
+
 /** FK-129: the stretch a club page shows zoomed, if any (only the club's Calendar and List have one). */
-export const zoomOf = (p: Page): ZoomSpan | undefined => ((p.view === 'cal' || p.view === 'list') && p.team ? p.zoom : undefined);
+export const zoomOf = (p: Page): ZoomSpan | undefined => ((p.view === 'cal' || p.view === 'list') && p.team && !vsOf(p) ? p.zoom : undefined);
 
 /** The page a fresh visit opens: the address's view, team and span, on today. */
 export function pageFromSearch(search: string, today: string, model: Model): Page {
@@ -178,6 +192,12 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
     // FK-129: a zoomed stretch is read back (a reload or a shared link shows the same days)
     const zoom = parseZoom(q.get('zoom'));
     if (zoom) return { ...teamPage(p, team, zoom.from, view), zoom };
+    // FK-130: two clubs side by side: the match's month when the address names one, else this month
+    const vs = q.get('vs');
+    if (vs && vs !== team && model.followed.has(vs)) {
+      const m = q.get('match') ? model.snap.matches.find((x) => x.id === q.get('match')) : undefined;
+      return comparePage({ ...p, view }, team, vs, m ? model.dayOf(m) : today, m?.id);
+    }
     const on = q.get('on');
     if (on && /^\d{4}-\d{2}-\d{2}$/.test(on)) return view === 'cal' && !span ? teamClickPage(p, team, on, today) : teamPage(p, team, on, view);
     return { ...p, view, team };
@@ -217,6 +237,7 @@ const monthRange = (from: string, to: string) =>
 export function pagePart(p: Page, model: Model): string {
   const abbr = p.team ? model.team(p.team).abbr : '';
   if (zoomOf(p)) return `${abbr} · ${zoomRange(p.zoom!)}`;
+  if (vsOf(p)) return `${abbr} and ${model.team(p.vs!).abbr} · ${monthLabel(p.month, false)}`;
   if (p.view === 'cal') return `${abbr} schedule · ${p.span === 'month' ? monthLabel(p.month, false) : dayRange(p.week, addDays(p.week, 7 * p.span - 1))}`;
   if (p.view === 'list') return `${abbr} list · ${monthRange(p.listFrom, p.month)}`;
   if (p.view === 'slate') return `${p.scomp ? `${model.comp(p.scomp).name} Slate` : p.smine ? MY_SLATE : ALL_MATCHES} · ${shortDay(p.day)}`;

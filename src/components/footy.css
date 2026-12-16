@@ -4189,3 +4189,151 @@ button.fk-pos-btn:focus-visible {
 .fk-zoom-match .fk-cell-line {
   flex-wrap: wrap;
 }
+
+/* ---------- FK-130: two clubs side by side (CompareView.tsx) ---------- */
+.fk-compare {
+  display: inline-flex;
+  align-items: center;
+}
+.fk-compare-pick {
+  min-width: 230px;
+}
+.fk-compare-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 10px;
+  flex-wrap: wrap;
+}
+.fk-compare-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.fk-compare-key {
+  font-size: 12px;
+}
+.fk-vs-key {
+  padding: 0 4px;
+  border: 2px solid #ffd166;
+  border-radius: 4px;
+  color: var(--fk-text);
+}
+.fk-compare-btns {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 8px;
+}
+.fk-compare-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.fk-compare-side {
+  min-width: 0;
+}
+.fk-compare-side .fk-team-header {
+  margin-bottom: 6px;
+}
+.fk-compare-side .fk-team-header-name {
+  font-size: 20px;
+}
+.fk-compare-side .fk-team-period {
+  font-size: 15px;
+}
+/* a match between the two clubs: a bright outline on both sides; the one the view was opened from, thicker */
+.fk-cell-match.fk-vs-meet,
+.fk-vs-match.fk-vs-meet {
+  outline: 2px solid #ffd166;
+  outline-offset: -2px;
+}
+.fk-cell-match.fk-vs-focus,
+.fk-vs-match.fk-vs-focus {
+  outline: 3px solid #ffd166;
+  outline-offset: -3px;
+  background-color: rgb(255 209 102 / 0.12);
+}
+.fk-vs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fk-vs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  min-height: 30px;
+  border-radius: 6px;
+  background: var(--fk-band, transparent);
+}
+.fk-vs-row.fk-is-today {
+  box-shadow: inset 0 0 0 2px var(--fk-accent);
+}
+.fk-vs-headrow {
+  background: none;
+  font-weight: 700;
+  min-height: 0;
+  padding-bottom: 4px;
+}
+.fk-vs-headcell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fk-vs-date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fk-vs-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.fk-vs-cell.fk-vs-left {
+  align-items: flex-end;
+}
+.fk-vs-cell.fk-free {
+  background: var(--fk-free);
+}
+.fk-vs-none {
+  color: var(--fk-muted);
+  font-size: 13px;
+}
+.fk-vs-match {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--fk-surface-2);
+  border-left: 3px solid var(--fk-zoom-comp);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fk-vs-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fk-vs-match.fk-res-W .fk-vs-score { color: var(--fk-win); }
+.fk-vs-match.fk-res-L .fk-vs-score { color: var(--fk-loss); }
+.fk-vs-ha {
+  color: var(--fk-muted);
+  font-size: 12px;
+}
+.fk-vs-cell.fk-vs-right {
+  align-items: flex-start;
+}
