@@ -146,7 +146,16 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   // Marquee selection (mouse): only to copy several matches as one image. A new view or day starts with none.
   const [selection] = useState(createSelectionStore);
   const marquee = useRef<HTMLDivElement>(null);
-  const onMarquee = useMarqueeSelection(selection, marquee);
+  // FK-132: the box may start anywhere on the page below the header, not only on the view (a press on the document)
+  const rootRef = useRef<HTMLDivElement>(null);
+  const onMarquee = useMarqueeSelection(selection, marquee, { page: () => rootRef.current, area: () => rootRef.current?.querySelector<HTMLElement>('.fk-capture') ?? null });
+  const onMarqueeRef = useRef(onMarquee);
+  onMarqueeRef.current = onMarquee;
+  useEffect(() => {
+    const down = (e: PointerEvent) => onMarqueeRef.current(e);
+    document.addEventListener('pointerdown', down);
+    return () => document.removeEventListener('pointerdown', down);
+  }, []);
   const viewKey = `${page.view}|${page.scomp}|${page.smine}|${page.lcomp}|${page.lmode}|${page.league}|${page.cup}|${page.comp}|${page.uclTab}|${page.wcYear}|${page.wcTeam}|${page.wcSim}|${page.wcAt}|${page.hcomp}|${page.hseason}|${page.day}|${page.team}|${page.span}|${page.week}|${page.month}|${page.zoom?.from}|${page.zoom?.to}|${page.vs}`;
   useEffect(() => selection.clear(), [viewKey, selection]);
   // What a copy takes: the Slate's cards, the day's list (not the map column beside it: the map is never in a copy, and
@@ -228,7 +237,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   );
   return (
     <Ctx.Provider value={ctx}>
-      <div className="fk-root" style={{ width }} data-testid="footy" onMouseOver={streak.onOver} onFocus={streak.onOver} onMouseLeave={streak.onLeave}>
+      <div ref={rootRef} className="fk-root" style={{ width }} data-testid="footy" onMouseOver={streak.onOver} onFocus={streak.onOver} onMouseLeave={streak.onLeave}>
         <Header page={page} today={today} history={history} onPage={onPage} controls={inHeader ? rows : undefined}
           end={<>
             <TagVariantPicker value={tags} onChange={(v) => { setTags(v); saveTagVariant(v); }} />
@@ -247,7 +256,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
             <DayStrip day={page.day} today={today} onDay={(d) => onPage({ ...page, day: d })} />
           </div>
         ) : dayView && !(page.scomp || page.smine) && <DayStrip day={page.day} today={today} onDay={(d) => onPage({ ...page, day: d })} />}
-        <div className="fk-capture fk-select-area" key={page.view} onPointerDown={onMarquee}>{view}</div>
+        <div className="fk-capture fk-select-area" key={page.view}>{view}</div>
         <div ref={marquee} className="fk-marquee" aria-hidden="true" data-testid="marquee" />
         <SelectionStyle store={selection} />
         <SelectionBar store={selection} target={captureTarget} {...(page.team && (page.view === 'cal' || page.view === 'list') && !zoom && !vs ? {

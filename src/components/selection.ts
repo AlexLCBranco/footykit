@@ -77,7 +77,8 @@ export const MAX_SCROLL_STEP = 28;
 /** The match link (the "@" and scores): a press on one is a click or the start of a marquee. Any other control keeps
  * doing its own job. */
 const GAME_LINK = '.fk-at';
-const INTERACTIVE = 'button, a, input, label, select, textarea, [role="tab"], [role="option"], [role="listbox"], [data-capture-exclude="true"], [data-no-marquee], .fk-bar, .fk-map';
+// FK-132: a note (its box and the text in it) is never a start either
+const INTERACTIVE = 'button, a, input, label, select, textarea, [contenteditable], [role="textbox"], [role="tab"], [role="option"], [role="listbox"], [data-capture-exclude="true"], [data-no-marquee], .fk-gnote, .fk-bar, .fk-map';
 /** Selectable items: games (list rows, week-view lines, the game in a team calendar cell). Never days or rest rows. */
 export const ITEM = '[data-game-id]';
 /** Scrolling containers: items are clipped to them; the one a drag starts in auto-scrolls. */
@@ -131,13 +132,25 @@ export function gamesTouching(root: ParentNode, box: Box, anchor?: HTMLElement, 
 /**
  * Returns the `onPointerDown` for the views' content area. `box` is the (fixed-position) marquee element.
  */
-export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDivElement | null>) {
-  return function handlePointerDown(event: ReactPointerEvent<HTMLElement>) {
-    const area = event.currentTarget;
+/**
+ * FK-132 (calendarkit CK-82): the box usually starts away from the list, so a press anywhere on the page may start it
+ * (margins, gaps, under the last row): `page` is the widget, and every element that holds it (body, the app's
+ * wrappers) counts as the page too. `area` is where the items are (the view); with no `area`, the element the
+ * handler is on. Never from a control, a note, a popup (`data-no-marquee`, or anything outside the page) or a
+ * scroll bar; the header is a control (data-capture-exclude).
+ */
+export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDivElement | null>, where?: { page: () => HTMLElement | null; area: () => HTMLElement | null }) {
+  return function handlePointerDown(event: PointerEvent | ReactPointerEvent<HTMLElement>) {
+    const page = where ? where.page() : (event.currentTarget as HTMLElement | null);
+    const items = where ? where.area() : page;
     const boxEl = box.current;
     const target = event.target;
-    if (!boxEl || event.button !== 0 || !event.isPrimary || event.pointerType !== 'mouse') return;
-    if (!(target instanceof Element) || !area.contains(target)) return;
+    if (!boxEl || !page || !items || event.button !== 0 || !event.isPrimary || event.pointerType !== 'mouse') return;
+    if (!(target instanceof Element) || !(page.contains(target) || target.contains(page))) return;
+    // the window's own scroll bars
+    const doc = document.documentElement;
+    if (event.clientX >= doc.clientWidth || event.clientY >= doc.clientHeight) return;
+    const area: HTMLElement = items;
     // a game link (the matchup) may start a marquee; other controls don't
     const control = target.closest(INTERACTIVE);
     if (control && !control.matches(GAME_LINK)) return;
@@ -221,9 +234,9 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
     const handleScroll = () => drawing && schedule();
 
     function finish() {
-      area.removeEventListener('pointermove', handlePointerMove);
-      area.removeEventListener('pointerup', handlePointerUp);
-      area.removeEventListener('pointercancel', finish);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', finish);
       window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('dragstart', noNativeDrag, true);
       if (frame) cancelAnimationFrame(frame);
@@ -252,9 +265,10 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
       if (!drawing && !additive) store.clear();
     }
 
-    area.addEventListener('pointermove', handlePointerMove);
-    area.addEventListener('pointerup', handlePointerUp);
-    area.addEventListener('pointercancel', finish);
+    // on the window: a press outside the list moves over the page before the box captures the pointer (FK-132)
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', finish);
     window.addEventListener('scroll', handleScroll, true);
     window.addEventListener('dragstart', noNativeDrag, true);
   };
