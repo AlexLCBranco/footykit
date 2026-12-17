@@ -2,6 +2,12 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-17 — Batch L: none built (FK-133 blocked)
+
+**Built:** nothing.
+**Blocked:** FK-133. The spec says the club's own calendar line has per-game squares (cup borders, a hover per game, a click to its Google search); it doesn't: plain squares, one hover for the line, a click opens the standings. Question written in the backlog: copy the club's line as it is, or give both lines per-game squares?
+**Batches still waiting:** L (FK-133, blocked), M (FK-134, FK-135).
+
 ## 2026-12-16 — Batch K: FK-131, FK-132
 
 **Built:** v0.141.0 FK-131: the name "FootyKit" opens the start page (today's matches); in a club's calendar today has a thick light-blue frame and its day number in a filled chip, stronger than any marked match (a side-by-side meeting's outline is now 2px at most); the Slate's grey eyes are almost invisible until you point at the card, and the four watch marks differ (white = live, red = recorded, outlined = planned, filled with a green tick = watched); a copied league table, Champions League page or cup page carries its day for the gauntlet. v0.142.0 FK-132: the selection box can start anywhere on the page below the header (margins, gaps, under the last row), never on a button, link, field, note or scroll bar; a click on empty space clears.
