@@ -31,7 +31,7 @@ import { StandingsPopup, useSeriesPopup } from './Popups';
 import { Slate } from './Slate';
 import { SideArrows } from './SideArrows';
 import { useStreakPopup } from './Streak';
-import { createSelectionStore, useMarqueeSelection } from './selection';
+import { createSelectionStore, useMarqueeSelection, useShiftClickSelection } from './selection';
 import { SelectionBar, SelectionStyle } from './SelectionBar';
 import { TeamCalendar } from './TeamCalendar';
 import { TeamList } from './TeamList';
@@ -149,6 +149,9 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   // FK-132: the box may start anywhere on the page below the header, not only on the view (a press on the document)
   const rootRef = useRef<HTMLDivElement>(null);
   const onMarquee = useMarqueeSelection(selection, marquee, { page: () => rootRef.current, area: () => rootRef.current?.querySelector<HTMLElement>('.fk-capture') ?? null });
+  // FK-135: Shift + click picks games one by one into the same selection (and Esc clears it)
+  const [shiftArea] = useState(() => () => rootRef.current?.querySelector<HTMLElement>('.fk-capture') ?? null);
+  useShiftClickSelection(selection, shiftArea);
   const onMarqueeRef = useRef(onMarquee);
   onMarqueeRef.current = onMarquee;
   useEffect(() => {

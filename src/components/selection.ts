@@ -6,7 +6,7 @@
 // scrolling list scrolls it, and the box's start stays anchored to the content, so rows scrolled past stay selected
 // (their last measured position is remembered — the League List unmounts days far off-screen).
 
-import { useSyncExternalStore, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { useEffect, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 
 /** The selected game ids, outside React state so a change re-renders only its subscribers (highlight, bar). */
 export interface SelectionStore {
@@ -272,4 +272,63 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
     window.addEventListener('scroll', handleScroll, true);
     window.addEventListener('dragstart', noNativeDrag, true);
   };
+}
+
+/** FK-135: where a Shift + click is the note's own (typing, picking text in it) or a pop-up's, not a pick. */
+const OWN_SHIFT_CLICK = 'input, textarea, select, [contenteditable], [role="textbox"], .fk-gnote, [data-no-marquee]';
+
+/** FK-135: the game a Shift + click on `target` picks or drops: the item it is in, inside `area` (the view), unless the
+ * press is in a note or a pop-up. Any part of the item counts (its links and buttons too). */
+export function shiftPickId(target: EventTarget | null, area: Element | null): string | undefined {
+  if (!area || !(target instanceof Element) || !area.contains(target) || target.closest(OWN_SHIFT_CLICK)) return undefined;
+  const item = target.closest<HTMLElement>(ITEM);
+  return item && area.contains(item) ? item.dataset.gameId : undefined;
+}
+
+/** FK-135: one game in or out of the selection (the box's store, so the outline and the bar are the box's). */
+export function togglePick(store: SelectionStore, id: string) {
+  const next = new Set(store.get());
+  if (!next.delete(id)) next.add(id);
+  store.set(next);
+}
+
+const isShiftOnly = (e: MouseEvent | KeyboardEvent) => e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
+
+/**
+ * FK-135 (calendarkit CK-111): Shift + click on a game adds it to the box's selection, on a selected one takes it out;
+ * Esc clears the selection. Listened on the window in the capture phase, before the game's own links and buttons, so a
+ * Shift + click never opens anything (nor a new window) and never selects text. A Shift + drag is the box's (it adds
+ * a box): the click that ends one is left alone.
+ */
+export function useShiftClickSelection(store: SelectionStore, area: () => Element | null) {
+  useEffect(() => {
+    let down: { x: number; y: number } | undefined;
+    const onDown = (e: MouseEvent) => {
+      down = { x: e.clientX, y: e.clientY };
+      // the browser stretches the text selection on a Shift + press
+      if (e.button === 0 && isShiftOnly(e) && shiftPickId(e.target, area())) e.preventDefault();
+    };
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || !isShiftOnly(e)) return;
+      const id = shiftPickId(e.target, area());
+      if (!id) return;
+      const dragged = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) >= MARQUEE_THRESHOLD;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!dragged) togglePick(store, id);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || (!store.get().size && !store.days().length)) return;
+      if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
+      store.clear();
+    };
+    window.addEventListener('mousedown', onDown, true);
+    window.addEventListener('click', onClick, true);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onDown, true);
+      window.removeEventListener('click', onClick, true);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [store, area]);
 }

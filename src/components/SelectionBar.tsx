@@ -39,7 +39,7 @@ export function SelectionBar({ store, target, zoom, dayOf }: { store: SelectionS
           {tooLong ? `${ZOOM_MAX_DAYS} days at most` : 'Zoom on these days'}
         </button>
       )}
-      <button type="button" className="fk-icon-btn" aria-label="Clear the selection" title="Clear the selection (or click anywhere)" onClick={() => store.clear()}>×</button>
+      <button type="button" className="fk-icon-btn" aria-label="Clear the selection" title="Clear the selection (or click anywhere, or press Esc)" onClick={() => store.clear()}>×</button>
     </div>
   );
 }

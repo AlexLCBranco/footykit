@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-17
+- FK-135 — Shift + click selects matches, the same as dragging a box (v0.143.0) — Hold Shift and click matches to pick them one by one (Shift + click a picked one to drop it); the selection looks and works exactly like a dragged box (same outline, same bar with Copy and Zoom on these days), a box and Shift + clicks mix, a Shift + click never opens a link, and Esc or a click on empty space clears it, on the Today list, a club's Calendar and List, every Slate, the League view and Compare.
+
 ## 2026-12-16
 - FK-132 — The selection box can start outside the list (v0.142.0) — Dragging a box to select matches now works when you start in the empty space around the list (the side margins, the gaps, below the last row), on every page that has the box; it never starts on a button, link, field, note or scroll bar, and a plain click on empty space clears the selection.
 - FK-131 — Small things CalendarKit has and FootyKit does not (v0.141.0) — The name "FootyKit" at the top takes you to the start page; in a club's calendar today has a thick light-blue frame and its day number in a filled blue chip, stronger than any marked match; the Slate's grey eyes are almost invisible until you point at the card, and the four watch marks look different (white = live, red = recorded, outlined = planned, filled with a green tick = watched); a copied league table, Champions League or cup page also carries its day for the gauntlet's whiteboard. The month calendar already showed the days of the months next door, greyed.
