@@ -2,6 +2,14 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-17 — Batch M: FK-135 (FK-134 blocked)
+
+**Built:** v0.143.0 FK-135: Shift + click picks a match into the selection, Shift + click again drops it; same outline and bar (Copy, Zoom on these days) as a box; box and Shift + clicks mix; a Shift + click never opens a link or selects text; Esc (new, for the box too) or a click on empty space clears. Pages with the box: Today list, club Calendar (month, 2 weeks, week) and List, every Slate (All matches, league / cup, My Slate), League view calendar and its today strip, Compare.
+**Blocked:** FK-134. Slate cards (and the widget package) show no competition name, only its icon in a 68 px strip: no room for "Semi-final, game 1". Question in the backlog: on the cards, (a) no round, (b) the short form as a chip after the icon, or (c) else? The Today list and club List rows are clear.
+**Checked automatically:** lint, typecheck, unit (922), Playwright (271). New: tests/shift-pick.test.ts, e2e/fk135.spec.ts (fails on the old code).
+**By hand:** nothing.
+**Batches still waiting:** L (FK-133, answered, ready), M (FK-134, blocked).
+
 ## 2026-12-17 — Batch L: none built (FK-133 blocked)
 
 **Built:** nothing.
