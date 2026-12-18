@@ -7,7 +7,7 @@ Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built lis
 **Built:** v0.145.0 FK-134: the round after the competition's name on the Today list, the League view's day list and club List rows, in its own column (same x on every row, as wide as the longest round shown). Leagues "R17" ("~R17" where rounds are a best guess: LaLiga, Brasileirão; the hover explains "~"); cups the stage and, for two-game ties, "game 1/2"; league phase and groups their matchday ("League phase R6", "Group F R6"), worked out from the schedule like league rounds. When the window has no room for the list grown by the full texts, the whole list uses short forms ("LP R6", "SF 2"); at 1366 px that happens for long cup and phase texts. Slate cards (and the widget package): the short round as a chip after the logo, inside its link; card size unchanged, other chips may move to the hidden third line (as answered). The hover label now also names a phase or group matchday.
 **Checked automatically:** lint, typecheck, unit (934), Playwright (280). New: tests/fk134.test.ts, e2e/fk134.spec.ts (fail on the old code). Adjusted: e2e/smoke.spec.ts (the copied list may be wider by the rounds column), tests/fk116.test.tsx (the card's hover sits on the icon and its chip), e2e/backlog-81-82.spec.ts (the group hover now names the matchday).
 **By hand:** nothing.
-**Batches still waiting:** none.
+**Batches still waiting:** N (FK-136, FK-137; added on main during this run).
 
 ## 2026-12-18 — Batch L: FK-133
 
