@@ -10,7 +10,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { markCounts, MARK_FILTERS, passes, type MarkFilter } from '../slate/marks';
-import { countdownLink } from '../data/countdownLink';
 import { dayLabel, isPlayed } from '../data/model';
 import { withLive } from '../data/live';
 import { compMatchDays, pickedDays, slateMatchesOn, stepDay } from '../data/slateDays';
@@ -32,7 +31,6 @@ import { ALL_MATCHES, MY_SLATE } from '../slate/names';
 import { GameMenu } from './GameLinks';
 import { StreakChip } from './Streak';
 import { useMatchWeather } from '../slate/weather';
-import { PopoutButton, type PopoutCtl } from './LivePopout';
 import { matchVenue, WEATHER_ATTRIBUTION, WEATHER_ATTRIBUTION_URL, weatherIcon, weatherLine, type Weather } from '../data/weather';
 
 /** FK-39: the sky's sign in the second line's empty cell; the whole forecast in its tooltip (and in the game pop-up). */
@@ -154,18 +152,6 @@ export function SlateCard({ m, day, notes, wx }: { m: Match; day: string; notes?
 
 /** The card sizes as CSS variables (src/slate/layout.ts): on the Slate grid, and on one card drawn alone (FK-77). */
 export const SLATE_VARS = slateVars() as CSSProperties;
-
-/** FK-61: opens halftime-timer on a countdown to the first match of the day that has not kicked off yet. */
-function CountdownButton({ list }: { list: Match[] }) {
-  const { model, now, timeZone } = useFooty();
-  const c = countdownLink(list, now, (id) => model.team(id).short, timeZone);
-  if (!c) return <button type="button" className="fk-lpop-btn" disabled data-capture-exclude="true" title="No more matches today" data-testid="countdown-button">⏱ Countdown</button>;
-  const teams = c.name.split(" · ")[1];
-  return (
-    <a className="fk-lpop-btn" href={c.url} target="_blank" rel="noreferrer" data-capture-exclude="true" data-testid="countdown-button"
-      title={c.first ? `Open a timer that counts down to the first match: ${teams}` : `The first match has started. Open a timer that counts down to the next match: ${teams}`}>⏱ Countdown</a>
-  );
-}
 
 /** FK-94: which place the small number beside a team is: in this match's competition, or in its home league. */
 function PlaceSwitch() {
@@ -291,7 +277,7 @@ function SlateHeaderLabel({ day, comp, mine }: { day: string; comp?: string; min
   return <span data-testid="slate-header">{label.slice(0, label.length - name.length)}{link}</span>;
 }
 
-export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, mine, onDay, notesBar }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-62 */ popout?: PopoutCtl; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-97: "My Slate": only the picked matches, any competition */ mine?: boolean; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void; /** FK-98: the notes bar above the cards (footykit's own Slates) */ notesBar?: NotesBarCtl }) {
+export function Slate({ day, notes, showNotes, lookSwitch, comp, mine, onDay, notesBar }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-97: "My Slate": only the picked matches, any competition */ mine?: boolean; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void; /** FK-98: the notes bar above the cards (footykit's own Slates) */ notesBar?: NotesBarCtl }) {
   const { model, live, weather, now, picks } = useFooty();
   // only "My Slate" follows the picks: on the other Slates a pick re-draws its star alone
   const picked = usePicks(picks, !!mine);
@@ -317,7 +303,7 @@ export function Slate({ day, notes, showNotes, popout, lookSwitch, comp, mine, o
   if (!list.length) return withBar(<p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>);
   return withBar(
     <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" data-comp={comp} data-mine={mine || undefined} style={SLATE_VARS}>
-      <div className="fk-slate-header"><SlateHeaderLabel day={day} comp={mine ? undefined : comp} mine={mine} /><PopoutButton ctl={popout} /><CountdownButton list={list} />{lookSwitch && <PlaceSwitch />}{lookSwitch && <HaSwitch />}</div>
+      <div className="fk-slate-header"><SlateHeaderLabel day={day} comp={mine ? undefined : comp} mine={mine} />{lookSwitch && <PlaceSwitch />}{lookSwitch && <HaSwitch />}</div>
       {shown.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} wx={wx.get(m.id)} />)}
     </div>,
   );

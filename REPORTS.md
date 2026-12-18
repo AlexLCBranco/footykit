@@ -2,6 +2,13 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-18 — Batch A: FK-140
+
+**Built:** v0.149.0 FK-140: the Slate's "Pop out live scores" button and its window, and the "⏱ Countdown" button, are gone from every Slate (also the Slate kit calendarkit uses), with their code, styles and tests. The live data no longer keeps fetching every minute in a hidden tab (only the window needed that). The Place and Home/away switches now sit at the header's right edge. Cards still show scores. Kept as ideas I-19 and I-20.
+**Checked automatically:** lint, typecheck, unit (984), Playwright (286). New: e2e/fk140.spec.ts (All matches, a competition's Slate and My Slate; fails on the old code). Removed: tests/popout, tests/countdown-link, e2e/fk61, the two FK-62 tests in e2e/features. Changed: tests/fk115 (it read the deleted window file).
+**By hand:** nothing.
+**Batches still waiting:** none.
+
 ## 2026-12-18 — Batch O: FK-138, FK-139
 
 **Built:** v0.147.0 FK-138: Tools → Player. Search every player of the six leagues' 116 clubs (3,986 players in today's run, no club skipped), one line about him, his ESPN pages, Recent (12), and names in the top scorers / assists lists open his page. The list is its own file (136 KB gzipped), loaded only by this page; the snapshot job makes it (one ESPN request per club). v0.148.0 FK-139: Transfermarkt, StatMuse (five big leagues only), YouTube and Wikipedia under the ESPN links, grouped, each in a new tab with a hover.

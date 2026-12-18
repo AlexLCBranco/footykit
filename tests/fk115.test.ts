@@ -20,14 +20,13 @@ describe('FK-115: the name is written "FootyKit"', () => {
       expect(pageTitle(pageFromSearch(search, today, model), model)).toMatch(/ — FootyKit$/);
     }
   });
-  it('the tab\'s first title, the header and the live-scores window say "FootyKit"', () => {
+  it('the tab\'s first title and the header say "FootyKit"', () => {
     expect(read('index.html')).toContain('<title>FootyKit</title>');
     // FK-131: the name is a link to the start page (an <a>, its click handler between the attributes and the text)
     expect(read('src/components/Header.tsx')).toMatch(/data-testid="app-name"[\s\S]*?>FootyKit<\/a>/);
-    expect(read('src/components/LivePopout.tsx')).toContain("'FootyKit · live scores'");
   });
   it('no text the owner reads says "footykit" in small letters (code comments, addresses and keys aside)', () => {
-    const files = ['index.html', 'src/components/Header.tsx', 'src/components/LivePopout.tsx', 'src/components/page.ts',
+    const files = ['index.html', 'src/components/Header.tsx', 'src/components/page.ts',
       'src/components/ConmebolSim.tsx', 'src/components/CupsPage.tsx', 'src/components/LeagueTablePage.tsx'];
     for (const f of files) {
       const shown = read(f).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')

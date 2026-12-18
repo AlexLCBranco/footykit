@@ -12,10 +12,8 @@ import { pageWeatherStore } from '../slate/weather';
 import { Ctx, type FootyCtx } from './ctx';
 import { CopyButton } from './Copy';
 import { DayList } from './DayList';
-import { withLive } from '../data/live';
-import { pickedDays, slateMatchesOn, stepDay } from '../data/slateDays';
+import { pickedDays, stepDay } from '../data/slateDays';
 import { localPicksStore, usePicks } from '../slate/picks';
-import { PopoutPortal, usePopout } from './LivePopout';
 import { DayStrip } from './DayStrip';
 import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, lpOf, stepPage, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
 import { CompareView } from './CompareView';
@@ -112,21 +110,11 @@ function Info({ model, timeZone, calendarKey }: { model: Model; timeZone?: strin
 
 export function Footy({ model, page, today, now, timeZone, width, history, onPage, live: liveOn = true }: FootyProps) {
   const dayView = page.view === 'day' || page.view === 'slate';
-  // FK-62: the live scores window: opened from the Slate on its day, it stays open (and fed) while you browse
-  const pop = usePopout();
   // FK-97: the picked matches; the widget itself follows them only on "My Slate" (its arrows go by the picked days)
   const picks = useMemo(() => localPicksStore(), []);
   const mine = page.view === 'slate' && !page.scomp && !!page.smine;
   const picked = usePicks(picks, mine);
-  // FK-95: the window shows the Slate it was opened from: that day, and that competition's matches if it was one's
-  const [popOf, setPopOf] = useState<{ day: string; comp?: string; picked?: ReadonlySet<string> }>();
-  const popDay = popOf?.day;
-  const popOn = !!pop.target && !!popDay;
-  const popHere = popOn && dayView && popDay === page.day;
-  const live = useLive(page.day, timeZone, liveOn && dayView, popHere);
-  const popLive = useLive(popDay ?? page.day, timeZone, liveOn && popOn && !popHere, true);
-  const popList = useMemo(() => (popOn ? withLive(slateMatchesOn(model, popDay!, popOf?.comp, popOf?.picked), popHere ? live : popLive) : []), [popOn, model, popDay, popOf?.comp, popOf?.picked, popHere, live, popLive]);
-  const popCtl = { on: popOn, toggle: () => { if (popOn) pop.close(); else { const picked = mine ? picks.all() : undefined; setPopOf({ day: page.day, comp: page.scomp, picked }); void pop.open(slateMatchesOn(model, page.day, page.scomp, picked).length); } } };
+  const live = useLive(page.day, timeZone, liveOn && dayView);
   const series = useSeriesPopup();
   const streak = useStreakPopup();
   const [standings, setStandings] = useState<{ team?: string } | null>(null);
@@ -231,7 +219,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const onDayPage = (p: Page) => onPage(dayChangePage(page, p, model));
   const dayPicker = dayView ? <DateBlock page={page} today={today} onPage={onDayPage} stepTo={stepTo} /> : undefined;
   const notesBar = { store: notes, onShow: setShowNotes, lead: dayPicker };
-  if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} popout={popCtl} lookSwitch onDay={(d) => onDayPage({ ...page, day: d })} notesBar={notesBar} />;
+  if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} lookSwitch onDay={(d) => onDayPage({ ...page, day: d })} notesBar={notesBar} />;
   // FK-75: Today's and Clubs' controls sit in the header's tabs row; the other places keep their rows under the header
   const inHeader = controlsInHeader(page, width);
   const rows = (
@@ -271,7 +259,6 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
         } : {})} />
         {series.node}
         {streak.node}
-        {popOn && pop.target && <PopoutPortal el={pop.target.el} list={popList} day={popDay!} />}
         {rulesTarget && <Suspense fallback={null}><RulesBox target={rulesTarget} onClose={closeRules} /></Suspense>}
         {standings && <StandingsPopup team={standings.team} onClose={() => setStandings(null)} />}
       </div>
