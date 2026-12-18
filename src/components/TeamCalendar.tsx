@@ -3,7 +3,7 @@
 // the cell. Free windows (no match in that midweek or weekend window) are tinted, FIFA windows marked by the day number.
 
 import { addDays, addMonths, isPlayed, kickoffTime, monthLabel, monthOf, mondayOf, resultFor, shortDay, weekdayShort, type Model } from '../data/model';
-import { formAt } from '../data/form';
+import { formAt, opponentLine } from '../data/form';
 import { neutralVenue } from '../data/neutral';
 import { BigDayLabel } from './BigDay';
 import { isFreeWindowDay, windowOf } from '../data/windows';
@@ -11,7 +11,6 @@ import { teamEvents, teamFifaOn } from '../data/eventFor';
 import { matchUrl, type Match } from '../data/snapshot';
 import { withLive } from '../data/live';
 import { CompMark, FormSquares, LeaguePos, MatchTime, SeriesChip, TeamLink, TeamLogo, tieNote } from './Bits';
-import { StreakChip } from './Streak';
 import { leaguePosition } from '../data/position';
 import { streakAt } from '../data/streak';
 import { ordinal } from '../data/tags';
@@ -79,15 +78,29 @@ export function CellMatch({ m, team, day, oppLine, mark }: { m: Match; team: str
         <DerbyTag m={m} />
       </div>
       {oppLine && (
-        // FK-80 (calendarkit CK-29): the opponent's situation: crest, league place, result streak (its popup), windows
+        // FK-80 (calendarkit CK-29): the opponent's situation: crest, then (FK-133) the same result box and last-5
+        // squares as the club's own line, then its league place and windows. Hovering the box and squares also opens
+        // its run of games (the streak popup the "L1" chip had: data-streak).
         <div className="fk-cell-opp" data-testid="cal-opp" data-team={model.team(opp).abbr}>
           <TeamLogo id={opp} size={14} />
+          <OppForm m={m} team={team} />
           <LeaguePos id={opp} />
-          <StreakChip teamId={opp} m={m} />
           <TeamTags m={m} side={home ? 'a' : 'h'} only={['prev', 'next']} />
         </div>
       )}
     </article>
+  );
+}
+
+/** FK-133: the opponent's result box and last 5, drawn like the club's own (`fk-cell-tags` children). */
+function OppForm({ m, team }: { m: Match; team: string }) {
+  const { model } = useFooty();
+  const { opp, r, line } = opponentLine(model, m, team);
+  return (
+    <span className="fk-cell-oppform" data-testid="cal-opp-form" data-streak={streakAt(model, opp, m) ? `${opp}|${m.id}` : undefined}>
+      {r && <span className={`fk-res fk-res-${r}`} data-testid="cal-opp-res" title={r === 'W' ? 'Win' : r === 'L' ? 'Defeat' : 'Draw'}>{r}</span>}
+      <FormSquares line={line} teamId={opp} />
+    </span>
   );
 }
 

@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-18
+- FK-133 — Team Calendar cell: the opponent's line gets the same 5-game boxes as the club's own line (v0.144.0) — In a club's calendar, the other team's line under each match now shows its result box and its last five games as green, grey and red squares, exactly like the club's own line (pointing at them names those games and opens its run of results, a click opens the standings), instead of only "L1"; its league place and rest-window tags follow.
+
 ## 2026-12-17
 - FK-135 — Shift + click selects matches, the same as dragging a box (v0.143.0) — Hold Shift and click matches to pick them one by one (Shift + click a picked one to drop it); the selection looks and works exactly like a dragged box (same outline, same bar with Copy and Zoom on these days), a box and Shift + clicks mix, a Shift + click never opens a link, and Esc or a click on empty space clears it, on the Today list, a club's Calendar and List, every Slate, the League view and Compare.
 

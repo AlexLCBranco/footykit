@@ -2,6 +2,13 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-18 — Batch L: FK-133
+
+**Built:** v0.144.0 FK-133: in a club's Calendar, the opponent's line shows the opponent's result box and five last-game squares, the same piece as the club's line (as answered: plain green / grey / red squares, one hover for the line, a click opens the standings); its run of games (the old "L1" chip's popup) opens on hover of the box and squares; league place and window tags stay after them. Other teams' results come from ESPN (FK-102); fewer known games show fewer coloured squares. Month, 2 weeks, 1 week checked; the Zoom view already showed these squares.
+**Found (not changed):** a month at 1366x768 has no room for the opponent line (it stays in the hover, as before FK-133) and the page scrolls by 23 px there, also on the old code (six rows at the 92 px minimum).
+**Checked automatically:** lint, typecheck, unit (926), Playwright (276). New: tests/fk133.test.ts, e2e/fk133.spec.ts.
+**By hand:** nothing.
+**Batches still waiting:** M (FK-134, answered, ready).
 ## 2026-12-17 — Batch M: FK-135 (FK-134 blocked)
 
 **Built:** v0.143.0 FK-135: Shift + click picks a match into the selection, Shift + click again drops it; same outline and bar (Copy, Zoom on these days) as a box; box and Shift + clicks mix; a Shift + click never opens a link or selects text; Esc (new, for the box too) or a click on empty space clears. Pages with the box: Today list, club Calendar (month, 2 weeks, week) and List, every Slate (All matches, league / cup, My Slate), League view calendar and its today strip, Compare.

@@ -3582,6 +3582,12 @@ a.fk-lpop-btn {
 .fk-cal .fk-cell-opp .fk-streak-none {
   display: none;
 }
+/* FK-133: the opponent's result box and squares, spaced as on the club's own line (.fk-cell-tags gap) */
+.fk-cell-oppform {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 
 /* FK-85: the club header's league place and record, on the name's line (the header keeps its height) */
 .fk-team-header-league {

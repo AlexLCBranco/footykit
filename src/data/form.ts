@@ -102,5 +102,13 @@ export function formAt(model: Model, teamId: string, m: Match): FormLine {
   return line;
 }
 
+/** FK-133: the Team Calendar's opponent line, the same piece as the club's own line: the opponent's result in this
+ * match (none before it is played) and its last 5 as they stood at this match (same rule as the club's: a played match
+ * counts itself). Fewer known games give fewer results, never a guess. */
+export function opponentLine(model: Model, m: Match, team: string): { opp: string; r?: Result; line: FormLine } {
+  const opp = m.h === team ? m.a : m.h;
+  return { opp, r: resultFor(m, opp), line: formAt(model, opp, m) };
+}
+
 export const recordText = (r: [number, number, number]) => r.join('-');
 

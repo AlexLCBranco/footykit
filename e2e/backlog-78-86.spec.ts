@@ -115,12 +115,13 @@ test('FK-80: a club\'s month shows the opponent line (place, streak, windows) on
   for (const opp of [played, toCome]) {
     await expect(opp).toBeVisible();
     await expect(opp.locator('img').first()).toBeVisible();
-    await expect(opp.getByTestId('streak')).toHaveText(/^[WDL]\d+$/);
+    // FK-133: the streak chip became the result box and last-5 squares
+    await expect(opp.getByTestId('cal-opp-form').locator('.fk-form-sq')).toHaveCount(5);
     await expect(opp.locator('[data-tag="prev"], [data-tag="next"]').first()).toBeVisible();
     seen.push({ abbr: (await opp.getAttribute('data-team'))!, place: (await opp.getByTestId('league-pos').textContent())! });
   }
   // hovering the opponent's streak opens its popup
-  await played.getByTestId('streak').hover();
+  await played.getByTestId('cal-opp-form').hover();
   await expect(page.getByTestId('streak-popup')).toBeVisible();
   // no vertical scroll bar on the month view
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
