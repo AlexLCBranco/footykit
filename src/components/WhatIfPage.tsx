@@ -2,13 +2,15 @@
 // to play (Pending first), the table rebuilt on every pick, and the knockout places it leads to, in three columns on
 // one screen. Speed is the point: a click cycles a result, 1 / X / 2 set it and move on, bulk fills, locks, undo.
 // The logic is src/data/whatif.ts; the table is the UCL page's own engine (uclTable). Its own chunk.
+// FK-136 / FK-137: the Europa and Conference Leagues' simulator too (`comp`; picks kept under that competition). They
+// share the Champions League's knockout pairs (config/uefaLeaguePhase.ts), so the knockout picks are the same code.
 
 import { useCallback, useMemo, useState } from 'react';
-import { UCL_PLAYOFF_PAIRS, UCL_ZONES } from '../../config/ucl';
+import { lpSpec } from '../data/lpComps';
 import { shortDay } from '../data/model';
 import type { Match } from '../data/snapshot';
-import { leaguePhaseMatches, potOf, uclTable, zoneOf } from '../data/ucl';
-import { blocks, meets, setPick, simMatches, toggleLock, toPlay, TOP_COMP, type Sim } from '../data/whatif';
+import { leaguePhaseMatches, phaseFromData, UCL, uclTable, zoneOf } from '../data/ucl';
+import { blocks, meets, setPick, simMatches, toggleLock, toPlay, type Sim } from '../data/whatif';
 import { useFooty } from './ctx';
 import { GroupNav, HELP, ResetGroup, ord, Row, signed, Tools, useFitHeight, useGroupNav, useRowFocus, useWhatIf, type NavGroup } from './WhatIfParts';
 import { TeamLogo } from './Bits';
@@ -19,16 +21,22 @@ import { SplitTable } from './SplitTable';
 import { UclKoBracket } from './UclKoSim';
 import type { KoSim } from '../data/uclKoSim';
 
-export default function WhatIfPage({ today }: { today: string }) {
+export default function WhatIfPage({ comp = UCL, today }: { comp?: string; today: string }) {
   const { model } = useFooty();
+  const spec = lpSpec(comp);
+  const UCL_PLAYOFF_PAIRS = spec.pairs, UCL_ZONES = spec.zones;
   const names = useCallback((id: string) => model.team(id).name, [model]);
-  const lp = useMemo(() => leaguePhaseMatches(model.snap), [model]);
-  const real = useMemo(() => uclTable(model.snap, names), [model, names]);
-  const { sim, hist, setHist, change, setMeta, store, onLoad } = useWhatIf(TOP_COMP, lp);
+  const phase = useMemo(() => phaseFromData(model.snap, comp), [model, comp]);
+  const lp = useMemo(() => leaguePhaseMatches(model.snap, phase), [model, phase]);
+  const real = useMemo(() => uclTable(model.snap, names, phase), [model, names, phase]);
+  const { sim, hist, setHist, change, setMeta, store, onLoad } = useWhatIf(comp, lp);
+  // favourites: the better pot (the Champions League), else the higher place in the real table now
+  const realPlace = useMemo(() => new Map(real.rows.map((r, i) => [r.team, i + 1])), [real]);
+  const potOf = useCallback((t: string) => (spec.pots ? phase.pots.get(t) : realPlace.get(t)), [spec, phase, realPlace]);
   const [team, setTeam] = useState<string>();
   const [hoverMatch, setHoverMatch] = useState<Match>();
 
-  const table = useMemo(() => uclTable({ matches: simMatches(lp, sim), teams: model.snap.teams }, names), [lp, sim, model, names]);
+  const table = useMemo(() => uclTable({ matches: simMatches(lp, sim), teams: model.snap.teams }, names, phase), [lp, sim, model, names, phase]);
   const realPos = useMemo(() => new Map(real.rows.map((r, i) => [r.team, i + 1])), [real]);
   const pos = useMemo(() => new Map(table.rows.map((r, i) => [r.team, i + 1])), [table]);
   const at = (p: number) => table.rows[p - 1]!.team;
@@ -64,7 +72,7 @@ export default function WhatIfPage({ today }: { today: string }) {
   const levelText = table.complete ? 'level on criteria 1–8: decided by cards or club coefficient (not in the data)' : 'level on criteria 1–5 (6–8 apply once every match has a result)';
 
   const rowOf = (m: Match) => (
-    <Row key={m.id} m={m} pick={sim.picks[m.id]} locked={!!sim.locked[m.id]} teamTip={(id) => `${model.team(id).name} · pot ${potOf(id)}`}
+    <Row key={m.id} m={m} pick={sim.picks[m.id]} locked={!!sim.locked[m.id]} teamTip={(id) => (spec.pots ? `${model.team(id).name} · pot ${potOf(id)}` : model.team(id).name)}
       rowRef={rowRef(m.id)}
       onSet={(s, move) => { change((x) => setPick(x, m.id, s)); if (move) focusFrom(m.id, 1); }}
       onLock={() => change((x) => toggleLock(x, m.id))}
@@ -75,7 +83,7 @@ export default function WhatIfPage({ today }: { today: string }) {
       <span className="fk-wi-chip-pos">{p}</span>{model.team(at(p)).abbr}
     </span>
   );
-  const placeOf = useCallback((s: Sim, t: string) => uclTable({ matches: simMatches(lp, s), teams: model.snap.teams }, names).rows.findIndex((r) => r.team === t) + 1, [lp, model, names]);
+  const placeOf = useCallback((s: Sim, t: string) => uclTable({ matches: simMatches(lp, s), teams: model.snap.teams }, names, phase).rows.findIndex((r) => r.team === t) + 1, [lp, model, names, phase]);
   // FK-56: the knockouts from the table as it stands now (results left to play ignored): the real table's order, frozen
   const startKo = () => change((x) => ({ ...x, ko: { order: real.rows.map((r) => r.team) } }));
   const stopKo = () => change(({ ko: _, ...x }) => x);
@@ -85,14 +93,14 @@ export default function WhatIfPage({ today }: { today: string }) {
   return (
     <div className="fk-ucl fk-wi" data-testid="whatif-page" data-no-marquee>
       <div className="fk-wi-head">
-        <h2>Simulator <span className="fk-muted">· league phase</span></h2>
+        <h2>Simulator <span className="fk-muted">· {comp === UCL ? 'league phase' : `${model.comp(comp).name} league phase`}</span></h2>
         <span className="fk-muted" data-testid="wi-count">{picked} of {all.length} picked</span>
         <select className="fk-wi-team" value={team ?? ''} onChange={(e) => setTeam(e.target.value || undefined)} aria-label="Show one team's matches" data-testid="wi-team">
           <option value="">All teams</option>
           {teams.map((r) => <option key={r.team} value={r.team}>{model.team(r.team).name}</option>)}
         </select>
         <Tools shown={shown} team={team} rank={potOf} hist={hist} change={change} setHist={setHist}
-          favTip="the better pot wins 1-0 (UEFA coefficient order); same pot → home win" />
+          favTip={spec.pots ? 'the better pot wins 1-0 (UEFA coefficient order); same pot → home win' : 'the team higher in the real table now wins 1-0'} />
         <span className="fk-muted fk-wi-help">{HELP}</span>
       </div>
       <Scenarios store={store} team={team} placeOf={placeOf}
@@ -118,7 +126,7 @@ export default function WhatIfPage({ today }: { today: string }) {
           <div className="fk-wi-group-title">{table.complete ? 'Final table' : `Table · ${all.length - picked} matches still empty`} <span className="fk-muted">· ▲▼ against the real table</span></div>
           <SplitTable className="fk-table fk-ucl-table fk-wi-table" bound="parent" testId="wi-split" head={<tr><th>#</th><th /><th className="fk-tl">Team</th><th title="Points">Pts</th><th>P</th><th>GD</th></tr>} rows={table.rows.map((r, i) => {
                 const p = i + 1;
-                const zone = zoneOf(p);
+                const zone = zoneOf(p, UCL_ZONES);
                 const move = realPos.get(r.team)! - p;
                 const cls = `fk-zone-${zone.id}${zone.to === p ? ' fk-zone-end' : ''}${r.team === team ? ' fk-wi-me' : ''}${hoverTeams?.has(r.team) ? ' fk-ucl-hover' : ''}${mark(p)}`;
                 return (
@@ -126,7 +134,7 @@ export default function WhatIfPage({ today }: { today: string }) {
                     <td className="fk-rank">{r.rank}{r.level && <span className="fk-ucl-eq">=</span>}</td>
                     <td className={`fk-wi-move${move > 0 ? ' fk-wi-up' : move < 0 ? ' fk-wi-down' : ''}`} title={`Real table: ${ord(realPos.get(r.team)!)}`}>{move > 0 ? `▲${move}` : move < 0 ? `▼${-move}` : ''}</td>
                     <td className="fk-tl fk-ucl-team">
-                      <button type="button" className="fk-wi-teambtn" title={`${model.team(r.team).name} · pot ${r.pot}\n${team === r.team ? 'Show every team\'s matches' : `Show ${model.team(r.team).short}'s matches only`}`} onClick={() => setTeam(team === r.team ? undefined : r.team)}>
+                      <button type="button" className="fk-wi-teambtn" title={`${model.team(r.team).name}${r.pot ? ` · pot ${r.pot}` : ''}\n${team === r.team ? 'Show every team\'s matches' : `Show ${model.team(r.team).short}'s matches only`}`} onClick={() => setTeam(team === r.team ? undefined : r.team)}>
                         <TeamLogo id={r.team} size={16} /> {model.team(r.team).short}
                       </button>
                     </td>

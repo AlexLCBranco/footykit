@@ -17,7 +17,7 @@ import { pickedDays, slateMatchesOn, stepDay } from '../data/slateDays';
 import { localPicksStore, usePicks } from '../slate/picks';
 import { PopoutPortal, usePopout } from './LivePopout';
 import { DayStrip } from './DayStrip';
-import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, monthStep, simLeague, stepPage, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
+import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, monthStep, simLeague, lpOf, stepPage, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
 import { CompareView } from './CompareView';
 import { ZoomView } from './ZoomView';
 import type { LeagueSlug } from '../../config/season';
@@ -171,7 +171,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   // FK-131 (calendarkit CK-76): a copied table or bracket carries the day it shows, for the gauntlet's whiteboard: the
   // day of the competition's latest played match. Simulators show picks, not a day: their copies carry none.
   const [copyComp, copyWhat] = page.view === 'table' || page.view === 'relegation' ? [page.league ?? DEFAULT_LEAGUE, 'table']
-    : page.view === 'ucl' ? ['uefa.champions', 'ucl']
+    : page.view === 'ucl' ? [lpOf(page), 'ucl']
     : page.view === 'cups' && !page.cupSim ? [page.cup ?? DEFAULT_CUP, 'cup']
     : [];
   const copyDay = useMemo(() => copyComp && copyWhat ? { day: throughDay(model, copyComp, today), what: copyWhat } : undefined, [model, copyComp, copyWhat, today]);
@@ -207,9 +207,9 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     backLabel={page.view === 'list' ? 'Back to list' : page.span === 'month' ? 'Back to month' : page.span === 1 ? 'Back to week' : 'Back to 2 weeks'} />;
   else if (page.view === 'cal' && page.team) view = <TeamCalendar team={page.team} span={page.span} week={page.week} month={page.month} today={today} highlight={page.hl?.team === page.team ? page.hl.start : undefined} side={side} />;
   else if (page.view === 'list' && page.team) view = <TeamList team={page.team} today={today} from={page.listFrom} to={page.month} showRest={showRest} onEarlier={() => onPage({ ...page, listFrom: addMonths(page.listFrom, -1) })} />;
-  else if (page.view === 'ucl') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><UclPage today={today} tab={page.uclTab ?? 'table'} /></Suspense>;
+  else if (page.view === 'ucl') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><UclPage key={lpOf(page)} comp={lpOf(page)} today={today} tab={page.uclTab ?? 'table'} /></Suspense>;
   else if (page.view === 'whatif' && simLeague(page)) view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueWhatIfPage key={simLeague(page)} league={simLeague(page)!} today={today} /></Suspense>;
-  else if (page.view === 'whatif') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><WhatIfPage today={today} /></Suspense>;
+  else if (page.view === 'whatif') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><WhatIfPage key={lpOf(page)} comp={lpOf(page)} today={today} /></Suspense>;
   else if (page.view === 'table') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueTablePage league={page.league ?? DEFAULT_LEAGUE} today={today} mark={page.mark} onRace={() => onPage({ ...page, view: 'relegation' })} /></Suspense>;
   else if (page.view === 'relegation') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><RelegationPage league={page.league ?? DEFAULT_LEAGUE} today={today} onTable={() => onPage({ ...page, view: 'table' })} /></Suspense>;
   else if (page.view === 'cups') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><CupsPage cup={page.cup ?? DEFAULT_CUP} today={today} fit simOn={!!page.cupSim} /></Suspense>;

@@ -9,7 +9,7 @@ import { fold } from '../data/fold';
 import { compDayIndex } from '../data/slateDays';
 import { currentEdition, currentYear, editionLabel, editionOn } from '../data/edition';
 import {
-  CUP_SLUGS, DEFAULT_CUP, DEFAULT_LEAGUE, LEAGUE_SLUGS, UCL_SLUG, WC_LATEST, WC_NO_BRACKET, WC_SLUG, WC_YEARS, cupPage, historyPage, isLeague,
+  CUP_SLUGS, DEFAULT_CUP, DEFAULT_LEAGUE, LEAGUE_SLUGS, LP_SLUGS, UCL_SLUG, isLpComp, lpOf, WC_LATEST, WC_NO_BRACKET, WC_SLUG, WC_YEARS, cupPage, historyPage, isLeague,
   ALL_MATCHES, allMatchesPage, compSlatePage, MY_SLATE, mySlatePage, simLeague, teamClickPage, type Page,
 } from './page';
 
@@ -25,7 +25,7 @@ export const WHERE: [Where, string, string][] = [
 ];
 
 /** The competitions on the Cups place's What row, in order. */
-export const CUP_WHAT = [UCL_SLUG, ...CUP_SLUGS, WC_SLUG];
+export const CUP_WHAT = [...LP_SLUGS, ...CUP_SLUGS, WC_SLUG];
 
 export const compName = (model: Model, slug: string) => (slug === WC_SLUG ? 'World Cup' : model.comp(slug).name);
 
@@ -98,15 +98,17 @@ export function cupHows(cup: string): [CupHow, string, string][] {
     ['bracket', 'Bracket', 'The knockout rounds'],
     ['sim', 'Simulator', 'Change results and see the tables and bracket update'],
   ];
-  const sim: [CupHow, string, string] = ['sim', 'Simulator', cup === UCL_SLUG ? 'Pick the results left to play and see the table and the knockout places change' : 'Pick the winner of each tie still to play'];
+  const sim: [CupHow, string, string] = ['sim', 'Simulator', isLpComp(cup) ? 'Pick the results left to play and see the table and the knockout places change' : 'Pick the winner of each tie still to play'];
   const rest: [CupHow, string, string][] = [['cal', 'Calendar', 'Every game of the cup, a day or a week at a time'], ['slate', 'Slate', "The cup's matches of one day as cards, with your notes and the odds"], sim, ['history', 'History', 'Past seasons: brackets and champions']];
   if (cup === UCL_SLUG) return [['main', 'League phase', 'The league-phase table and the knockouts'], ['pots', 'Pots', 'The four pots of the draw'], ...rest];
+  // FK-136 / FK-137: no Pots (footykit's data source has none for them) and no History (no free past data, pastSeries.ts)
+  if (isLpComp(cup)) return [['main', 'League phase', 'The league-phase table and the knockouts'], ...rest.filter(([h]) => h !== 'history')];
   return [['main', 'Bracket', 'The bracket, groups and rules'], ...rest];
 }
 
 /** The cup a page shows (or the last one picked, away from Cups). */
 export function cupOf(p: Page): string {
-  if (p.view === 'ucl' || (p.view === 'whatif' && !simLeague(p))) return UCL_SLUG;
+  if (p.view === 'ucl' || (p.view === 'whatif' && !simLeague(p))) return lpOf(p);
   if (p.view === 'wc') return WC_SLUG;
   if (p.view === 'cups') return p.cup ?? DEFAULT_CUP;
   if (p.view === 'history' && p.hcomp && !isLeague(p.hcomp)) return p.hcomp;
@@ -142,7 +144,7 @@ export function cupHowPage(p: Page, cup: string, how: CupHow, today: string): Pa
     // the edition's default How is left out of the address (an old `?view=wc&year=…` link and a click land on the same page)
     return h === 'sim' ? { ...base, ...keep, view: 'wc', wcSim: true } : { ...base, ...keep, view: 'wc', wcSim: undefined, wcHow: (h === 'groups' || h === 'bracket') && h !== wcDefaultHow(wcYearOf(p)) ? h : undefined };
   }
-  if (cup === UCL_SLUG) return h === 'sim' ? { ...base, view: 'whatif', uclSim: true } : { ...base, view: 'ucl', uclTab: h === 'pots' ? 'pots' : undefined };
+  if (isLpComp(cup)) return h === 'sim' ? { ...base, view: 'whatif', uclSim: true } : { ...base, view: 'ucl', uclTab: h === 'pots' ? 'pots' : undefined };
   return { ...cupPage(base, cup), cupSim: h === 'sim' || undefined };
 }
 /** Another World Cup edition, the How kept. */
@@ -247,7 +249,7 @@ export function subItems(p: Page, model: Model, today: string): SubItem[] {
     const day = shownDay(p, today);
     // FK-120: only the competitions with a match on the day shown (the lit one stays, so a link to an empty day still
     // shows where you are)
-    const comps = ([...LEAGUE_SLUGS, UCL_SLUG, ...CUP_SLUGS] as string[]).filter((c) => p.scomp === c || playsOn(model, c, day));
+    const comps = ([...LEAGUE_SLUGS, ...LP_SLUGS, ...CUP_SLUGS] as string[]).filter((c) => p.scomp === c || playsOn(model, c, day));
     return [
       { value: 'all', label: ALL_MATCHES, tip: 'Every match of the day as cards', page: allMatchesPage(p, day), on: !p.scomp && !p.smine },
       { value: 'mine', label: `★ ${MY_SLATE}`, tip: 'Only the matches you picked: click the star on a card to pick it', page: mySlatePage(p, day), on: !p.scomp && !!p.smine },
@@ -344,8 +346,8 @@ export function rulesTargetOf(p: Page): { comp: string; edition: string } | unde
   const now = (comp: string) => ({ comp, edition: currentEdition(comp) });
   switch (p.view) {
     case 'table': case 'relegation': return now(p.league ?? DEFAULT_LEAGUE);
-    case 'whatif': return now(simLeague(p) ?? UCL_SLUG);
-    case 'ucl': return now(UCL_SLUG);
+    case 'whatif': return now(simLeague(p) ?? lpOf(p));
+    case 'ucl': return now(lpOf(p));
     case 'cups': return now(p.cup ?? DEFAULT_CUP);
     case 'wc': return { comp: WC_SLUG, edition: String(wcYearOf(p)) };
     // History opens on its newest season, the one before the season being played

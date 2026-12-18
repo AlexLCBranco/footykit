@@ -123,20 +123,20 @@ export function PastCuts({ cuts }: { cuts: PastCut[] }) {
   );
 }
 
-function usePastCuts(): PastCut[] {
+/** FK-136: only the Champions League has past seasons in History; the others load nothing. */
+function usePastCuts(comp: string): PastCut[] {
   const [cuts, setCuts] = useState<PastCut[]>([]);
   useEffect(() => {
+    if (comp !== UCL) return;
     let alive = true;
     void loadPastCuts().then((c) => { if (alive) setCuts(c); });
     return () => { alive = false; };
-  }, []);
+  }, [comp]);
   return cuts;
 }
 
 const RESULT_WORD = { W: 'won', D: 'drew', L: 'lost' } as const;
 const pts = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
-/** The most points a league phase gives: 8 games, 3 for a win. The bar's full length. */
-const MOST = 24;
 
 function RailTeam({ id, at, seeded, today }: { id: string; at: number; seeded?: boolean; today: string }) {
   return (
@@ -153,6 +153,8 @@ export function PointsBar({ pic, last }: { pic: TeamPicture; last?: PastCut }) {
   const { model } = useFooty();
   const { row, max, left } = pic;
   const name = model.team(row.team).short;
+  // the most points a league phase gives (3 for a win in each game: 24 in 8, the Conference League's 18 in 6): the bar's full length
+  const MOST = 3 * row.slots.length;
   const pct = (n: number) => `${(Math.min(n, MOST) / MOST) * 100}%`;
   const games = left.length;
   return (
@@ -171,7 +173,7 @@ export function PointsBar({ pic, last }: { pic: TeamPicture; last?: PastCut }) {
       <p className="fk-rail-line" data-testid="ucl-bar-text">
         Bright part: the {pts(row.pts)} it has now. {games
           ? <>Dim part: the most it can still reach, {pts(max)} (3 points for each of its {games} {games === 1 ? 'game' : 'games'} left).</>
-          : <>It has played all 8 games, so it ends on {pts(row.pts)}.</>}
+          : <>It has played all {row.slots.length} games, so it ends on {pts(row.pts)}.</>}
       </p>
       {last && <p className="fk-rail-line fk-muted" data-testid="ucl-bar-last">
         Lines: where 8th place ({last.eighth}) and 24th place ({last.twentyFourth}) ended last season ({last.label}).
@@ -223,7 +225,7 @@ function TeamBody({ pic, today, last }: { pic: TeamPicture; today: string; last?
       )}
       <section className="fk-rail-sec">
         <div className="fk-rail-label">Games left in the league phase</div>
-        {!pic.left.length && <div className="fk-muted" data-testid="ucl-rail-nogames">None: it has played all 8.</div>}
+        {!pic.left.length && <div className="fk-muted" data-testid="ucl-rail-nogames">None: it has played all {pic.row.slots.length}.</div>}
         {pic.left.map(({ slot, opp, place: at }) => {
           const day = model.dayOf(slot.m);
           const form = opp.last5.length ? `${model.team(opp.team).short}'s last ${opp.last5.length} games, oldest first: ${opp.last5.map((x) => RESULT_WORD[x]).join(', ')}` : `${model.team(opp.team).short} has not played yet`;
@@ -271,6 +273,8 @@ function Bracket({ now, today }: { now: Now; today: string }) {
 }
 
 export interface RailProps {
+  /** FK-136: the competition (past seasons only for the Champions League) */
+  comp?: string;
   now: Now;
   today: string;
   /** the team shown (hovered or pinned); none: the bracket */
@@ -286,9 +290,9 @@ export interface RailProps {
   onEndCompare?: () => void;
 }
 
-export function UclRail({ now, today, pic, pinned, armed, other, onUnpin, onCompare, onEndCompare }: RailProps) {
+export function UclRail({ comp = UCL, now, today, pic, pinned, armed, other, onUnpin, onCompare, onEndCompare }: RailProps) {
   const { model } = useFooty();
-  const cuts = usePastCuts();
+  const cuts = usePastCuts(comp);
   const past = <PastCuts cuts={cuts} />;
   const last = cuts[0];
   if (pic && other) {

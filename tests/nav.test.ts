@@ -230,10 +230,11 @@ describe('FK-75: the league / competition boxes list what the buttons they repla
     expect(leagueOptions(model).map((o) => o.name)).toEqual(LEAGUE_SLUGS.map((l) => model.comp(l).name));
     expect(leagueOptions(model)).toHaveLength(6);
   });
-  it('Cups: the Champions League, the nine cups, the World Cup', () => {
+  // FK-136 / FK-137: the Europa League and the Conference League right after the Champions League
+  it('Cups: the Champions, Europa and Conference Leagues, the nine cups, the World Cup', () => {
     expect(cupOptions(model).map((o) => o.value)).toEqual(CUP_WHAT);
-    expect(cupOptions(model)).toHaveLength(11);
-    expect(cupOptions(model)[0]!.name).toBe('Champions League');
+    expect(cupOptions(model)).toHaveLength(13);
+    expect(cupOptions(model).slice(0, 3).map((o) => o.name)).toEqual(['Champions League', 'Europa League', 'Conference League']);
     expect(cupOptions(model).at(-1)).toEqual({ value: 'fifa.world', name: 'World Cup' });
   });
   it("Tools: every competition Trailing covers", () => {

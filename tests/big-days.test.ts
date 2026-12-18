@@ -68,7 +68,18 @@ describe('bigDays: what the recorded season gives', () => {
     const d = bigDayOf(model, '2027-05-30')!;
     expect(d.label).toBe('Premier League last round +2');
     expect(d.tip.split('\n')).toHaveLength(3);
-    expect(bigDayOf(model, '2026-11-26')).toBeUndefined();
+    // a Thursday with no league-phase matchday, final or deadline
+    expect(bigDayOf(model, '2026-11-27')).toBeUndefined();
+  });
+  // FK-136 / FK-137: the Europa League's and the Conference League's matchdays are big days like the Champions League's
+  it("the Europa League's and the Conference League's matchdays, each of its own competition", () => {
+    expect(bigDayOf(model, '2026-11-26')!.label).toBe('Europa League matchday 5 +1');
+    expect(bigDayOf(model, '2026-11-26')!.tip).toContain('Conference League matchday');
+    expect(bigDayOf(model, '2026-12-17')!.label).toBe('Conference League matchday 6');
+    expect(all.filter((d) => d.label.startsWith('Conference League matchday')).every((d) => d.comps[0] === 'uefa.europa.conf')).toBe(true);
+    // 6 games a team in the Conference League, 8 in the Europa League
+    expect(all.find((d) => d.label.startsWith('Conference League matchday'))!.why).toContain('of 6');
+    expect(all.find((d) => d.label.startsWith('Europa League matchday'))!.why).toContain('of 8');
   });
   it('a final goes before the other reasons', () => {
     for (const l of bigDays(model).values()) {

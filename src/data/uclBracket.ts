@@ -9,6 +9,7 @@
 import { UCL_PLAYOFF_PAIRS } from '../../config/ucl.ts';
 import { isPlayed } from './model.ts';
 import type { Match } from './snapshot.ts';
+import type { PlayoffPairs } from './ucl.ts';
 
 export type KoRound = 'po' | 'r16' | 'qf' | 'sf' | 'final';
 export const KO_ROUNDS: KoRound[] = ['po', 'r16', 'qf', 'sf', 'final'];
@@ -92,12 +93,12 @@ export function koTies(matches: Match[], pos: (team: string) => number): Tie[] {
 
 const has = (t: Tie, team: string | undefined) => !!team && (t.a === team || t.b === team);
 
-export function uclBracket(matches: Match[], pos: (team: string) => number): Bracket {
+export function uclBracket(matches: Match[], pos: (team: string) => number, pairs: PlayoffPairs = UCL_PLAYOFF_PAIRS): Bracket {
   const ties = koTies(matches, pos);
   const of = (r: KoRound) => ties.filter((t) => t.round === r);
-  const sections: PlayoffSection[] = UCL_PLAYOFF_PAIRS.map((p, i) => ({ id: SECTIONS[i]!, seeded: p.seeded, unseeded: p.unseeded, r16: LETTERS[i]!, ties: [] }));
+  const sections: PlayoffSection[] = pairs.map((p, i) => ({ id: SECTIONS[i]!, seeded: p.seeded, unseeded: p.unseeded, r16: LETTERS[i]!, ties: [] }));
   for (const t of of('po')) sections.find((s) => s.seeded.includes(pos(t.a)) || s.unseeded.includes(pos(t.b)))?.ties.push(t);
-  const r16: R16Group[] = UCL_PLAYOFF_PAIRS.map((p, i) => ({ letter: LETTERS[i]!, seeded: p.r16, from: SECTIONS[i]!, ties: [] as Tie[] })).reverse();
+  const r16: R16Group[] = pairs.map((p, i) => ({ letter: LETTERS[i]!, seeded: p.r16, from: SECTIONS[i]!, ties: [] as Tie[] })).reverse();
   for (const t of of('r16')) r16.find((g) => g.seeded.includes(pos(t.a)))?.ties.push(t);
   const letterOf = (t: Tie) => r16.find((g) => g.ties.includes(t))?.letter;
   // a quarter-final holds one team of each tie that fed it

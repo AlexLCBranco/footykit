@@ -2,6 +2,15 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-18 — Batch N: FK-136, FK-137
+
+**Built:** v0.146.0 FK-136 and FK-137, one commit: both are the Champions League's page and simulator made to work for any of the three (FK-137 is only its config). The Europa League and the Conference League each have a page under Tables (table of 36 with each place's meaning, games per team read from the data: 8 and 6, knockout section with a tie as soon as ESPN has it, Rules, "if it ended now" rail), a Simulator, a Calendar (League view), their own Slate, a place in the line of leagues on days they play, big days per matchday, and card marks that open the page (also in the Slate kit).
+**Left out, said on the page:** pots (ESPN gives none) and History (no free past data). Europa League draw dates not confirmed: not shown. Facts from UEFA's 2026/27 regulations, Art. 16–21, and Wikipedia (config/uefaLeaguePhase.ts, config/rules.ts), for you to confirm; 3 Rules lines marked "not confirmed".
+**Changed tests:** tests/fk110 and e2e/fk110 (the Europa League was the example of "no page"; now the Intercontinental Cup), tests/nav (13 cups), tests/big-days (2026-11-26 is now a Europa League matchday).
+**Checked automatically:** lint, typecheck, unit (972), Playwright (284). New: tests/uefa-league-phase.test.ts, tests/uefa-league-phase-page.test.tsx, e2e/fk136.spec.ts.
+**By hand:** nothing.
+**Batches still waiting:** O (FK-138, FK-139).
+
 ## 2026-12-18 — Batch M: FK-134
 
 **Built:** v0.145.0 FK-134: the round after the competition's name on the Today list, the League view's day list and club List rows, in its own column (same x on every row, as wide as the longest round shown). Leagues "R17" ("~R17" where rounds are a best guess: LaLiga, Brasileirão; the hover explains "~"); cups the stage and, for two-game ties, "game 1/2"; league phase and groups their matchday ("League phase R6", "Group F R6"), worked out from the schedule like league rounds. When the window has no room for the list grown by the full texts, the whole list uses short forms ("LP R6", "SF 2"); at 1366 px that happens for long cup and phase texts. Slate cards (and the widget package): the short round as a chip after the logo, inside its link; card size unchanged, other chips may move to the hidden third line (as answered). The hover label now also names a phase or group matchday.

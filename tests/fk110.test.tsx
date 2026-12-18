@@ -18,7 +18,7 @@ describe('a competition\'s own page', () => {
     expect(compPageUrl('conmebol.sudamericana', '/x/')).toBe('/x/?view=cups&cup=conmebol.sudamericana');
   });
   it('none for a competition footykit has no page for', () => {
-    for (const c of ['fifa.intercontinental', 'uefa.europa', 'bra.camp.paulista', 'esp.super_cup']) {
+    for (const c of ['fifa.intercontinental', 'bra.camp.paulista', 'esp.super_cup']) {
       expect(hasCompPage(c)).toBe(false);
       expect(compPageUrl(c)).toBeUndefined();
     }
@@ -48,9 +48,18 @@ describe('the Slate kit\'s card', () => {
     expect(container.querySelector('[data-testid="comp-mark"]')).not.toBeNull();
   });
   it('a competition without a page: plain, no dead link', () => {
-    const one = buildModel({ ...snap, matches: snap.matches.map((x) => (x.id === m.id ? { ...x, c: 'uefa.europa' } : x)) }, TZ);
+    const one = buildModel({ ...snap, matches: snap.matches.map((x) => (x.id === m.id ? { ...x, c: 'fifa.intercontinental' } : x)) }, TZ);
     const { container } = render(<SlateMatchCard data={one} matchId={m.id} timeZone={TZ} now={NOW} teamLink={(id, d) => teamCalendarUrl(id, d)} />);
     expect(container.querySelector('[data-testid="comp-link"]')).toBeNull();
     expect(container.querySelector('[data-testid="comp-mark"]')!.closest('a, button')).toBeNull();
+  });
+  // FK-136 / FK-137: the Europa League and the Conference League have a page now: their mark opens it
+  it('the Europa League and the Conference League: the mark opens their page', () => {
+    for (const c of ['uefa.europa', 'uefa.europa.conf']) {
+      const one = buildModel({ ...snap, matches: snap.matches.map((x) => (x.id === m.id ? { ...x, c } : x)) }, TZ);
+      const { container, unmount } = render(<SlateMatchCard data={one} matchId={m.id} timeZone={TZ} now={NOW} teamLink={(id, d) => teamCalendarUrl(id, d)} />);
+      expect(container.querySelector('a[data-testid="comp-link"]')!.getAttribute('href')).toBe(`/football/?view=cups&cup=${c}`);
+      unmount();
+    }
   });
 });

@@ -18,7 +18,7 @@ import { TodayStrip } from './Stakes';
 import CupsPage from './CupsPage';
 import LeagueTablePage from './LeagueTablePage';
 import UclPage from './UclPage';
-import { isLeague, UCL_SLUG, type LeagueMode } from './page';
+import { isLeague, isLpComp, type LeagueMode } from './page';
 import { MarkContext } from './markCtx';
 import { BigDayLabel } from './BigDay';
 import type { LvMark } from '../data/compContext';
@@ -100,7 +100,7 @@ export default function LeagueView({ comp, mode, day, today, onList, side, mark 
         </div>
       </section>
       <section className="fk-lv-standings" data-testid="league-standings"><MarkContext.Provider value={mark}>
-        {isLeague(comp) ? <LeagueTablePage key={comp} league={comp} today={today} /> : comp === UCL_SLUG ? <UclPage today={today} tab={uclTab} onTab={setUclTab} /> : <CupsPage cup={comp} today={today} />}</MarkContext.Provider>
+        {isLeague(comp) ? <LeagueTablePage key={comp} league={comp} today={today} /> : isLpComp(comp) ? <UclPage key={comp} comp={comp} today={today} tab={uclTab} onTab={setUclTab} /> : <CupsPage cup={comp} today={today} />}</MarkContext.Provider>
       </section>
     </div>
   );

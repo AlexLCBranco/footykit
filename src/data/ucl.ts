@@ -16,8 +16,9 @@ export interface UclSlot {
   m: Match;
   opp: string;
   home: boolean;
-  pot: Pot;
   played: boolean;
+  /** FK-136: undefined in a competition whose pots footykit doesn't have (the Europa and Conference Leagues) */
+  pot: Pot | undefined;
   /** this team's goals and the opponent's (played) */
   gf?: number;
   ga?: number;
@@ -26,7 +27,8 @@ export interface UclSlot {
 
 export interface UclRow {
   team: string;
-  pot: Pot;
+  /** undefined where footykit has no pots (FK-136) */
+  pot: Pot | undefined;
   /** place in the table; teams level on every criterion applied share it */
   rank: number;
   /** level with another team on every criterion applied */
@@ -48,18 +50,37 @@ export interface UclTable {
   complete: boolean;
   /** matchdays every team has played */
   matchday: number;
+  /** FK-136: the competition, and the games each team plays in its league phase (8, the Conference League's 6), read
+   * from the schedule */
+  comp: string;
+  games: number;
 }
 
-/** A season's league phase: its teams with their pots, and its dates. */
-export interface Phase { pots: Map<string, Pot>; from: string; to: string }
+/** A season's league phase: its teams (with their pots where footykit has them), and its dates. `comp`: the
+ * Champions League when unset (FK-136: also the Europa and Conference Leagues). */
+export interface Phase { comp?: string; pots: Map<string, Pot | undefined>; from: string; to: string }
 /** This season's (config/ucl.ts). Another season (the tests' recorded 2025-26) passes its own. */
-export const PHASE: Phase = { pots: new Map(UCL_POTS.flatMap((p) => p.teams.map((t) => [t, p.pot] as const))), from: UCL_LEAGUE_PHASE.from, to: UCL_LEAGUE_PHASE.to };
+export const PHASE: Phase = { comp: UCL, pots: new Map(UCL_POTS.flatMap((p) => p.teams.map((t) => [t, p.pot] as const))), from: UCL_LEAGUE_PHASE.from, to: UCL_LEAGUE_PHASE.to };
 export const potOf = (team: string): Pot | undefined => PHASE.pots.get(team);
+
+/** ESPN's name for the league phase's matches. */
+export const LEAGUE_PHASE_ROUND = 'League Phase';
+
+/** FK-136: a competition's league phase read from the schedule alone: every team with a league-phase match (no pots:
+ * footykit has none for it), from the first such match's day to the last's. The Champions League keeps its config. */
+export function phaseFromData(snap: Pick<Snapshot, 'matches'>, comp: string): Phase {
+  if (comp === UCL) return PHASE;
+  const lp = snap.matches.filter((m) => m.c === comp && m.r === LEAGUE_PHASE_ROUND && m.st !== 'can');
+  const teams = new Map<string, Pot | undefined>(lp.flatMap((m) => [[m.h, undefined], [m.a, undefined]] as const));
+  const days = lp.map((m) => m.t.slice(0, 10)).sort();
+  return { comp, pots: teams, from: days[0] ?? '', to: days[days.length - 1] ?? '' };
+}
 
 /** The league phase's matches: both teams in the pots, inside the phase's dates. */
 export function leaguePhaseMatches(snap: Pick<Snapshot, 'matches'>, phase: Phase = PHASE): Match[] {
   const to = `${phase.to}T23:59Z`;
-  return snap.matches.filter((m) => m.c === UCL && phase.pots.has(m.h) && phase.pots.has(m.a) && m.t >= phase.from && m.t <= to);
+  const comp = phase.comp ?? UCL;
+  return snap.matches.filter((m) => m.c === comp && phase.pots.has(m.h) && phase.pots.has(m.a) && m.t >= phase.from && m.t <= to);
 }
 
 const res = (gf: number, ga: number): Result => (gf > ga ? 'W' : gf < ga ? 'L' : 'D');
@@ -108,19 +129,23 @@ export function uclTable(snap: Pick<Snapshot, 'matches' | 'teams'>, names: (id: 
     r.rank = prev && cmp(prev, r) === 0 ? prev.rank : i + 1;
     if (prev && cmp(prev, r) === 0) { prev.level = true; r.level = true; }
   });
-  return { rows: all, complete, matchday: Math.min(...all.map((r) => r.p)) };
+  // the games per team: the most any team has in the schedule (every team has the same number once it is all fixtured)
+  return { rows: all, complete, matchday: Math.min(...all.map((r) => r.p)), comp: phase.comp ?? UCL, games: Math.max(0, ...all.map((r) => r.slots.length)) };
 }
 
 export type ZoneId = (typeof UCL_ZONES)[number]['id'];
-export const zoneOf = (pos: number) => UCL_ZONES.find((z) => pos >= z.from && pos <= z.to)!;
+export interface Zone { from: number; to: number; id: ZoneId; label: string }
+export const zoneOf = (pos: number, zones: readonly Zone[] = UCL_ZONES) => zones.find((z) => pos >= z.from && pos <= z.to)!;
 
 const ord = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
 const pair = ([a, b]: [number, number]) => `${ord(a)}/${ord(b)}`;
 
-/** Where finishing at `pos` leads (Art. 19.02–19.03), and the positions it is paired with. */
-export function positionPath(pos: number): { text: string; related: number[] } {
-  const p = UCL_PLAYOFF_PAIRS.find((x) => x.r16.includes(pos) || x.seeded.includes(pos) || x.unseeded.includes(pos));
-  if (!p) return { text: `${ord(pos)}: eliminated (no Europa League place)`, related: [] };
+export type PlayoffPairs = readonly { seeded: [number, number]; unseeded: [number, number]; r16: [number, number] }[];
+/** Where finishing at `pos` leads (Art. 19.02–19.03), and the positions it is paired with. FK-136: another
+ * competition passes its own pairs and what going out means there. */
+export function positionPath(pos: number, pairs: PlayoffPairs = UCL_PLAYOFF_PAIRS, out = 'eliminated (no Europa League place)'): { text: string; related: number[] } {
+  const p = pairs.find((x) => x.r16.includes(pos) || x.seeded.includes(pos) || x.unseeded.includes(pos));
+  if (!p) return { text: `${ord(pos)}: ${out}`, related: [] };
   const related = [...p.r16, ...p.seeded, ...p.unseeded].filter((x) => x !== pos);
   if (p.r16.includes(pos)) {
     return { text: `${ord(pos)}: round of 16, seeded (2nd leg at home), against the winner of the play-off ${pair(p.seeded)} v ${pair(p.unseeded)}`, related };
@@ -139,4 +164,4 @@ export const remaining = (row: UclRow) => row.slots.filter((s) => !s.played);
  * opponent still to play, plus the cell's 16px), so the table is as wide as it was at every matchday: no new empty
  * strip beside it, and the rail fits exactly when it did. `left` is the most games any team still has to play. */
 export const UCL_BOX_MIN = 56;
-export const uclBoxWidth = (left: number) => UCL_BOX_MIN + Math.floor((16 + 41 * Math.max(0, Math.min(8, left))) / 8);
+export const uclBoxWidth = (left: number, games = 8) => UCL_BOX_MIN + Math.floor((16 + 41 * Math.max(0, Math.min(games, left))) / Math.max(1, games));

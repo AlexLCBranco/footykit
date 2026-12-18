@@ -88,15 +88,22 @@ function lastRounds(model: Model): BigDay[] {
   return out;
 }
 
+/** FK-136 / FK-137: the Europa League's and the Conference League's league-phase matchdays too. */
+const UEFA_LP: [string, string, string][] = [[UCL, 'UCL', 'Champions League (UCL)'], ['uefa.europa', 'Europa League', 'Europa League'], ['uefa.europa.conf', 'Conference League', 'Conference League']];
+
 function uclMatchdays(model: Model): BigDay[] {
-  const phase = model.snap.matches.filter((m) => m.c === UCL && m.r === 'League Phase');
+  return UEFA_LP.flatMap(([comp, short, long]) => lpMatchdays(model, comp, short, long));
+}
+
+function lpMatchdays(model: Model, comp: string, short: string, long: string): BigDay[] {
+  const phase = model.snap.matches.filter((m) => m.c === comp && m.r === 'League Phase');
   const members = [...new Set(phase.flatMap((m) => [m.h, m.a]))];
   if (members.length < 4) return [];
   const { rounds } = matchdays(members, phase);
   const out: BigDay[] = [];
   rounds.forEach((round, i) => {
     for (const [date, m] of busyDays(model, round))
-      out.push({ date, kind: 'ucl', label: `UCL matchday ${i + 1}`, why: `Champions League (UCL) matchday ${i + 1} of ${rounds.length}: every team in the league plays one game across these days.`, source: `match:${m.id}`, comps: [UCL] });
+      out.push({ date, kind: 'ucl', label: `${short} matchday ${i + 1}`, why: `${long} matchday ${i + 1} of ${rounds.length}: every team in the league plays one game across these days.`, source: `match:${m.id}`, comps: [comp] });
   });
   return out;
 }

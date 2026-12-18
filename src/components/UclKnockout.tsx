@@ -2,7 +2,9 @@
 // final (src/data/uclBracket.ts). Until the ties exist it shows who holds each place now ("if the league phase ended
 // now"); the halves are drawn as such only once the semi-finals show them, never guessed.
 
-import { UCL_KO_DATES } from '../../config/ucl';
+import type { LpSpec } from '../data/lpComps';
+import { UCL_SPEC } from '../data/lpComps';
+import type { PlayoffPairs } from '../data/ucl';
 import { shortDay } from '../data/model';
 import { matchUrl } from '../data/snapshot';
 import type { Match } from '../data/snapshot';
@@ -54,9 +56,9 @@ function Projected({ title, holders, note }: { title: string; holders?: string; 
 }
 
 /** The bracket with the league-phase places of `table` (the knockout section and FK-87's rail share it). */
-export function uclBracketOf(table: UclTable, matches: Match[]): Bracket {
+export function uclBracketOf(table: UclTable, matches: Match[], pairs?: PlayoffPairs): Bracket {
   const place = new Map(table.rows.map((r, i) => [r.team, i + 1]));
-  return uclBracket(matches.filter((m) => m.c === 'uefa.champions'), (team) => place.get(team) ?? 99);
+  return uclBracket(matches.filter((m) => m.c === table.comp), (team) => place.get(team) ?? 99, pairs);
 }
 
 /** "If the league phase ended now": each play-off section's places with the round-of-16 places its winners meet, and
@@ -71,11 +73,14 @@ export function ifEndedNow(table: UclTable, b: Bracket): { id: string; seeded: [
   });
 }
 
-export function UclKnockout({ table, today }: { table: UclTable; today: string }) {
+export function UclKnockout({ table, today, spec = UCL_SPEC }: { table: UclTable; today: string; spec?: LpSpec }) {
+  const dates = spec.koDates;
+  // a draw date the sources didn't confirm is left out
+  const drawOn = (d?: string) => (d ? <span className="fk-muted">draw {DATE(d)}</span> : null);
   const { model } = useFooty();
   const place = new Map(table.rows.map((r, i) => [r.team, i + 1]));
   const pos = (team: string) => place.get(team) ?? 99;
-  const b = uclBracketOf(table, model.snap.matches);
+  const b = uclBracketOf(table, model.snap.matches, spec.pairs);
   const now = new Map(ifEndedNow(table, b).map((s) => [s.id, s]));
   const at = (n: number) => model.team(table.rows[n - 1]!.team).abbr;
   const pair = (p: [number, number]) => `${at(p[0])} / ${at(p[1])}`;
@@ -89,7 +94,7 @@ export function UclKnockout({ table, today }: { table: UclTable; today: string }
       <h3>Knockout phase {projecting && <span className="fk-muted">· if the league phase ended now</span>}</h3>
       <div className="fk-ko-grid">
         <div className="fk-ko-col">
-          <div className="fk-ko-col-title">Play-offs <span className="fk-muted">draw {DATE(UCL_KO_DATES.playoffDraw)}</span></div>
+          <div className="fk-ko-col-title">Play-offs {drawOn(dates.playoffDraw)}</div>
           {b.sections.map((s) => (
             <div key={s.id} className="fk-ko-group">
               <div className="fk-ko-group-title">{s.id} · {pairText(s.seeded)} v {pairText(s.unseeded)} → {s.r16}</div>
@@ -98,7 +103,7 @@ export function UclKnockout({ table, today }: { table: UclTable; today: string }
           ))}
         </div>
         <div className="fk-ko-col">
-          <div className="fk-ko-col-title">Round of 16 <span className="fk-muted">draw {DATE(UCL_KO_DATES.r16Draw)}</span></div>
+          <div className="fk-ko-col-title">Round of 16 {drawOn(dates.r16Draw)}</div>
           {halves
             ? halves.map((h, i) => <div key={i} className="fk-ko-group"><div className="fk-ko-group-title">Half {i + 1}</div>{h.r16.map(t)}</div>)
             : b.r16.map((g) => (
@@ -121,7 +126,7 @@ export function UclKnockout({ table, today }: { table: UclTable; today: string }
         </div>
         <div className="fk-ko-col">
           <div className="fk-ko-col-title">Final</div>
-          {b.final ? t(b.final) : <Projected title={DATE(UCL_KO_DATES.final.day)} note={UCL_KO_DATES.final.venue} />}
+          {b.final ? t(b.final) : <Projected title={DATE(dates.final.day)} note={dates.final.venue} />}
         </div>
       </div>
     </section>

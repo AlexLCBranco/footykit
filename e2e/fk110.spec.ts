@@ -1,6 +1,6 @@
 // FK-110: on the Slate, a competition's name (the top line of its own Slate) and the competition mark on each card open
 // that competition's own page: a league's table, the Champions League's page, a cup's page. A competition footykit has
-// no page for (the Europa League here, the Intercontinental Cup in the owner's screenshot) stays plain.
+// no page for (the Intercontinental Cup in the owner's screenshot) stays plain. FK-136: the Europa League has one now.
 // Same setup as batch-a.spec.ts (recorded snapshot, frozen clock, no weather).
 import { expect, test, type Page } from '@playwright/test';
 
@@ -70,13 +70,14 @@ test('FK-110: My Slate\'s card marks are links too', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('FK-110: a competition without a page of its own has no link (the Europa League)', async ({ page }) => {
+// FK-136: the Europa League has a page of its own now: its mark on a card opens it (the Champions League's page, its table)
+test('FK-136: the Europa League mark on a card opens its page', async ({ page }) => {
   const errors = await open(page, '?view=slate', '2026-11-26T15:00:00Z');
-  const uel = page.locator('[data-testid="slate-card"] [data-comp="UEL"]');
-  await expect(uel.first()).toBeVisible();
-  for (const el of await uel.all()) {
-    expect(await el.evaluate((e) => e.tagName)).toBe('SPAN');
-    expect(await el.evaluate((e) => !!e.closest('a, button'))).toBe(false);
-  }
+  const uel = page.locator('[data-testid="slate-card"] [data-testid="comp-link"][data-comp="UEL"]').first();
+  await expect(uel).toBeVisible();
+  await uel.click();
+  // the app opens its League view (FK-46), a host outside footykit its page (FK-110): both draw the page's table
+  await expect(page).toHaveURL(/(view=(cups|ucl)&cup|view=league&comp)=uefa\.europa(&|$)/);
+  await expect(page.getByTestId('ucl-title')).toContainText('Europa League');
   expect(errors).toEqual([]);
 });

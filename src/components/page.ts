@@ -101,12 +101,21 @@ export const CUP_SLUGS = ['conmebol.libertadores', 'conmebol.sudamericana', 'bra
 export const DEFAULT_CUP = CUP_SLUGS[0]!;
 /** FK-29: the Champions League is listed with the cups; picking it opens its own page (view `ucl`). */
 export const UCL_SLUG = 'uefa.champions';
+/** FK-136 / FK-137: the Europa League and the Conference League have the Champions League's page (view `ucl`, its
+ * competition in `cup`), from the same code. */
+export const UEL_SLUG = 'uefa.europa';
+export const UECL_SLUG = 'uefa.europa.conf';
+/** The competitions with a 36-team league phase, in the menus' order. */
+export const LP_SLUGS = [UCL_SLUG, UEL_SLUG, UECL_SLUG];
+export const isLpComp = (c: string | null | undefined): c is string => !!c && LP_SLUGS.includes(c);
+/** The league-phase competition a `ucl` page (or a league-phase simulator) shows: the Champions League unless `cup` names another. */
+export const lpOf = (p: Pick<Page, 'cup'>): string => (isLpComp(p.cup) ? p.cup : UCL_SLUG);
 /** FK-45: the League view's picker: the six leagues, the Champions League, then the cups (the Cups tab's order). */
 /** FK-59: the World Cup, last in the Cups picker; its page is view `wc`. */
 export const WC_SLUG = 'fifa.world';
 export const WC_YEARS = [1930, 1934, 1938, 1950, 1954, 1958, 1962, 1966, 1970, 1974, 1978, 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026];
 export const WC_LATEST = WC_YEARS[WC_YEARS.length - 1]!;
-export const LEAGUE_VIEW_COMPS = [...LEAGUE_SLUGS, UCL_SLUG, ...CUP_SLUGS];
+export const LEAGUE_VIEW_COMPS = [...LEAGUE_SLUGS, ...LP_SLUGS, ...CUP_SLUGS];
 export const isLeagueViewComp = (c: string | null | undefined): c is string => !!c && LEAGUE_VIEW_COMPS.includes(c);
 /** FK-45 / FK-46: the League view of competition `comp` on `day` (List mode unless the page was already in Calendar). */
 export const leagueViewPage = (p: Page, comp: string, day: string): Page => ({ ...p, view: 'league', team: undefined, lcomp: comp, day, lmode: p.view === 'league' ? p.lmode : undefined, lmark: undefined });
@@ -150,7 +159,9 @@ export function pageSearch(p: Page): string {
   if (zoomOf(p)) { q.set('zoom', zoomParam(p.zoom!)); return `?${q}`; }
   if (vsOf(p)) { q.set('vs', p.vs!); if (p.vsMatch) q.set('match', p.vsMatch); }
   if (p.view === 'whatif' && simLeague(p)) { q.set('league', simLeague(p)!); return `?${q}`; }
-  if (p.view === 'ucl' && p.uclTab === 'pots') q.set('tab', 'pots');
+  if (p.view === 'ucl' && p.uclTab === 'pots' && lpOf(p) === UCL_SLUG) q.set('tab', 'pots');
+  // FK-136: the Champions League's addresses stay as they were; the other league-phase competitions name themselves
+  if ((p.view === 'ucl' || p.view === 'whatif') && lpOf(p) !== UCL_SLUG) q.set('cup', lpOf(p));
   if (p.view === 'ucl' || p.view === 'whatif') return `?${q}`;
   if (p.view === 'table' || p.view === 'relegation') { q.set('league', p.league ?? DEFAULT_LEAGUE); if (p.view === 'table' && p.mark) q.set('team', p.mark); return `?${q}`; }
   if (p.view === 'clubs') return `?${q}`;
@@ -202,8 +213,8 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
     if (on && /^\d{4}-\d{2}-\d{2}$/.test(on)) return view === 'cal' && !span ? teamClickPage(p, team, on, today) : teamPage(p, team, on, view);
     return { ...p, view, team };
   }
-  if (view === 'whatif') { const l = q.get('league'); return isLeague(l) ? { ...p, view, league: l } : { ...p, view }; }
-  if (view === 'ucl') return q.get('tab') === 'pots' ? { ...p, view, cup: UCL_SLUG, uclTab: 'pots' } : { ...p, view, cup: UCL_SLUG };
+  if (view === 'whatif') { const l = q.get('league'); const c = q.get('cup'); return isLeague(l) ? { ...p, view, league: l } : isLpComp(c) ? { ...p, view, uclSim: true, cup: c } : { ...p, view }; }
+  if (view === 'ucl') { const c = q.get('cup'); const cup = isLpComp(c) ? c : UCL_SLUG; return q.get('tab') === 'pots' && cup === UCL_SLUG ? { ...p, view, cup, uclTab: 'pots' } : { ...p, view, cup }; }
   if (view === 'slate') { const c = q.get('comp'); return isLeagueViewComp(c) ? { ...p, view, scomp: c } : q.get('mine') === '1' ? { ...p, view, smine: true } : { ...p, view }; }
   if (view === 'clubs') return { ...p, view };
   if (view === 'wc' || (view === 'cups' && q.get('cup') === WC_SLUG)) {
@@ -211,7 +222,7 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
     return { ...p, view: 'wc', cup: WC_SLUG, wcYear: WC_YEARS.includes(y) ? y : WC_LATEST, ...(t && /^[A-Z]{3}$/.test(t) ? { wcTeam: t } : {}), ...(q.get('sim') === '1' ? { wcSim: true } : {}), ...(q.get('how') === 'groups' || q.get('how') === 'bracket' ? { wcHow: q.get('how') as WcHow } : {}), ...(q.get('at') === '1' || q.get('at') === '2' ? { wcAt: Number(q.get('at')) } : {}) };
   }
   if (view === 'history') { const c = q.get('comp'); const y = Number(q.get('season')); return { ...p, view, hcomp: c && /^[a-z]+.[a-z_]+$/.test(c) ? c : DEFAULT_LEAGUE, ...(y > 1900 ? { hseason: y } : {}), ...(/^\d+-\d+$/.test(q.get('tie') ?? '') ? { htie: q.get('tie')! } : {}) }; }
-  if (view === 'cups') { const c = q.get('cup'); if (c === UCL_SLUG) return { ...p, view: 'ucl', cup: UCL_SLUG }; return { ...p, view, cup: c && CUP_SLUGS.includes(c) ? c : DEFAULT_CUP, ...(q.get('sim') === '1' ? { cupSim: true } : {}) }; }
+  if (view === 'cups') { const c = q.get('cup'); if (isLpComp(c)) return { ...p, view: 'ucl', cup: c }; return { ...p, view, cup: c && CUP_SLUGS.includes(c) ? c : DEFAULT_CUP, ...(q.get('sim') === '1' ? { cupSim: true } : {}) }; }
   if (view === 'trailing') { const c = q.get('comp'); return { ...p, view, comp: c && TRAILING_COMPS.includes(c) ? c : DEFAULT_TRAILING }; }
   if (view === 'league') {
     const lcomp = isLeagueViewComp(q.get('comp')) ? q.get('comp')! : DEFAULT_LEAGUE;
@@ -242,8 +253,8 @@ export function pagePart(p: Page, model: Model): string {
   if (p.view === 'list') return `${abbr} list · ${monthRange(p.listFrom, p.month)}`;
   if (p.view === 'slate') return `${p.scomp ? `${model.comp(p.scomp).name} Slate` : p.smine ? MY_SLATE : ALL_MATCHES} · ${shortDay(p.day)}`;
   if (p.view === 'clubs') return 'Clubs';
-  if (p.view === 'ucl') return p.uclTab === 'pots' ? 'Champions League pots' : 'Champions League';
-  if (p.view === 'whatif') { const l = simLeague(p); return `${l ? model.comp(l).name : 'UCL'} simulator`; }
+  if (p.view === 'ucl') return lpOf(p) !== UCL_SLUG ? model.comp(lpOf(p)).name : p.uclTab === 'pots' ? 'Champions League pots' : 'Champions League';
+  if (p.view === 'whatif') { const l = simLeague(p); return `${l ? model.comp(l).name : lpOf(p) === UCL_SLUG ? 'UCL' : model.comp(lpOf(p)).name} simulator`; }
   if (p.view === 'table') return `${model.comp(p.league ?? DEFAULT_LEAGUE).name} table`;
   if (p.view === 'relegation') return `${model.comp(p.league ?? DEFAULT_LEAGUE).name} relegation race`;
   if (p.view === 'cups') return `${model.comp(p.cup ?? DEFAULT_CUP).name}${p.cupSim ? ' simulator' : ''}`;
@@ -310,4 +321,4 @@ export function liveCompPage(p: Page, comp: string): Page {
   return cupPage(p, comp);
 }
 /** A cup picked (the bar's picker, a cup page's title): the Champions League's page or the cup's. */
-export const cupPage = (p: Page, cup: string): Page => (cup === UCL_SLUG ? { ...p, view: 'ucl', cup } : cup === WC_SLUG ? { ...p, view: 'wc', wcTeam: undefined, cup } : { ...p, view: 'cups', cup });
+export const cupPage = (p: Page, cup: string): Page => (isLpComp(cup) ? { ...p, view: 'ucl', cup, ...(cup !== UCL_SLUG ? { uclTab: undefined } : {}) } : cup === WC_SLUG ? { ...p, view: 'wc', wcTeam: undefined, cup } : { ...p, view: 'cups', cup });

@@ -62,6 +62,75 @@ export const RULES: Record<string, RulesEntry> = {
     sources: [UCL_REGS, 'https://en.wikipedia.org/wiki/2026%E2%80%9327_UEFA_Champions_League'],
     checked: CHECKED,
   },
+  // FK-136 / FK-137 (researched 2026-12-18): UEFA's 2026/27 regulations, Art. 16–21, each article read
+  'uefa.europa@2026-27': {
+    lines: {
+      shape: [
+        t('First a league phase, then knockouts.'),
+        t('36 clubs in one big table. Each club plays 8 different clubs: 4 at home, 4 away.'),
+        t('A win gives 3 points. A draw gives 1 point. A defeat gives 0.'),
+      ],
+      rounds: [
+        t('Play-offs: 2 games. The club ranked 9th to 16th plays the second game at home.'),
+        t('Round of 16: 2 games. The club ranked 1st to 8th plays the second game at home.'),
+        t('Quarter-finals: 2 games. A club ranked 1st to 4th plays the second game at home.'),
+        t('Semi-finals: 2 games. The club ranked 1st or 2nd plays the second game at home.'),
+        t('Final: 1 game, at a ground picked before the season: the Waldstadion in Frankfurt, on 26 May 2027.'),
+      ],
+      level: [
+        t('Goals of the 2 games are added up. More goals goes through.'),
+        t('Level after the 2 games? 30 minutes more (extra time), then penalties.'),
+        t('Final level after 90 minutes? 30 minutes more, then penalties.'),
+      ],
+      away: [AWAY_SAME],
+      draw: [
+        t('The rest of the path is fixed: there is no new draw for the quarter-finals or the semi-finals.'),
+        t('League phase: a club never plays a club from its own country, and plays at most 2 clubs from any one other country.'),
+        t('League phase: 4 pots of 9 clubs. Each club plays 2 clubs from each pot, one at home and one away.'),
+        maybe('Knockouts: clubs from the same country can meet. The rules list no limit, but do not say it in words.'),
+      ],
+    },
+    sources: [
+      'https://documents.uefa.com/r/Regulations-of-the-UEFA-Europa-League-2026/27-Online',
+      'https://documents.uefa.com/r/Regulations-of-the-UEFA-Europa-League-2026/27/Article-19-Draw-system-knockout-phase-Online',
+      'https://en.wikipedia.org/wiki/2026%E2%80%9327_UEFA_Europa_League',
+    ],
+    checked: '2026-12-18',
+  },
+  'uefa.europa.conf@2026-27': {
+    lines: {
+      shape: [
+        t('First a league phase, then knockouts.'),
+        t('36 clubs in one big table. Each club plays 6 different clubs: 3 at home, 3 away.'),
+        t('A win gives 3 points. A draw gives 1 point. A defeat gives 0.'),
+      ],
+      rounds: [
+        t('Play-offs: 2 games. The club ranked 9th to 16th plays the second game at home.'),
+        t('Round of 16: 2 games. The club ranked 1st to 8th plays the second game at home.'),
+        maybe('Quarter-finals: 2 games. A club ranked 1st to 4th plays the second game at home.'),
+        maybe('Semi-finals: 2 games. The club ranked 1st or 2nd plays the second game at home.'),
+        t('Final: 1 game, at a ground picked before the season: Beşiktaş Stadium in Istanbul, on 2 June 2027.'),
+      ],
+      level: [
+        t('Goals of the 2 games are added up. More goals goes through.'),
+        t('Level after the 2 games? 30 minutes more (extra time), then penalties.'),
+        t('Final level after 90 minutes? 30 minutes more, then penalties.'),
+      ],
+      away: [AWAY_SAME],
+      draw: [
+        t('The rest of the path is fixed: there is no new draw for the quarter-finals or the semi-finals.'),
+        t('League phase: 6 pots of 6 clubs. Each club plays one club from each pot: 3 at home and 3 away.'),
+        t('League phase: a club never plays a club from its own country, and plays at most 2 clubs from any one other country.'),
+        t('Knockouts: clubs from the same country can meet.'),
+      ],
+    },
+    sources: [
+      'https://documents.uefa.com/r/Regulations-of-the-UEFA-Conference-League-2026/27-Online',
+      'https://documents.uefa.com/r/Regulations-of-the-UEFA-Conference-League-2026/27/Article-19-Draw-system-knockout-phase-Online',
+      'https://en.wikipedia.org/wiki/2026%E2%80%9327_UEFA_Conference_League_knockout_phase',
+    ],
+    checked: '2026-12-18',
+  },
   'conmebol.libertadores@2026': {
     lines: {
       shape: [

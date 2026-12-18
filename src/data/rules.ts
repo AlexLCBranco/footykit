@@ -12,7 +12,8 @@ import { LEAGUES, type LeagueZone } from '../../config/leagues.ts';
 import { RELEGATION } from '../../config/relegation.ts';
 import { RULES, type RuleLine, type RulesEntry } from '../../config/rules.ts';
 import type { LeagueSlug } from '../../config/season.ts';
-import { UCL_PLAYOFF_PAIRS, UCL_TIEBREAKERS, UCL_ZONES } from '../../config/ucl.ts';
+import { UCL_ZONES } from '../../config/ucl.ts';
+import { LP_SPECS, lpSpec } from './lpComps.ts';
 import { PLAIN_TIEBREAK } from './relegationRules.ts';
 import { ordinal } from './tags.ts';
 import { THIRDS_THROUGH, WC_RULES } from './worldcup.ts';
@@ -114,18 +115,22 @@ export const UCL_PLAIN_TIEBREAK: Record<string, string> = {
   'fewer disciplinary points (yellow 1, red 3, two yellows 3)': 'Fewer cards: a yellow card counts 1, a red card 3.',
   'club coefficient': "UEFA's club ranking from the last 5 seasons.",
 };
-export function uclLines(): CompRules['lines'] {
+/** FK-136 / FK-137: the Europa and Conference Leagues' lines come from their own config (src/data/lpComps.ts). */
+export function uclLines(comp = 'uefa.champions'): CompRules['lines'] {
+  const spec = lpSpec(comp);
+  // the Champions League's out places say there is no Europa League place either; the other two drop into nothing
+  const words = (id: (typeof UCL_ZONES)[number]['id']) => (id === 'out' && comp !== 'uefa.champions' ? 'out. No place in another competition either' : UCL_ZONE_WORDS[id]);
   return {
-    tiebreak: [say('More points is higher. Same points? Then, in this order:'), ...UCL_TIEBREAKERS.map((x, i) => say(`${i + 1}. ${UCL_PLAIN_TIEBREAK[x] ?? x}`))],
-    places: UCL_ZONES.map((z) => say(`${places(z.from, z.to)}: ${UCL_ZONE_WORDS[z.id]}.`)),
-    draw: uclPairLines(),
+    tiebreak: [say('More points is higher. Same points? Then, in this order:'), ...spec.tiebreakers.map((x, i) => say(`${i + 1}. ${comp === 'uefa.champions' ? UCL_PLAIN_TIEBREAK[x] ?? x : (UCL_PLAIN_TIEBREAK[x] ?? x).replace('the 8 clubs it played', 'all the clubs it played')}`))],
+    places: spec.zones.map((z) => say(`${places(z.from, z.to)}: ${words(z.id)}.`)),
+    draw: uclPairLines(comp),
   };
 }
 
-/** The Champions League's play-off pairs and round-of-16 places, from the list its simulator uses. */
-export function uclPairLines(): RuleLine[] {
+/** A league-phase competition's play-off pairs and round-of-16 places, from the list its simulator uses. */
+export function uclPairLines(comp = 'uefa.champions'): RuleLine[] {
   return [
-    ...UCL_PLAYOFF_PAIRS.map((p) => say(`Play-offs: ${ordinal(p.seeded[0])} or ${ordinal(p.seeded[1])} plays ${ordinal(p.unseeded[0])} or ${ordinal(p.unseeded[1])}. The winner meets ${ordinal(p.r16[0])} or ${ordinal(p.r16[1])} in the round of 16.`)),
+    ...lpSpec(comp).pairs.map((p) => say(`Play-offs: ${ordinal(p.seeded[0])} or ${ordinal(p.seeded[1])} plays ${ordinal(p.unseeded[0])} or ${ordinal(p.unseeded[1])}. The winner meets ${ordinal(p.r16[0])} or ${ordinal(p.r16[1])} in the round of 16.`)),
   ];
 }
 
@@ -164,7 +169,7 @@ export function compRules(comp: string, edition: string): CompRules | undefined 
   if (!e) return undefined;
   const built: CompRules['lines'] =
     comp in LEAGUES ? leagueLines(comp as LeagueSlug)
-    : comp === 'uefa.champions' ? uclLines()
+    : LP_SPECS.some((s) => s.slug === comp) ? uclLines(comp)
     : CUPS.some((c) => c.slug === comp) ? conmebolLines(comp)
     : comp === WC ? wcLines(Number(edition))
     : DOMESTIC_CUPS.some((c) => c.slug === comp) ? { rounds: domesticCupRounds(comp, e) }
