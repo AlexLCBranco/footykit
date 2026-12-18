@@ -161,3 +161,13 @@ span.fk-pl-club {
 .fk-pl-recent button.fk-pl-on {
   background: rgb(78 161 255 / 0.12);
 }
+/* FK-139: the other sites, a row of groups under the ESPN links */
+.fk-pl-sites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 4px;
+}
+.fk-pl-site-group {
+  margin-top: 8px;
+}

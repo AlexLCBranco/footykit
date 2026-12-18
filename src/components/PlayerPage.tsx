@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { espnLinks, lineParts, loadPlayers, MIN_QUERY, pushRecent, readRecent, searchPlayers, type Player, type PlayersFile } from '../data/players';
+import { siteLinks } from '../data/playerSites';
 import { TeamLogo } from './Bits';
 import { useFooty } from './ctx';
 import { rememberPlayerName, SITE_NAME } from './page';
@@ -33,7 +34,8 @@ function Club({ p, file, today }: { p: Player; file: PlayersFile; today: string 
 }
 
 function Card({ p, file, today }: { p: Player; file: PlayersFile; today: string }) {
-  const { timeZone } = useFooty();
+  const { timeZone, model } = useFooty();
+  const club = model.snap.teams[p.t]?.name ?? file.clubs[p.t]?.n ?? '';
   const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(Date.parse(file.generatedAt));
   const parts: ReactNode[] = [<Club key="club" p={p} file={file} today={today} />];
   for (const x of lineParts(p)) parts.push(<span key={x.key} data-part={x.key} title={x.tip} className={x.tip ? 'fk-pl-tip' : undefined}>{x.text}</span>);
@@ -48,6 +50,15 @@ function Card({ p, file, today }: { p: Player; file: PlayersFile; today: string 
         <span className="fk-pl-links-head">ESPN:</span>
         {espnLinks(p).map((l) => <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" title={l.tip} data-testid="espn-link">{l.label}</a>)}
       </nav>
+      {/* FK-139: the best free site for each thing about him, grouped by what you want to see */}
+      <div className="fk-pl-sites" data-testid="site-links">
+        {siteLinks(p, club).map((g) => (
+          <div key={g.group} className="fk-pl-links fk-pl-site-group" data-testid="site-group" data-group={g.group}>
+            <span className="fk-pl-links-head">{g.label}:</span>
+            {g.links.map((l) => <a key={l.id} href={l.href} target="_blank" rel="noopener noreferrer" title={l.tip} data-testid="site-link" data-site={l.id}>{l.name}</a>)}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

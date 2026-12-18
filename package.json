@@ -1,7 +1,7 @@
 {
   "name": "footykit",
   "private": true,
-  "version": "0.147.0",
+  "version": "0.148.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -29,7 +29,8 @@
     "make-history": "tsx scripts/make-history.ts",
     "make-wc-venues": "tsx scripts/make-wc-venues.ts",
     "make-wc-flags": "tsx scripts/make-wc-flags.ts",
-    "make-players-fixture": "tsx scripts/make-players-fixture.ts"
+    "make-players-fixture": "tsx scripts/make-players-fixture.ts",
+    "check-sites": "tsx scripts/check-sites.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
