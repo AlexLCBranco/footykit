@@ -186,7 +186,7 @@ test('FK-75: Tools: header 92 px, nothing under the line, the competition box li
   expect(l).toMatchObject({ height: 92, inHeader: true, labels: 0, inside: true, inOrder: true, cut: 0, headerOverflows: false });
   expect(l.next).toContain('fk-capture');
   // "Trailing" is the lit part; the competition box is the page's control
-  await expect(page.locator('[data-testid="sub-nav"] > [data-testid="sub-item"]')).toHaveText(['Trailing']);
+  await expect(page.locator('[data-testid="sub-nav"] > [data-testid="sub-item"]')).toHaveText(['Trailing', 'Player']);
   await expect(litPart(page)).toHaveAttribute('data-value', 'trailing');
   const box = page.getByTestId('what-comp');
   await expect(box.getByTestId('comp-picker')).toHaveValue('Premier League');

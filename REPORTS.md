@@ -2,6 +2,15 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-18 — Batch O: FK-138, FK-139
+
+**Built:** v0.147.0 FK-138: Tools → Player. Search every player of the six leagues' 116 clubs (3,986 players in today's run, no club skipped), one line about him, his ESPN pages, Recent (12), and names in the top scorers / assists lists open his page. The list is its own file (136 KB gzipped), loaded only by this page; the snapshot job makes it (one ESPN request per club). v0.148.0 FK-139: Transfermarkt, StatMuse (five big leagues only), YouTube and Wikipedia under the ESPN links, grouped, each in a new tab with a hover.
+**Site check (Rossi, Saka, Andrew):** YouTube works for all three. Transfermarkt and Wikipedia find Rossi and Saka but not "Andrew", so they are left off for one-name players. StatMuse works for Saka; Rossi and Andrew are Brasileirão, so it doesn't show for them.
+**Dropped, not proven:** WhoScored, FBref, SoFIFA (Cloudflare blocked the automated browser), Sofascore, FotMob, Capology, Understat (DuckDuckGo's "first result" refuses automated browsers), Google News (Google rate-limited it), oGol (its search sent the automated browser to an empty search page). Auto mode also stopped me from retrying in a visible Chrome. Adding one back is one entry in config/playerSites.ts. `npm run check-sites -- --samples --headed` opens every address in a window you can watch.
+**Checked automatically:** lint, typecheck, unit (997), Playwright (290). New: tests/fk138, tests/fk139, e2e/fk138, e2e/fk139. Changed: tests/fk121 (leaders carry ids), e2e/fk75 (Tools has two parts).
+**By hand:** nothing.
+**Batches still waiting:** none.
+
 ## 2026-12-18 — Batch N: FK-136, FK-137
 
 **Built:** v0.146.0 FK-136 and FK-137, one commit: both are the Champions League's page and simulator made to work for any of the three (FK-137 is only its config). The Europa League and the Conference League each have a page under Tables (table of 36 with each place's meaning, games per team read from the data: 8 and 6, knockout section with a tie as soon as ESPN has it, Rules, "if it ended now" rail), a Simulator, a Calendar (League view), their own Slate, a place in the line of leagues on days they play, big days per matchday, and card marks that open the page (also in the Slate kit).
