@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-18
+- FK-134 — The round next to the competition's name (v0.145.0) — Every match row now says the round after the competition's name, in its own straight column ("Premier League R17", "Champions League League phase R6", "Copa do Brasil Semi-final, game 2"); when the window is too narrow the whole list uses short forms ("LP R6", "SF 2"), "~" means a best-guess round (the hover says so), and on the Slate cards the short round sits as a small chip after the competition's logo, the card the same size.
 - FK-133 — Team Calendar cell: the opponent's line gets the same 5-game boxes as the club's own line (v0.144.0) — In a club's calendar, the other team's line under each match now shows its result box and its last five games as green, grey and red squares, exactly like the club's own line (pointing at them names those games and opens its run of results, a click opens the standings), instead of only "L1"; its league place and rest-window tags follow.
 
 ## 2026-12-17

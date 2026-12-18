@@ -29,6 +29,8 @@ const STAGES: Record<string, string> = {
   'Fourth Round': 'Fourth round',
   'Fifth Round': 'Fifth round',
   'Sixth Round': 'Sixth round',
+  'Seventh Round': 'Seventh round',
+  'Eighth Round': 'Eighth round',
   'First Stage': 'First stage',
   'Second Stage': 'Second stage',
   'Third Stage': 'Third stage',
@@ -62,9 +64,104 @@ export function leagueRound(snap: Pick<Snapshot, 'matches' | 'tables'>, m: Match
   return n ? { n, approx: APPROX_ROUNDS.includes(m.c) } : undefined;
 }
 
-/** "Premier League · Round 12", "Brasileirão · ~Round 35", "Copa do Brasil · Semi-final, 1st leg", or just the name. */
+/** "Premier League · Round 12", "Brasileirão · ~Round 35", "Copa do Brasil · Semi-final, 1st leg", FK-134's
+ * "Champions League · League phase, round 6" and "Libertadores · Group B, round 2", or just the name. */
 export function compLabel(snap: Pick<Snapshot, 'matches' | 'tables'>, m: Match, name: string): string {
   const round = leagueRound(snap, m);
-  const where = round ? `${round.approx ? '~' : ''}Round ${round.n}` : stageText(m.r, m.leg);
+  const phase = round ? undefined : phaseRound(snap, m);
+  const where = round ? `${round.approx ? '~' : ''}Round ${round.n}`
+    : phase ? `${phase.group ?? stageText(m.r)}, round ${phase.n}` : stageText(m.r, m.leg);
   return where ? `${name} · ${where}` : name;
+}
+
+// FK-134: the round on a match's row, after the competition's name. A league: "R17" ("~R35" where the rounds are a best
+// guess, FK-46). A cup: the stage in plain words and, for a two-game tie, which game ("Semi-final, game 1"). A league
+// phase or a group: its matchday, worked out from the schedule like a league's ("League phase R6", "Group B R2").
+// Each has a short form ("SF 1", "LP R6", "Gr B R2") for a list too narrow for the full text; the hover (compLabel)
+// says it in words. Nothing when the data has no round: never a guess.
+
+/** Short forms of the stage names stageText gives. Any other part is shortened to its words' first letters. */
+const SHORT: Record<string, string> = {
+  Final: 'Final',
+  'Semi-final': 'SF',
+  'Quarter-final': 'QF',
+  'Round of 16': 'R16',
+  'Round of 32': 'R32',
+  'Knockout play-off': 'KPO',
+  'Play-off round': 'PO',
+  'Play-offs': 'PO',
+  'League phase': 'LP',
+  'Group stage': 'GS',
+  'Regular season': 'RS',
+  'Qualifying round': 'Qual',
+  'Preliminary round': 'Prel',
+  'First round': 'Rd 1',
+  'Second round': 'Rd 2',
+  'Third round': 'Rd 3',
+  'Fourth round': 'Rd 4',
+  'Fifth round': 'Rd 5',
+  'Sixth round': 'Rd 6',
+  'Seventh round': 'Rd 7',
+  'Eighth round': 'Rd 8',
+  'First stage': 'St 1',
+  'Second stage': 'St 2',
+  'Third stage': 'St 3',
+};
+const stagePart = (p: string) => STAGES[p] ?? p;
+const shortPart = (p: string) => SHORT[p] ?? p.split(/\s+/).map((w) => w[0]?.toUpperCase() ?? '').join('');
+
+/** Rounds played as a table: a matchday number is worked out for them. */
+const TABLE_STAGES = new Set(['League Phase', 'Group Stage', 'Regular Season']);
+
+const phaseCache = new WeakMap<object, Map<string, Map<string, number>>>();
+
+/** A league-phase or group match's matchday (1-based) and its group's name when the stage has more than one table. */
+export function phaseRound(snap: Pick<Snapshot, 'matches' | 'tables'>, m: Match): { n: number; group?: string } | undefined {
+  if (!m.r || !TABLE_STAGES.has(m.r)) return undefined;
+  const tables = snap.tables[m.c] ?? [];
+  const table = tables.find((t) => t.rows.some((r) => r.team === m.h) && t.rows.some((r) => r.team === m.a));
+  if (!table) return undefined;
+  let byTable = phaseCache.get(snap);
+  if (!byTable) phaseCache.set(snap, (byTable = new Map()));
+  const key = `${m.c}|${m.r}|${table.name}`;
+  let roundOf = byTable.get(key);
+  if (!roundOf) {
+    const members = table.rows.map((r) => r.team);
+    const set = new Set(members);
+    roundOf = matchdays(members, snap.matches.filter((x) => x.c === m.c && x.r === m.r && set.has(x.h) && set.has(x.a))).roundOf;
+    byTable.set(key, roundOf);
+  }
+  const n = roundOf.get(m.id);
+  return n ? { n, group: tables.length > 1 ? table.name : undefined } : undefined;
+}
+
+export interface RoundText {
+  /** "R17", "Semi-final, game 1", "League phase R6", "Group B R2" */
+  full: string;
+  /** "R17", "SF 1", "LP R6", "Gr B R2" */
+  short: string;
+}
+
+/** The round shown after a match's competition name; undefined when the data has none. */
+export function roundText(snap: Pick<Snapshot, 'matches' | 'tables'>, m: Match): RoundText | undefined {
+  const league = leagueRound(snap, m);
+  if (league) {
+    const t = `${league.approx ? '~' : ''}R${league.n}`;
+    return { full: t, short: t };
+  }
+  if (!m.r) return undefined;
+  const phase = phaseRound(snap, m);
+  if (phase) {
+    const stage = stagePart(m.r);
+    if (phase.group) {
+      const letter = phase.group.replace(/^Group\s+/i, '');
+      return { full: `${phase.group} R${phase.n}`, short: `Gr ${letter} R${phase.n}` };
+    }
+    return { full: `${stage} R${phase.n}`, short: `${shortPart(stage)} R${phase.n}` };
+  }
+  const parts = m.r.split(' - ').map(stagePart);
+  const full = parts.join(' – ');
+  const short = parts.map(shortPart).join(' ');
+  if (!m.leg) return { full, short };
+  return { full: `${full}, game ${m.leg}`, short: `${short} ${m.leg}` };
 }

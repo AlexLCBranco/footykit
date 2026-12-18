@@ -5,7 +5,8 @@
 // FK-43's step-through), the UCL's page or a cup's bracket / groups (the Cups tab's own pages, reused as they are).
 // A first version (the owner redesigns it by using it live). Its own chunk, like the other competition pages.
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useRoundColumn } from './roundColumn';
 import { SideHost } from './SideArrows';
 import { addDays, dayLabel, isPlayed, kickoffTime, mondayOf, shortDay } from '../data/model';
 import { matchUrl, type Match } from '../data/snapshot';
@@ -25,8 +26,11 @@ import type { LvMark } from '../data/compContext';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function DayGames({ day, list }: { day: string; list: Match[] }) {
+  const ref = useRef<HTMLElement>(null);
+  // FK-134: the rounds' column, as the Today list's
+  const rounds = useRoundColumn(ref, 1220, 0, list.map((m) => m.id).join());
   return (
-    <section className="fk-daylist fk-lv-day" data-testid="league-day" data-day={day} aria-label={`Games on ${dayLabel(day)}`}>
+    <section ref={ref} style={rounds.style} {...rounds.attrs} className="fk-daylist fk-lv-day" data-testid="league-day" data-day={day} aria-label={`Games on ${dayLabel(day)}`}>
       <header className="fk-day-head">
         <h2>{dayLabel(day)}</h2>
         <BigDayLabel day={day} className="fk-bigday-head" />

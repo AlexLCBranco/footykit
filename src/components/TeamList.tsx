@@ -3,7 +3,8 @@
 // With "Rest days" on (calendarkit's Team List), a quiet "Rest" row for each day without a match between the club's
 // first and last match; a break is just a run of them.
 
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useRoundColumn } from './roundColumn';
 import { addMonths, daysBetween, dayLabel, monthLabel, monthOf, restDays, resultFor } from '../data/model';
 import { formAt, recordText } from '../data/form';
 import { withLive } from '../data/live';
@@ -62,8 +63,11 @@ export function TeamList({ team, from, to, today, onEarlier, showRest = false, s
     const prev = [...matchDays].reverse().find((x) => x < d);
     return prev && next ? daysBetween(prev, next) : undefined;
   };
+  const listRef = useRef<HTMLElement>(null);
+  // FK-134: the rounds' column, one width for the whole list (every month shown)
+  const rounds = useRoundColumn(listRef, 1280, 0, rows.map((m) => m.id).join());
   return (
-    <section className="fk-teamlist" data-testid="team-list">
+    <section ref={listRef} className="fk-teamlist" style={rounds.style} {...rounds.attrs} data-testid="team-list">
       <TeamHeader team={team} period={fmtMonthSpan(from, to)} />
       {from > earliest && (
         <button type="button" className="fk-btn fk-earlier" data-capture-exclude="true" onClick={onEarlier}>Load earlier ({monthLabel(addMonths(from, -1))})</button>

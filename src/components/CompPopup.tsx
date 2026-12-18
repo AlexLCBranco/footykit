@@ -59,6 +59,8 @@ export function CompPopup({ m, at, label, hint, scale = 1 }: { m: Match; at: DOM
   return createPortal(
     <div ref={ref} className="fk-pop fk-cc-pop" role="tooltip" data-testid="comp-popup" data-capture-exclude="true" data-no-marquee="true" style={popScaleStyle(scale)}>
       <div className="fk-cc-label" data-testid="comp-popup-label">{label}</div>
+      {/* FK-134: the row shows "~R17": say what the "~" means */}
+      {label.includes('~Round') && <div className="fk-muted fk-cc-hint" data-testid="comp-popup-approx">~ means "about": some games were moved to other dates, so this round is our best guess.</div>}
       {hint && <div className="fk-muted fk-cc-hint">{hint}</div>}
       <CompPopupBody m={m} />
     </div>,

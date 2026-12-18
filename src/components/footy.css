@@ -394,6 +394,51 @@
 .fk-comp img {
   display: block;
 }
+/* FK-134: in a list row the name keeps its fixed room, so every round starts at the same x; the round's column is as
+   wide as the list's longest round (--fk-round-w, set by roundColumn.ts), in a quieter colour than the name. The
+   -6 px take back the flex gap, so a list without rounds is as wide as before. */
+.fk-comp-named > .fk-comp-name {
+  flex: none;
+  width: calc(var(--fk-comp-col) - 26px);
+}
+.fk-comp-round {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--fk-round-col, 0px);
+  margin-left: -6px;
+  padding-left: 6px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: rgb(139 147 163 / 0.72);
+}
+[data-rounds='short'] .fk-round-full,
+[data-rounds='full'] .fk-round-short,
+[data-rounds='none'] .fk-comp-round > span,
+.fk-comp-round > .fk-round-short {
+  display: none;
+}
+[data-rounds='short'] .fk-comp-round > .fk-round-short {
+  display: inline;
+}
+/* FK-134: the Slate card's round, a small chip right after the competition's logo (short form; the card keeps its size:
+   the strip hides what does not fit) */
+.fk-comp-chipped {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+.fk-comp-round-chip {
+  height: 16px;
+  line-height: 16px;
+  padding: 0 3px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--fk-muted);
+  background: rgb(255 255 255 / 0.06);
+}
 .fk-comp-code {
   font-size: 8px;
   font-weight: 800;
@@ -554,11 +599,12 @@ button.fk-chip:hover {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-width: 1220px;
+  max-width: calc(1220px + var(--fk-round-col, 0px));
 }
 .fk-row {
   display: grid;
-  grid-template-columns: 64px var(--fk-comp-col) minmax(0, 1fr) auto;
+  /* FK-134: the competition's cell grows by the list's rounds column (roundColumn.ts) */
+  grid-template-columns: 64px calc(var(--fk-comp-col) + var(--fk-round-col, 0px)) minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   padding: 6px 10px;
@@ -591,14 +637,14 @@ button.fk-chip:hover {
 
 /* ---------- team list ---------- */
 .fk-teamlist {
-  max-width: 1280px;
+  max-width: calc(1280px + var(--fk-round-col, 0px));
 }
 .fk-tl-month h3 {
   font-size: 15px;
   margin: 16px 0 6px;
 }
 .fk-tl-row {
-  grid-template-columns: var(--fk-date-col) 64px var(--fk-comp-col) minmax(0, 1fr) auto;
+  grid-template-columns: var(--fk-date-col) 64px calc(var(--fk-comp-col) + var(--fk-round-col, 0px)) minmax(0, 1fr) auto;
   margin-bottom: 4px;
 }
 .fk-tl-date {
@@ -1460,7 +1506,8 @@ button.fk-chip:hover {
   gap: 24px;
 }
 .fk-daylist {
-  flex: 0 1 1220px; /* FK-102: both sides of a row carry tags, streak and last 5 (LIST_W in DayList.tsx) */
+  /* FK-102: both sides of a row carry tags, streak and last 5 (LIST_W in DayList.tsx); FK-134: and the rounds */
+  flex: 0 1 calc(1220px + var(--fk-round-col, 0px));
   min-width: 0;
 }
 .fk-row {
@@ -2958,7 +3005,7 @@ a.fk-series-sq:hover {
 .fk-lv .fk-lv-day {
   flex: none;
   width: 100%;
-  max-width: 1220px;
+  max-width: calc(1220px + var(--fk-round-col, 0px));
 }
 .fk-lv-week {
   display: grid;
@@ -3045,7 +3092,9 @@ a.fk-series-sq:hover {
 .fk-comp-btn:hover .fk-comp {
   outline: 1px solid var(--fk-link);
 }
-.fk-comp-btn:hover .fk-comp-name {
+.fk-comp-btn:hover .fk-comp-name,
+.fk-comp-btn:hover .fk-comp-round,
+.fk-comp-btn:hover .fk-comp-round-chip {
   color: var(--fk-link);
 }
 .fk-comp-btn:focus-visible {

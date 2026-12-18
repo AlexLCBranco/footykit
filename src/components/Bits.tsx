@@ -17,7 +17,7 @@ import { leaguePosition, matchPlace, placeTip, usePlaceMode } from '../data/posi
 import { ordinal } from '../data/tags';
 import { seasonSeries } from '../data/series';
 import { googleMatchUrl, matchUrl, type Match } from '../data/snapshot';
-import { compLabel } from '../data/compLabel';
+import { compLabel, roundText } from '../data/compLabel';
 import { markFor } from '../data/compContext';
 import { CompPopup } from './CompPopup';
 import { isLeagueViewComp } from './page';
@@ -88,14 +88,18 @@ export function TeamLink({ id, day, label = 'abbr', logo = 'before', logoSize, c
 
 /** The competition's small logo; its code and full name on hover. A code badge when there is no logo file.
  * `showName`: the name spelled out after the logo, in a fixed-width cell (list rows, so the team columns line up;
- * a long name ends in "…", the tooltip keeps it whole). */
-export function CompMark({ m, showName = false, to = 'league' }: { m: Match; showName?: boolean; /** FK-110: what a click opens: the League view (FK-46), or the competition's own page (the Slate's cards) */ to?: 'league' | 'page' }) {
+ * a long name ends in "…", the tooltip keeps it whole). FK-134: with the name, the match's round after it in its own
+ * column (useRoundColumn: the list picks the full or the short text); `round` without the name (the Slate's cards): the
+ * short round as a small chip after the logo. Either is part of the competition's link. */
+export function CompMark({ m, showName = false, to = 'league', round: roundChip = false }: { m: Match; showName?: boolean; /** FK-110: what a click opens: the League view (FK-46), or the competition's own page (the Slate's cards) */ to?: 'league' | 'page'; /** FK-134: the short round after the logo */ round?: boolean }) {
   const { model, onLeague, onCompPage, compHref, onRules } = useFooty();
   const slug = m.c;
   const c = model.comp(slug);
   const [failed, setFailed] = useState(false);
   // FK-46: the competition and the match's round or stage ("Brasileirão · ~Round 35", "Copa do Brasil · Semi-final, 1st leg")
   const label = compLabel(model.snap, m, c.name);
+  const round = showName || roundChip ? roundText(model.snap, m) : undefined;
+  const chip = !showName && !!round;
   // FK-46: a click opens the League view on this competition and the match's day (competitions it has)
   // FK-82: the hover pop-up (label, then the table or tie) instead of the browser's tooltip; gone as the pointer leaves
   const [hover, setHover] = useState<{ at: DOMRect; s: number }>();
@@ -121,15 +125,20 @@ export function CompMark({ m, showName = false, to = 'league' }: { m: Match; sho
   const hoverProps = { onMouseEnter: (e: MouseEvent<HTMLElement>) => { claimPopup(close); setHover({ at: e.currentTarget.getBoundingClientRect(), s: popScale(e.currentTarget) }); }, onMouseLeave: close };
   const pop = hover && <CompPopup m={m} at={hover.at} scale={hover.s} label={label} hint={hint} />;
   const mark = (
-    <span className={`fk-comp fk-comp-${c.kind}`} data-comp={showName ? undefined : c.code} data-testid={showName ? undefined : 'comp-mark'} {...(showName || open ? {} : hoverProps)}>
+    <span className={`fk-comp fk-comp-${c.kind}`} data-comp={showName ? undefined : c.code} data-testid={showName ? undefined : 'comp-mark'} {...(showName || open || chip ? {} : hoverProps)}>
       {failed ? <span className="fk-comp-code">{c.code}</span> : <img src={compLogoUrl(slug)} alt={c.code} width={16} height={16} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
-      {!showName && !open && pop}
+      {!showName && !open && !chip && pop}
     </span>
   );
-  const inner = showName ? <>{mark}<span className="fk-comp-name" data-testid="comp-name">{c.name}</span></> : mark;
+  const inner = showName
+    ? <>{mark}<span className="fk-comp-name" data-testid="comp-name">{c.name}</span>
+      <span className="fk-comp-round" data-testid="comp-round" data-round-full={round?.full} data-round-short={round?.short}>
+        {round && <><span className="fk-round-full">{round.full}</span><span className="fk-round-short">{round.short}</span></>}
+      </span></>
+    : chip ? <>{mark}<span className="fk-comp-round-chip" data-testid="comp-round">{round.short}</span></> : mark;
   if (href) {
     return (
-      <a className={`fk-comp-btn${showName ? ' fk-comp-named' : ''}`} href={href} target="_blank" rel="noopener noreferrer" aria-label={title} data-comp={c.code} data-testid="comp-link" draggable={false} onClick={open} {...hoverProps}>
+      <a className={`fk-comp-btn${showName ? ' fk-comp-named' : chip ? ' fk-comp-chipped' : ''}`} href={href} target="_blank" rel="noopener noreferrer" aria-label={title} data-comp={c.code} data-testid="comp-link" draggable={false} onClick={open} {...hoverProps}>
         {inner}
         {pop}
       </a>
@@ -137,14 +146,14 @@ export function CompMark({ m, showName = false, to = 'league' }: { m: Match; sho
   }
   if (open) {
     return (
-      <button type="button" className={`fk-comp-btn${showName ? ' fk-comp-named' : ''}`} aria-label={title} data-comp={c.code} data-testid="comp-link" onClick={open} {...hoverProps}>
+      <button type="button" className={`fk-comp-btn${showName ? ' fk-comp-named' : chip ? ' fk-comp-chipped' : ''}`} aria-label={title} data-comp={c.code} data-testid="comp-link" onClick={open} {...hoverProps}>
         {inner}
         {pop}
       </button>
     );
   }
-  if (!showName) return mark;
-  return <span className="fk-comp-named" aria-label={title} data-comp={c.code} {...hoverProps}>{inner}{pop}</span>;
+  if (!showName && !chip) return mark;
+  return <span className={`fk-comp-named${chip ? ' fk-comp-chipped' : ''}`} aria-label={title} data-comp={c.code} {...hoverProps}>{inner}{pop}</span>;
 }
 
 const RESULT_TEXT = { W: 'win', D: 'draw', L: 'defeat' } as const;

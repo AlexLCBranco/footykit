@@ -58,7 +58,9 @@ describe('the windows at a scale', () => {
     const layer = document.body.appendChild(document.createElement('div'));
     setSlatePopupLayer(layer);
     render(<SlateDay data={data} day={DAY} timeZone={TZ} now={NOW} />);
-    const mark = screen.getAllByTestId('comp-mark')[0]!;
+    // FK-134: with the round chip after the icon, the hover belongs to the icon and the chip together
+    const icon = screen.getAllByTestId('comp-mark')[0]!;
+    const mark = icon.closest<HTMLElement>('.fk-comp-chipped') ?? icon;
     mark.style.setProperty('--slate-pop-scale', '0.5');
     fireEvent.mouseEnter(mark);
     const comp = screen.getByTestId('comp-popup');

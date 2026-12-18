@@ -127,7 +127,7 @@ export function SlateCard({ m, day, notes, wx }: { m: Match; day: string; notes?
           {/* FK-51: no per-card copy button; the day's copy and the marquee copy cover it */}
           <span className="fk-card-time"><MatchTime m={m} />{picks && <PickStar store={picks} m={m} label={label} />}</span>
           <span className="fk-card-chips">
-            <CompMark m={m} to="page" />
+            <CompMark m={m} to="page" round />
             <MatchLink m={m} />
             <SeriesChip m={m} />
             <DerbyTag m={m} />

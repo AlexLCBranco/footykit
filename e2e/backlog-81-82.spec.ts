@@ -117,7 +117,7 @@ test('FK-82: a competition icon\'s hover names the competition (no table since F
   // a group match: Palmeiras v Junior, Libertadores group stage
   await page.goto('/football/?view=list&team=2029&on=2026-05-28');
   let h = await hoverComp(page, '401865557');
-  await expect(h.pop.getByTestId('comp-popup-label')).toHaveText('Libertadores · Group stage');
+  await expect(h.pop.getByTestId('comp-popup-label')).toHaveText('Libertadores · Group F, round 6'); // FK-134: the group and its matchday
   // FK-104: a group is a table too: none in the pop-up
   await expect(h.pop.getByTestId('cc-table')).toHaveCount(0);
   await h.icon.click();

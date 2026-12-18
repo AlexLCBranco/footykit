@@ -3,7 +3,7 @@
 // window leaves room) the travel map: hovering a row focuses its match, a click pins it (again, Esc or the empty map
 // unpins; a new day starts unpinned: DayList is keyed by day).
 
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { fifaWindowOn } from '../data/windows';
 import { withLive } from '../data/live';
 import { dayLabel, isPlayed } from '../data/model';
@@ -11,6 +11,7 @@ import type { Match } from '../data/snapshot';
 import { CompMark, MatchLink, MatchTime, Scoreline, SeriesChip } from './Bits';
 import { useFooty } from './ctx';
 import { SettleChip } from './Stakes';
+import { useRoundColumn } from './roundColumn';
 
 export function dayMatches(model: ReturnType<typeof useFooty>['model'], day: string, live: ReturnType<typeof useFooty>['live']): Match[] {
   return withLive(model.byDay.get(day) ?? [], live);
@@ -56,10 +57,13 @@ export function DayList({ day, width }: { day: string; width: number }) {
   }, [pinned]);
   // 32 px kept free: the list must never shrink when the page narrows a little (a scrollbar, the selection bar), or a
   // copy of a few rows would be narrower than the whole day's (the 820 px cap gave that room while the list was 980 px)
-  const mapW = width - LIST_W - 24 - 32;
+  const listRef = useRef<HTMLElement>(null);
+  // FK-134: the list grows by its rounds' column (the map takes what is left)
+  const rounds = useRoundColumn(listRef, LIST_W, 32, list.map((m) => m.id).join());
+  const mapW = width - LIST_W - rounds.col - 24 - 32;
   return (
     <div className="fk-day-grid">
-    <section className="fk-daylist" data-testid="day-list" aria-label={`Matches on ${dayLabel(day)}`}>
+    <section ref={listRef} className="fk-daylist" style={rounds.style} {...rounds.attrs} data-testid="day-list" aria-label={`Matches on ${dayLabel(day)}`}>
       <header className="fk-day-head">
         <h2>{dayLabel(day)}</h2>
         <span className="fk-muted">{list.length ? `${list.length} match${list.length > 1 ? 'es' : ''}` : ''}</span>
