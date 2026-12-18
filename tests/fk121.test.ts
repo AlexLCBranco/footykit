@@ -14,13 +14,13 @@ describe('FK-121 leadersOf', () => {
     const { leaders, teams } = leadersOf(saved['eng.1']!, 2026);
     expect(leaders.g).toHaveLength(10);
     expect(leaders.a).toHaveLength(10);
-    expect(leaders.g[0]).toEqual({ p: 'Erling Haaland', t: '382', v: 13 });
-    expect(leaders.a[0]).toEqual({ p: 'Declan Rice', t: '359', v: 6 });
+    expect(leaders.g[0]).toEqual({ p: 'Erling Haaland', t: '382', v: 13, i: '253989' });
+    expect(leaders.a[0]).toEqual({ p: 'Declan Rice', t: '359', v: 6, i: '238262' });
     for (const l of [leaders.g, leaders.a]) for (let i = 1; i < l.length; i++) expect(l[i]!.v).toBeLessThanOrEqual(l[i - 1]!.v);
     expect(teams.find((t) => t.id === '382')).toMatchObject({ abbr: 'MNC', name: 'Manchester City' });
     const bra = leadersOf(saved['bra.1']!, 2026).leaders;
-    expect(bra.g[0]).toEqual({ p: 'Pedro', t: '819', v: 21 });
-    expect(bra.a[0]).toEqual({ p: 'Josué Pesqueira', t: '3456', v: 12 });
+    expect(bra.g[0]).toEqual({ p: 'Pedro', t: '819', v: 21, i: '235017' });
+    expect(bra.a[0]).toEqual({ p: 'Josué Pesqueira', t: '3456', v: 12, i: '150215' });
   });
 
   it('gives nothing for another season, so last season never shows as this one', () => {

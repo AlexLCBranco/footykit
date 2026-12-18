@@ -95,7 +95,7 @@ export function PageRows({ page, today, onPage, stepTo, extra, rules, inHeader =
     const c = cupOf(page), h = cupHowOf(page);
     if (c === WC_SLUG) what2 = <EditionPicker noun="World Cup" testId="what-edition" value={wcYearOf(page)} editions={WC_EDITIONS} onChange={(y) => onPage(wcEditionPage(page, y))} />; // FK-74: a dropdown, not a strip of 23 chips
     how = <Switch label="How" testId="how" value={h} options={cupHows(c)} onChange={(x) => onPage(cupHowPage(page, c, x, today))} />;
-  } else {
+  } else if (page.view === 'trailing') {
     // the tool itself is the lit part on the parts row; its competition box here
     what = <CompPicker noun="competition" testId="what-comp" value={page.comp ?? DEFAULT_TRAILING} options={toolCompOptions(model)} onPick={(x) => onPage({ ...page, comp: x })} />;
   }

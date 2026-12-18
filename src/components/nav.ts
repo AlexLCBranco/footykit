@@ -10,7 +10,7 @@ import { compDayIndex } from '../data/slateDays';
 import { currentEdition, currentYear, editionLabel, editionOn } from '../data/edition';
 import {
   CUP_SLUGS, DEFAULT_CUP, DEFAULT_LEAGUE, LEAGUE_SLUGS, LP_SLUGS, UCL_SLUG, isLpComp, lpOf, WC_LATEST, WC_NO_BRACKET, WC_SLUG, WC_YEARS, cupPage, historyPage, isLeague,
-  ALL_MATCHES, allMatchesPage, compSlatePage, MY_SLATE, mySlatePage, simLeague, teamClickPage, type Page,
+  ALL_MATCHES, allMatchesPage, compSlatePage, MY_SLATE, mySlatePage, playerPage, simLeague, teamClickPage, type Page,
 } from './page';
 
 export type Where = 'today' | 'all' | 'clubs' | 'leagues' | 'cups' | 'tools';
@@ -21,7 +21,7 @@ export const WHERE: [Where, string, string][] = [
   ['clubs', 'Clubs', "One club's calendar and list"],
   ['leagues', 'Leagues', 'League tables, calendars, simulators and history'],
   ['cups', 'Cups', 'Champions League, Libertadores, the World Cup and the other cups'],
-  ['tools', 'Tools', 'Smaller tools (goals while trailing)'],
+  ['tools', 'Tools', 'Smaller tools (goals while trailing, find a player)'],
 ];
 
 /** The competitions on the Cups place's What row, in order. */
@@ -40,7 +40,7 @@ export function whereOf(p: Page): Where {
     case 'whatif': return simLeague(p) ? 'leagues' : 'cups';
     case 'history': return isLeague(p.hcomp ?? DEFAULT_LEAGUE) ? 'leagues' : 'cups';
     case 'league': return isLeague(p.lcomp ?? DEFAULT_LEAGUE) ? 'leagues' : 'cups';
-    case 'trailing': return 'tools';
+    case 'trailing': case 'player': return 'tools';
     default: return 'cups';
   }
 }
@@ -157,7 +157,7 @@ export const ALL_HOWS: [AllHow, string, string][] = [['all', ALL_MATCHES, 'Every
 export const allHowOf = (p: Page): AllHow => (p.view === 'slate' && p.smine ? 'mine' : 'all');
 export const allHowPage = (p: Page, how: AllHow, today: string): Page => (how === 'mine' ? mySlatePage(p, shownDay(p, today)) : allMatchesPage(p, shownDay(p, today)));
 export const CLUB_HOWS: ['cal' | 'list', string, string][] = [['cal', 'Calendar', "The club's matches on a calendar"], ['list', 'List', "The club's matches as a list"]];
-export const TOOLS: ['trailing', string, string][] = [['trailing', 'Trailing', 'Goals scored while trailing, per competition']];
+export const TOOLS: ['trailing' | 'player', string, string][] = [['trailing', 'Trailing', 'Goals scored while trailing, per competition'], ['player', 'Player', 'Find any player and see who he is']];
 export const trailingComps = (model: Model) => TRAILING_COMPS.filter((c) => model.snap.comps[c]);
 
 /** What a Where tab opens: the place as last seen where the page remembers it. */
@@ -180,14 +180,14 @@ export const SECTIONS: [Section, string, string][] = [
   ['slate', 'Slate', 'Every match of a day as cards, with your notes and the odds'],
   ['matches', 'Matches', "The day's matches as a list, and each club's calendar"],
   ['tables', 'Tables', 'League tables, cups, the Champions League and the World Cup'],
-  ['tools', 'Tools', 'Smaller tools (goals while trailing)'],
+  ['tools', 'Tools', 'Smaller tools (goals while trailing, find a player)'],
 ];
 
 export function sectionOf(p: Page): Section {
   switch (p.view) {
     case 'slate': return 'slate';
     case 'day': case 'clubs': case 'cal': case 'list': return 'matches';
-    case 'trailing': return 'tools';
+    case 'trailing': case 'player': return 'tools';
     default: return 'tables';
   }
 }
@@ -269,7 +269,7 @@ export function subItems(p: Page, model: Model, today: string): SubItem[] {
     const on = tablesCompOf(p);
     return [...LEAGUE_SLUGS, ...CUP_WHAT].map((c) => ({ value: c, label: compName(model, c), page: tablesPage(p, c, today), on: c === on }));
   }
-  return TOOLS.map(([v, label, tip]) => ({ value: v, label, tip, page: { ...p, view: v, team: undefined }, on: p.view === v }));
+  return TOOLS.map(([v, label, tip]) => ({ value: v, label, tip, page: v === 'player' ? playerPage(p, p.view === 'player' ? p.pid : undefined) : { ...p, view: v, team: undefined }, on: p.view === v }));
 }
 
 const GAP = 2; // the parts row's gap (nav.css .fk-subs-line)
@@ -309,6 +309,7 @@ export function searchEntries(p: Page, model: Model, today: string, wc: WcTeamEd
   out.push(entry('Clubs', 'Matches', 'every club calendar list', whereTarget(p, 'clubs', today), 1));
   out.push(entry(MY_SLATE, 'Slate', 'picked starred favourites favorites slate', mySlatePage(p, today), 1));
   out.push(entry('Trailing', 'Tools', 'goals while trailing', { ...p, view: 'trailing', team: undefined }, 1));
+  out.push(entry('Player', 'Tools', 'find a player who is this guy footballer', playerPage(p), 1));
   for (const l of LEAGUE_SLUGS) {
     const c = model.comp(l);
     for (const [h, how] of LEAGUE_HOWS) out.push(entry(h === 'table' ? c.name : `${c.name} · ${how}`, 'League', `${c.code} ${how} league${h === 'race' ? ' drop zone going down z4' : ''}`, leaguePage(p, l, h, today), h === 'table' ? 1 : 2));

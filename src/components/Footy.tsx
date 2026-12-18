@@ -17,7 +17,7 @@ import { pickedDays, slateMatchesOn, stepDay } from '../data/slateDays';
 import { localPicksStore, usePicks } from '../slate/picks';
 import { PopoutPortal, usePopout } from './LivePopout';
 import { DayStrip } from './DayStrip';
-import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, monthStep, simLeague, lpOf, stepPage, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
+import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, lpOf, stepPage, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
 import { CompareView } from './CompareView';
 import { ZoomView } from './ZoomView';
 import type { LeagueSlug } from '../../config/season';
@@ -53,6 +53,7 @@ const TrailingPage = lazy(() => import('./TrailingPage'));
 const WorldCupPage = lazy(() => import('./WorldCupPage'));
 const HistoryPage = lazy(() => import('./HistoryPage'));
 const LeagueView = lazy(() => import('./LeagueView'));
+const PlayerPage = lazy(() => import('./PlayerPage'));
 
 export interface FootyProps {
   model: Model;
@@ -191,6 +192,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     onBigDay: (day) => onPage(allMatchesPage(page, day)),
     onCompPage: (comp) => onPage(tablesPage(page, comp, today)),
     onRules: (comp, day) => setRulesOn({ comp, edition: editionOn(comp, day) }),
+    onPlayer: (id) => onPage(playerPage(page, id)),
   }), [model, now, timeZone, live, tags, hiddenTags, picks, page, onPage, today, series.onSeries, series.onSeriesLeave]);
 
   // FK-49: a month back / forward beside every calendar view (disabled at the data's first / last month)
@@ -216,6 +218,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'history') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><HistoryPage comp={page.hcomp ?? DEFAULT_LEAGUE} season={page.hseason} tie={page.htie} onPage={(c, y) => onPage(historyPage(page, c, y))} /></Suspense>;
   else if (page.view === 'wc') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><WorldCupPage year={page.wcYear ?? WC_LATEST} team={page.wcTeam} sim={!!page.wcSim} how={page.wcHow} at={page.wcAt} onAt={(at, how) => onPage({ ...page, view: 'wc', wcAt: at, ...(how ? { wcSim: undefined, wcHow: how } : {}) })} onPage={(year, team) => onPage({ ...page, view: 'wc', wcYear: year, wcTeam: team })} /></Suspense>;
   else if (page.view === 'trailing') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><TrailingPage comp={page.comp ?? DEFAULT_TRAILING} today={today} /></Suspense>;
+  else if (page.view === 'player') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><PlayerPage pid={page.pid} today={today} onPlayer={(id) => onPage(playerPage(page, id))} /></Suspense>;
   else if (page.view === 'league') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueView comp={page.lcomp ?? DEFAULT_LEAGUE} mode={page.lmode ?? 'list'} day={page.day} today={today} mark={page.lmark?.comp === page.lcomp ? page.lmark?.mark : undefined} onList={(d) => onPage({ ...page, day: d, lmode: undefined })} side={side} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;
   else if (page.view !== 'slate') view = <DayList key={page.day} day={page.day} width={width} />;

@@ -12,8 +12,9 @@ import { addDaysToSpan, parseZoom, zoomParam, zoomRange, type ZoomSpan } from '.
 /** day = the day's matches (list), slate = the day as cards, cal = Team Calendar, list = Team List, ucl = the Champions
  * League page, whatif = a what-if simulator (the UCL's, or with `league` a league's), table = a league table, cups = the
  * cups pages, trailing = goals while trailing per competition, league = one competition's games, teams and standings
- * (FK-45), wc = the World Cup's editions (FK-59), relegation = a league's relegation race (FK-72, its league is `league`) */
-export type View = 'day' | 'slate' | 'clubs' | 'cal' | 'list' | 'ucl' | 'whatif' | 'table' | 'cups' | 'trailing' | 'league' | 'wc' | 'history' | 'relegation';
+ * (FK-45), wc = the World Cup's editions (FK-59), relegation = a league's relegation race (FK-72, its league is `league`),
+ * player = find a player and see who he is (FK-138, the player is `pid`) */
+export type View = 'day' | 'slate' | 'clubs' | 'cal' | 'list' | 'ucl' | 'whatif' | 'table' | 'cups' | 'trailing' | 'league' | 'wc' | 'history' | 'relegation' | 'player';
 /** FK-65: the World Cup page's How (the simulator is `wcSim`); unset = Bracket, or Groups for an edition with no bracket */
 export type WcHow = 'groups' | 'bracket';
 /** FK-65: the one World Cup with no knockout bracket (a final group decided the title); tests/nav.test.ts checks the data */
@@ -82,7 +83,15 @@ export interface Page {
   vs?: string;
   /** FK-130: the match the two clubs' side-by-side view was opened from (lit on both sides) */
   vsMatch?: string;
+  /** FK-138: the player the Player page shows (his ESPN id); unset = the search alone */
+  pid?: string;
 }
+
+/** FK-138: the Player page, on player `id` (none: the search alone). */
+export const playerPage = (p: Page, id?: string): Page => ({ ...p, view: 'player', team: undefined, pid: id });
+// FK-138: players' names, once the Player page's list has arrived, for the tab title (the list is not in the main chunk)
+const playerNames = new Map<string, string>();
+export const rememberPlayerName = (id: string, name: string) => { playerNames.set(id, name); };
 
 export const SITE_NAME = 'FootyKit';
 export { ALL_MATCHES, MY_SLATE };
@@ -167,6 +176,7 @@ export function pageSearch(p: Page): string {
   if (p.view === 'clubs') return `?${q}`;
   if (p.view === 'cups') { q.set('cup', p.cup ?? DEFAULT_CUP); if (p.cupSim) q.set('sim', '1'); return `?${q}`; }
   if (p.view === 'trailing') { q.set('comp', p.comp ?? DEFAULT_TRAILING); return `?${q}`; }
+  if (p.view === 'player') { if (p.pid) q.set('id', p.pid); return `?${q}`; }
   if (p.view === 'wc') { q.set('year', String(p.wcYear ?? WC_LATEST)); if (p.wcTeam) q.set('team', p.wcTeam); if (p.wcSim) q.set('sim', '1'); else if (p.wcHow) q.set('how', p.wcHow); if (p.wcAt) q.set('at', String(p.wcAt)); return `?${q}`; }
   if (p.view === 'history') { q.set('comp', p.hcomp ?? DEFAULT_LEAGUE); if (p.hseason) q.set('season', String(p.hseason)); if (p.htie) q.set('tie', p.htie); return `?${q}`; }
   if (p.view === 'league') { q.set('comp', p.lcomp ?? DEFAULT_LEAGUE); if (p.lmode === 'cal') q.set('mode', 'cal'); const t = markedTeam(p); if (t) q.set('team', t); }
@@ -223,6 +233,7 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
   }
   if (view === 'history') { const c = q.get('comp'); const y = Number(q.get('season')); return { ...p, view, hcomp: c && /^[a-z]+.[a-z_]+$/.test(c) ? c : DEFAULT_LEAGUE, ...(y > 1900 ? { hseason: y } : {}), ...(/^\d+-\d+$/.test(q.get('tie') ?? '') ? { htie: q.get('tie')! } : {}) }; }
   if (view === 'cups') { const c = q.get('cup'); if (isLpComp(c)) return { ...p, view: 'ucl', cup: c }; return { ...p, view, cup: c && CUP_SLUGS.includes(c) ? c : DEFAULT_CUP, ...(q.get('sim') === '1' ? { cupSim: true } : {}) }; }
+  if (view === 'player') { const id = q.get('id'); return { ...p, view, ...(id && /^\d+$/.test(id) ? { pid: id } : {}) }; }
   if (view === 'trailing') { const c = q.get('comp'); return { ...p, view, comp: c && TRAILING_COMPS.includes(c) ? c : DEFAULT_TRAILING }; }
   if (view === 'league') {
     const lcomp = isLeagueViewComp(q.get('comp')) ? q.get('comp')! : DEFAULT_LEAGUE;
@@ -234,7 +245,7 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
 
 export function isPage(x: unknown): x is Page {
   const p = x as Page;
-  return !!p && typeof p === 'object' && ['day', 'slate', 'clubs', 'cal', 'list', 'ucl', 'whatif', 'table', 'cups', 'trailing', 'league', 'wc', 'history', 'relegation'].includes(p.view) && typeof p.day === 'string' && typeof p.week === 'string' && typeof p.month === 'string' && typeof p.listFrom === 'string';
+  return !!p && typeof p === 'object' && ['day', 'slate', 'clubs', 'cal', 'list', 'ucl', 'whatif', 'table', 'cups', 'trailing', 'league', 'wc', 'history', 'relegation', 'player'].includes(p.view) && typeof p.day === 'string' && typeof p.week === 'string' && typeof p.month === 'string' && typeof p.listFrom === 'string';
 }
 
 /** "Nov 8 – 14", "Nov 29 – Dec 5" (calendarkit's pageTitle.ts) */
@@ -259,6 +270,7 @@ export function pagePart(p: Page, model: Model): string {
   if (p.view === 'relegation') return `${model.comp(p.league ?? DEFAULT_LEAGUE).name} relegation race`;
   if (p.view === 'cups') return `${model.comp(p.cup ?? DEFAULT_CUP).name}${p.cupSim ? ' simulator' : ''}`;
   if (p.view === 'trailing') return `${model.comp(p.comp ?? DEFAULT_TRAILING).name} goals while trailing`;
+  if (p.view === 'player') { const n = p.pid && playerNames.get(p.pid); return n ? `Player · ${n}` : 'Player'; }
   if (p.view === 'history') return `${model.comp(p.hcomp ?? DEFAULT_LEAGUE).name} history${p.hseason ? ` · ${p.hseason}` : ''}`;
   if (p.view === 'wc') return `World Cup ${p.wcYear ?? WC_LATEST}${p.wcSim ? ' simulator' : p.wcHow ? ` ${p.wcHow}` : ''}${p.wcAt ? ` after matchday ${p.wcAt}` : ''}`;
   if (p.view === 'league') { const w = mondayOf(p.day); return `${model.comp(p.lcomp ?? DEFAULT_LEAGUE).name} · ${p.lmode === 'cal' ? dayRange(w, addDays(w, 6)) : shortDay(p.day)}`; }
@@ -269,7 +281,7 @@ export const pageTitle = (p: Page, model: Model) => `${pagePart(p, model)} — $
 
 /** One step of the bar's ‹ › in the current view. */
 export function stepPage(p: Page, dir: 1 | -1, model: Model): Page {
-  if (p.view === 'clubs' || p.view === 'ucl' || p.view === 'whatif' || p.view === 'table' || p.view === 'relegation' || p.view === 'cups' || p.view === 'trailing' || p.view === 'wc' || p.view === 'history') return p;
+  if (p.view === 'clubs' || p.view === 'ucl' || p.view === 'whatif' || p.view === 'table' || p.view === 'relegation' || p.view === 'cups' || p.view === 'trailing' || p.view === 'wc' || p.view === 'history' || p.view === 'player') return p;
   // FK-129: a zoomed stretch moves a day (calendarkit's ← / →)
   if (zoomOf(p)) return { ...p, zoom: addDaysToSpan(p.zoom!, dir) };
   if (p.view === 'cal') return p.span === 'month' ? { ...p, month: addMonths(p.month, dir) } : { ...p, week: addDays(p.week, 7 * dir * p.span) };

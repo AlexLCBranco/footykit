@@ -108,7 +108,8 @@ export interface Snapshot {
 }
 
 /** FK-121: one leader: player name, club id, goals (or assists) */
-export interface Leader { p: string; t: string; v: number }
+/** p = the player's name, t = his club, v = the number; i = his ESPN id (FK-138: his Player page; absent in older snapshots) */
+export interface Leader { p: string; t: string; v: number; i?: string }
 export interface Leaders { g: Leader[]; a: Leader[] }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

@@ -8,26 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-138 — "Who is this guy": find any player and see who he is in one line
-**In short:** A new Player page under Tools: type a few letters of a name, pick the player, and see one line about him (club, position, age, country, shirt number, height, this season's games, goals and assists) with links to his ESPN pages.
-**Batch:** O
-
-From U-5 (backlogkit's unassigned ideas, 2026-12-18), now assigned here. The owner: "im watching a game or prepping for a game or looking at a box score and im like ok i need information on this guy who is this guy"; he wants "a directional website": search a player, get links to everything; "just the directional links work", with a few facts on the page itself as a bonus, like statmuse-builder's player line (team · age · year · pay · draft · country). It must cover the Brasileirão. No pay ("salaries there are kinda private and weird"). Personal tool, not public for now: "an insane version for myself". Desktop, like the rest of footykit.
-
-Checked in Claude chat (2026-12-18, first part of the feed only): ESPN's roster feed, `https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/teams/819/roster`, gives per player: ESPN id, full name, age, date of birth, citizenship, position, shirt number, height, weight, this season's totals (appearances, goals, assists, cards; a goalkeeper's saves and goals against) and links to his ESPN pages (overview, stats, matches, news, bio, transfers). No photo, no birth place, no pay, no list of past clubs.
-
-What to build:
-- The player list: the snapshot job (`scripts/update-snapshot.ts`) also saves one file with every player of every club in every league footykit loads that ESPN gives a roster for: id, name, club, league, and the fields above. One static file, loaded only when the Player page opens (Vercel budget). A club whose roster ESPN does not give is skipped and counted in the job's log, never guessed.
-- The page: Tools → "Player", its own address, tab title "Player" then the player's name. The search box has the cursor when the page opens. From 2 letters on, a list of matches, each with club and league so two players of the same name can be told apart; accents and case do not matter ("vini" finds Vinícius); arrow keys and Enter work; Enter alone picks the first. Each player has his own address, so Back, reload and a bookmark work.
-- The line about him, in this order, a missing field left out: club (its logo, opening the club in footykit) · position in a word · age · country · "#10" · height in metres · "this season: 37 games, 12 goals, 5 assists" (a goalkeeper: games, saves, goals let in). Hovering the age shows his date of birth. Under it one sentence saying where the facts come from and when they were last updated.
-- ESPN links right under the line, straight to his pages: Overview, Stats, Matches, Transfers, News.
-- "Recent": the last 12 players opened, one click each, kept in the browser.
-- The names in the top scorers and assists lists (FK-121) open his Player page.
-- Empty and not-found states in plain words: "Type a player's name." and "No player called 'xyz' in the leagues footykit follows. Only players of those leagues can be found."
-
-Tests (automatic, saved sample rosters): the job writes the file and skips a club with no roster; search by part of a name, without accents, with two namesakes; keyboard pick; a player's address reloads to him; the line for an outfield player, a goalkeeper and a player with missing fields (nothing invented, no "undefined"); the ESPN links' addresses; Recent keeps 12; a top scorer's name opens his page; the list file is not requested on any other page.
-**Estimate:** build ~50–70 min · suite ~6 min
-
 ### FK-139 — Player page: links to the best site for each thing about him
 **In short:** Under a player's line, a row of labelled links grouped by what you want to see (his career and transfers, match ratings, deep stats, how he plays, highlights, news), each opening the best free site for it.
 **Batch:** O

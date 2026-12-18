@@ -22,12 +22,14 @@ export interface RawInput {
   teamFeeds?: { id: string; events: EspnEvent[] | null }[];
   /** FK-121: each followed league's statistics answer (top scorers and assists); absent in raw files saved before */
   leaders?: { slug: string; json: StatsJson }[];
+  /** FK-138: every club's roster (slimmed) in the leagues footykit loads; absent in raw files saved before */
+  rosters?: import('./players.ts').RawRoster[];
 }
 
 type LeaderTeam = { id?: string; abbreviation?: string; displayName?: string; shortDisplayName?: string; name?: string };
 export type StatsJson = {
   season?: { year?: number };
-  stats?: { name?: string; leaders?: { value?: number; athlete?: { displayName?: string; team?: LeaderTeam } }[] }[];
+  stats?: { name?: string; leaders?: { value?: number; athlete?: { id?: string; displayName?: string; team?: LeaderTeam } }[] }[];
 };
 
 /** FK-121: ESPN's statistics answer → the top 10 scorers and assist makers. Never invents a number: an entry without a
@@ -43,7 +45,7 @@ export function leadersOf(json: StatsJson, seasonYear: number): { leaders: Leade
       if (!t?.id || !p || typeof l.value !== 'number' || l.value <= 0) continue;
       const name = t.displayName ?? t.name ?? t.id;
       teams.set(t.id, { id: t.id, abbr: t.abbreviation ?? name.slice(0, 3).toUpperCase(), name, short: t.shortDisplayName ?? name });
-      out.push({ p, t: t.id, v: l.value });
+      out.push({ p, t: t.id, v: l.value, ...(l.athlete?.id ? { i: l.athlete.id } : {}) });
       if (out.length === 10) break;
     }
     return out;

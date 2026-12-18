@@ -10,6 +10,10 @@
       "destination": "https://4sng5dxh0699fuye.public.blob.vercel-storage.com/footykit/snapshot.json"
     },
     {
+      "source": "/football/data/players.json",
+      "destination": "https://4sng5dxh0699fuye.public.blob.vercel-storage.com/footykit/players.json"
+    },
+    {
       "source": "/football/api/:path*",
       "destination": "/api/:path*"
     },

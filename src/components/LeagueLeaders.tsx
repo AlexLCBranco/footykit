@@ -10,7 +10,7 @@ import { useFooty } from './ctx';
 const GAP = 40;
 
 function List({ title, tip, rows, kind, today }: { title: string; tip: string; rows: Leader[]; kind: 'g' | 'a'; today: string }) {
-  const { model } = useFooty();
+  const { model, onPlayer } = useFooty();
   return (
     <section className="fk-ll-list" data-testid="leaders-list" data-kind={kind}>
       <h3 title={tip}>{title}</h3>
@@ -18,7 +18,10 @@ function List({ title, tip, rows, kind, today }: { title: string; tip: string; r
         {rows.map((l, i) => (
           <li key={`${l.p}-${i}`} data-testid="leader" title={`${l.p}, ${model.team(l.t).name}: ${l.v} ${kind === 'g' ? (l.v === 1 ? 'goal' : 'goals') : (l.v === 1 ? 'assist' : 'assists')}`}>
             <TeamLink id={l.t} day={today} label="none" logoSize={18} />
-            <span className="fk-ll-name">{l.p}</span>
+            {/* FK-138: the name opens his Player page (snapshots from before FK-138 have no id: plain text) */}
+            {l.i && onPlayer
+              ? <button type="button" className="fk-ll-name fk-ll-player" onClick={() => onPlayer(l.i!)} data-testid="leader-player" title={`Who is ${l.p}? Open his Player page`}>{l.p}</button>
+              : <span className="fk-ll-name">{l.p}</span>}
             <span className="fk-ll-v">{l.v}</span>
           </li>
         ))}

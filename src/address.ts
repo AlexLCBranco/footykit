@@ -7,6 +7,9 @@ export const FOOTYKIT_BASE = '/football/';
 /** The snapshot (Vercel Blob, rewritten to this path by vercel.json; a local file in dev and tests). */
 export const SNAPSHOT_URL = `${FOOTYKIT_BASE}data/snapshot.json`;
 
+/** FK-138: the player list (Vercel Blob like the snapshot; a local file in dev and tests), read only by the Player page. */
+export const PLAYERS_URL = `${FOOTYKIT_BASE}data/players.json`;
+
 /** One ESPN (US Eastern) date's live scores and odds: api/day.ts. */
 export const dayUrl = (espnDate: string) => `${FOOTYKIT_BASE}api/day?date=${espnDate}`;
 

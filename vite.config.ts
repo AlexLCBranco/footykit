@@ -27,12 +27,19 @@ const BUILD = { version: (JSON.parse(readFileSync('package.json', 'utf8')) as { 
 const SNAPSHOT_PATH = `${FOOTYKIT_BASE}data/snapshot.json`;
 const DAY_PATH = `${FOOTYKIT_BASE}api/day`;
 const FIXTURE = 'tests/fixtures/snapshot.json';
+// FK-138: the Player page's list, the same way (dev: the last job run's file, else the fixture; preview: the fixture)
+const PLAYERS_PATH = `${FOOTYKIT_BASE}data/players.json`;
+const PLAYERS_FIXTURE = 'tests/fixtures/players.json';
 const localData: Plugin = {
   name: 'footykit-local-data',
   configureServer(server) {
     server.middlewares.use(SNAPSHOT_PATH, (_req, res) => {
       res.setHeader('content-type', 'application/json');
       res.end(readFileSync(existsSync('test-output/snapshot.json') ? 'test-output/snapshot.json' : FIXTURE));
+    });
+    server.middlewares.use(PLAYERS_PATH, (_req, res) => {
+      res.setHeader('content-type', 'application/json');
+      res.end(readFileSync(existsSync('test-output/players.json') ? 'test-output/players.json' : PLAYERS_FIXTURE));
     });
     server.middlewares.use(DAY_PATH, async (req, res) => {
       const { GET } = await server.ssrLoadModule('/api/day.ts');
@@ -50,6 +57,10 @@ const localData: Plugin = {
     server.middlewares.use(SNAPSHOT_PATH, (_req, res) => {
       res.setHeader('content-type', 'application/json');
       res.end(readFileSync(FIXTURE));
+    });
+    server.middlewares.use(PLAYERS_PATH, (_req, res) => {
+      res.setHeader('content-type', 'application/json');
+      res.end(readFileSync(PLAYERS_FIXTURE));
     });
     server.middlewares.use(DAY_PATH, (req, res) => {
       res.setHeader('content-type', 'application/json');

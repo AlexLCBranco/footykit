@@ -8,7 +8,7 @@
 // never replaces a good snapshot.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { DROPPED } from '../config/competitions.ts';
@@ -17,8 +17,11 @@ import { SITE, STANDINGS, type EspnEvent } from '../src/data/espn.ts';
 import type { Snapshot } from '../src/data/snapshot.ts';
 import { buildSnapshot, resolveClubs, type RawInput, type StandingsJson, type StatsJson, type TeamLite } from './snapshot/build.ts';
 import { get, requestCount, type Json } from './snapshot/fetch.ts';
+import { buildPlayers, slimRoster, type RawRoster, type RosterJson } from './snapshot/players.ts';
 
 export const BLOB_PATH = 'footykit/snapshot.json';
+/** FK-138: the Player page's list, beside the snapshot */
+export const PLAYERS_BLOB_PATH = 'footykit/players.json';
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
 
@@ -88,7 +91,13 @@ export async function fetchRaw(): Promise<RawInput> {
     const j = await get(`${SITE}/${slug}/statistics`);
     return j.__status ? undefined : { slug, json: j as StatsJson };
   }))).filter((x) => !!x);
-  return { generatedAt, teamLists, feeds, boards, standings, teamFeeds, leaders };
+  // FK-138: every club's roster in every league footykit loads (one ESPN request per club), for the Player page; a club
+  // ESPN gives no roster for is skipped and logged, it never fails the run
+  const rosters: RawRoster[] = await Promise.all(Object.entries(teamLists).filter(([l]) => l in LEAGUE_SEASON_YEAR).flatMap(([league, ts]) => ts.map(async (t) => {
+    const j = await get(`${SITE}/${league}/teams/${t.id}/roster`);
+    return { league, team: t.id, json: j.__status ? null : slimRoster(j as RosterJson) };
+  })));
+  return { generatedAt, teamLists, feeds, boards, standings, teamFeeds, leaders, rosters };
 }
 
 /** Reasons the snapshot must not replace the live one. */
@@ -119,14 +128,25 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const rawOut = arg('--raw');
   if (rawOut) { mkdirSync(dirname(rawOut), { recursive: true }); writeFileSync(rawOut, gzipSync(JSON.stringify(raw))); console.log(`raw: ${rawOut}`); }
   if (bad.length) { for (const b of bad) console.error(`FAIL ${b}`); process.exit(1); }
+  // FK-138: the player list (none in raw files saved before it: then no file is written)
+  const players = raw.rosters && buildPlayers(raw.rosters, raw.generatedAt, (id) => { const t = snapshot.teams[id]; return t && { n: t.name, a: t.abbr }; });
+  if (players) console.log(`FK-138: ${players.report.players} players of ${players.report.clubs} clubs${players.report.skipped.length ? `; ${players.report.skipped.length} clubs with no roster from ESPN, skipped: ${players.report.skipped.join(', ')}` : ''}`);
   const out = arg('--out') ?? 'test-output/snapshot.json';
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, json);
   console.log(`wrote ${out}`);
+  const playersJson = players && JSON.stringify(players.file);
+  const playersOut = join(dirname(out), 'players.json');
+  if (playersJson) { writeFileSync(playersOut, playersJson); console.log(`wrote ${playersOut} (${(playersJson.length / 1024).toFixed(0)} KB, ${(gzipSync(playersJson).length / 1024).toFixed(0)} KB gzipped)`); }
   if (process.argv.includes('--upload')) {
     const { put } = await import('@vercel/blob');
     // cacheControlMaxAge 60: a new snapshot reaches readers within a minute (Blob's CDN minimum)
     const r = await put(BLOB_PATH, json, { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
     console.log(`uploaded ${r.url}`);
+    if (playersJson) {
+      // the Player page only: rosters change slowly, so readers may keep it ten minutes
+      const p = await put(PLAYERS_BLOB_PATH, playersJson, { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 600 });
+      console.log(`uploaded ${p.url}`);
+    }
   }
 }

@@ -1,0 +1,5026 @@
+[
+ {
+  "league": "bra.1",
+  "team": "819",
+  "json": {
+   "team": {
+    "id": "819",
+    "displayName": "Flamengo",
+    "abbreviation": "FLA"
+   },
+   "athletes": [
+    {
+     "id": "215388",
+     "displayName": "Agustín Rossi",
+     "slug": "agustin-rossi",
+     "age": 31,
+     "dateOfBirth": "1995-08-21T07:00Z",
+     "citizenship": "Argentina",
+     "jersey": "1",
+     "height": 76,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 37
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 100
+          },
+          {
+           "name": "goalsConceded",
+           "value": 31
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "278802",
+     "displayName": "Andrew",
+     "slug": "andrew",
+     "age": 25,
+     "dateOfBirth": "2001-07-01T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "42",
+     "height": 74,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 5
+          },
+          {
+           "name": "goalsConceded",
+           "value": 2
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "343843",
+     "displayName": "Dyogo Alves",
+     "slug": "dyogo-alves",
+     "age": 22,
+     "dateOfBirth": "2004-01-09T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "49",
+     "height": 71,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "399456",
+     "displayName": "Leó Nannetti",
+     "slug": "leo-nannetti",
+     "age": 19,
+     "dateOfBirth": "2007-08-21T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "58",
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     }
+    },
+    {
+     "id": "415444",
+     "displayName": "Gabriel Werneck",
+     "slug": "gabriel-werneck",
+     "age": 17,
+     "dateOfBirth": "2009-02-14T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "84",
+     "height": 73,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     }
+    },
+    {
+     "id": "106507",
+     "displayName": "Luiz Da Silva",
+     "slug": "luiz-da-silva",
+     "age": 29,
+     "dateOfBirth": "1996-12-28T08:00Z",
+     "citizenship": "Peru",
+     "jersey": "69",
+     "height": 72,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     }
+    },
+    {
+     "id": "125514",
+     "displayName": "Alex Sandro",
+     "slug": "alex-sandro",
+     "age": 35,
+     "dateOfBirth": "1991-01-26T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "26",
+     "height": 71,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 24
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 21
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "145405",
+     "displayName": "Léo Pereira",
+     "slug": "leo-pereira",
+     "age": 30,
+     "dateOfBirth": "1996-01-31T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "4",
+     "height": 74,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 30
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 23
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "170369",
+     "displayName": "Danilo",
+     "slug": "danilo",
+     "age": 35,
+     "dateOfBirth": "1991-07-15T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "13",
+     "height": 72,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 13
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 9
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "188368",
+     "displayName": "Guillermo Varela",
+     "slug": "guillermo-varela",
+     "age": 33,
+     "dateOfBirth": "1993-03-24T08:00Z",
+     "citizenship": "Uruguay",
+     "jersey": "2",
+     "height": 68,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 29
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 7
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 23
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "203077",
+     "displayName": "Ayrton Lucas",
+     "slug": "ayrton-lucas",
+     "age": 29,
+     "dateOfBirth": "1997-06-19T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "6",
+     "height": 71,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 23
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 2
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 9
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "246844",
+     "displayName": "Emerson Royal",
+     "slug": "emerson-royal",
+     "age": 27,
+     "dateOfBirth": "1999-01-14T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "22",
+     "height": 71,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 18
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 12
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "252316",
+     "displayName": "Léo Ortiz",
+     "slug": "leo-ortiz",
+     "age": 30,
+     "dateOfBirth": "1996-01-03T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "3",
+     "height": 73,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 33
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 27
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "254145",
+     "displayName": "Vitão",
+     "slug": "vitao",
+     "age": 26,
+     "dateOfBirth": "2000-02-02T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "44",
+     "height": 73,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 12
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 8
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "357115",
+     "displayName": "Daniel Sales",
+     "slug": "daniel-sales",
+     "age": 20,
+     "dateOfBirth": "2006-06-23T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "51",
+     "height": 70,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "376479",
+     "displayName": "João Victor",
+     "slug": "joao-victor",
+     "age": 19,
+     "dateOfBirth": "2007-01-01T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "71",
+     "height": 74,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "389773",
+     "displayName": "Gusttavo Sousa",
+     "slug": "gusttavo-sousa",
+     "age": 20,
+     "dateOfBirth": "2006-01-10T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "74",
+     "height": 69,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     }
+    },
+    {
+     "id": "401309",
+     "displayName": "Johnny Góes",
+     "slug": "johnny-goes",
+     "age": 19,
+     "dateOfBirth": "2007-03-27T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "77",
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 1
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "417897",
+     "displayName": "Daniel Thuram",
+     "slug": "daniel-thuram",
+     "age": 17,
+     "dateOfBirth": "2009-03-31T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "87",
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "165778",
+     "displayName": "Jorginho",
+     "slug": "jorginho",
+     "age": 34,
+     "dateOfBirth": "1991-12-20T08:00Z",
+     "citizenship": "Italy",
+     "jersey": "21",
+     "height": 71,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 31
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 4
+          },
+          {
+           "name": "totalGoals",
+           "value": 4
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 21
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "172269",
+     "displayName": "Saúl Ñíguez",
+     "slug": "saul-niguez",
+     "age": 32,
+     "dateOfBirth": "1994-11-21T08:00Z",
+     "citizenship": "Spain",
+     "jersey": "8",
+     "height": 72,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 14
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 7
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "179767",
+     "displayName": "Giorgian de Arrascaeta",
+     "slug": "giorgian-de-arrascaeta",
+     "age": 32,
+     "dateOfBirth": "1994-06-01T07:00Z",
+     "citizenship": "Uruguay",
+     "jersey": "10",
+     "height": 68,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 28
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 4
+          },
+          {
+           "name": "totalGoals",
+           "value": 4
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 18
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "202533",
+     "displayName": "Erick Pulgar",
+     "slug": "erick-pulgar",
+     "age": 32,
+     "dateOfBirth": "1994-01-15T08:00Z",
+     "citizenship": "Chile",
+     "jersey": "5",
+     "height": 74,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 27
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 17
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "208700",
+     "displayName": "Jorge Carrascal",
+     "slug": "jorge-carrascal",
+     "age": 28,
+     "dateOfBirth": "1998-05-25T07:00Z",
+     "citizenship": "Colombia",
+     "jersey": "15",
+     "height": 71,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 31
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 9
+          },
+          {
+           "name": "totalGoals",
+           "value": 8
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 12
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "234715",
+     "displayName": "Lucas Paquetá",
+     "slug": "lucas-paqueta",
+     "age": 29,
+     "dateOfBirth": "1997-08-27T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "20",
+     "height": 72,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 26
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 7
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 14
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "251889",
+     "displayName": "Nicolás de la Cruz",
+     "slug": "nicolas-de-la-cruz",
+     "age": 29,
+     "dateOfBirth": "1997-06-01T07:00Z",
+     "citizenship": "Uruguay",
+     "jersey": "18",
+     "height": 66,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 15
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 5
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "253937",
+     "displayName": "Samuel Lino",
+     "slug": "samuel-lino",
+     "age": 26,
+     "dateOfBirth": "1999-12-23T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "16",
+     "height": 70,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 37
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 9
+          },
+          {
+           "name": "totalGoals",
+           "value": 14
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 21
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "334752",
+     "displayName": "Evertton",
+     "slug": "evertton",
+     "age": 23,
+     "dateOfBirth": "2003-02-28T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "52",
+     "height": 68,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 21
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 10
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "398646",
+     "displayName": "Pablo Lucio",
+     "slug": "pablo-lucio",
+     "age": 19,
+     "dateOfBirth": "2007-04-12T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "56",
+     "height": 74,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "400275",
+     "displayName": "Luiz Felipe",
+     "slug": "luiz-felipe",
+     "age": 18,
+     "dateOfBirth": "2008-02-08T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "75",
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "402494",
+     "displayName": "Joshua",
+     "slug": "joshua",
+     "age": 19,
+     "dateOfBirth": "2007-05-26T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "79",
+     "height": 71,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "402709",
+     "displayName": "Jhefinho",
+     "slug": "jhefinho",
+     "age": 18,
+     "dateOfBirth": "2008-05-08T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "82",
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     }
+    },
+    {
+     "id": "409577",
+     "displayName": "Kaio Nóbrega",
+     "slug": "kaio-nobrega",
+     "age": 19,
+     "dateOfBirth": "2007-04-05T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "69",
+     "height": 70,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     }
+    },
+    {
+     "id": "417895",
+     "displayName": "João Vitor",
+     "slug": "joao-vitor",
+     "age": 17,
+     "dateOfBirth": "2009-03-02T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "54",
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     }
+    },
+    {
+     "id": "419154",
+     "displayName": "Gabriel Amancio",
+     "slug": "gabriel-amancio",
+     "age": 18,
+     "dateOfBirth": "2008-02-27T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "76",
+     "height": 71,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     }
+    },
+    {
+     "id": "421508",
+     "displayName": "Juan Sayago",
+     "slug": "juan-sayago",
+     "age": 19,
+     "dateOfBirth": "2007-08-02T07:00Z",
+     "citizenship": "Argentina",
+     "jersey": "50",
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     }
+    },
+    {
+     "id": "201683",
+     "displayName": "Bruno Henrique",
+     "slug": "bruno-henrique",
+     "age": 35,
+     "dateOfBirth": "1990-12-30T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "27",
+     "height": 72,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 30
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 4
+          },
+          {
+           "name": "totalGoals",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 13
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "234765",
+     "displayName": "Luiz Araújo",
+     "slug": "luiz-araujo",
+     "age": 30,
+     "dateOfBirth": "1996-06-02T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "7",
+     "height": 69,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 19
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 8
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "235017",
+     "displayName": "Pedro",
+     "slug": "pedro",
+     "age": 29,
+     "dateOfBirth": "1997-06-20T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "9",
+     "height": 73,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 38
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 6
+          },
+          {
+           "name": "totalGoals",
+           "value": 21
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 23
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "277352",
+     "displayName": "Gonzalo Plata",
+     "slug": "gonzalo-plata",
+     "age": 26,
+     "dateOfBirth": "2000-11-01T08:00Z",
+     "citizenship": "Ecuador",
+     "jersey": "19",
+     "height": 70,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 23
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 3
+          },
+          {
+           "name": "totalGoals",
+           "value": 4
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 14
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "303328",
+     "displayName": "Anthony Valencia",
+     "slug": "anthony-valencia",
+     "age": 23,
+     "dateOfBirth": "2003-07-21T07:00Z",
+     "citizenship": "Ecuador",
+     "jersey": "14",
+     "height": 68,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 1
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "386253",
+     "displayName": "Diego Reyes",
+     "slug": "diego-reyes",
+     "age": 19,
+     "dateOfBirth": "2007-09-03T07:00Z",
+     "citizenship": "Mexico",
+     "jersey": "62",
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     }
+    },
+    {
+     "id": "402703",
+     "displayName": "Douglas Telles",
+     "slug": "douglas-telles",
+     "age": 19,
+     "dateOfBirth": "2007-06-01T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "81",
+     "height": 70,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "414359",
+     "displayName": "Josmar",
+     "slug": "josmar",
+     "age": 18,
+     "dateOfBirth": "2008-09-22T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "39",
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "414769",
+     "displayName": "Joaquin Freitas",
+     "slug": "joaquin-freitas",
+     "age": 20,
+     "dateOfBirth": "2006-02-12T08:00Z",
+     "citizenship": "Argentina",
+     "jersey": "30",
+     "height": 70,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 11
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 1
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "415443",
+     "displayName": "Ramires",
+     "slug": "ramires",
+     "age": 20,
+     "dateOfBirth": "2006-03-21T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "66",
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     }
+    },
+    {
+     "id": "417653",
+     "displayName": "Alan Santos",
+     "slug": "alan-santos",
+     "age": 19,
+     "dateOfBirth": "2007-05-10T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "59",
+     "height": 72,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "3126267",
+     "displayName": "Isaac Gomes",
+     "slug": "isaac-gomes",
+     "jersey": "57",
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "league": "eng.1",
+  "team": "359",
+  "json": {
+   "team": {
+    "id": "359",
+    "displayName": "Arsenal",
+    "abbreviation": "ARS"
+   },
+   "athletes": [
+    {
+     "id": "169532",
+     "displayName": "Kepa Arrizabalaga",
+     "slug": "kepa-arrizabalaga",
+     "age": 32,
+     "dateOfBirth": "1994-10-03T07:00Z",
+     "citizenship": "Spain",
+     "jersey": "13",
+     "height": 74,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "196176",
+     "displayName": "David Raya",
+     "slug": "david-raya",
+     "age": 31,
+     "dateOfBirth": "1995-09-15T07:00Z",
+     "citizenship": "Spain",
+     "jersey": "1",
+     "height": 72,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 15
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 32
+          },
+          {
+           "name": "goalsConceded",
+           "value": 12
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "265921",
+     "displayName": "Illan Meslier",
+     "slug": "illan-meslier",
+     "age": 26,
+     "dateOfBirth": "2000-03-02T08:00Z",
+     "citizenship": "France",
+     "jersey": "30",
+     "height": 78,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "390095",
+     "displayName": "Jack Porter",
+     "slug": "jack-porter",
+     "age": 18,
+     "dateOfBirth": "2008-07-15T07:00Z",
+     "citizenship": "England",
+     "jersey": "55",
+     "height": 73,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     }
+    },
+    {
+     "id": "231859",
+     "displayName": "Ezri Konsa",
+     "slug": "ezri-konsa",
+     "age": 29,
+     "dateOfBirth": "1997-10-23T07:00Z",
+     "citizenship": "England",
+     "jersey": "15",
+     "height": 72,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 12
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 10
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "236322",
+     "displayName": "Gabriel Magalhães",
+     "slug": "gabriel-magalhaes",
+     "age": 28,
+     "dateOfBirth": "1997-12-19T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "6",
+     "height": 75,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 15
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 12
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "241077",
+     "displayName": "Ben White",
+     "slug": "ben-white",
+     "age": 29,
+     "dateOfBirth": "1997-10-08T07:00Z",
+     "citizenship": "England",
+     "jersey": "4",
+     "height": 73,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 9
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 3
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 3
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "277385",
+     "displayName": "William Saliba",
+     "slug": "william-saliba",
+     "age": 25,
+     "dateOfBirth": "2001-03-24T08:00Z",
+     "citizenship": "France",
+     "jersey": "2",
+     "height": 76,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 2
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "282716",
+     "displayName": "Jurriën Timber",
+     "slug": "jurrien-timber",
+     "age": 25,
+     "dateOfBirth": "2001-06-17T07:00Z",
+     "citizenship": "Netherlands",
+     "jersey": "12",
+     "height": 70,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 10
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 9
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "292062",
+     "displayName": "Piero Hincapié",
+     "slug": "piero-hincapie",
+     "age": 24,
+     "dateOfBirth": "2002-01-09T08:00Z",
+     "citizenship": "Ecuador",
+     "jersey": "5",
+     "height": 72,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 9
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 2
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "298329",
+     "displayName": "Riccardo Calafiori",
+     "slug": "riccardo-calafiori",
+     "age": 24,
+     "dateOfBirth": "2002-05-19T07:00Z",
+     "citizenship": "Italy",
+     "jersey": "33",
+     "height": 74,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 14
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 2
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 10
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "328497",
+     "displayName": "Cristhian Mosquera",
+     "slug": "cristhian-mosquera",
+     "age": 22,
+     "dateOfBirth": "2004-06-27T07:00Z",
+     "citizenship": "Spain",
+     "jersey": "3",
+     "height": 75,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "352758",
+     "displayName": "Myles Lewis-Skelly",
+     "slug": "myles-lewis-skelly",
+     "age": 20,
+     "dateOfBirth": "2006-09-26T07:00Z",
+     "citizenship": "England",
+     "jersey": "49",
+     "height": 70,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 12
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 3
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "399893",
+     "displayName": "Marcell Washington",
+     "slug": "marcell-washington",
+     "age": 19,
+     "dateOfBirth": "2007-08-21T07:00Z",
+     "citizenship": "England",
+     "jersey": "60",
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     }
+    },
+    {
+     "id": "400284",
+     "displayName": "Marli Salmon",
+     "slug": "marli-salmon",
+     "age": 17,
+     "dateOfBirth": "2009-08-29T07:00Z",
+     "citizenship": "England",
+     "jersey": "89",
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     }
+    },
+    {
+     "id": "400750",
+     "displayName": "Josh Ogunnaike",
+     "slug": "josh-ogunnaike",
+     "age": 18,
+     "dateOfBirth": "2008-04-04T07:00Z",
+     "citizenship": "England",
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     }
+    },
+    {
+     "id": "203669",
+     "displayName": "Martin Ødegaard",
+     "slug": "martin-ødegaard",
+     "age": 28,
+     "dateOfBirth": "1998-12-17T08:00Z",
+     "citizenship": "Norway",
+     "jersey": "8",
+     "height": 70,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 15
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 5
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 12
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "209581",
+     "displayName": "Mikel Merino",
+     "slug": "mikel-merino",
+     "age": 30,
+     "dateOfBirth": "1996-06-22T07:00Z",
+     "citizenship": "Spain",
+     "jersey": "23",
+     "height": 74,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 14
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 2
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "218522",
+     "displayName": "Bruno Guimarães",
+     "slug": "bruno-guimaraes",
+     "age": 29,
+     "dateOfBirth": "1997-11-16T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "39",
+     "height": 72,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 13
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 3
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 9
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "238262",
+     "displayName": "Declan Rice",
+     "slug": "declan-rice",
+     "age": 27,
+     "dateOfBirth": "1999-01-14T08:00Z",
+     "citizenship": "England",
+     "jersey": "41",
+     "height": 74,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 14
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 6
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 10
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "251400",
+     "displayName": "Eberechi Eze",
+     "slug": "eberechi-eze",
+     "age": 28,
+     "dateOfBirth": "1998-06-29T07:00Z",
+     "citizenship": "England",
+     "jersey": "10",
+     "height": 70,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 12
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 4
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "287266",
+     "displayName": "Martín Zubimendi",
+     "slug": "martin-zubimendi",
+     "age": 27,
+     "dateOfBirth": "1999-02-02T08:00Z",
+     "citizenship": "Spain",
+     "jersey": "36",
+     "height": 71,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 7
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "393424",
+     "displayName": "Theo Julienne",
+     "slug": "theo-julienne",
+     "age": 18,
+     "dateOfBirth": "2008-01-11T08:00Z",
+     "citizenship": "England",
+     "jersey": "45",
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     }
+    },
+    {
+     "id": "399007",
+     "displayName": "Maalik Hashi",
+     "slug": "maalik-hashi",
+     "age": 18,
+     "dateOfBirth": "2008-09-08T07:00Z",
+     "citizenship": "England",
+     "jersey": "74",
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     }
+    },
+    {
+     "id": "399894",
+     "displayName": "Ife Ibrahim",
+     "slug": "ife-ibrahim",
+     "age": 18,
+     "dateOfBirth": "2008-01-20T08:00Z",
+     "citizenship": "England",
+     "jersey": "44",
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     }
+    },
+    {
+     "id": "231182",
+     "displayName": "Kai Havertz",
+     "slug": "kai-havertz",
+     "age": 27,
+     "dateOfBirth": "1999-06-11T07:00Z",
+     "citizenship": "Germany",
+     "jersey": "29",
+     "height": 76,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 15
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 5
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 12
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "258906",
+     "displayName": "Viktor Gyökeres",
+     "slug": "viktor-gyokeres",
+     "age": 28,
+     "dateOfBirth": "1998-06-04T07:00Z",
+     "citizenship": "Sweden",
+     "jersey": "14",
+     "height": 74,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 12
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "280555",
+     "displayName": "Bukayo Saka",
+     "slug": "bukayo-saka",
+     "age": 25,
+     "dateOfBirth": "2001-09-05T07:00Z",
+     "citizenship": "England",
+     "jersey": "7",
+     "height": 70,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 7
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 3
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 5
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "293236",
+     "displayName": "Noni Madueke",
+     "slug": "noni-madueke",
+     "age": 24,
+     "dateOfBirth": "2002-03-10T08:00Z",
+     "citizenship": "England",
+     "jersey": "20",
+     "height": 72,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 12
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 7
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "303793",
+     "displayName": "Christos Tzolis",
+     "slug": "christos-tzolis",
+     "age": 24,
+     "dateOfBirth": "2002-01-30T08:00Z",
+     "citizenship": "Greece",
+     "jersey": "17",
+     "height": 70,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 11
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 2
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 8
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "381341",
+     "displayName": "Ceadach O’Neill",
+     "slug": "ceadach-o’neill",
+     "age": 18,
+     "dateOfBirth": "2008-04-10T07:00Z",
+     "citizenship": "Northern Ireland",
+     "jersey": "53",
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     }
+    },
+    {
+     "id": "390975",
+     "displayName": "Andre Annous",
+     "slug": "andre-annous",
+     "age": 18,
+     "dateOfBirth": "2007-12-28T08:00Z",
+     "citizenship": "England",
+     "jersey": "43",
+     "height": 71,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     }
+    },
+    {
+     "id": "397263",
+     "displayName": "Max Dowman",
+     "slug": "max-dowman",
+     "age": 16,
+     "dateOfBirth": "2009-12-31T08:00Z",
+     "citizenship": "England",
+     "jersey": "56",
+     "height": 72,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 5
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "league": "eng.1",
+  "team": "382",
+  "json": {
+   "team": {
+    "id": "382",
+    "displayName": "Manchester City",
+    "abbreviation": "MNC"
+   },
+   "athletes": [
+    {
+     "id": "167192",
+     "displayName": "Gerónimo Rulli",
+     "slug": "geronimo-rulli",
+     "age": 34,
+     "dateOfBirth": "1992-05-20T07:00Z",
+     "citizenship": "Argentina",
+     "jersey": "28",
+     "height": 74,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "177545",
+     "displayName": "Marcus Bettinelli",
+     "slug": "marcus-bettinelli",
+     "age": 34,
+     "dateOfBirth": "1992-05-24T07:00Z",
+     "citizenship": "England",
+     "jersey": "13",
+     "height": 76,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     }
+    },
+    {
+     "id": "217092",
+     "displayName": "Gianluigi Donnarumma",
+     "slug": "gianluigi-donnarumma",
+     "age": 27,
+     "dateOfBirth": "1999-02-25T08:00Z",
+     "citizenship": "Italy",
+     "jersey": "1",
+     "height": 77,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 15
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 36
+          },
+          {
+           "name": "goalsConceded",
+           "value": 20
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "413855",
+     "displayName": "Max-Edgar Chabot",
+     "slug": "max-edgar-chabot",
+     "age": 18,
+     "dateOfBirth": "2008-04-01T07:00Z",
+     "citizenship": "France",
+     "jersey": "94",
+     "height": 74,
+     "position": {
+      "name": "Goalkeeper",
+      "abbreviation": "G"
+     }
+    },
+    {
+     "id": "234878",
+     "displayName": "Rúben Dias",
+     "slug": "ruben-dias",
+     "age": 29,
+     "dateOfBirth": "1997-05-14T07:00Z",
+     "citizenship": "Portugal",
+     "jersey": "3",
+     "height": 74,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 13
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 18
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "265907",
+     "displayName": "Marc Guéhi",
+     "slug": "marc-guehi",
+     "age": 26,
+     "dateOfBirth": "2000-07-13T07:00Z",
+     "citizenship": "England",
+     "jersey": "6",
+     "height": 72,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 14
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 17
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "272512",
+     "displayName": "Rayan Aït-Nouri",
+     "slug": "rayan-ait-nouri",
+     "age": 25,
+     "dateOfBirth": "2001-06-06T07:00Z",
+     "citizenship": "Algeria",
+     "jersey": "21",
+     "height": 71,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "299910",
+     "displayName": "Josko Gvardiol",
+     "slug": "josko-gvardiol",
+     "age": 24,
+     "dateOfBirth": "2002-01-23T08:00Z",
+     "citizenship": "Croatia",
+     "jersey": "24",
+     "height": 73,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 15
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 4
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 17
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "325564",
+     "displayName": "Rico Lewis",
+     "slug": "rico-lewis",
+     "age": 22,
+     "dateOfBirth": "2004-11-21T08:00Z",
+     "citizenship": "England",
+     "jersey": "82",
+     "height": 67,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 2
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "328464",
+     "displayName": "Nico O'Reilly",
+     "slug": "nico-oreilly",
+     "age": 21,
+     "dateOfBirth": "2005-03-21T08:00Z",
+     "citizenship": "England",
+     "jersey": "33",
+     "height": 76,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 12
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 6
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "361434",
+     "displayName": "Vitor Reis",
+     "slug": "vitor-reis",
+     "age": 20,
+     "dateOfBirth": "2006-01-12T08:00Z",
+     "citizenship": "Brazil",
+     "jersey": "22",
+     "height": 73,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "362211",
+     "displayName": "Abdukodir Khusanov",
+     "slug": "abdukodir-khusanov",
+     "age": 22,
+     "dateOfBirth": "2004-02-29T08:00Z",
+     "citizenship": "Uzbekistan",
+     "jersey": "45",
+     "height": 73,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 11
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 15
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "390094",
+     "displayName": "Kaden Braithwaite",
+     "slug": "kaden-braithwaite",
+     "age": 18,
+     "dateOfBirth": "2008-02-08T08:00Z",
+     "citizenship": "England",
+     "jersey": "61",
+     "height": 76,
+     "position": {
+      "name": "Defender",
+      "abbreviation": "D"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "154595",
+     "displayName": "Mateo Kovacic",
+     "slug": "mateo-kovacic",
+     "age": 32,
+     "dateOfBirth": "1994-05-06T07:00Z",
+     "citizenship": "Croatia",
+     "jersey": "8",
+     "height": 70,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 6
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 2
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "238472",
+     "displayName": "Elliot Anderson",
+     "slug": "elliot-anderson",
+     "age": 24,
+     "dateOfBirth": "2002-11-06T08:00Z",
+     "citizenship": "England",
+     "jersey": "5",
+     "height": 70,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 15
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 2
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 19
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "250787",
+     "displayName": "Phil Foden",
+     "slug": "phil-foden",
+     "age": 26,
+     "dateOfBirth": "2000-05-28T07:00Z",
+     "citizenship": "England",
+     "jersey": "47",
+     "height": 67,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 11
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 2
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 7
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "285450",
+     "displayName": "Enzo Fernández",
+     "slug": "enzo-fernandez",
+     "age": 25,
+     "dateOfBirth": "2001-01-17T08:00Z",
+     "citizenship": "Argentina",
+     "jersey": "17",
+     "height": 70,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 13
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 3
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 14
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "298008",
+     "displayName": "Rayan Cherki",
+     "slug": "rayan-cherki",
+     "age": 23,
+     "dateOfBirth": "2003-08-17T07:00Z",
+     "citizenship": "France",
+     "jersey": "10",
+     "height": 71,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 12
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 2
+          },
+          {
+           "name": "totalGoals",
+           "value": 5
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 9
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "303785",
+     "displayName": "Matheus Nunes",
+     "slug": "matheus-nunes",
+     "age": 28,
+     "dateOfBirth": "1998-08-27T07:00Z",
+     "citizenship": "Portugal",
+     "jersey": "27",
+     "height": 72,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 10
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 9
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "373927",
+     "displayName": "Ayyoub Bouaddi",
+     "slug": "ayyoub-bouaddi",
+     "age": 19,
+     "dateOfBirth": "2007-10-02T07:00Z",
+     "citizenship": "Morocco",
+     "jersey": "32",
+     "height": 73,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 10
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 1
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 10
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "410320",
+     "displayName": "Floyd Samba",
+     "slug": "floyd-samba",
+     "age": 17,
+     "dateOfBirth": "2009-01-15T08:00Z",
+     "citizenship": "England",
+     "jersey": "75",
+     "height": 72,
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "3129530",
+     "displayName": "Dexter Oliver",
+     "slug": "dexter-oliver",
+     "jersey": "76",
+     "position": {
+      "name": "Midfielder",
+      "abbreviation": "M"
+     }
+    },
+    {
+     "id": "253989",
+     "displayName": "Erling Haaland",
+     "slug": "erling-haaland",
+     "age": 26,
+     "dateOfBirth": "2000-07-21T07:00Z",
+     "citizenship": "Norway",
+     "jersey": "9",
+     "height": 77,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 15
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 13
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 20
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "268641",
+     "displayName": "Iliman Ndiaye",
+     "slug": "iliman-ndiaye",
+     "age": 26,
+     "dateOfBirth": "2000-03-06T08:00Z",
+     "citizenship": "Senegal",
+     "jersey": "7",
+     "height": 71,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 13
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 3
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 15
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "273292",
+     "displayName": "Antoine Semenyo",
+     "slug": "antoine-semenyo",
+     "age": 26,
+     "dateOfBirth": "2000-01-07T08:00Z",
+     "citizenship": "Ghana",
+     "jersey": "42",
+     "height": 73,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 10
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 3
+          },
+          {
+           "name": "totalGoals",
+           "value": 2
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 7
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "283672",
+     "displayName": "Jérémy Doku",
+     "slug": "jeremy-doku",
+     "age": 24,
+     "dateOfBirth": "2002-05-27T07:00Z",
+     "citizenship": "Belgium",
+     "jersey": "11",
+     "height": 68,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 11
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 3
+          },
+          {
+           "name": "totalGoals",
+           "value": 1
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 13
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "382966",
+     "displayName": "Allan Elias",
+     "slug": "allan-elias",
+     "age": 22,
+     "dateOfBirth": "2004-04-19T07:00Z",
+     "citizenship": "Brazil",
+     "jersey": "37",
+     "height": 69,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 4
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "395463",
+     "displayName": "Ryan McAidoo",
+     "slug": "ryan-mcaidoo",
+     "age": 18,
+     "dateOfBirth": "2008-06-24T07:00Z",
+     "citizenship": "England",
+     "jersey": "56",
+     "height": 69,
+     "position": {
+      "name": "Forward",
+      "abbreviation": "F"
+     },
+     "statistics": {
+      "splits": {
+       "categories": [
+        {
+         "name": "general",
+         "stats": [
+          {
+           "name": "appearances",
+           "value": 3
+          }
+         ]
+        },
+        {
+         "name": "offensive",
+         "stats": [
+          {
+           "name": "goalAssists",
+           "value": 0
+          },
+          {
+           "name": "totalGoals",
+           "value": 0
+          }
+         ]
+        },
+        {
+         "name": "goalKeeping",
+         "stats": [
+          {
+           "name": "saves",
+           "value": 0
+          },
+          {
+           "name": "goalsConceded",
+           "value": 0
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ }
+]
