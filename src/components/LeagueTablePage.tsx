@@ -3,7 +3,7 @@
 // only some outcomes give the place), the rules and sources under it. The Brasileirão also lists the finals that can
 // still open Libertadores places. Its own chunk, like the UCL page.
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { BRA_CONTINENTAL, BRA_CUP, LEAGUES, type LeagueZone } from '../../config/leagues';
 import type { LeagueSlug } from '../../config/season';
 import { braRowZones, finalOf, type Finals, type RowZone } from '../data/braPlaces';
@@ -83,8 +83,26 @@ function RecCells({ team, group, r }: { team: string; group: SplitKey; r: Rec })
 }
 const REC_HEAD = (start: boolean) => <><th className={start ? 'fk-lt-gstart' : undefined} title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th><th title="Goals scored">GF</th><th title="Goals let in">GA</th><th title="Points">Pts</th></>;
 
-export function Square({ m, team, today }: { m: Match; team: string; today: string }) {
-  const { model, timeZone } = useFooty();
+/** FK-141: how long a click waits to see if it is the first half of a double click (about a quarter of a second) */
+export const DOUBLE_CLICK_WAIT = 250;
+
+/** FK-141: `schedule` (the league table's squares): one click opens the row team's schedule page in the app, a double
+ * click the Google search in a new tab. Ctrl / middle click still open the link. A team with no schedule page in the
+ * app (not followed) keeps one click = Google. */
+export function Square({ m, team, today, schedule }: { m: Match; team: string; today: string; schedule?: boolean }) {
+  const { model, timeZone, onTeam, teamHref } = useFooty();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const sched = schedule && model.followed.has(team) && (onTeam || teamHref) ? model.team(team).short.trim() : undefined;
+  const openSchedule = () => (onTeam ? onTeam(team, today) : window.location.assign(teamHref!(team, today)));
+  const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!sched || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    clearTimeout(timer.current);
+    if (e.detail === 0) openSchedule(); // Enter on the focused square
+    else if (e.detail === 1) timer.current = setTimeout(openSchedule, DOUBLE_CLICK_WAIT);
+    else if (e.detail === 2) window.open(e.currentTarget.href, '_blank', 'noopener,noreferrer');
+  };
   const home = m.h === team;
   const opp = model.team(home ? m.a : m.h);
   const day = model.dayOf(m);
@@ -95,10 +113,10 @@ export function Square({ m, team, today }: { m: Match; team: string; today: stri
     played ? `${res === 'W' ? 'Won' : res === 'L' ? 'Lost' : 'Drew'} ${gf}-${ga} ${haWords(home)} ${opp.name}` : `${haWords(home)} ${opp.name}`,
     `${dayLabel(day)}${m.tbd ? '' : `, ${kickoffTime(m.t, timeZone)}`}`,
     m.st === 'ppd' ? 'Postponed' : '',
-    'Search the match on Google',
+    ...(sched ? [`Click: see ${sched}'s games`, 'Double-click: look this match up on Google'] : ['Search the match on Google']),
   ].filter(Boolean).join('\n');
   return (
-    <a className={`fk-usq fk-usq-${res ?? 'next'}${m.st === 'in' || (!played && day === today) ? ' fk-usq-now' : ''}`} href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" draggable={false} title={tip} data-testid="league-square">
+    <a className={`fk-usq fk-usq-${res ?? 'next'}${m.st === 'in' || (!played && day === today) ? ' fk-usq-now' : ''}`} href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" draggable={false} title={tip} onClick={sched ? onClick : undefined} data-schedule={sched ? 'true' : undefined} data-testid="league-square">
       <span className="fk-usq-opp">{opp.abbr}</span>
       <span className="fk-usq-res">{played ? `${gf}-${ga}` : m.st === 'ppd' ? 'PPD' : shortDay(day)}</span>
       <HaMark home={home} />
@@ -248,9 +266,9 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
                   <td className="fk-tl">
                     <span className="fk-lt-squares">
                       {Array.from({ length: 5 - r.last.length }, (_, k) => <span key={`e${k}`} />)}
-                      {r.last.map((m) => <Square key={m.id} m={m} team={r.team} today={today} />)}
+                      {r.last.map((m) => <Square key={m.id} m={m} team={r.team} today={today} schedule />)}
                       <span className="fk-lt-gap" />
-                      {r.next.map((m) => <Square key={m.id} m={m} team={r.team} today={today} />)}
+                      {r.next.map((m) => <Square key={m.id} m={m} team={r.team} today={today} schedule />)}
                     </span>
                   </td>
                 </>}

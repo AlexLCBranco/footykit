@@ -2,6 +2,14 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-20 — Batch A: FK-141
+
+**Built:** v0.150.0 FK-141: on the Tables page a "Last 5 · next 3" square opens the row team's calendar on one click (in the app, same tab; it waits a quarter of a second in case a second click comes) and the Google search for the match on a double click (new tab). Hover: "Click: see Arsenal's games" and "Double-click: look this match up on Google". Enter on a focused square opens the calendar; Ctrl+click and middle-click still open Google.
+**Not in the spec, my choice:** a club with no calendar in footykit (La Liga, Serie A, Bundesliga clubs not in the Champions League) keeps one click = Google, as before. The Relegation race page uses the same squares and is unchanged (the spec names only the league table).
+**Checked automatically:** lint, typecheck, unit (984), Playwright (290). New: e2e/fk141.spec.ts (one click, double click, Enter, Ctrl+click, a club with no calendar; fails on the old code). Ctrl+click opening a tab can't be seen in a headless browser, so the test checks the app leaves that click to the browser.
+**By hand:** nothing.
+**Batches still waiting:** none.
+
 ## 2026-12-18 — Batch A: FK-140
 
 **Built:** v0.149.0 FK-140: the Slate's "Pop out live scores" button and its window, and the "⏱ Countdown" button, are gone from every Slate (also the Slate kit calendarkit uses), with their code, styles and tests. The live data no longer keeps fetching every minute in a hidden tab (only the window needed that). The Place and Home/away switches now sit at the header's right edge. Cards still show scores. Kept as ideas I-19 and I-20.
