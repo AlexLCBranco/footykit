@@ -4,6 +4,11 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-22
+
+### Internal
+- Saving the backlog, ideas and reports no longer uses up one of Vercel's 100 deployments a day (backlogkit BL-74, v0.150.1)
+
 ## 2026-12-20
 - FK-141 — Table squares: one click opens the schedule page, a double click the match on Google (v0.150.0) — On the Tables page, one click on a "Last 5 · next 3" square opens the calendar of the team whose row it is, and a double click opens the Google search for that match in a new tab; the hover says both (a club footykit has no calendar for still opens Google on one click).
 
