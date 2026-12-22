@@ -8,6 +8,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 ### Internal
 - Saving the backlog, ideas and reports no longer uses up one of Vercel's 100 deployments a day (backlogkit BL-74, v0.150.1)
+  Checked live: the push with this change made exactly one deployment; this line was then saved in a push of its own, to check that it makes none.
 
 ## 2026-12-20
 - FK-141 — Table squares: one click opens the schedule page, a double click the match on Google (v0.150.0) — On the Tables page, one click on a "Last 5 · next 3" square opens the calendar of the team whose row it is, and a double click opens the Google search for that match in a new tab; the hover says both (a club footykit has no calendar for still opens Google on one click).
