@@ -88,6 +88,11 @@ costs the owner far more usage. Short sessions are cheaper and make fewer mistak
   `npm run check-version`) runs once per batch, on a clean tree, before the push.
 - Never start a test command in watch mode. Give every test command a time limit of 10 minutes; if it is still
   running then, stop it, find out why, and say so in the report.
+- Only one full check runs on the PC at a time (backlogkit BL-76). At closeout, run each command of the full check as
+  `node scripts/full-check.mjs "<command>"`, in the background: it first waits for another repo's check to end. The
+  10 minutes count from its "Running now" line, and it stops the command itself then. Tests while building an item do
+  not go through it. If it waited, the report says so ("waited 12 min for calendarkit's check"). The script is the same
+  in every repo: change it in backlogkit only.
 - Closeout, once per batch: full check, one push, one live version check (see the Vercel budget), lists and
   `REPORTS.md` as in the section above, then a report of at most ten lines.
 - The report's heading in `REPORTS.md` names the batch: `## <YYYY-MM-DD> — Batch A: <the IDs built>` (backlogkit
