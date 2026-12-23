@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-22 — Batch A: FK-142
+
+**Built:** v0.150.2 FK-142: an address with only a day in it (`/football?date=2026-12-21`, bettracker's "Football" link) opens the games of that day: past, today or coming. A reload keeps it.
+**Cause:** in footykit, not bettracker: it wrote the day into its addresses but ignored it on a first visit, on purpose ("a fresh visit opens on today").
+**Good to know:** a bookmark of a day in footykit now opens that day too; `/football` with no day still opens today. The other pages (Slate, calendars, League view) still open on today, as the spec names only the day view.
+**Not in the spec, my choice:** a day that doesn't exist (like Feb 31) opens today. A day far outside the season can be stepped back towards it (the arrows would have been stuck).
+**Checked automatically:** lint, typecheck, unit (994), Playwright (292). New: tests/fk142.test.ts and e2e/fk142.spec.ts (both fail on the old code).
+**By hand:** nothing.
+**Batches still waiting:** none.
+
 ## 2026-12-20 — Batch A: FK-141
 
 **Built:** v0.150.0 FK-141: on the Tables page a "Last 5 · next 3" square opens the row team's calendar on one click (in the app, same tab; it waits a quarter of a second in case a second click comes) and the Google search for the match on a double click (new tab). Hover: "Click: see Arsenal's games" and "Double-click: look this match up on Google". Enter on a focused square opens the calendar; Ctrl+click and middle-click still open Google.
