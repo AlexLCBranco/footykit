@@ -1,6 +1,6 @@
 // App shell: loads the snapshot, keeps the page in the address and in real browser history entries (← → in the bar and
 // the browser's own buttons), sets the tab title, moves "today" along at midnight. A fresh visit (new tab, typed
-// address, bookmark) opens on today with the address's view and team; a reload keeps the page it showed (day, view,
+// address, bookmark) opens on today with the address's view and team, or on the address's day when it names no view (FK-142); a reload keeps the page it showed (day, view,
 // scroll) from the tab's history entry (history.state, which a reload keeps and a new visit doesn't have).
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -16,7 +16,7 @@ import { SiteVersion } from './SiteVersion';
 interface Entry { fk: 1; page: Page; idx: number; trail: string[]; scroll?: number }
 const isEntry = (x: unknown): x is Entry => !!x && typeof x === 'object' && (x as Entry).fk === 1 && isPage((x as Entry).page) && Number.isInteger((x as Entry).idx) && Array.isArray((x as Entry).trail);
 
-/** Tests fix "now" with window.__FK_NOW__ (an ISO instant); the address's date is never read. */
+/** Tests fix "now" with window.__FK_NOW__ (an ISO instant). */
 const nowMs = () => {
   const t = (window as { __FK_NOW__?: string }).__FK_NOW__;
   return t ? Date.parse(t) : Date.now();

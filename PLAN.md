@@ -207,7 +207,7 @@ Port from calendarkit, adapted to soccer:
 - Clickable everything: a team (name or logo, anywhere, including cards) opens its Team Calendar (not the list); a match goes to the ESPN match page. Something must always happen on click.
 - Season series popup: every meeting between the two teams this season across all competitions, as clickable squares. For two-leg knockout ties, show the aggregate.
 - Quick standings popup available anywhere a team appears: movable by its header, resizable by edges/corners, position remembered, "↺" resets (like calendarkit's).
-- Behaviour copied from calendarkit: a fresh visit opens on today; a reload keeps the page (day, view, scroll) from history.state; page history ← → with real browser history entries; the tab title follows the page; defaults are never saved until a settings page exists.
+- Behaviour copied from calendarkit: a fresh visit opens on today (since FK-142 an address with a day and no view opens that day); a reload keeps the page (day, view, scroll) from history.state; page history ← → with real browser history entries; the tab title follows the page; defaults are never saved until a settings page exists.
 - Copy as image (per match, whole day, marquee selection), largest-cards rule, transparent background, fits one whiteboard page.
 - Slate (day cards), ported from calendarkit's current version: notes under the team rows at full card width, capped at 5 lines with their own scrollbar, PRE / LIVE / POST switch in the card's top-right corner, opens with notes hidden, gauntlet widget compatible. Card as compact as possible.
 - 3-way odds in decimal, in the Slate only, ONLY if free (from the Phase 1 check). Otherwise skip.

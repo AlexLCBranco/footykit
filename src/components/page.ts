@@ -159,7 +159,8 @@ export function windowClickPage(p: Page, team: string, start: string): Page {
 /** FK-123: the one team a League view outlines (a place chip's click), the part of its mark the address keeps. */
 const markedTeam = (p: Page) => (p.lmark && p.lmark.comp === p.lcomp && p.lmark.mark.kind === 'rows' && p.lmark.mark.teams[0] === p.lmark.mark.teams[1] ? p.lmark.mark.teams[0] : undefined);
 
-/** The address of a page. The date is written for sharing but never read back: a fresh visit opens on today. */
+/** The address of a page. Only the day view reads its date back (FK-142, `pageFromSearch`); the other views write it but a
+ * fresh visit to them opens on today. */
 export function pageSearch(p: Page): string {
   const q = new URLSearchParams();
   if (p.view !== 'day') q.set('view', p.view);
@@ -198,11 +199,17 @@ export function comparePage(p: Page, a: string, b: string, day: string, match?: 
 /** FK-129: the stretch a club page shows zoomed, if any (only the club's Calendar and List have one). */
 export const zoomOf = (p: Page): ZoomSpan | undefined => ((p.view === 'cal' || p.view === 'list') && p.team && !vsOf(p) ? p.zoom : undefined);
 
-/** The page a fresh visit opens: the address's view, team and span, on today. */
+/** FK-142: a real day, "YYYY-MM-DD" (Date rolls Feb 31 over to March, so the day must come back unchanged). */
+const isDay = (x: string | null): x is string => !!x && /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(`${x}T12:00:00Z`)) && addDays(x, 0) === x;
+
+/** The page a fresh visit opens: the address's view, team and span, on today. FK-142: an address with a day and no view
+ * (bettracker's "Football" link, or this app's own for a day) opens the day view on that day. */
 export function pageFromSearch(search: string, today: string, model: Model): Page {
   const q = new URLSearchParams(search);
   const p = defaultPage(today);
   const view = q.get('view');
+  const date = q.get('date');
+  if (!view && isDay(date)) return defaultPage(date);
   const team = q.get('team') ?? undefined;
   const span = q.get('span');
   if (span === '1' || span === '2') p.span = Number(span) as 1 | 2;
@@ -295,7 +302,8 @@ export function stepPage(p: Page, dir: 1 | -1, model: Model): Page {
   if (p.view === 'slate' && p.smine) return p;
   // day and "All matches": every day, "no matches" days included (never skipped), within the season
   const day = addDays(p.day, dir);
-  if (day < addDays(model.firstDay, -7) || day > addDays(model.lastDay, 7)) return p;
+  // (only away from it: an address can open a day outside, which steps back towards the season)
+  if (dir < 0 ? day < addDays(model.firstDay, -7) : day > addDays(model.lastDay, 7)) return p;
   return { ...p, day };
 }
 

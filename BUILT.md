@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-22
+- FK-142 — An address with a day opens that day (v0.150.2) — Opening football from bettracker's "Football" link on a day (or any football address with only a day in it) shows the games of that day, not today's, and a reload keeps it.
 
 ### Internal
 - Saving the backlog, ideas and reports no longer uses up one of Vercel's 100 deployments a day (backlogkit BL-74, v0.150.1)
