@@ -7,10 +7,21 @@ export interface DomesticCup {
   slug: string;
   /** ESPN round names played over two legs (any round whose matches carry ESPN's leg number counts too) */
   twoLeg: string[];
-  final: { day: string; venue?: string };
+  /** none: the day is not known yet */
+  final?: { day: string; venue?: string };
   rules: string[];
   source: string;
 }
+
+/** Copa do Brasil 2027 (FK-143, researched 2026-12-24). The rounds of two games are 2026's; the final's ground isn't
+ * picked yet. */
+const CDB_2027: DomesticCup = {
+  slug: 'bra.copa_do_brazil',
+  twoLeg: ['Fifth Round', 'Round of 16', 'Quarterfinals', 'Semifinals'],
+  final: { day: '2027-12-05' },
+  rules: ['128 clubs, 9 rounds. The 20 Série A clubs join in round 5', 'One game in rounds 1 to 4; two games from round 5 to the semi-finals; the final is one game', 'New in 2027: a separate draw decides who plays who in the semi-finals', 'Not known yet: where the final is played, and what happens when a game from round 2 on ends level'],
+  source: 'https://en.wikipedia.org/wiki/2027_Copa_do_Brasil',
+};
 
 export const DOMESTIC_CUPS: DomesticCup[] = [
   {
@@ -63,3 +74,11 @@ export const DOMESTIC_CUPS: DomesticCup[] = [
     source: 'https://en.wikipedia.org/wiki/2026_Copa_do_Brasil',
   },
 ];
+
+/** The cup as it is in ESPN year `year` (FK-143). A Copa do Brasil year nobody has researched yet keeps only the round
+ * names' two games (what ESPN's data shows), with no final's day and no rules: never another year's as if they were its own. */
+export function domesticCup(slug: string, year: number): DomesticCup | undefined {
+  const base = DOMESTIC_CUPS.find((c) => c.slug === slug);
+  if (slug !== 'bra.copa_do_brazil' || !base || year <= 2026) return base;
+  return year === 2027 ? CDB_2027 : { ...CDB_2027, final: undefined, rules: [`The ${year} rules are not written in FootyKit yet.`], source: `https://en.wikipedia.org/wiki/${year}_Copa_do_Brasil` };
+}

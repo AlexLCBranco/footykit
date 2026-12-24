@@ -8,6 +8,7 @@ import { neutralVenue } from '../data/neutral';
 import { meetingWinner, seasonSeries, seriesStatus, type Meeting } from '../data/series';
 import { matchUrl } from '../data/snapshot';
 import { CompMark, StripCompIcon, TeamLink, TeamLogo } from './Bits';
+import { notStarted } from '../data/position';
 import { PAST_SEASONS_BACK, pastSeason, pastTies, tieKey, tieLine, type PastMeeting } from '../data/pastSeries';
 import type { Model } from '../data/model';
 import type { Match } from '../data/snapshot';
@@ -232,7 +233,7 @@ export function StandingsPopup({ team, onClose }: { team?: string; onClose: () =
             head={<tr><th>#</th><th className="fk-tl">Team</th><th title="Points">Pts</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th></tr>}
             rows={t.rows.map((r) => (
                 <tr key={r.team} className={r.team === team ? 'fk-me' : undefined}>
-                  <td className="fk-rank" style={r.zc ? { boxShadow: `inset 3px 0 ${r.zc}` } : undefined} title={r.zone}>{r.rank}</td>
+                  <td className="fk-rank" style={r.zc ? { boxShadow: `inset 3px 0 ${r.zc}` } : undefined} title={r.zone}>{notStarted(t.rows) ? '–' : r.rank}</td>
                   <td className="fk-tl"><TeamLink id={r.team} day={day} label="short" logoSize={16} /></td>
                   <td className="fk-pts" data-testid="pts">{r.pts}</td><td>{r.p}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td><td>{r.gf}</td><td>{r.ga}</td><td>{r.gf - r.ga > 0 ? '+' : ''}{r.gf - r.ga}</td>
                 </tr>

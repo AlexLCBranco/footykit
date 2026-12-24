@@ -8,6 +8,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { BRA_CONTINENTAL, BRA_CUP, LEAGUES, type LeagueZone } from '../../config/leagues';
 import type { LeagueSlug } from '../../config/season';
+import { notStarted } from '../data/position';
 import { braRowZones, finalOf, pickFinals, type FinalKey, type Finals, type RowZone } from '../data/braPlaces';
 import { leagueMatches, rankTable } from '../data/leagueTable';
 import { shortDay } from '../data/model';
@@ -93,7 +94,7 @@ export default function LeagueWhatIfPage({ league, today }: { league: LeagueSlug
   const { root, height } = useFitHeight();
   const placeOf = useCallback((s: Sim, t: string) => rank(simMatches(matches, s)).rows.findIndex((r) => r.team === t) + 1, [rank, matches]);
   const short = useCallback((id: string) => model.team(id).short.trim(), [model]);
-  const zones: (RowZone | undefined)[] = useMemo(() => (finals
+  const zones: (RowZone | undefined)[] = useMemo(() => (notStarted(table.rows) ? [] : finals
     ? braRowZones(table.rows.map((r) => r.team), rules.zones, pickFinals(finals, sim.winners ?? {}), short)
     : table.rows.map((_, i) => { const z = zoneAt(rules.zones, i + 1); return z && { kind: z.kind, open: !!z.maybe, tip: `${z.label}${z.maybe ? `\nOnly ${z.maybe}` : ''}` }; })), [finals, table, rules, sim.winners, short]);
   const hoverTeams = hoverMatch ? new Set([hoverMatch.h, hoverMatch.a]) : undefined;
@@ -169,7 +170,7 @@ export default function LeagueWhatIfPage({ league, today }: { league: LeagueSlug
             {legend.map((z) => <span key={z.kind} className={`fk-ucl-zone-key fk-lz-${z.kind}`}>{z.label}</span>)}
             {(finals || rules.zones.some((z) => z.maybe)) && <span className="fk-ucl-zone-key fk-lz-maybe-key">hatched: only with some outcomes</span>}
           </div>
-          <p className="fk-muted fk-wi-note">Ties on points: {rules.tiebreakText.slice(1).join(' · ')}.{finals ? ' Libertadores / Sudamericana places by CBF\'s REC 2026 (Art. 6–7) over this table and the finals; hover a hatched place for the results that give it.' : ''}</p>
+          <p className="fk-muted fk-wi-note">Ties on points: {rules.tiebreakText.slice(1).join(' · ')}.{finals ? ' Libertadores / Sudamericana places by CBF\'s rules (the same in 2027 as in 2026) over this table and the finals; hover a hatched place for the results that give it.' : ''}</p>
         </section>
       </div>
     </div>

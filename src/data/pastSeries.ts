@@ -4,7 +4,7 @@
 // History. Competitions without free past data (state championships, the Europa League, super cups...) can't be
 // shown: the popup names them instead of leaving a silent gap.
 
-import { LEAGUE_SEASON_YEAR, type LeagueSlug } from '../../config/season.ts';
+import { seasonYearOf } from './seasonYear.ts';
 import type { CupTie } from './cups.ts';
 import type { Model } from './model.ts';
 import type { Match } from './snapshot.ts';
@@ -23,8 +23,7 @@ export const tieKey = (a: string, b: string) => [a, b].sort().join('-');
 
 /** A club's season "year" in ESPN's numbering (Brazil: the calendar year; Europe: the year the season starts). */
 const thisYear = (model: Model, a: string, b: string): number => {
-  const league = (model.clubById.get(a) ?? model.clubById.get(b))?.league as LeagueSlug | undefined;
-  return LEAGUE_SEASON_YEAR[league ?? 'eng.1'] ?? LEAGUE_SEASON_YEAR['eng.1'];
+  return seasonYearOf(model.snap, (model.clubById.get(a) ?? model.clubById.get(b))?.league ?? 'eng.1');
 };
 /** Brazilian clubs' seasons are calendar years ("2025"); Europe's span two ("2025-26"). */
 const calendarSeason = (model: Model, a: string, b: string) => (model.clubById.get(a) ?? model.clubById.get(b))?.league === 'bra.1';

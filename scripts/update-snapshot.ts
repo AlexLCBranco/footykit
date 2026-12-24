@@ -12,11 +12,13 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { DROPPED } from '../config/competitions.ts';
-import { CONTINENTAL, DOMESTIC_CUPS, FOLLOWED, LEAGUE_SEASON_YEAR, SEASON_CALENDAR_YEARS, type LeagueSlug } from '../config/season.ts';
+import { CONTINENTAL, DOMESTIC_CUPS, EUROPE_SEASON_YEAR, FOLLOWED, LEAGUE_LIST, type LeagueSlug } from '../config/season.ts';
 import { SITE, STANDINGS, type EspnEvent } from '../src/data/espn.ts';
+import { isCalendarComp } from '../src/data/seasonYear.ts';
 import type { Snapshot } from '../src/data/snapshot.ts';
 import { buildSnapshot, resolveClubs, type RawInput, type StandingsJson, type StatsJson, type TeamLite } from './snapshot/build.ts';
 import { get, requestCount, type Json } from './snapshot/fetch.ts';
+import { currentSeason } from './snapshot/season.ts';
 import { buildPlayers, slimRoster, type RawRoster, type RosterJson } from './snapshot/players.ts';
 
 export const BLOB_PATH = 'footykit/snapshot.json';
@@ -26,32 +28,35 @@ export const PLAYERS_BLOB_PATH = 'footykit/players.json';
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
 
 type TeamsJson = { sports?: { leagues?: { teams?: { team: TeamLite }[] }[] }[] };
-async function teamList(slug: string): Promise<TeamLite[]> {
-  const j = (await get(`${SITE}/${slug}/teams`)) as TeamsJson & Json;
+async function teamList(slug: string, year?: number): Promise<TeamLite[]> {
+  const j = (await get(`${SITE}/${slug}/teams${year ? `?season=${year}` : ''}`)) as TeamsJson & Json;
   if (j.__status) throw new Error(`${slug}/teams: HTTP ${j.__status}`);
   return j.sports?.[0]?.leagues?.[0]?.teams?.map((t) => t.team) ?? [];
 }
 
-const isSouth = (slug: string) => slug.startsWith('bra.') || slug.startsWith('conmebol.');
+/** A competition's matches in one calendar year (ESPN refuses date ranges). */
+async function yearBoard(slug: string, y: number): Promise<EspnEvent[]> {
+  const j = await get(`${SITE}/${slug}/scoreboard?dates=${y}&limit=1000`);
+  if (j.__status) throw new Error(`${slug} scoreboard ${y}: HTTP ${j.__status}`);
+  return (j.events as EspnEvent[] | undefined) ?? [];
+}
 
-/** A competition's matches this season (one scoreboard call per calendar year; ESPN refuses date ranges). */
-async function board(slug: string): Promise<{ slug: string; events: EspnEvent[] }> {
-  const seasonYear = LEAGUE_SEASON_YEAR[isSouth(slug) ? 'bra.1' : 'eng.1'];
-  const years = SEASON_CALENDAR_YEARS[isSouth(slug) ? 'bra.1' : 'eng.1'];
-  const events: EspnEvent[] = [];
-  for (const y of years) {
-    const j = await get(`${SITE}/${slug}/scoreboard?dates=${y}&limit=1000`);
-    if (j.__status) throw new Error(`${slug} scoreboard ${y}: HTTP ${j.__status}`);
-    for (const e of (j.events as EspnEvent[] | undefined) ?? []) if ((e.season?.year ?? seasonYear) === seasonYear) events.push(e);
-  }
-  return { slug, events };
+/** A competition's matches this season. A calendar-year competition's season is picked from ESPN's games (FK-143). */
+async function board(slug: string, now: number): Promise<{ slug: string; year: number; events: EspnEvent[] }> {
+  if (isCalendarComp(slug)) return { slug, ...(await currentSeason((y) => yearBoard(slug, y), now)) };
+  const year = EUROPE_SEASON_YEAR;
+  const events = (await Promise.all([year, year + 1].map((y) => yearBoard(slug, y)))).flat();
+  return { slug, year, events: events.filter((e) => (e.season?.year ?? year) === year) };
 }
 
 export async function fetchRaw(): Promise<RawInput> {
-  const generatedAt = new Date().toISOString();
+  const now = Date.now();
+  const generatedAt = new Date(now).toISOString();
+  // the Brasileirão's season decides which 20 clubs are in it (ESPN's plain team list turns later than its games)
+  const bra = await board('bra.1', now);
   const leagues = new Set<string>([...FOLLOWED.allClubsOf, ...FOLLOWED.ifIn.leagues, ...FOLLOWED.extraClubs.map((x) => x.league), FOLLOWED.ifIn.competition]);
   const teamLists: RawInput['teamLists'] = {};
-  await Promise.all([...leagues].map(async (l) => { teamLists[l] = await teamList(l); }));
+  await Promise.all([...leagues].map(async (l) => { teamLists[l] = await teamList(l, l === 'bra.1' ? bra.year : undefined); }));
   const clubs = resolveClubs(teamLists);
 
   const feeds: EspnEvent[] = [];
@@ -69,11 +74,12 @@ export async function fetchRaw(): Promise<RawInput> {
   const slugs = new Set<string>(followedLeagues);
   for (const l of followedLeagues) for (const s of DOMESTIC_CUPS[l]) slugs.add(s);
   for (const r of new Set(clubs.map((c) => c.region))) for (const s of CONTINENTAL[r]) slugs.add(s);
-  const boards = await Promise.all([...slugs].map(board));
+  const boards = await Promise.all([...slugs].map((s) => (s === 'bra.1' ? bra : board(s, now))));
+  const yearOf = new Map(boards.map((b) => [b.slug, b.year]));
 
   const tableSlugs = [...followedLeagues, ...CONTINENTAL.europe, ...CONTINENTAL.southAmerica];
   const standings = await Promise.all(tableSlugs.map(async (slug) => {
-    const j = await get(`${STANDINGS}/${slug}/standings`);
+    const j = await get(`${STANDINGS}/${slug}/standings${isCalendarComp(slug) ? `?season=${yearOf.get(slug)}` : ''}`);
     if (j.__status) throw new Error(`${slug} standings: HTTP ${j.__status}`);
     return { slug, json: j as StandingsJson };
   }));
@@ -93,7 +99,7 @@ export async function fetchRaw(): Promise<RawInput> {
   }))).filter((x) => !!x);
   // FK-138: every club's roster in every league footykit loads (one ESPN request per club), for the Player page; a club
   // ESPN gives no roster for is skipped and logged, it never fails the run
-  const rosters: RawRoster[] = await Promise.all(Object.entries(teamLists).filter(([l]) => l in LEAGUE_SEASON_YEAR).flatMap(([league, ts]) => ts.map(async (t) => {
+  const rosters: RawRoster[] = await Promise.all(Object.entries(teamLists).filter(([l]) => (LEAGUE_LIST as string[]).includes(l)).flatMap(([league, ts]) => ts.map(async (t) => {
     const j = await get(`${SITE}/${league}/teams/${t.id}/roster`);
     return { league, team: t.id, json: j.__status ? null : slimRoster(j as RosterJson) };
   })));

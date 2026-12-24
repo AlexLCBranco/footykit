@@ -238,7 +238,7 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
     const y = Number(q.get('year')); const t = q.get('team');
     return { ...p, view: 'wc', cup: WC_SLUG, wcYear: WC_YEARS.includes(y) ? y : WC_LATEST, ...(t && /^[A-Z]{3}$/.test(t) ? { wcTeam: t } : {}), ...(q.get('sim') === '1' ? { wcSim: true } : {}), ...(q.get('how') === 'groups' || q.get('how') === 'bracket' ? { wcHow: q.get('how') as WcHow } : {}), ...(q.get('at') === '1' || q.get('at') === '2' ? { wcAt: Number(q.get('at')) } : {}) };
   }
-  if (view === 'history') { const c = q.get('comp'); const y = Number(q.get('season')); return { ...p, view, hcomp: c && /^[a-z]+.[a-z_]+$/.test(c) ? c : DEFAULT_LEAGUE, ...(y > 1900 ? { hseason: y } : {}), ...(/^\d+-\d+$/.test(q.get('tie') ?? '') ? { htie: q.get('tie')! } : {}) }; }
+  if (view === 'history') { const c = q.get('comp'); const y = Number(q.get('season')); return { ...p, view, hcomp: c && /^[a-z]+(\.[a-z0-9_]+)+$/.test(c) ? c : DEFAULT_LEAGUE, ...(y > 1900 ? { hseason: y } : {}), ...(/^\d+-\d+$/.test(q.get('tie') ?? '') ? { htie: q.get('tie')! } : {}) }; }
   if (view === 'cups') { const c = q.get('cup'); if (isLpComp(c)) return { ...p, view: 'ucl', cup: c }; return { ...p, view, cup: c && CUP_SLUGS.includes(c) ? c : DEFAULT_CUP, ...(q.get('sim') === '1' ? { cupSim: true } : {}) }; }
   if (view === 'player') { const id = q.get('id'); return { ...p, view, ...(id && /^\d+$/.test(id) ? { pid: id } : {}) }; }
   if (view === 'trailing') { const c = q.get('comp'); return { ...p, view, comp: c && TRAILING_COMPS.includes(c) ? c : DEFAULT_TRAILING }; }

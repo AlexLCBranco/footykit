@@ -23,7 +23,7 @@ import { ClubsPage } from './ClubsPage';
 import { Header, type History } from './Header';
 import { compName, controlsInHeader, dayChangePage, rulesTargetOf, tablesPage } from './nav';
 import type { RulesTarget } from './RulesBox';
-import { editionOn } from '../data/edition';
+import { liveEditionOn } from '../data/edition';
 import { DateBlock, PageRows } from './PageRows';
 import { StandingsPopup, useSeriesPopup } from './Popups';
 import { Slate } from './Slate';
@@ -121,7 +121,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   // FK-128: the Rules box: 'page' = the competition and edition the page is about (it follows the page); a target = one
   // opened from a Slate card's competition pop-up (that match's competition and edition)
   const [rulesOn, setRulesOn] = useState<'page' | { comp: string; edition: string }>();
-  const pageRules = rulesTargetOf(page);
+  const pageRules = rulesTargetOf(page, model.snap);
   const rulesAt = rulesOn === 'page' ? pageRules : rulesOn;
   const rulesTarget: RulesTarget | undefined = rulesAt && { ...rulesAt, name: compName(model, rulesAt.comp) };
   const closeRules = useMemo(() => () => setRulesOn(undefined), []);
@@ -179,7 +179,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     onCompare: (a, b, day, match) => onPage(comparePage(page, a, b, day || (page.view === 'cal' && page.span !== 'month' ? page.week : `${page.month}-01`), match)),
     onBigDay: (day) => onPage(allMatchesPage(page, day)),
     onCompPage: (comp) => onPage(tablesPage(page, comp, today)),
-    onRules: (comp, day) => setRulesOn({ comp, edition: editionOn(comp, day) }),
+    onRules: (comp, day) => setRulesOn({ comp, edition: liveEditionOn(comp, day, model.snap) }),
     onPlayer: (id) => onPage(playerPage(page, id)),
   }), [model, now, timeZone, live, tags, hiddenTags, picks, page, onPage, today, series.onSeries, series.onSeriesLeave]);
 

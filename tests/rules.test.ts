@@ -19,15 +19,17 @@ import type { Snapshot } from '../src/data/snapshot';
 
 const history = JSON.parse(readFileSync('public/history/index.json', 'utf8')) as Record<string, { seasons: { year: number }[] }>;
 const snap = JSON.parse(readFileSync('tests/fixtures/snapshot.json', 'utf8')) as Snapshot;
+/** FK-143: Brazil's and CONMEBOL's part of the snapshot of 2026-12-24, their 2027 seasons */
+const snap27 = JSON.parse(readFileSync('tests/fixtures/snapshot-2027.json', 'utf8')) as Snapshot;
 
 /** Every (competition, edition) a page offers: the competitions' pages now, each World Cup, each History season, and
  * each competition's Slate (any competition in the snapshot). */
 function offered(): string[] {
   const out = new Set<string>();
-  for (const c of [...LEAGUE_SLUGS, ...CUP_WHAT]) if (c !== WC_SLUG) out.add(`${c}@${currentEdition(c)}`);
+  for (const c of [...LEAGUE_SLUGS, ...CUP_WHAT]) if (c !== WC_SLUG) out.add(`${c}@${currentEdition(c, snap)}`);
   for (const y of WC_YEARS) out.add(`${WC_SLUG}@${y}`);
   for (const [c, h] of Object.entries(history)) for (const s of h.seasons) out.add(`${c}@${editionLabel(c, s.year)}`);
-  for (const m of snap.matches) out.add(`${m.c}@${editionOn(m.c, m.t.slice(0, 10))}`);
+  for (const m of [...snap.matches, ...snap27.matches]) out.add(`${m.c}@${editionOn(m.c, m.t.slice(0, 10))}`);
   return [...out].sort();
 }
 
@@ -36,7 +38,7 @@ describe('FK-128 rules: coverage', () => {
     const all = offered();
     const missing = all.filter((k) => !RULES[k]);
     console.log(`FK-128 rules written: ${all.length - missing.length} of ${all.length} editions offered. Not written yet:\n${missing.join(', ')}`);
-    const pages = [...LEAGUE_SLUGS, ...CUP_WHAT.filter((c) => c !== WC_SLUG)].map((c) => `${c}@${currentEdition(c)}`);
+    const pages = [...LEAGUE_SLUGS, ...CUP_WHAT.filter((c) => c !== WC_SLUG)].map((c) => `${c}@${currentEdition(c, snap)}`);
     expect(pages.filter((k) => !RULES[k])).toEqual([]);
     expect(RULES[`${WC_SLUG}@2026`]).toBeTruthy();
     // nothing written for an edition no page offers (a typo in a key)
@@ -64,7 +66,7 @@ describe('FK-128 rules: coverage', () => {
       ...LEAGUE_SLUGS.filter((l) => LEAGUES[l].zones.some((z) => z.kind === 'relpo')), 'ita.1',
     ];
     for (const c of twoMatch) {
-      const r = compRules(c, currentEdition(c))!;
+      const r = compRules(c, currentEdition(c, snap))!;
       expect(r.lines.away?.length, c).toBeGreaterThan(0);
       expect(r.lines.away!.map((l) => l.text).join(' '), c).toMatch(/away goals/i);
     }
@@ -79,7 +81,7 @@ describe('FK-128 rules: coverage', () => {
 describe('FK-128 rules: the text and the simulators read the same data', () => {
   it('cup simulator: a round is "2 games" exactly when the bracket and simulator treat it as two legs', () => {
     for (const cup of DOMESTIC_CUPS) {
-      const e = RULES[`${cup.slug}@${currentEdition(cup.slug)}`]!;
+      const e = RULES[`${cup.slug}@${currentEdition(cup.slug, snap)}`]!;
       const rounds = e.cupRounds ?? [];
       // every two-leg round of the config is named in the box, and a line never mixes one-game and two-game rounds
       for (const two of cup.twoLeg) expect(rounds.some((r) => r.espn?.includes(two)), `${cup.slug} ${two}`).toBe(true);
@@ -87,7 +89,7 @@ describe('FK-128 rules: the text and the simulators read the same data', () => {
         const legs = (r.espn ?? []).map((x) => cupRoundLegs(cup.twoLeg, [x]));
         expect(new Set(legs).size, `${cup.slug} ${r.name}`).toBeLessThanOrEqual(1);
       }
-      const lines = compRules(cup.slug, currentEdition(cup.slug))!.lines.rounds!.map((l) => l.text);
+      const lines = compRules(cup.slug, currentEdition(cup.slug, snap))!.lines.rounds!.map((l) => l.text);
       for (const r of rounds) {
         const line = lines.find((l) => l.startsWith(`${r.name}:`))!;
         expect(line, r.name).toBeTruthy();
@@ -100,7 +102,7 @@ describe('FK-128 rules: the text and the simulators read the same data', () => {
 
   it('Libertadores / Sudamericana simulator: the qualifying rounds and group rules are the simulator config\'s own', () => {
     for (const cfg of CUPS) {
-      const r = compRules(cfg.slug, currentEdition(cfg.slug))!;
+      const r = compRules(cfg.slug, currentEdition(cfg.slug, snap))!;
       const text = allLines(r).map((l) => l.text);
       for (const l of [...cfg.plain.qualifying, ...cfg.plain.groups, ...cfg.plain.places]) expect(text).toContain(l);
       const n = cfg.qualifying.length;
@@ -109,7 +111,7 @@ describe('FK-128 rules: the text and the simulators read the same data', () => {
   });
 
   it('Champions League knockout simulator: the play-off pairs in the box are its sections', () => {
-    const r = compRules(UCL_SLUG, currentEdition(UCL_SLUG))!;
+    const r = compRules(UCL_SLUG, currentEdition(UCL_SLUG, snap))!;
     const draw = r.lines.draw!.map((l) => l.text);
     expect(koBlocks()).toHaveLength(UCL_PLAYOFF_PAIRS.length);
     for (const b of koBlocks()) {
@@ -135,7 +137,7 @@ describe('FK-128 rules: the text and the simulators read the same data', () => {
 
   it('league tables: the box\'s "same points" list is the table\'s own order', () => {
     for (const l of LEAGUE_SLUGS) {
-      const r = compRules(l, currentEdition(l))!;
+      const r = compRules(l, currentEdition(l, snap))!;
       const want = LEAGUES[l].tiebreakText.map((t) => PLAIN_TIEBREAK[t]).filter(Boolean);
       expect(r.lines.tiebreak!.slice(1).map((x) => x.text)).toEqual(want);
     }
@@ -154,20 +156,24 @@ describe('FK-128: which edition a page is about', () => {
   const base = { day: '2026-12-16', span: 2, week: '2026-12-14', month: '2026-12', listFrom: '2026-12' } as const;
   const p = (x: Partial<Page>): Page => ({ ...base, view: 'day', ...x } as Page);
   it('pages about one competition', () => {
-    expect(rulesTargetOf(p({ view: 'table', league: 'bra.1' }))).toEqual({ comp: 'bra.1', edition: '2026' });
-    expect(rulesTargetOf(p({ view: 'table', league: 'eng.1' }))).toEqual({ comp: 'eng.1', edition: '2026-27' });
-    expect(rulesTargetOf(p({ view: 'ucl' }))).toEqual({ comp: UCL_SLUG, edition: '2026-27' });
-    expect(rulesTargetOf(p({ view: 'cups', cup: 'eng.fa' }))).toEqual({ comp: 'eng.fa', edition: '2026-27' });
-    expect(rulesTargetOf(p({ view: 'wc', wcYear: 2022 }))).toEqual({ comp: WC_SLUG, edition: '2022' });
-    expect(rulesTargetOf(p({ view: 'history', hcomp: 'eng.1', hseason: 2010 }))).toEqual({ comp: 'eng.1', edition: '2010-11' });
-    expect(rulesTargetOf(p({ view: 'history', hcomp: 'conmebol.libertadores' }))).toEqual({ comp: 'conmebol.libertadores', edition: '2025' });
-    expect(rulesTargetOf(p({ view: 'slate', scomp: 'esp.1', day: '2027-03-01' }))).toEqual({ comp: 'esp.1', edition: '2026-27' });
-    expect(rulesTargetOf(p({ view: 'league', lcomp: 'ger.1', day: '2026-08-30' }))).toEqual({ comp: 'ger.1', edition: '2026-27' });
+    expect(rulesTargetOf(p({ view: 'table', league: 'bra.1' }), snap)).toEqual({ comp: 'bra.1', edition: '2026' });
+    expect(rulesTargetOf(p({ view: 'table', league: 'eng.1' }), snap)).toEqual({ comp: 'eng.1', edition: '2026-27' });
+    expect(rulesTargetOf(p({ view: 'ucl' }), snap)).toEqual({ comp: UCL_SLUG, edition: '2026-27' });
+    expect(rulesTargetOf(p({ view: 'cups', cup: 'eng.fa' }), snap)).toEqual({ comp: 'eng.fa', edition: '2026-27' });
+    expect(rulesTargetOf(p({ view: 'wc', wcYear: 2022 }), snap)).toEqual({ comp: WC_SLUG, edition: '2022' });
+    expect(rulesTargetOf(p({ view: 'history', hcomp: 'eng.1', hseason: 2010 }), snap)).toEqual({ comp: 'eng.1', edition: '2010-11' });
+    expect(rulesTargetOf(p({ view: 'history', hcomp: 'conmebol.libertadores' }), snap)).toEqual({ comp: 'conmebol.libertadores', edition: '2025' });
+    // FK-143: in December 2026 the pages already show 2027's season, so its rules; History's newest is 2026
+    for (const view of ['table', 'relegation'] as const) expect(rulesTargetOf(p({ view, league: 'bra.1' }), snap27)).toEqual({ comp: 'bra.1', edition: '2027' });
+    expect(rulesTargetOf(p({ view: 'league', lcomp: 'bra.1', day: '2026-12-24' }), snap27)).toEqual({ comp: 'bra.1', edition: '2027' });
+    expect(rulesTargetOf(p({ view: 'history', hcomp: 'bra.1' }), snap27)).toEqual({ comp: 'bra.1', edition: '2026' });
+    expect(rulesTargetOf(p({ view: 'slate', scomp: 'esp.1', day: '2027-03-01' }), snap)).toEqual({ comp: 'esp.1', edition: '2026-27' });
+    expect(rulesTargetOf(p({ view: 'league', lcomp: 'ger.1', day: '2026-08-30' }), snap)).toEqual({ comp: 'ger.1', edition: '2026-27' });
   });
   it('pages about no one competition have no Rules button', () => {
-    expect(rulesTargetOf(p({ view: 'day' }))).toBeUndefined();
-    expect(rulesTargetOf(p({ view: 'slate' }))).toBeUndefined();
-    expect(rulesTargetOf(p({ view: 'cal', team: '364' }))).toBeUndefined();
+    expect(rulesTargetOf(p({ view: 'day' }), snap)).toBeUndefined();
+    expect(rulesTargetOf(p({ view: 'slate' }), snap)).toBeUndefined();
+    expect(rulesTargetOf(p({ view: 'cal', team: '364' }), snap)).toBeUndefined();
   });
   it('a match\'s edition: European seasons run July to June', () => {
     expect(editionOn('eng.1', '2027-05-20')).toBe('2026-27');

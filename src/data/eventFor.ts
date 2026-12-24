@@ -46,8 +46,8 @@ export function teamEvents(model: Model, team: string, national = false): TeamEv
   const t: TeamEvents = {
     national, comps, league,
     fifa: (w) => {
-      if (national) return true;
-      if (!league) return false;
+      if (national) return !w.leagues;
+      if (!league || (w.leagues && !w.leagues.includes(league))) return false;
       if (!stops.has(w.from)) stops.set(w.from, leagueStops(model, league, w));
       return stops.get(w.from)!;
     },

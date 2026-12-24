@@ -108,8 +108,8 @@ describe('pages and addresses', () => {
     expect(open(pageSearch(sim))).toMatchObject({ view: 'whatif', cup: comp });
     expect(cupOf(open(pageSearch(sim)))).toBe(comp);
     expect(pagePart(sim, model)).toBe(`${model.comp(comp).name} simulator`);
-    expect(rulesTargetOf(p)).toEqual({ comp, edition: '2026-27' });
-    expect(rulesTargetOf(sim)).toEqual({ comp, edition: '2026-27' });
+    expect(rulesTargetOf(p, snap)).toEqual({ comp, edition: '2026-27' });
+    expect(rulesTargetOf(sim, snap)).toEqual({ comp, edition: '2026-27' });
   });
   it('no Pots and no History for them; League phase, Calendar, Slate, Simulator', () => {
     for (const c of ['uefa.europa', 'uefa.europa.conf']) expect(cupHows(c).map(([h]) => h)).toEqual(['main', 'cal', 'slate', 'sim']);

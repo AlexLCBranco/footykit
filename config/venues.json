@@ -1,4 +1,11 @@
 {
+ "Ahmad bin Ali Stadium|Doha|Qatar": {
+  "lat": 25.3305,
+  "lon": 51.3413,
+  "elev": 0,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q401643"
+ },
  "Alberto José Armando (La Bombonera)|Buenos Aires|Argentina": {
   "lat": -34.6356,
   "lon": -58.3646,
@@ -65,6 +72,13 @@
   "lon": 11.0635,
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q271212"
+ },
+ "Arena Amazonia|Manaus|Brazil": {
+  "lat": -3.0831,
+  "lon": -60.0281,
+  "elev": 92,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q641527"
  },
  "Arena Barueri|Barueri|Brazil": {
   "lat": -23.5131,
@@ -225,6 +239,20 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q154074"
  },
+ "Camp Municipal de Futbol Nou Sardenya|Barcelona|Spain": {
+  "lat": 41.3808,
+  "lon": 2.1228,
+  "elev": 9,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q159848"
+ },
+ "Cerro del Espino|Madrid|Spain": {
+  "lat": 40.4576,
+  "lon": -3.8603,
+  "elev": 663,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q5400130"
+ },
  "Ciudad de Lanús|Buenos Aires|Argentina": {
   "lat": -34.7177,
   "lon": -58.3838,
@@ -334,6 +362,12 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q1122715"
  },
+ "Estádio 19 de Outubro|Ljuí|Brazil": {
+  "lat": -28.393,
+  "lon": -53.919,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q9255144"
+ },
  "Estadio Alejandro Villanueva|Lima|Peru": {
   "lat": -12.0685,
   "lon": -77.0229,
@@ -346,6 +380,13 @@
   "lon": -49.2843,
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q4347293"
+ },
+ "Estádio Antônio Guimarães Almeida|Tombos|Brazil": {
+  "lat": -20.9075,
+  "lon": -42.0303,
+  "elev": 300,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q18476053"
  },
  "Estadio Antonio Magalhães Rossel|Bage|Brazil": {
   "lat": -31.3358,
@@ -435,6 +476,13 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q1370775"
  },
+ "Estadio de A Lomba|Villagarcía de Arosa|Spain": {
+  "lat": 42.5886,
+  "lon": -8.766,
+  "elev": 0,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q20543011"
+ },
  "Estadio de la Cerámica|Villarreal|Spain": {
   "lat": 39.9442,
   "lon": -0.1036,
@@ -477,6 +525,13 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q155174"
  },
+ "Estádio do Vale|Novo Hamburgo|Brazil": {
+  "lat": -29.6778,
+  "lon": -51.1308,
+  "elev": 57,
+  "precision": "city",
+  "src": "https://www.wikidata.org/wiki/Q321331"
+ },
  "Estadio dos Eucaliptos|Porto Alegre|Brazil": {
   "lat": -30.0617,
   "lon": -51.2272,
@@ -496,6 +551,20 @@
   "lon": -8.8131,
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q1056864"
+ },
+ "Estadio El Maulí|Antequera|Spain": {
+  "lat": 37.0797,
+  "lon": -4.6236,
+  "elev": 575,
+  "precision": "city",
+  "src": "https://www.wikidata.org/wiki/Q930932"
+ },
+ "Estadio El Molinón-Enrique Castro \"Quini\"|Gijón|Spain": {
+  "lat": 43.5361,
+  "lon": -5.6372,
+  "elev": 13,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q929315"
  },
  "Estadio El Teniente|Rancagua|Chile": {
   "lat": -34.1778,
@@ -551,6 +620,13 @@
   "elev": 624,
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q10277559"
+ },
+ "Estádio Joaquim Henrique Nogueira|Sete Lagoas|Brazil": {
+  "lat": -19.4788,
+  "lon": -44.222,
+  "elev": 764,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q4788929"
  },
  "Estadio Jorge Luis Hirschi|La Plata|Argentina": {
   "lat": -34.912,
@@ -751,6 +827,13 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q642688"
  },
+ "Estadio Ruta de la Plata|Zamora|Spain": {
+  "lat": 41.4864,
+  "lon": -5.7481,
+  "elev": 649,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q2445114"
+ },
  "Estadio San Carlos de Apoquindo|Santiago|Chile": {
   "lat": -33.3959,
   "lon": -70.5007,
@@ -771,6 +854,12 @@
   "elev": 31,
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q721419"
+ },
+ "Estadio Sausalito|Vina del Mar|Chile": {
+  "lat": -33.0144,
+  "lon": -71.535,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q658351"
  },
  "Estádio Serra Dourada|Goiãnia|Brazil": {
   "lat": -16.6989,
@@ -820,6 +909,12 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q64586775"
  },
+ "Ewood Park|Blackburn|England": {
+  "lat": 53.7286,
+  "lon": -2.4892,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q245085"
+ },
  "Florencio Solá|Buenos Aires|Argentina": {
   "lat": -34.7508,
   "lon": -58.3875,
@@ -833,6 +928,13 @@
   "elev": 235,
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q64858"
+ },
+ "Francisco de la Hera|Almendralejo|Spain": {
+  "lat": 38.6844,
+  "lon": -6.4146,
+  "elev": 337,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q2918684"
  },
  "Francisco Novelletto Neto (Passo d'Areia)|Porto Alegre|Brazil": {
   "lat": -30.0328,
@@ -895,6 +997,13 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q29347805"
  },
+ "Holstein-Stadion|Kiel|Germany": {
+  "lat": 54.3492,
+  "lon": 10.1236,
+  "elev": 5,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q872915"
+ },
  "Home Deluxe Arena|Paderborn|Germany": {
   "lat": 51.7314,
   "lon": 8.7108,
@@ -909,6 +1018,13 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q619350"
  },
+ "Ibercaja Estadio|Zaragoza|Spain": {
+  "lat": 41.6837,
+  "lon": -0.8954,
+  "elev": 214,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q135682568"
+ },
  "Jan Breydel Stadium|Brugge|Belgium": {
   "lat": 51.1933,
   "lon": 3.1813,
@@ -922,12 +1038,26 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q17489"
  },
+ "Kléber Andrade|Espírito Santo|Brazil": {
+  "lat": -20.3328,
+  "lon": -40.3853,
+  "elev": 756,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q5402068"
+ },
  "La Rosaleda|Malaga|Spain": {
   "lat": 36.7341,
   "lon": -4.4264,
   "elev": 18,
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q695879"
+ },
+ "Las Llanas|Sestao|Spain": {
+  "lat": 43.3106,
+  "lon": -3.0097,
+  "elev": 48,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q3391679"
  },
  "London Stadium|London|England": {
   "lat": 51.5386,
@@ -977,6 +1107,13 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q1369390"
  },
+ "Merck-Stadion am Böllenfalltor|Darmstadt|Germany": {
+  "lat": 49.8578,
+  "lon": 8.6722,
+  "elev": 144,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q878622"
+ },
  "Mestalla Stadium|Manises|Spain": {
   "lat": 39.4747,
   "lon": -0.3583,
@@ -1012,12 +1149,33 @@
   "precision": "city",
   "src": "https://www.wikidata.org/wiki/Q1803155"
  },
+ "Molineux Stadium|Wolverhampton|England": {
+  "lat": 52.5903,
+  "lon": -2.1303,
+  "elev": 163,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q380823"
+ },
+ "Montanha dos Vinhedos|Bento Gonçalves|Brazil": {
+  "lat": -29.1644,
+  "lon": -51.5205,
+  "elev": 690,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q10277520"
+ },
  "Moselstadion|Trier|Germany": {
   "lat": 49.7681,
   "lon": 6.6478,
   "elev": 141,
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q883806"
+ },
+ "Municipal Adolfo Suárez|Ávila|Spain": {
+  "lat": 40.6464,
+  "lon": -4.7017,
+  "elev": 1132,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q85800213"
  },
  "Municipal de Santo Domingo|Madrid|Spain": {
   "lat": 40.3389,
@@ -1052,6 +1210,12 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q780526"
  },
+ "Nou Estadi Castalia|Castellón|Spain": {
+  "lat": 39.9961,
+  "lon": -0.0388,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q264581"
+ },
  "Old Trafford|Manchester|England": {
   "lat": 53.4631,
   "lon": -2.2914,
@@ -1065,6 +1229,12 @@
   "elev": 21,
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q159884"
+ },
+ "One Call Stadium|Mansfield|England": {
+  "lat": 53.1381,
+  "lon": -1.2006,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q619071"
  },
  "OPAP Arena|Athens|Greece": {
   "lat": 38.0371,
@@ -1271,6 +1441,13 @@
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q159848"
  },
+ "St James Park|Exeter|England": {
+  "lat": 50.7307,
+  "lon": -3.5211,
+  "elev": 7,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q1856701"
+ },
  "St. Andrew's Stadium|Birmingham|England": {
   "lat": 52.4757,
   "lon": -1.8682,
@@ -1344,6 +1521,13 @@
   "elev": 38,
   "precision": "city",
   "src": "https://www.wikidata.org/wiki/Q1476"
+ },
+ "Stade Municipal de Roudourou|Guingamp|France": {
+  "lat": 48.5652,
+  "lon": -3.1655,
+  "elev": 62,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q1817621"
  },
  "Stade Océane|Le Havre|France": {
   "lat": 49.4988,
@@ -1522,6 +1706,13 @@
   "elev": 325,
   "precision": "venue",
   "src": "https://www.wikidata.org/wiki/Q474858"
+ },
+ "Valley Parade|Bradford|England": {
+  "lat": 53.8042,
+  "lon": -1.759,
+  "elev": 214,
+  "precision": "venue",
+  "src": "https://www.wikidata.org/wiki/Q969279"
  },
  "Veltins Arena|Gelsenkirchen|Germany": {
   "lat": 51.5545,

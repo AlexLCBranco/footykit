@@ -2,14 +2,15 @@
 // its name on the Slate cards and list rows, in every competition. A team in no domestic league table (a European or
 // South American club from a league footykit doesn't follow) has none.
 
-import { LEAGUE_SEASON_YEAR, type LeagueSlug } from '../../config/season.ts';
-
-const LEAGUES = Object.keys(LEAGUE_SEASON_YEAR) as LeagueSlug[];
+import { LEAGUE_LIST } from '../../config/season.ts';
 import type { Model } from './model.ts';
 import { compContext } from './compContext.ts';
 import { localPick } from './localPick.ts';
 import type { Match } from './snapshot.ts';
 import { ordinal } from './tags.ts';
+
+/** No team has played: the table's order says nothing. */
+export const notStarted = (rows: readonly { p: number }[]) => rows.every((r) => r.p === 0);
 
 /** w / d / l: the club's league record (FK-85) */
 export interface LeaguePlace { rank: number; league: string; teams: number; w: number; d: number; l: number }
@@ -20,8 +21,10 @@ export function leaguePosition(model: Model, teamId: string): LeaguePlace | unde
   let places = cache.get(model);
   if (!places) {
     places = new Map();
-    for (const league of LEAGUES) {
+    for (const league of LEAGUE_LIST) {
       for (const t of model.snap.tables[league] ?? []) {
+        // FK-143: before a season's first game ESPN ranks the teams by name; nobody has a place yet
+        if (notStarted(t.rows)) continue;
         for (const r of t.rows) if (r.rank && !places.has(r.team)) places.set(r.team, { rank: r.rank, league, teams: t.rows.length, w: r.w, d: r.d, l: r.l });
       }
     }
@@ -64,7 +67,7 @@ export function matchPlace(model: Model, m: Match, teamId: string, how: PlaceMod
   const home: PlaceIn | undefined = lp && { rank: lp.rank, teams: lp.teams, comp: lp.league };
   const ctx = compContext(model.snap, m);
   let comp: PlaceIn | undefined;
-  if (ctx?.kind === 'table' && m.c !== home?.comp) {
+  if (ctx?.kind === 'table' && m.c !== home?.comp && !notStarted(ctx.table.rows)) {
     const row = ctx.table.rows.find((r) => r.team === teamId);
     if (row?.rank) comp = { rank: row.rank, teams: ctx.table.rows.length, comp: m.c, ...(ctx.grouped ? { group: ctx.table.name } : {}) };
   }

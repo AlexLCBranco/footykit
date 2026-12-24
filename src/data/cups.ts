@@ -96,3 +96,10 @@ export function cupRounds(matches: Match[], twoLeg: string[], name: (id: string)
       return { round, legs, ties: stageTies(known, round, legs), open: Math.round((ms.length - known.length) / legs) };
     });
 }
+
+/** FK-143: the known teams of a round's games whose other team isn't known yet ("TBD Home"), each once. */
+export function openTies(matches: Match[], round: string, slot: (id: string) => boolean): string[] {
+  const out = new Set<string>();
+  for (const m of matches) if (m.r === round && m.st !== 'can' && slot(m.h) !== slot(m.a)) out.add(slot(m.h) ? m.a : m.h);
+  return [...out];
+}

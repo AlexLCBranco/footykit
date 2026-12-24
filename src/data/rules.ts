@@ -6,8 +6,8 @@
 // Champions League's play-off pairs, the World Cup's group rules and best thirds), the line is built here from that same
 // data, so the text and the simulator can never disagree (tests/rules.test.ts checks each one).
 
-import { CUPS } from '../../config/conmebol.ts';
-import { DOMESTIC_CUPS } from '../../config/domesticCups.ts';
+import { CUPS, cupsOf } from '../../config/conmebol.ts';
+import { DOMESTIC_CUPS, domesticCup } from '../../config/domesticCups.ts';
 import { LEAGUES, type LeagueZone } from '../../config/leagues.ts';
 import { RELEGATION } from '../../config/relegation.ts';
 import { RULES, type RuleLine, type RulesEntry } from '../../config/rules.ts';
@@ -86,8 +86,8 @@ function leagueLines(l: LeagueSlug): CompRules['lines'] {
 /** 2 when every ESPN round of the line is in the cup's two-game list, else 1 (tests check a line never mixes them). */
 export const cupRoundLegs = (twoLeg: string[], espn: string[] = []) => (espn.length && espn.every((x) => x !== 'Final' && twoLeg.includes(x)) ? 2 : 1);
 
-function domesticCupRounds(comp: string, e: RulesEntry): RuleLine[] {
-  const cup = DOMESTIC_CUPS.find((c) => c.slug === comp)!;
+function domesticCupRounds(comp: string, e: RulesEntry, year: number): RuleLine[] {
+  const cup = domesticCup(comp, year)!;
   return (e.cupRounds ?? []).map((r) => {
     // the same list the bracket and the simulator use for how many games a round has (src/data/cups.ts cupRounds)
     const legs = cupRoundLegs(cup.twoLeg, r.espn);
@@ -134,8 +134,8 @@ export function uclPairLines(comp = 'uefa.champions'): RuleLine[] {
   ];
 }
 
-function conmebolLines(comp: string): CompRules['lines'] {
-  const cfg = CUPS.find((c) => c.slug === comp)!;
+function conmebolLines(comp: string, year: number): CompRules['lines'] {
+  const cfg = cupsOf(year).find((c) => c.slug === comp)!;
   return {
     rounds: [...cfg.plain.qualifying.map(say)],
     tiebreak: cfg.plain.groups.map(say),
@@ -170,9 +170,9 @@ export function compRules(comp: string, edition: string): CompRules | undefined 
   const built: CompRules['lines'] =
     comp in LEAGUES ? leagueLines(comp as LeagueSlug)
     : LP_SPECS.some((s) => s.slug === comp) ? uclLines(comp)
-    : CUPS.some((c) => c.slug === comp) ? conmebolLines(comp)
+    : CUPS.some((c) => c.slug === comp) ? conmebolLines(comp, Number(edition))
     : comp === WC ? wcLines(Number(edition))
-    : DOMESTIC_CUPS.some((c) => c.slug === comp) ? { rounds: domesticCupRounds(comp, e) }
+    : DOMESTIC_CUPS.some((c) => c.slug === comp) ? { rounds: domesticCupRounds(comp, e, Number(edition.slice(0, 4))) }
     : {};
   const lines: CompRules['lines'] = {};
   for (const q of RULE_QUESTIONS) {

@@ -2,6 +2,18 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24 — Batch A: FK-143
+
+**Built:** v0.151.0 FK-143: Brasileirão, Copa do Brasil, Libertadores and Sudamericana show 2027; 2026 is in History. ESPN already had all 380 Brasileirão games (27 Jan to 1 Dec). In: Fortaleza, Juventude, Novorizontino, Vila Nova. Out: Botafogo, Internacional, Remo, Chapecoense.
+**Next January:** by itself. The season is worked out from ESPN's games, and the snapshot job saves the finished one in History (it commits to `main` and deploys on that run only; that step has not had a real season to save yet).
+**Also fixed:** a link to a league's History page opened the Premier League's (the address check refused names with a number, like bra.1).
+**Places:** same as 2026, says Portuguese Wikipedia; 4 go down (Exame). CBF's own 2027 rule book was not found, so please confirm.
+**Not known yet, and the page says so:** where the Libertadores and Copa do Brasil finals are; the Libertadores and Sudamericana group tie-breakers and what the group places give.
+**Good to know:** ESPN's squad lists for the Brazilian clubs are empty now, so their players are missing from the Player page (it was already so before this change). Last 5 and streaks of South American clubs stay blank until they play in 2027. Vila Nova's ground is not on the map (no sure source). From 2028 on the games switch by themselves, but each year's rules must be looked up; until then the page says they are not written. Europe's season is still changed by hand in summer.
+**Checked automatically:** lint, typecheck, unit (1006), Playwright (296). New: tests/fk143.test.ts, e2e/fk143.spec.ts (both fail on the old code).
+**By hand:** nothing to test.
+**Batches still waiting:** none.
+
 ## 2026-12-22 — Batch A: FK-142
 
 **Built:** v0.150.2 FK-142: an address with only a day in it (`/football?date=2026-12-21`, bettracker's "Football" link) opens the games of that day: past, today or coming. A reload keeps it.

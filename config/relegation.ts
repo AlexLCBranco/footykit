@@ -23,8 +23,8 @@ export const RELEGATION: Record<LeagueSlug, Relegation> = {
   'ita.1': { direct: 3, playoff: 0, label: 'the drop zone', source: 'https://en.wikipedia.org/wiki/2026%E2%80%9327_Serie_A' },
   'ger.1': { direct: 2, playoff: 1, label: 'the drop zone', source: 'https://en.wikipedia.org/wiki/2026%E2%80%9327_Bundesliga' },
   'fra.1': { direct: 2, playoff: 1, label: 'the drop zone', source: 'https://en.wikipedia.org/wiki/2026%E2%80%9327_Ligue_1' },
-  // "the last four will be relegated to Série B for 2027"
-  'bra.1': { direct: 4, playoff: 0, label: 'Z4', source: 'https://en.wikipedia.org/wiki/2026_Campeonato_Brasileiro_S%C3%A9rie_A' },
+  // 2027: "os quatro últimos colocados serão rebaixados para a Série B de 2028" (the same 4 as in 2026)
+  'bra.1': { direct: 4, playoff: 0, label: 'Z4', source: 'https://exame.com/esporte/brasileirao-2027-veja-o-que-muda-no-regulamento-da-serie-a/' },
 };
 
 /** Z4R rule (Alex's, PLAN.md Phase 3): through this round the tag needs the team in the zone or within `early` points

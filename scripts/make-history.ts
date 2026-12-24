@@ -7,14 +7,19 @@
 // `--check` also writes tests/fixtures/history-check.json: final tables worked out from football-data.co.uk's results
 // (a second, independent source) for a few league seasons, which tests/history.test.ts compares with ESPN's.
 // Run: npm run make-history [-- --check]
+// `--new` (the snapshot workflow, every run): only adds a calendar-year competition's season that has just ended, once
+// the live pages have moved to the next one (FK-143), so last year's Brasileirão reaches History by itself.
 
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compInfo } from '../config/competitions.ts';
+import { EUROPE_SEASON_YEAR } from '../config/season.ts';
 import { slimMatch, teamsOf, type EspnEvent } from '../src/data/espn.ts';
 import { HISTORY_COMPS, seasonLabel, summarize, type HistIndex, type HistSeason } from '../src/data/history.ts';
+import { isCalendarComp } from '../src/data/seasonYear.ts';
 import type { Match, Team } from '../src/data/snapshot.ts';
 import { tablesOf, type StandingsJson } from './snapshot/build.ts';
+import { currentSeason } from './snapshot/season.ts';
 
 const OUT = join(import.meta.dirname, '..', 'public', 'history');
 const SITE = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
@@ -26,8 +31,6 @@ const NAMES: Record<string, string> = {
   'eng.fa': 'FA Cup', 'eng.league_cup': 'League Cup', 'esp.copa_del_rey': 'Copa del Rey', 'ita.coppa_italia': 'Coppa Italia', 'ger.dfb_pokal': 'DFB-Pokal', 'fra.coupe_de_france': 'Coupe de France',
 };
 const FIRST_YEAR = 2000;
-/** the current seasons (on the live pages, not history): 2026-27 in Europe, 2026 in South America */
-const CURRENT = 2026;
 
 async function json<T>(url: string, tries = 4): Promise<T | undefined> {
   for (let i = 0; i < tries; i++) {
@@ -37,17 +40,24 @@ async function json<T>(url: string, tries = 4): Promise<T | undefined> {
   return undefined;
 }
 
-async function competition(comp: string) {
+async function board(comp: string, y: number): Promise<EspnEvent[]> {
+  const j = await json<{ events?: EspnEvent[] }>(`${SITE}/${comp}/scoreboard?dates=${y}&limit=1000`);
+  if (!j) throw new Error(`${comp}: no answer from ESPN for ${y}`);
+  return j.events ?? [];
+}
+
+/** the season on the live pages, not history */
+const currentYearOf = async (comp: string) => (isCalendarComp(comp) ? (await currentSeason((y) => board(comp, y), Date.now())).year : EUROPE_SEASON_YEAR);
+
+/** The past seasons from `from` on. */
+async function competition(comp: string, current: number, from = FIRST_YEAR) {
   const isLeague = compInfo(comp).kind === 'league';
-  const events = new Map<string, EspnEvent & { season?: { year?: number } }>();
-  for (let y = FIRST_YEAR; y <= CURRENT; y++) {
-    const j = await json<{ events?: (EspnEvent & { season?: { year?: number } })[] }>(`${SITE}/${comp}/scoreboard?dates=${y}&limit=1000`);
-    for (const e of j?.events ?? []) events.set(e.id, e);
-  }
+  const events = new Map<string, EspnEvent>();
+  for (let y = from; y <= current; y++) for (const e of await board(comp, y)) events.set(e.id, e);
   const bySeason = new Map<number, { matches: Match[]; teams: Record<string, Team> }>();
   for (const e of events.values()) {
     const year = e.season?.year;
-    if (!year || year >= CURRENT) continue;
+    if (!year || year < from || year >= current) continue;
     const m = slimMatch(e, comp, isLeague);
     // past seasons: a postponed fixture shows again on the day it was played; cancelled ones never were
     if (!m || m.st === 'can' || m.st === 'ppd') continue;
@@ -91,7 +101,31 @@ async function footballData(comp: string, year: number) {
   return Object.values(rec);
 }
 
+/** `--new`: each calendar-year competition's last season, when the live pages have left it and History lacks it. */
+async function addNew() {
+  const index = JSON.parse(readFileSync(join(OUT, 'index.json'), 'utf8')) as HistIndex;
+  let added = 0;
+  for (const comp of HISTORY_COMPS.filter(isCalendarComp)) {
+    const current = await currentYearOf(comp), year = current - 1;
+    const file = join(OUT, comp, `${year}.json`);
+    if (existsSync(file)) continue;
+    const { isLeague, seasons: [s] } = await competition(comp, current, year);
+    const sum = s && summarize(s, isLeague ? 'league' : 'cup');
+    // a league without its final table, a cup without its champion: not saved half done; the next run tries again
+    if (!s || !sum?.complete) { console.log(`::warning::${comp} ${year}: not complete in ESPN's data yet, not added to History`); continue; }
+    writeFileSync(file, JSON.stringify(s));
+    const x = index[comp]!;
+    x.seasons = [...x.seasons.filter((o) => o.year !== year), sum].sort((a, b) => a.year - b.year);
+    for (const t of Object.values(s.teams)) x.teams[t.id] = t.short ?? t.name;
+    added++;
+    console.log(`${comp}: added ${s.label} (champion ${s.teams[sum.champion!]?.name})`);
+  }
+  if (added) writeFileSync(join(OUT, 'index.json'), JSON.stringify(index));
+  else console.log('History has every finished season.');
+}
+
 async function main() {
+  if (process.argv.includes('--new')) return addNew();
   mkdirSync(OUT, { recursive: true });
   const index: HistIndex = {};
   const only = process.argv.find((a) => a.startsWith('--comp='))?.slice(7);
@@ -100,7 +134,7 @@ async function main() {
   for (const comp of only ? [only] : HISTORY_COMPS) {
     const { isLeague, seasons } = reindex
       ? { isLeague: compInfo(comp).kind === 'league', seasons: readdirSync(join(OUT, comp)).map((f) => JSON.parse(readFileSync(join(OUT, comp, f), 'utf8')) as HistSeason).sort((a, b) => a.year - b.year) }
-      : await competition(comp);
+      : await competition(comp, await currentYearOf(comp));
     mkdirSync(join(OUT, comp), { recursive: true });
     const teams: Record<string, string> = {};
     for (const s of seasons) {

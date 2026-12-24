@@ -4,8 +4,10 @@
 // Sudamericana reads the Libertadores simulator's picks for the 4 teams that drop in and the Libertadores 3rd places.
 
 import { useMemo, useState, type ReactNode } from 'react';
-import { CUPS, type CupConfig } from '../../config/conmebol';
+import { cupsOf, type CupConfig } from '../../config/conmebol';
 import { clearAll, clickLeg, editionOf, groupPlace, h2hExample, isSlot, qgComp, qgInput, resetLeg, simulateQg, tieExample, type QgExt, type QgLeg, type QgTie, type QgView } from '../data/conmebolSim';
+import { isPlayed, shortDay } from '../data/model';
+import { currentYear } from '../data/edition';
 import { EMPTY, readStore, setWinner, WHATIF_KEY, writeStore, type Sim, type Store } from '../data/whatif';
 import { TeamLogo } from './Bits';
 import { useFooty } from './ctx';
@@ -120,7 +122,8 @@ export default function ConmebolSim({ cfg }: { cfg: CupConfig }) {
   const [store, setStore] = useState<Store>(() => readStore(load(), comp));
   const input = useMemo(() => qgInput(model.snap, cfg), [model, cfg]);
   // the Sudamericana: the Libertadores simulator decides who drops in and who the 3rd places are
-  const libCfg = CUPS.find((c) => c.qualLosersTo === cfg.slug);
+  const edition = currentYear(cfg.slug, model.snap);
+  const libCfg = useMemo(() => cupsOf(edition).find((c) => c.qualLosersTo === cfg.slug), [edition, cfg.slug]);
   const lib = useMemo(() => {
     if (!libCfg) return undefined;
     const v = simulateQg(qgInput(model.snap, libCfg), readStore(load(), qgComp(libCfg.slug)).current);
@@ -136,14 +139,17 @@ export default function ConmebolSim({ cfg }: { cfg: CupConfig }) {
   const h2hEx = useMemo(() => h2hExample(simulateQg(input, EMPTY, lib?.ext), short), [input, lib]); // eslint-disable-line react-hooks/exhaustive-deps
   const placeOf = useMemo(() => (sim: Sim, team: string) => groupPlace(simulateQg(input, sim, lib?.ext), team), [input, lib]);
   const isReal = !store.current.blank && !Object.keys(store.current.picks).length && !store.current.none && !store.current.winners;
+  // FK-143: an edition still being played (or not started) says so
+  const played = input.matches.filter(isPlayed).length;
   const libThirds = lib?.view.places.find((p) => p.kind === 'sula');
 
   return (
     <section className="fk-qg" data-testid="qg-sim" data-cup={cfg.slug}>
       <div className="fk-qg-top">
         <p className="fk-qg-edition" data-testid="qg-edition">
-          This is the {year} {name}. Every game of it has been played already: FootyKit uses it to try the simulator.
-          The real results are filled in. Click a score to change it, and watch the tables and the places move.
+          This is the {year} {name}. {played === input.matches.length
+            ? 'Every game of it has been played already: FootyKit uses it to try the simulator. The real results are filled in. Click a score to change it, and watch the tables and the places move.'
+            : `${played ? 'The games played so far are filled in.' : 'No game has been played yet.'} Click a score to say how a game ends.${view.groups.length ? ' Watch the tables and the places move.' : ''}`}
         </p>
         <div className="fk-qg-bar">
           <span className="fk-muted" data-testid="qg-count">{view.filled} of {view.total} games have a result</span>
@@ -157,13 +163,14 @@ export default function ConmebolSim({ cfg }: { cfg: CupConfig }) {
       <h3>Before the groups</h3>
       {view.rounds.map((r, i) => (
         <div key={r.round} className="fk-qg-round" data-testid="qg-round" data-round={r.round}>
-          <div className="fk-ko-col-title">{view.rounds.length > 1 ? ROUND_WORDS[i] ?? r.round : 'Round 1'} <span className="fk-muted">{r.ties.length} {r.oneLeg ? 'games, one each' : 'ties, two games each'}</span></div>
+          <div className="fk-ko-col-title">{view.rounds.length > 1 ? ROUND_WORDS[i] ?? r.round : 'Round 1'} <span className="fk-muted">{r.ties.length === 0 ? 'the games are not known yet' : `${r.ties.length} ${r.oneLeg ? 'games, one each' : 'ties, two games each'}`}</span></div>
           <div className="fk-qg-ties">{r.ties.map((t) => <TieCard key={t.key} t={t} view={view} change={change} />)}</div>
         </div>
       ))}
 
       <h3>Groups</h3>
-      <div className="fk-qg-main">
+      {!view.groups.length && <p className="fk-empty" data-testid="qg-no-groups">{cfg.groupDraw ? `The groups are not drawn yet. The draw is on ${shortDay(cfg.groupDraw)} ${cfg.groupDraw.slice(0, 4)}.` : 'The groups are not known yet.'} You can play them here after that.</p>}
+      {view.groups.length > 0 && <div className="fk-qg-main">
         <div className="fk-qg-groups">{view.groups.map((g) => <Group key={g.name} g={g} cfg={cfg} view={view} change={change} />)}</div>
         <Places view={view} extra={libThirds && (
           <section className="fk-qg-place fk-lz-sula" data-testid="qg-lib-thirds">
@@ -171,7 +178,7 @@ export default function ConmebolSim({ cfg }: { cfg: CupConfig }) {
             <ul>{libThirds.teams.map((t) => <li key={t.group} className={t.settled ? '' : 'fk-muted'}><span className="fk-qg-gl">{t.group.replace('Group ', '')}3</span> <Name id={t.team} view={lib!.view} /></li>)}</ul>
           </section>
         )} />
-      </div>
+      </div>}
 
       <div className="fk-ucl-rules fk-qg-rules" data-testid="qg-rules">
         <section>
@@ -183,11 +190,13 @@ export default function ConmebolSim({ cfg }: { cfg: CupConfig }) {
           <h3>The groups: who goes higher</h3>
           <ul>{cfg.plain.groups.slice(0, 2).map((x) => <li key={x}>{x}</li>)}</ul>
           <ol>{cfg.plain.groups.slice(2).map((x) => <li key={x}>{x}</li>)}</ol>
+          {cfg.notKnown && <p data-testid="qg-rules-unknown">FootyKit does not know the {year} rule for teams with the same points yet.{view.groups.length ? ' Until then the tables here use an older one: the games between those teams count first.' : ''}</p>}
           {h2hEx && <><p><b>Example from {year}:</b></p><ul data-testid="qg-h2h-example">{h2hEx.map((x) => <li key={x}>{x}</li>)}</ul></>}
         </section>
         <section>
           <h3>Where each place goes</h3>
           <ul>{cfg.plain.places.map((x) => <li key={x}>{x}</li>)}</ul>
+          {cfg.notKnown && <p>FootyKit does not know yet what the other places get in {year}.</p>}
           <p>A team that goes through in place of the real one starts its group games with no results: it didn't play them.</p>
           <p className="fk-ucl-src">Sources: {cfg.sources.map((s) => <a key={s} href={s} target="_blank" rel="noopener noreferrer" style={{ marginRight: 8 }}>{decodeURIComponent(s.split('/').pop()!).replace(/_/g, ' ')}</a>)}</p>
         </section>

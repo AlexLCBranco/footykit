@@ -33,7 +33,7 @@ export function MatchRow({ m, day, flagFifa, pinned, onHover, onPin }: { m: Matc
       <CompMark m={m} showName />
       <Scoreline m={m} day={day} />
       <span className="fk-row-end">
-        {fifa && <span className="fk-chip fk-fifa-chip" title={`${fifa.label}: clubs may be missing internationals`}>FIFA</span>}
+        {fifa && !fifa.leagues && <span className="fk-chip fk-fifa-chip" title={`${fifa.label}: clubs may be missing internationals`}>FIFA</span>}
         <SettleChip m={m} />
         <SeriesChip m={m} />
         <MatchLink m={m} />

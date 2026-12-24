@@ -23,7 +23,7 @@ export const NEUTRAL_RULES: NeutralRule[] = [
   { comp: 'uefa.super_cup', why: 'UEFA Super Cup, single match at a neutral venue', source: 'https://en.wikipedia.org/wiki/UEFA_Super_Cup' },
   { comp: 'conmebol.libertadores', rounds: /^final$/i, why: 'Libertadores final, single match at a neutral venue (since 2019)', source: 'https://en.wikipedia.org/wiki/Copa_Libertadores' },
   { comp: 'conmebol.sudamericana', rounds: /^final$/i, why: 'Sudamericana final, single match at a neutral venue (since 2019)', source: 'https://en.wikipedia.org/wiki/Copa_Sudamericana' },
-  { comp: 'bra.copa_do_brazil', rounds: /^final$/i, why: 'Copa do Brasil 2026 final, single match at the Mané Garrincha, Brasília (Dec 6)', source: 'https://istoe.com.br/final-copa-do-brasil-2026-jogo-unico-mane-garrincha' },
+  { comp: 'bra.copa_do_brazil', rounds: /^final$/i, why: 'Copa do Brasil final, single match at a ground CBF picks (since 2026)', source: 'https://en.wikipedia.org/wiki/2027_Copa_do_Brasil' },
   { comp: 'bra.supercopa_do_brazil', why: 'Supercopa do Brasil, single match at a neutral venue', source: 'https://en.wikipedia.org/wiki/Supercopa_do_Brasil' },
   { comp: 'fifa.intercontinental_cup', why: 'Intercontinental Cup, neutral venues', source: 'https://en.wikipedia.org/wiki/FIFA_Intercontinental_Cup' },
 ];

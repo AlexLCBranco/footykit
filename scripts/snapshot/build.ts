@@ -2,9 +2,11 @@
 // scripts/update-snapshot.ts, so this runs in unit tests on recorded payloads.
 
 import { COMPETITIONS as COMPS_KNOWN, DROPPED, compInfo, type CompKind } from '../../config/competitions.ts';
-import { FOLLOWED, LEAGUE_SEASON_YEAR, SEASON_ID, type LeagueSlug } from '../../config/season.ts';
+import { EUROPE_SEASON_YEAR, FOLLOWED, SEASON_ID, type LeagueSlug } from '../../config/season.ts';
 import { slimMatch, teamsOf, type EspnEvent } from '../../src/data/espn.ts';
+import { isCalendarComp } from '../../src/data/seasonYear.ts';
 import { formExtras } from './formExtras.ts';
+import { yearOfEvent } from './season.ts';
 import type { Club, Comp, Leader, Leaders, Match, Snapshot, Table, Team } from '../../src/data/snapshot.ts';
 
 export interface TeamLite { id: string; abbreviation: string; displayName: string; shortDisplayName?: string }
@@ -16,7 +18,7 @@ export interface RawInput {
   /** every followed club's feed, played and to come, any order, duplicates allowed */
   feeds: EspnEvent[];
   /** competition scoreboards, already limited to this season */
-  boards: { slug: string; events: EspnEvent[] }[];
+  boards: { slug: string; events: EspnEvent[]; /** FK-143: the season's ESPN year; absent in raw files saved before */ year?: number }[];
   standings: { slug: string; json: StandingsJson }[];
   /** FK-102: every other team's own schedule (null: it could not be read); absent in raw files saved before FK-102 */
   teamFeeds?: { id: string; events: EspnEvent[] | null }[];
@@ -110,8 +112,16 @@ export function buildSnapshot(raw: RawInput): { snapshot: Snapshot; report: Buil
   const byId = new Map<string, Match>();
   const unknown = new Set<string>();
 
+  // FK-143: a club's feed can hold two seasons at once around New Year: only the season its competition is in counts
+  // (a state championship or a super cup has no board: the Brasileirão's year)
+  const yearOf = new Map(raw.boards.flatMap((b) => (b.year ? [[b.slug, b.year] as const] : [])));
+  const otherSeason = (e: EspnEvent, slug: string) => {
+    const year = isCalendarComp(slug) ? yearOf.get(slug) ?? yearOf.get('bra.1') : undefined;
+    return year !== undefined && yearOfEvent(e) !== year;
+  };
+
   const take = (e: EspnEvent, slug: string) => {
-    if (DROPPED(slug)) return;
+    if (DROPPED(slug) || otherSeason(e, slug)) return;
     const info = compInfo(slug, e.league?.name);
     comps[slug] ??= { slug, code: info.code, name: info.name, kind: info.kind as CompKind };
     const m = slimMatch(e, slug, leagueKind(slug));
@@ -135,7 +145,7 @@ export function buildSnapshot(raw: RawInput): { snapshot: Snapshot; report: Buil
 
   const snapshot: Snapshot = { v: 1, generatedAt: raw.generatedAt, season: SEASON_ID, clubs, teams, comps, matches, tables };
   for (const s of raw.leaders ?? []) {
-    const { leaders, teams: met } = leadersOf(s.json, LEAGUE_SEASON_YEAR[s.slug as LeagueSlug] ?? -1);
+    const { leaders, teams: met } = leadersOf(s.json, isCalendarComp(s.slug) ? yearOf.get(s.slug) ?? s.json.season?.year ?? -1 : EUROPE_SEASON_YEAR);
     if (!leaders.g.length && !leaders.a.length) continue;
     (snapshot.leaders ??= {})[s.slug] = leaders;
     for (const t of met) teams[t.id] ??= t;

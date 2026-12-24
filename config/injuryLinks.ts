@@ -4,7 +4,7 @@
 // ("CR Flamengo - Suspensions and injuries | Transfermarkt"), all 54 clubs of the 2026 snapshot, Brazilian ones included.
 // Transfermarkt accepts "-" for the club's page slug. A club missing here (a promoted club next season, a cup opponent
 // we don't follow) gets Transfermarkt's search for its name instead (injuryLink), and tests/game-links.test.ts fails for
-// a followed club without an id, so a new season's clubs get added here.
+// a followed club without an id, so a new season's clubs get added here (2027's four promoted clubs: 2026-12-24).
 
 export const TRANSFERMARKT: Readonly<Record<string, number>> = {
   // Premier League
@@ -38,6 +38,10 @@ export const TRANSFERMARKT: Readonly<Record<string, number>> = {
   3456: 776, // Coritiba
   2022: 609, // Cruzeiro
   819: 614, // Flamengo
+  6272: 10870, // Fortaleza
+  6270: 10492, // Juventude
+  18127: 37474, // Novorizontino
+  9973: 5677, // Vila Nova
   3445: 2462, // Fluminense
   6273: 210, // Grêmio
   1936: 6600, // Internacional

@@ -19,10 +19,13 @@ export const FOLLOWED = {
   extraClubs: [{ espnId: '160', league: 'fra.1' as LeagueSlug, note: 'Paris Saint-Germain' }],
 };
 
-/** ESPN season `year` for each league (Brazil plays a calendar year; Europe's 2026-27 is ESPN year 2026). */
-export const LEAGUE_SEASON_YEAR: Record<LeagueSlug, number> = {
-  'eng.1': 2026, 'esp.1': 2026, 'ita.1': 2026, 'ger.1': 2026, 'fra.1': 2026, 'bra.1': 2026,
-};
+/** Every league, in the app's order. */
+export const LEAGUE_LIST: LeagueSlug[] = ['eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'bra.1'];
+
+/** ESPN season `year` of Europe's competitions (2026-27 is ESPN year 2026). Brazil's and CONMEBOL's year is written
+ * nowhere: they play a calendar year, and the snapshot job works out which one from ESPN's games (FK-143,
+ * src/data/seasonYear.ts), so a new January needs no change here. */
+export const EUROPE_SEASON_YEAR = 2026;
 
 /** Domestic cups by league (the plan's required set). */
 export const DOMESTIC_CUPS: Record<LeagueSlug, string[]> = {
@@ -41,9 +44,3 @@ export const CONTINENTAL: Record<'europe' | 'southAmerica', string[]> = {
 
 /** State championships (Brazil) share this slug prefix in ESPN. */
 export const STATE_PREFIX = 'bra.camp.';
-
-/** Calendar years whose scoreboards hold this season's matches, per league. */
-export const SEASON_CALENDAR_YEARS: Record<LeagueSlug, number[]> = {
-  'eng.1': [2026, 2027], 'esp.1': [2026, 2027], 'ita.1': [2026, 2027], 'ger.1': [2026, 2027], 'fra.1': [2026, 2027],
-  'bra.1': [2026],
-};

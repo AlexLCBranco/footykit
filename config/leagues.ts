@@ -1,7 +1,9 @@
-// League tables (PLAN.md Phase 4): places and ties on points for the six leagues, 2026-27 (Brasileirão 2026).
+// League tables (PLAN.md Phase 4): places and ties on points for the six leagues, 2026-27 (Brasileirão 2027).
 // Researched 2026-11-15; confirmed by Alex the same day. The Brasileirão follows CBF's own rules (REC 2026, Art. 6–8,
 // 15); its Libertadores places, which pass down the table when a club qualifies twice, are worked out by
-// src/data/braPlaces.ts (Alex: the literal reading of Art. 6, a passed place keeps its stage).
+// src/data/braPlaces.ts (Alex: the literal reading of Art. 6, a passed place keeps its stage). FK-143, checked
+// 2026-12-24: 2027 keeps 2026's places ("continuará o mesmo do ano passado", BRA_PLACES_SOURCE), its 4 relegation
+// places and its tie-breakers in the same order (CBF, BRA_TIEBREAK_SOURCE); CBF's own REC 2027 was not found to read.
 // UEFA places for 2027-28: associations 1–4 (England, Italy, Spain, Germany) 4 league-phase places, association 5
 // (France) 3 + its 4th in the third qualifying round; two European Performance Spots (one more UCL place for the two
 // associations with the best 2026-27 season) — https://en.wikipedia.org/wiki/2027%E2%80%9328_UEFA_Champions_League
@@ -128,15 +130,23 @@ export const LEAGUES: Record<LeagueSlug, LeagueRules> = {
     h2hWhenPlayed: false,
     tiebreakText: ['Points', 'Wins', 'Goal difference', 'Goals scored', 'Head-to-head: points over both meetings, then their goal difference (two teams only)', 'Fewest red cards', 'Fewest yellow cards', 'Drawing of lots'],
     notes: [
+      'The places are the same in 2027 as in 2026. The articles (Art.) below are from CBF\'s 2026 rule book.',
       'Copa do Brasil champions: Libertadores group stage; runners-up: preliminary stage (Art. 6 §1).',
       'A club qualified twice keeps the CONMEBOL place (Libertadores / Sudamericana champions) or the better national one; the freed place passes, with its stage, to the best-placed club not yet qualified (Art. 6 §2–4). If the cup champions qualified elsewhere, the runners-up move up to the group stage and their preliminary place passes down (§5).',
       'Sudamericana: the 6 best-placed clubs not in the Libertadores (Art. 7).',
       'A relegated Copa do Brasil finalist passes its place down (Wikipedia, pt; not in the REC).',
       'Places shown as things stand: the table now, the finals as played; hatched where a final still to play changes them.',
     ],
-    source: 'https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/REC_Brasileiro_SA_rie_A_2026_v15_12_2025_final_02692c1077.pdf',
+    // the articles above are REC 2026's; 2027's news say the places did not change (BRA_PLACES_SOURCE)
+    source: 'https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2027_-_S%C3%A9rie_A',
+    // REC 2026: 'https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/REC_Brasileiro_SA_rie_A_2026_v15_12_2025_final_02692c1077.pdf',
   },
 };
+
+/** The last season the Brasileirão's rules above were checked for: a later one says they are not checked yet. */
+export const BRA_RULES_YEAR = 2027;
+export const BRA_PLACES_SOURCE = 'https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2027_-_S%C3%A9rie_A';
+export const BRA_TIEBREAK_SOURCE = 'https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-a/a/conselho-tecnico-cbf-apresenta-novidades-do-brasileirao-de-2027';
 
 /** The finals that decide Brasileirão places besides the table (REC Art. 6); their results come from the snapshot. */
 export const BRA_CUP = 'bra.copa_do_brazil';

@@ -4,10 +4,12 @@
 // still open Libertadores places. Its own chunk, like the UCL page.
 
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { BRA_CONTINENTAL, BRA_CUP, LEAGUES, type LeagueZone } from '../../config/leagues';
+import { BRA_CONTINENTAL, BRA_CUP, BRA_RULES_YEAR, BRA_TIEBREAK_SOURCE, LEAGUES, type LeagueZone } from '../../config/leagues';
 import type { LeagueSlug } from '../../config/season';
 import { braRowZones, finalOf, type Finals, type RowZone } from '../data/braPlaces';
+import { currentYear, currentEdition } from '../data/edition';
 import { leagueTable } from '../data/leagueTable';
+import { notStarted } from '../data/position';
 import { leagueMatchdays, movesAfter, tableAfter, type Move } from '../data/matchdays';
 import { ordinal } from '../data/tags';
 import { dayLabel, isPlayed, kickoffTime, shortDay } from '../data/model';
@@ -134,7 +136,7 @@ function BraFinals({ finals }: { finals: Finals }) {
       <h3>Finals that decide places</h3>
       <ul>
         {rows.map(([n, f]) => (
-          <li key={n}><b>{n} final</b>: {f ? `${nm(f.finalists[0])} v ${nm(f.finalists[1])}, ${f.legs.map((m) => shortDay(model.dayOf(m))).join(' / ')}${f.winner ? ` — won by ${nm(f.winner)}` : ''}` : 'not in the data (its places are left out)'}</li>
+          <li key={n}><b>{n} final</b>: {f ? `${nm(f.finalists[0])} v ${nm(f.finalists[1])}, ${f.legs.map((m) => shortDay(model.dayOf(m))).join(' / ')}${f.winner ? ` — won by ${nm(f.winner)}` : ''}` : 'the two teams are not known yet (the places it gives are left out until then)'}</li>
         ))}
       </ul>
       <p>Hover a hatched place to see which results give it. Places are worked out as things stand: the table now and the finals played; a final still to play is worked out both ways.</p>
@@ -193,7 +195,10 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
     const finals: Finals = { cup: finalOf(model.snap.matches, BRA_CUP), lib: finalOf(model.snap.matches, BRA_CONTINENTAL.lib), sula: finalOf(model.snap.matches, BRA_CONTINENTAL.sula) };
     return { finals, zones: braRowZones(order, rules.zones, finals, (id) => model.team(id).short.trim()) };
   }, [league, table, rules, model]);
-  const zones: (RowZone | undefined)[] = bra?.zones ?? table.rows.map((_, i) => {
+  // FK-143: before the first game every team is level: no place, so no place's colour
+  const fresh = notStarted(now.rows);
+  const first = fresh ? leagueMatchdays(model.snap, league).matches.find((m) => m.st !== 'can') : undefined;
+  const zones: (RowZone | undefined)[] = fresh ? [] : bra?.zones ?? table.rows.map((_, i) => {
     const cfg = zoneAt(rules.zones, i + 1);
     return cfg && { kind: cfg.kind, open: !!cfg.maybe, tip: `${cfg.label}${cfg.maybe ? `\nOnly ${cfg.maybe}` : ''}` };
   });
@@ -219,11 +224,11 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
   return (
     <div className="fk-ucl fk-lt" data-testid="league-page" data-league={league} data-set={set} {...gamesPop.handlers}>
       <div className="fk-ucl-head">
-        <h2>{comp.name}</h2>
+        <h2>{comp.name} <span className="fk-muted" data-testid="lt-season">{currentEdition(league, model.snap)}</span></h2>
         <span className="fk-lt-nav" data-testid="lt-nav">
           <button type="button" className="fk-lt-arrow" disabled={n <= 1} aria-label="The table a round earlier" title="A round earlier (←)" onClick={() => step(-1)} data-testid="lt-prev">◀</button>
           <span className="fk-muted" data-testid="lt-round" data-round={n} title={n < latest ? `The table as it stood after round ${n}: the matches of rounds 1–${n} (a postponed match counts in its own round)` : 'The table now'}>
-            {table.complete ? 'final table' : `after ${n} round${n === 1 ? '' : 's'}`}
+            {fresh ? `No games played yet${first ? `. Round 1 is on ${shortDay(model.dayOf(first))}` : ''}` : table.complete ? 'final table' : `after ${n} round${n === 1 ? '' : 's'}`}
           </span>
           <button type="button" className="fk-lt-arrow" disabled={n >= latest} aria-label="The table a round later" title="A round later (→)" onClick={() => step(1)} data-testid="lt-next">▶</button>
         </span>
@@ -246,10 +251,10 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
           </>} rows={table.rows.map((r, i) => {
             const z = zones[i];
             const end = !!z && zones[i + 1]?.kind !== z.kind;
-            const tip = [z?.tip ?? '', r.level ? 'Level with another team on every rule the data allows (shared place)' : ''].filter(Boolean).join('\n');
+            const tip = [z?.tip ?? '', fresh ? 'No games yet: every team has 0 points' : r.level ? 'Level with another team on every rule the data allows (shared place)' : ''].filter(Boolean).join('\n');
             return (
               <tr key={r.team} className={`${z ? `fk-lz-${z.kind}` : ''}${z?.open ? ' fk-lz-maybe' : ''}${end ? ' fk-zone-end' : ''}${r.team === mark || rowMarked(lvMark, r.team) ? ' fk-row-mark' : ''}`} data-testid="league-row" data-team={model.team(r.team).abbr} data-mark={r.team === mark || undefined} data-outline={rowMarked(lvMark, r.team) || undefined}>
-                <td className="fk-rank" title={tip || undefined}>{r.rank}{r.level && <span className="fk-ucl-eq">=</span>}</td>
+                <td className="fk-rank" title={tip || undefined}>{fresh ? '–' : r.rank}{!fresh && r.level && <span className="fk-ucl-eq">=</span>}</td>
                 <MoveCell mv={mvs?.get(r.team)} n={n} />
                 <td className="fk-tl fk-ucl-team"><TeamLink id={r.team} day={today} label="short" />{n >= latest && <StakeTagsNow league={league} team={r.team} />}</td>
                 {recs ? <>
@@ -281,6 +286,7 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
       <div className="fk-ucl-rules" data-testid="league-rules">
         <section>
           <h3>Places</h3>
+          {league === 'bra.1' && currentYear(league, model.snap) > BRA_RULES_YEAR && <p data-testid="lt-old-rules"><b>These are the {BRA_RULES_YEAR} rules. FootyKit has not checked the {currentYear(league, model.snap)} ones yet.</b></p>}
           <ul>{rules.zones.map((z) => <li key={`${z.from}`}>{z.from === z.to ? `${z.from}` : `${z.from}–${z.to}`}: {z.label}{z.maybe ? ` (only ${z.maybe})` : ''}</li>)}</ul>
           {rules.notes.map((n) => <p key={n}>{n}</p>)}
         </section>
@@ -288,7 +294,7 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
           <h3>Equal on points</h3>
           <ol>{rules.tiebreakText.map((t) => <li key={t}>{t}</li>)}</ol>
           <p>Teams still level on every rule FootyKit can apply (cards, fair play and lots aren't in the data) share a place (=).</p>
-          <p className="fk-ucl-src">Source: <a href={rules.source} target="_blank" rel="noopener noreferrer">Wikipedia, {comp.name}</a></p>
+          <p className="fk-ucl-src">Source: <a href={rules.source} target="_blank" rel="noopener noreferrer">Wikipedia, {comp.name}</a>{league === 'bra.1' && <> · <a href={BRA_TIEBREAK_SOURCE} target="_blank" rel="noopener noreferrer">CBF, equal on points</a></>}</p>
         </section>
       </div>
     </div>

@@ -1,4 +1,4 @@
-// Libertadores and Sudamericana 2026 (PLAN.md Phase 4): groups, ties on points, stages and the bracket. Researched
+// Libertadores and Sudamericana, 2026 and 2027 (2027: FK-143, at the end) (PLAN.md Phase 4): groups, ties on points, stages and the bracket. Researched
 // 2026-11-15 from Wikipedia's 2026 pages (CONMEBOL regulations Art. 2.4.2–2.4.3); confirmed by Alex the same day.
 
 import type { RankRules } from '../src/data/leagueTable.ts';
@@ -18,7 +18,13 @@ export interface CupConfig {
   /** quarter-finals and semi-finals from the round-of-16 letters A–H */
   bracketText: string;
   tieText: string;
-  final: { day: string; venue: string };
+  /** a part missing: not known yet */
+  final?: { day: string; venue?: string };
+  /** FK-143: when the groups are drawn (shown until they are) */
+  groupDraw?: string;
+  /** FK-143: this edition's rules nobody has confirmed: the pages say so instead of showing another year's. `groups`:
+   * teams level on points, what each place gets, the bracket. `all`: the qualifying rounds too. */
+  notKnown?: 'groups' | 'all';
   sources: string[];
   /** FK-112: the cup the losers of the last qualifying round move to (its group stage) */
   qualLosersTo?: string;
@@ -108,3 +114,65 @@ export const CUPS: CupConfig[] = [
     },
   },
 ];
+
+// ---- 2027 (FK-143), researched 2026-12-24 from Wikipedia's 2027 pages ----
+// Found: the qualifying rounds, the dates, the finals' days, the Sudamericana final's ground, the third-placed teams'
+// move to the Sudamericana. Not found: how teams level on points in a group are split, whether the bracket is made as
+// in 2026, the Libertadores final's ground. The group order below (2026's) is only what the table sorts by until then.
+
+const NOT_KNOWN = { groupRulesText: [], bracketText: '', tieText: '' };
+const [LIB_2026, SULA_2026] = CUPS as [CupConfig, CupConfig];
+
+const LIB_2027: CupConfig = {
+  ...LIB_2026, ...NOT_KNOWN,
+  notKnown: 'groups',
+  groupDraw: '2027-03-17',
+  final: { day: '2027-11-27' },
+  sources: ['https://en.wikipedia.org/wiki/2027_Copa_Libertadores', 'https://en.wikipedia.org/wiki/2027_Copa_Libertadores_qualifying_stages'],
+  plain: {
+    qualifying: [
+      'There are 3 rounds before the groups.',
+      'In each round two teams play each other twice: once at each team\'s ground.',
+      'Add up the goals from both games. The team with more goals goes through.',
+      'Same number of goals? No extra time: they take penalties straight away.',
+      'Round 1: 3 ties. The 3 winners go to round 2.',
+      'Round 2: 8 ties. The 8 winners go to round 3.',
+      'Round 3: 4 ties. The 4 winners go into the groups.',
+      'The 4 teams that lose in round 3 are not out: they move to the Copa Sudamericana groups.',
+    ],
+    groups: ['32 teams play in the groups.'],
+    places: ['3rd: moves to the Copa Sudamericana, into its play-offs.'],
+  },
+};
+
+const SULA_2027: CupConfig = {
+  ...SULA_2026, ...NOT_KNOWN,
+  notKnown: 'groups',
+  singleLeg: [],
+  groupDraw: '2027-03-17',
+  final: { day: '2027-11-20', venue: 'Estadio Ramón Tahuichi Aguilera, Santa Cruz de la Sierra' },
+  sources: ['https://en.wikipedia.org/wiki/2027_Copa_Sudamericana', 'https://en.wikipedia.org/wiki/2027_Copa_Sudamericana_first_stage'],
+  plain: {
+    qualifying: [
+      'There is 1 round before the groups: 32 teams, 16 ties.',
+      'New in 2027: two teams play each other twice, once at each team\'s ground. In 2026 it was just one game.',
+      'Both teams are from the same country.',
+      'Add up the goals from both games. The team with more goals goes through.',
+      'Same number of goals? They take penalties.',
+      'The 16 winners go into the groups. 4 more teams come from the Libertadores (the teams that lost its round 3).',
+    ],
+    groups: ['32 teams play in the groups.'],
+    places: ['After the groups come the play-offs: the 8 teams that came 3rd in the Libertadores groups join there.'],
+  },
+};
+
+/** The two cups as they are in `year`. A year nobody has researched yet has no rules, no final's day and no sources of
+ * another year: the page says they are not written yet. */
+export function cupsOf(year: number): CupConfig[] {
+  if (year <= 2026) return CUPS;
+  if (year === 2027) return [LIB_2027, SULA_2027];
+  return [LIB_2027, SULA_2027].map((c) => ({
+    ...c, notKnown: 'all', final: undefined, groupDraw: undefined, plain: { qualifying: [], groups: [], places: [] },
+    sources: [`https://en.wikipedia.org/wiki/${year}_${c.slug === 'conmebol.libertadores' ? 'Copa_Libertadores' : 'Copa_Sudamericana'}`],
+  }));
+}

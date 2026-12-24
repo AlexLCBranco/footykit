@@ -7,8 +7,10 @@
 import { writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { gzipSync } from 'node:zlib';
-import { CONTINENTAL, DOMESTIC_CUPS, FOLLOWED, LEAGUE_SEASON_YEAR, SEASON_CALENDAR_YEARS, STATE_PREFIX, type LeagueSlug } from '../config/season.ts';
+import { CONTINENTAL, DOMESTIC_CUPS, EUROPE_SEASON_YEAR, FOLLOWED, STATE_PREFIX, type LeagueSlug } from '../config/season.ts';
 import { SITE, STANDINGS, aggregateOf, type EspnEvent } from '../src/data/espn.ts';
+import { isCalendarComp } from '../src/data/seasonYear.ts';
+import { currentSeason } from './snapshot/season.ts';
 import { competitionState, isPhaseRound, type CompetitionState } from '../src/data/ko.ts';
 
 // ---------- fetching (cached, retried, a few at a time) ----------
@@ -118,15 +120,17 @@ const leagues = [...new Set(clubs.map((c) => c.league))];
 const compSlugs = new Set<string>(leagues);
 for (const l of leagues) for (const c of DOMESTIC_CUPS[l]) compSlugs.add(c);
 for (const r of new Set(clubs.map((c) => c.region))) for (const c of CONTINENTAL[r]) compSlugs.add(c);
-const compYear = (slug: string) => (slug.startsWith('bra.') || slug.startsWith('conmebol.') ? LEAGUE_SEASON_YEAR['bra.1'] : LEAGUE_SEASON_YEAR['eng.1']);
-const compYears = (slug: string) => (slug.startsWith('bra.') || slug.startsWith('conmebol.') ? SEASON_CALENDAR_YEARS['bra.1'] : SEASON_CALENDAR_YEARS['eng.1']);
+// a calendar-year competition's season comes from ESPN's games, as in the snapshot job (FK-143)
+const calendarYear = async (slug: string) => (await currentSeason(async (y) => ((await get(`${SITE}/${slug}/scoreboard?dates=${y}&limit=1000`)).events as EspnEvent[] | undefined) ?? [], started.getTime())).year;
+const compYear = new Map(await Promise.all([...compSlugs].map(async (s) => [s, isCalendarComp(s) ? await calendarYear(s) : EUROPE_SEASON_YEAR] as const)));
+const compYears = (slug: string) => (isCalendarComp(slug) ? [compYear.get(slug)!] : [EUROPE_SEASON_YEAR, EUROPE_SEASON_YEAR + 1]);
 const boards = new Map<string, Awaited<ReturnType<typeof board>>>();
-await Promise.all([...compSlugs].map(async (s) => boards.set(s, await board(s, compYears(s), compYear(s)))));
+await Promise.all([...compSlugs].map(async (s) => boards.set(s, await board(s, compYears(s), compYear.get(s)!))));
 
 const feeds = new Map<string, EspnEvent[]>();
 const lastSeason = new Map<string, EspnEvent[]>();
 await Promise.all(clubs.map(async (c) => {
-  const [played, upcoming, prev] = await Promise.all([clubFeed(c.id, ''), clubFeed(c.id, '?fixture=true'), clubFeed(c.id, `?season=${LEAGUE_SEASON_YEAR[c.league] - 1}`)]);
+  const [played, upcoming, prev] = await Promise.all([clubFeed(c.id, ''), clubFeed(c.id, '?fixture=true'), clubFeed(c.id, `?season=${compYear.get(c.league)! - 1}`)]);
   feeds.set(c.id, merge(played, upcoming));
   lastSeason.set(c.id, prev);
 }));

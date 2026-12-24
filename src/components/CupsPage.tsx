@@ -5,11 +5,12 @@
 import { useMemo } from 'react';
 import ConmebolSim from './ConmebolSim';
 import { useFitBracket } from './fitBracket';
-import { CUPS, type CupConfig } from '../../config/conmebol';
-import { DOMESTIC_CUPS, type DomesticCup } from '../../config/domesticCups';
+import { cupsOf, type CupConfig } from '../../config/conmebol';
+import { domesticCup, type DomesticCup } from '../../config/domesticCups';
 import { dayLabel, isPlayed, kickoffTime, shortDay } from '../data/model';
 import { matchUrl, type Match } from '../data/snapshot';
-import { bracketColumns, cupGroups, cupRounds, stageTies, type CupGroup, type CupTie } from '../data/cups';
+import { bracketColumns, cupGroups, cupRounds, isPlaceholder, openTies, stageTies, type CupGroup, type CupTie } from '../data/cups';
+import { currentYear } from '../data/edition';
 import { TeamLink } from './Bits';
 import { HaMark } from './HaMark';
 import { haWords } from '../data/homeAway';
@@ -23,6 +24,9 @@ import './ucl.css';
 const ROUND_TEXT: Record<string, string> = { 'Knockout Round Playoffs': 'Play-offs', Quarterfinals: 'Quarter-finals', Semifinals: 'Semi-finals', 'Qualifying Round': 'Preliminary round' };
 const roundText = (r: string) => ROUND_TEXT[r] ?? r;
 const legsOf = (cfg: CupConfig, round: string) => (round === cfg.knockout[cfg.knockout.length - 1] || cfg.singleLeg.includes(round) ? 1 : 2);
+
+/** "Final 5 Dec 2027, <ground>", saying what isn't known yet. */
+const finalText = (f: CupConfig['final']) => (f ? `Final ${shortDay(f.day)} ${f.day.slice(0, 4)}, ${f.venue ?? 'place not known yet'}` : 'The day of the final is not known yet');
 
 function TieCard({ t, today }: { t: CupTie; today: string }) {
   const { model } = useFooty();
@@ -133,7 +137,7 @@ function DomesticCupPage({ cfg, today, fit, simOn }: { cfg: DomesticCup; today: 
     <div className="fk-ucl fk-lt fk-cups" data-testid="cups-page" data-cup={cfg.slug} data-sim={sim.on || undefined}>
       <div className="fk-ucl-head">
         <h2>{model.comp(cfg.slug).name}</h2>
-        <span className="fk-muted">Final {shortDay(cfg.final.day)} {cfg.final.day.slice(0, 4)}{cfg.final.venue ? `, ${cfg.final.venue}` : ''}</span>
+        <span className="fk-muted" data-testid="cup-final">{finalText(cfg.final)}</span>
         <CupSimBar on={sim.on} onToggle={simOn === undefined ? () => setOn(!sim.on) : undefined} onClear={clear} empty={empty} view={sim.view} />
               </div>
       <section className="fk-ko" data-testid="cup-knockout">
@@ -144,7 +148,7 @@ function DomesticCupPage({ cfg, today, fit, simOn }: { cfg: DomesticCup; today: 
               <div className="fk-ko-col-ties">
                 {cols[i]!.map((t) => <TieCard key={`${t.a}-${t.b}`} t={t} today={today} />)}
                 <CupSimWaiting teams={waiting(r.round)} />
-                {r.open > 0 && <div className="fk-ko-tie fk-ko-projected fk-muted" data-testid="cup-open">{r.open === 1 ? 'to be decided' : `${r.open} ties to be decided`}{r.round === 'Final' ? ` · ${shortDay(cfg.final.day)}` : ''}</div>}
+                {r.open > 0 && <div className="fk-ko-tie fk-ko-projected fk-muted" data-testid="cup-open">{r.open === 1 ? 'to be decided' : `${r.open} ties to be decided`}{r.round === 'Final' && cfg.final ? ` · ${shortDay(cfg.final.day)}` : ''}</div>}
               </div>
             </div>
           ))}
@@ -178,20 +182,26 @@ function DomesticCupPage({ cfg, today, fit, simOn }: { cfg: DomesticCup; today: 
 /** FK-65: `simOn` given = the page's How says whether the simulator shows (no toggle on the page); left out (the League
  * view's copy), the page keeps its own toggle. */
 export default function CupsPage({ cup, today, fit = false, simOn }: { cup: string; today: string; fit?: boolean; simOn?: boolean }) {
-  const domestic = DOMESTIC_CUPS.find((c) => c.slug === cup);
+  const { model } = useFooty();
+  // FK-143: the cup as it is in the season the snapshot holds
+  const year = currentYear(cup, model.snap);
+  const domestic = domesticCup(cup, year);
   // keyed by cup: each cup has its own simulator state and picks
   if (domestic) return <DomesticCupPage key={cup} cfg={domestic} today={today} fit={fit} simOn={simOn} />;
-  return <ContinentalCupPage key={cup} cup={cup} today={today} fit={fit} simOn={simOn} />;
+  return <ContinentalCupPage key={cup} cup={cup} year={year} today={today} fit={fit} simOn={simOn} />;
 }
 
-function ContinentalCupPage({ cup, today, fit, simOn }: { cup: string; today: string; fit: boolean; simOn?: boolean }) {
+function ContinentalCupPage({ cup, year, today, fit, simOn }: { cup: string; year: number; today: string; fit: boolean; simOn?: boolean }) {
   const { model } = useFooty();
-  const cfg = CUPS.find((c) => c.slug === cup) ?? CUPS[0]!;
+  const cfg = useMemo(() => { const cs = cupsOf(year); return cs.find((c) => c.slug === cup) ?? cs[0]!; }, [year, cup]);
   const { groups, qualifying, knockout } = useMemo(() => {
-    const ms = model.snap.matches.filter((m) => m.c === cfg.slug);
+    const all = model.snap.matches.filter((m) => m.c === cfg.slug);
+    // FK-143: a game whose teams aren't both known yet is an open slot, not a tie
+    const slot = (id: string) => isPlaceholder(model.snap.teams[id]?.name);
+    const ms = all.filter((m) => !slot(m.h) && !slot(m.a));
     return {
       groups: cupGroups(model.snap, cfg),
-      qualifying: cfg.qualifying.map((r) => ({ round: r, ties: stageTies(ms, r, legsOf(cfg, r)) })),
+      qualifying: cfg.qualifying.map((r) => ({ round: r, ties: stageTies(ms, r, legsOf(cfg, r)), open: openTies(all, r, slot) })),
       knockout: bracketColumns(cfg.knockout.map((r) => stageTies(ms, r, legsOf(cfg, r)))),
     };
   }, [model, cfg]);
@@ -204,7 +214,7 @@ function ContinentalCupPage({ cup, today, fit, simOn }: { cup: string; today: st
     <div className="fk-ucl fk-lt fk-cups" data-testid="cups-page" data-cup={cfg.slug} data-sim={sim.on || undefined}>
       <div className="fk-ucl-head">
         <h2>{model.comp(cfg.slug).name}</h2>
-        <span className="fk-muted">Final {shortDay(cfg.final.day)}, {cfg.final.venue}</span>
+        <span className="fk-muted" data-testid="cup-final">{finalText(cfg.final)}</span>
         <CupSimBar on={sim.on} onToggle={simOn === undefined ? () => setOn(!sim.on) : undefined} onClear={clear} empty={empty} view={sim.view} />
               </div>
       {/* FK-112: the simulator from the first qualifying round through the groups; the knockout picks stay below */}
@@ -225,21 +235,24 @@ function ContinentalCupPage({ cup, today, fit, simOn }: { cup: string; today: st
         </div>
       </section>
       {!sim.on && <section className="fk-cup-groups-wrap">
-        <h3>Groups <span className="fk-ucl-key">{legend.map((z) => <span key={z.kind} className={`fk-ucl-zone-key fk-lz-${z.kind}`}>{cfg.groupZones.filter((x) => x.kind === z.kind).map((x) => x.place).join('–')}: {z.label.split(' (')[0]}</span>)}</span></h3>
+        <h3>Groups <span className="fk-ucl-key">{!cfg.notKnown && legend.map((z) => <span key={z.kind} className={`fk-ucl-zone-key fk-lz-${z.kind}`}>{cfg.groupZones.filter((x) => x.kind === z.kind).map((x) => x.place).join('–')}: {z.label.split(' (')[0]}</span>)}</span></h3>
+        {!groups.length && <p className="fk-empty" data-testid="cup-no-groups">{cfg.groupDraw ? `The groups are not drawn yet. The draw is on ${shortDay(cfg.groupDraw)} ${cfg.groupDraw.slice(0, 4)}.` : 'The groups are not known yet.'}</p>}
         <div className="fk-cup-groups">{groups.map((g) => <GroupTable key={g.name} g={g} cfg={cfg} today={today} />)}</div>
       </section>}
-      {!sim.on && qualifying.some((q) => q.ties.length) && (
+      {!sim.on && qualifying.some((q) => q.ties.length || q.open.length) && (
         <section className="fk-ko">
           <h3>Qualifying</h3>
           {qualifying.map((q) => (
             <div key={q.round} className="fk-cup-qual">
               <div className="fk-ko-col-title">{roundText(q.round)}{legsOf(cfg, q.round) === 1 ? <span className="fk-muted"> one match</span> : null}</div>
-              <div className="fk-cup-qual-ties">{q.ties.map((t) => <TieCard key={`${t.a}-${t.b}`} t={t} today={today} />)}</div>
+              <div className="fk-cup-qual-ties">{q.ties.map((t) => <TieCard key={`${t.a}-${t.b}`} t={t} today={today} />)}
+                {q.open.map((id) => <div key={id} className="fk-ko-tie fk-ko-projected" data-testid="cup-open-tie"><TeamLink id={id} day={today} label="short" /> <span className="fk-muted">plays a team not known yet</span></div>)}
+                {!q.ties.length && !q.open.length && <div className="fk-ko-tie fk-ko-projected fk-muted">not fixtured yet</div>}</div>
             </div>
           ))}
         </section>
       )}
-      <div className="fk-ucl-rules" data-testid="cup-rules">
+      {cfg.notKnown ? <NotKnownRules cfg={cfg} year={year} /> : <div className="fk-ucl-rules" data-testid="cup-rules">
         <section>
           <h3>Groups: equal on points</h3>
           <ol>{cfg.groupRulesText.map((t) => <li key={t}>{t}</li>)}</ol>
@@ -252,8 +265,28 @@ function ContinentalCupPage({ cup, today, fit, simOn }: { cup: string; today: st
           <p>ESPN has the ties but not the bracket's letters: FootyKit orders the bracket from them, each tie beside the one it feeds.</p>
           <p className="fk-ucl-src">Sources: {cfg.sources.map((s, i) => <a key={s} href={s} target="_blank" rel="noopener noreferrer" style={{ marginRight: 8 }}>{i ? 'final stages' : 'group stage'} (Wikipedia)</a>)}</p>
         </section>
-      </div>
+      </div>}
     </div>
     </CupSimCtx.Provider>
+  );
+}
+
+/** FK-143: an edition with rules nobody has confirmed: what is known, and what is not. */
+function NotKnownRules({ cfg, year }: { cfg: CupConfig; year: number }) {
+  return (
+    <div className="fk-ucl-rules" data-testid="cup-rules">
+      {cfg.plain.qualifying.length > 0 && (
+        <section>
+          <h3>Before the groups</h3>
+          <ul>{cfg.plain.qualifying.map((x) => <li key={x}>{x}</li>)}</ul>
+        </section>
+      )}
+      <section>
+        <h3>The groups and the knockout games</h3>
+        <ul>{[...cfg.plain.groups, ...cfg.plain.places].map((x) => <li key={x}>{x}</li>)}</ul>
+        <p data-testid="cup-rules-unknown">FootyKit does not know {cfg.notKnown === 'all' ? `the ${year} rules` : `the other ${year} rules`} yet: who is higher when two teams have the same points in a group, what each place gets, and who plays who after the groups. Rules can change from one year to the next, so the old ones are not shown here.</p>
+        <p className="fk-ucl-src">Sources: {cfg.sources.map((s) => <a key={s} href={s} target="_blank" rel="noopener noreferrer" style={{ marginRight: 8 }}>{decodeURIComponent(s.split('/').pop()!).replace(/_/g, ' ')} (Wikipedia)</a>)}</p>
+      </section>
+    </div>
   );
 }

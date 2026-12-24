@@ -3,6 +3,9 @@
 # site serves the new one. A failing step fails the run; GitHub emails the repo owner.
 # Off until the Blob store exists: the job runs only when the repo variable SNAPSHOT_ENABLED is "true" and the
 # BLOB_READ_WRITE_TOKEN secret is set.
+# Then a calendar-year season that has just ended (the Brasileirão's, a South American cup's) goes into History by itself
+# (FK-143): public/history is committed and the site deployed only on the run that adds one. This push uses GITHUB_TOKEN,
+# which starts no other workflow, so it runs scripts/deploy.mjs itself.
 name: Snapshot
 
 on:
@@ -13,6 +16,9 @@ on:
 concurrency:
   group: snapshot
   cancel-in-progress: false
+
+permissions:
+  contents: write # only for the History commit
 
 jobs:
   snapshot:
@@ -33,3 +39,17 @@ jobs:
         env:
           # the site to check (repo variable); the gauntlet address until /football is routed there
           FOOTYKIT_SITE: ${{ vars.FOOTYKIT_SITE }}
+      - run: npx tsx scripts/make-history.ts --new
+      - name: Save a season that has just ended
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          git add public/history
+          if git diff --cached --quiet; then echo "No season to add."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "History: the season that has just ended"
+          git pull --rebase origin main
+          BEFORE=$(git rev-parse HEAD~1)
+          git push origin HEAD:main
+          BEFORE="$BEFORE" node scripts/deploy.mjs

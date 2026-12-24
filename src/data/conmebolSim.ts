@@ -9,7 +9,7 @@
 // emptied, `blank` = start from no results at all ("Clear every result"), `winners` = a shootout's winner by tie key.
 
 import type { CupConfig } from '../../config/conmebol.ts';
-import { stageTies } from './cups.ts';
+import { isPlaceholder, stageTies } from './cups.ts';
 import { rankTable, type LeagueRow } from './leagueTable.ts';
 import { isPlayed } from './model.ts';
 import type { Match, Snapshot } from './snapshot.ts';
@@ -243,7 +243,8 @@ export function h2hExample(view: QgView, short: (id: string) => string): string[
 export function qgInput(snap: Pick<Snapshot, 'matches' | 'tables' | 'teams'>, cfg: CupConfig): QgInput {
   return {
     cfg,
-    matches: snap.matches.filter((m) => m.c === cfg.slug && m.st !== 'can'),
+    // FK-143: a game whose teams aren't both known yet can't be played here
+    matches: snap.matches.filter((m) => m.c === cfg.slug && m.st !== 'can' && !isPlaceholder(snap.teams[m.h]?.name) && !isPlaceholder(snap.teams[m.a]?.name)),
     groups: (snap.tables[cfg.slug] ?? []).map((t) => ({ name: t.name, members: t.rows.map((r) => r.team) })),
     name: (id) => snap.teams[id]?.short ?? snap.teams[id]?.name ?? id,
   };

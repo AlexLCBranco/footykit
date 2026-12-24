@@ -183,6 +183,35 @@ export const RULES: Record<string, RulesEntry> = {
     sources: ['https://en.wikipedia.org/wiki/2026_Copa_Sudamericana', 'https://en.wikipedia.org/wiki/2026_Copa_Sudamericana_final_stages', 'https://en.wikipedia.org/wiki/2026_Copa_Sudamericana_first_stage'],
     checked: CHECKED,
   },
+  // FK-143, 2027: only what the sources say; the rest is a grey "not confirmed" line
+  'conmebol.libertadores@2027': {
+    lines: {
+      shape: [
+        t('47 teams from 10 South American countries.'),
+        t('First 3 rounds to get into the groups, from 2 February. Then the groups, from 6 April to 27 May. Then knockouts, up to the final.'),
+      ],
+      rounds: [t('Final: on 27 November 2027.'), maybe('Where the final is played.')],
+      tiebreak: [maybe('How two teams with the same points in a group are put in order. In 2026 the games between them counted first.')],
+      places: [maybe('1st and 2nd in each group. In 2026 they went to the round of 16.')],
+      away: [maybe('Whether a goal away from home counts extra. In 2026 it did not.')],
+      draw: [t('The groups are drawn on 17 March 2027.'), t('The round of 16 is drawn on 2 June 2027.')],
+    },
+    sources: ['https://en.wikipedia.org/wiki/2027_Copa_Libertadores', 'https://en.wikipedia.org/wiki/2027_Copa_Libertadores_qualifying_stages', 'https://en.wikipedia.org/wiki/2027_Copa_Sudamericana'],
+    checked: '2026-12-24',
+  },
+  'conmebol.sudamericana@2027': {
+    lines: {
+      shape: [t('First 1 round to get into the groups, from 23 February. Then the groups, from 6 April to 27 May. Then knockouts: play-offs in July, the round of 16, up to the final.')],
+      rounds: [t('Final: on 20 November 2027, at Estadio Ramón Tahuichi Aguilera in Santa Cruz de la Sierra, Bolivia.')],
+      tiebreak: [maybe('How two teams with the same points in a group are put in order. In 2026 the games between them counted first.')],
+      places: [t('The winner of the cup plays in the Copa Libertadores groups in 2028.'), maybe('1st and 2nd in each group. In 2026, 1st went to the round of 16 and 2nd to the play-offs.')],
+      away: [maybe('Whether a goal away from home counts extra. In 2026 it did not.')],
+      draw: [t('The groups are drawn on 17 March 2027.'), t('The round of 16 is drawn on 2 June 2027.')],
+      unusual: [t('New in 2027: round 1 is 2 games again, not 1.')],
+    },
+    sources: ['https://en.wikipedia.org/wiki/2027_Copa_Sudamericana', 'https://en.wikipedia.org/wiki/2027_Copa_Sudamericana_first_stage', 'https://gol.conmebol.com/sudamericana/en/news/conmebol-sudamericana-2027-preliminary-stage-draw-guidelines'],
+    checked: '2026-12-24',
+  },
   'fifa.world@2026': {
     lines: {
       shape: [
@@ -271,6 +300,22 @@ export const RULES: Record<string, RulesEntry> = {
     },
     sources: ['https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/REC_Brasileiro_SA_rie_A_2026_v15_12_2025_final_02692c1077.pdf', 'https://en.wikipedia.org/wiki/2026_Campeonato_Brasileiro_S%C3%A9rie_A'],
     checked: CHECKED,
+  },
+  'bra.1@2027': {
+    lines: {
+      places: [
+        t('The Copa do Brasil winner also gets a Libertadores groups place. The runner-up gets a place in its qualifying rounds.'),
+        t('These places are the same as in 2026.'),
+        maybe('A club that already has a place keeps one. The spare place passes to the next club down the table that has none (the 2026 rule).'),
+      ],
+      unusual: [
+        t('3 or more teams level on points, wins, goal difference and goals? Their games against each other do not count: fewer red cards decides.'),
+        t('The league stops for the Women\'s World Cup in Brazil, from 24 June to 25 July. It starts again on 28 July.'),
+        t('No games on the days national teams play.'),
+      ],
+    },
+    sources: ['https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro-serie-a/a/conselho-tecnico-cbf-apresenta-novidades-do-brasileirao-de-2027', 'https://exame.com/esporte/brasileirao-2027-veja-o-que-muda-no-regulamento-da-serie-a/', 'https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2027_-_S%C3%A9rie_A'],
+    checked: '2026-12-24',
   },
   'eng.fa@2026-27': {
     lines: {
@@ -415,5 +460,22 @@ export const RULES: Record<string, RulesEntry> = {
     ],
     sources: ['https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/REC_Copa_do_Brasil_2026_66989a5426.pdf', 'https://www.cbf.com.br/futebol-brasileiro/noticias/copa-brasil-masculino/a/brasilia-recebe-final-da-copa-do-brasil-2026'],
     checked: CHECKED,
+  },
+  'bra.copa_do_brazil@2027': {
+    lines: {
+      shape: [t('A knockout cup: lose a round and you are out.'), t('128 clubs, 9 rounds. The 20 Série A clubs join in round 5.')],
+      level: [t('Round 1 level at the end? Penalties.'), maybe('What happens in the later rounds. In 2026 it was penalties straight away, with no extra time.')],
+      away: [maybe('Whether a goal away from home counts extra. In 2026 it did not.')],
+      places: [t('The winner plays in the Copa Libertadores groups in 2028. The runner-up plays in its qualifying rounds.')],
+      draw: [t('Rounds 1 to 4: clubs are drawn against clubs that are not too far away.'), t('Who plays the second game at home is drawn.')],
+      unusual: [t('New in 2027: when 4 clubs are left, a new draw decides who plays who in the semi-finals.')],
+    },
+    cupRounds: [
+      { name: 'Rounds 1 to 4', espn: ['First Round', 'Second Round', 'Third Round', 'Fourth Round'] },
+      { name: 'Round 5, round of 16, quarter-finals, semi-finals', espn: ['Fifth Round', 'Round of 16', 'Quarterfinals', 'Semifinals'] },
+      { name: 'Final', espn: ['Final'], home: 'On 5 December 2027. Where it is played is not known yet.' },
+    ],
+    sources: ['https://bahia.ba/esporte/cbf-muda-regulamento-da-copa-do-brasil-veja-o-que-muda/', 'https://en.wikipedia.org/wiki/2027_Copa_do_Brasil', 'https://pt.wikipedia.org/wiki/Copa_do_Brasil_de_Futebol_de_2027'],
+    checked: '2026-12-24',
   },
 };
