@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch B: FK-146
+
+**Built:** v0.154.0 FK-146: a switch in the top bar, "All · Europe · South America". It narrows the Slate, My Slate, Today, Clubs, the menus of Tables and Leagues, the big-day labels and the day counts.
+**Claude chat's choices, not yours:** a top-bar switch rather than two sites or tabs; the small grey "+ 6 in South America" at the end of a shorter list (a click shows both sides again).
+**My choices:** the switch also stays for your next visit, not only after a reload. It is not in the address, so a link never changes it. "Go anywhere" shows nothing about a continent before you type, so its first results are the chosen side's and the other side's come after. Changing the switch leaves you on the page you are on, even one of the other side. The goals-while-trailing tool, the quick standings and a club's or a competition's own page are not narrowed.
+**Also changed:** the top bar drops some words and icons in windows narrower than 1480 px, to make room. Between about 700 and 860 px the switch can still touch the menu (it already overlapped there before).
+**Checked automatically:** lint, typecheck, unit (1036), Playwright (306), all passed, no waiting for another repo's check. New: tests/fk146.test.ts, e2e/fk146.spec.ts.
+**By hand:** nothing to test.
+**Batches still waiting:** C (FK-147).
+
 ## 2026-12-25 — Batch A: FK-144, FK-145
 
 **Built:** v0.152.0 FK-144: the "Leagues" tab (List by round, and the Calendar moved from Tables). v0.153.0 FK-145: its Grid, clubs by days for two weeks.
