@@ -21,7 +21,7 @@ describe('compLabel', () => {
     const n = leagueMatchdays(snap, 'bra.1').days.roundOf.get(m.id)!;
     expect(compLabel(snap, m, 'Brasileirão')).toBe(`Brasileirão · ~Round ${n}`);
     const es = snap.matches.find((x) => x.c === 'esp.1')!;
-    expect(compLabel(snap, es, 'LaLiga')).toMatch(/^LaLiga · ~Round \d+$/);
+    expect(compLabel(snap, es, 'LaLiga')).toMatch(/^LaLiga · Round \d+$/); // FK-144: its real rounds, from ESPN's ids
   });
   it('a cup tie: the stage and the leg', () => {
     const m: Match = { id: 'x', t: '2026-09-10T22:00Z', c: 'bra.copa_do_brazil', st: 'post', h: '1', a: '2', r: 'Semifinals', leg: 1 };

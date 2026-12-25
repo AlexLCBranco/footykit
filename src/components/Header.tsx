@@ -17,6 +17,8 @@ const ICONS: Record<Section, ReactNode> = {
   matches: <><rect x="2" y="3.5" width="12" height="10.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M2 6.5h12M5 2v3M11 2v3" stroke="currentColor" strokeWidth="1.5" /><rect x="5" y="8.5" width="3" height="3" fill="currentColor" /></>,
   // four cards, the Slate with every match
   slate: <><rect x="2" y="2.5" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="9" y="2.5" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="2" y="9" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /><rect x="9" y="9" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" /></>,
+  // a page with its rounds ticked off
+  leagues: <><rect x="2.5" y="2" width="11" height="12" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M7.5 5.5h4M7.5 8h4M7.5 10.5h4" stroke="currentColor" strokeWidth="1.3" /><path d="M4.6 5.5h1.2M4.6 8h1.2M4.6 10.5h1.2" stroke="currentColor" strokeWidth="1.6" /></>,
   tables: <><path d="M2 3h12M2 6.3h12M2 9.6h12M2 12.9h12" stroke="currentColor" strokeWidth="1.4" /><path d="M5 2v12" stroke="currentColor" strokeWidth="1.4" opacity=".6" /></>,
   tools: <><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2z" fill="currentColor" /><path d="M10.8 9h1.4v2.3h2.3v1.4h-2.3V15h-1.4v-2.3H8.5v-1.4h2.3z" fill="currentColor" /></>,
 };

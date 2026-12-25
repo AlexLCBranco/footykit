@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { buildModel } from '../src/data/model';
 import { compMatchDays, slateMatchesOn, stepDay } from '../src/data/slateDays';
 import type { Snapshot } from '../src/data/snapshot';
-import { cupHowOf, cupHowPage, cupHows, cupOf, LEAGUE_HOWS, leagueHowOf, leagueOf, leaguePage, WHERE, whereOf, whereTarget } from '../src/components/nav';
+import { cupHowOf, cupHowPage, cupHows, cupOf, LEAGUE_HOWS, leagueHowOf, leagueOf, leaguePage, schedulePage, WHERE, whereOf, whereTarget } from '../src/components/nav';
 import { ALL_MATCHES, pageFromSearch, pagePart, pageSearch, stepPage } from '../src/components/page';
 
 const snap = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/snapshot.json'), 'utf8')) as Snapshot;
@@ -102,7 +102,7 @@ describe('where the Slates sit in the menu', () => {
     expect(pagePart(p, model)).toBe(`${model.comp('bra.1').name} Slate · Nov 21`);
     // another league picked: still its Slate; the calendar and the Slate share the day on screen
     expect(pageSearch(leaguePage({ ...p, day: '2026-11-29' }, 'eng.1', 'slate', today))).toBe('?view=slate&comp=eng.1&date=2026-11-29');
-    expect(pageSearch(leaguePage({ ...p, day: '2026-11-29' }, 'bra.1', 'cal', today))).toBe('?view=league&comp=bra.1&date=2026-11-29');
+    expect(pageSearch(schedulePage({ ...p, day: '2026-11-29' }, 'bra.1', 'cal', today))).toBe('?view=league&comp=bra.1&date=2026-11-29');
   });
   it('every cup with matches in the app has a Slate (the World Cup page shows past editions: none)', () => {
     for (const cup of ['uefa.champions', 'conmebol.libertadores', 'eng.fa', 'bra.copa_do_brazil']) expect(cupHows(cup).map(([h]) => h), cup).toContain('slate');

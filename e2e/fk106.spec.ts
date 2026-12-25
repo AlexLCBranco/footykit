@@ -19,7 +19,7 @@ async function open(page: Page, search = '') {
 }
 
 const PAGES = ['', '?view=slate', '?view=slate&mine=1', '?view=slate&comp=eng.1', '?view=slate&comp=uefa.champions', '?view=clubs', '?view=cal&team=359&span=month', '?view=list&team=2029',
-  '?view=table&league=eng.1', '?view=relegation&league=bra.1', '?view=league&comp=eng.1&mode=cal', '?view=whatif&league=eng.1', '?view=history&comp=eng.1', '?view=ucl', '?view=whatif',
+  '?view=table&league=eng.1', '?view=relegation&league=bra.1', '?view=league&comp=eng.1&mode=cal', '?view=rounds&league=bra.1', '?view=whatif&league=eng.1', '?view=history&comp=eng.1', '?view=ucl', '?view=whatif',
   '?view=league&comp=uefa.champions&mode=cal', '?view=cups&cup=eng.fa', '?view=wc&year=2022', '?view=wc&year=2026&sim=1', '?view=trailing'];
 
 const measure = (page: Page) => page.evaluate(() => {
@@ -30,12 +30,13 @@ const measure = (page: Page) => page.evaluate(() => {
   return { h: head.getBoundingClientRect().height, top, second, partsRight: line.right, controlsLeft: ctl?.left, controlsRight: ctl?.right, wide: document.documentElement.scrollWidth > window.innerWidth };
 });
 
-test('the header is 92 px (36 + 38) on every page, the four sections always on screen, the controls clear of the parts', async ({ page }) => {
+test('the header is 92 px (36 + 38) on every page, the main sections always on screen, the controls clear of the parts', async ({ page }) => {
+  test.setTimeout(90_000); // one full load per page of the list
   const errors = await open(page);
   for (const q of PAGES) {
     await page.goto(`/football/${q}`);
     await expect(page.getByTestId('footy')).toBeVisible();
-    await expect(page.getByTestId('sections').getByRole('button'), q).toHaveText(['Slate', 'Matches', 'Tables', 'Tools']);
+    await expect(page.getByTestId('sections').getByRole('button'), q).toHaveText(['Slate', 'Matches', 'Leagues', 'Tables', 'Tools']);
     await expect(page.getByTestId('sections').locator('[aria-current="page"]'), q).toHaveCount(1);
     await expect(litPart(page), q).toHaveCount(1);
     const m = await measure(page);
@@ -49,7 +50,7 @@ test('the header is 92 px (36 + 38) on every page, the four sections always on s
 
 test('each section at the narrowest window that keeps its controls in the header: nothing overlaps, no sideways scroll', async ({ page }) => {
   await open(page);
-  const cases: [string, number][] = [['?view=slate&comp=uefa.champions', 1200], ['?view=cal&team=359&span=2', 1320], ['?view=list&team=359', 1320], ['?view=league&comp=uefa.champions&mode=cal', 1300], ['?view=league&comp=bra.copa_do_brazil&mode=cal', 1300], ['?view=trailing', 700]];
+  const cases: [string, number][] = [['?view=slate&comp=uefa.champions', 1200], ['?view=cal&team=359&span=2', 1320], ['?view=list&team=359', 1320], ['?view=league&comp=uefa.champions&mode=cal', 1300], ['?view=league&comp=bra.1&mode=cal', 1300], ['?view=rounds&league=bra.1', 1300], ['?view=league&comp=bra.copa_do_brazil&mode=cal', 1300], ['?view=trailing', 700]];
   for (const [q, w] of cases) {
     await page.setViewportSize({ width: w + 80, height: 900 }); // the widget is the window less the page's side room
     await page.goto(`/football/${q}`);
@@ -87,7 +88,7 @@ test('every place of the old header is at most two clicks away, from any page', 
   // on Tables every league is on the row (one click) and every How is one click
   await page.goto('/football/?view=table&league=eng.1');
   for (const l of LEAGUES) await expect(page.locator(`[data-testid="sub-nav"] > [data-value="${l}"]`)).toBeVisible();
-  for (const h of ['Relegation', 'Calendar', 'Simulator', 'History', 'Table']) {
+  for (const h of ['Relegation', 'Simulator', 'History', 'Table']) {
     await page.getByTestId('how').getByRole('tab', { name: h, exact: true }).click();
     await expect(page.getByTestId('how').getByRole('tab', { name: h, exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(litPart(page)).toHaveAttribute('data-value', 'eng.1');

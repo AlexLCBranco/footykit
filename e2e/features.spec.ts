@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { litPart, part, where, what } from './menu';
+import { litPart, part, section, where, what } from './menu';
 
 /** FK-39: tests never call Open-Meteo: every weather request gets the recorded answer (the Etihad's hours, per venue). */
 const OPEN_METEO = JSON.parse(readFileSync(join(import.meta.dirname, '../tests/fixtures/open-meteo.json'), 'utf8')) as unknown[];
@@ -744,7 +744,7 @@ test('FK-44: a Slate card with odds shows the home and away prices and no draw p
 
 test('FK-45: the League view — a league\'s games for a day and its table; a cup\'s games and bracket; a team opens its calendar', async ({ page }) => {
   const errors = await open(page);
-  await where(page, 'leagues'); await how(page, 'Calendar');
+  await section(page, 'leagues'); await how(page, 'Calendar'); // FK-144: a league's Calendar is in Leagues
   await expect(page).toHaveURL(/view=league&comp=eng\.1/);
   const view = page.getByTestId('league-view');
   // Sat Nov 21: every Premier League game of the day (all its teams, not only the followed clubs' feeds)
@@ -772,7 +772,7 @@ test('FK-45: the League view — a league\'s games for a day and its table; a cu
   await expect(view.getByTestId('league-team')).toHaveCount(92);
   await expect(view.getByTestId('league-team').filter({ hasText: 'Tranmere' })).toHaveCount(1);
   // a followed club's name opens its Team Calendar
-  await where(page, 'leagues'); await how(page, 'Calendar');
+  await section(page, 'leagues'); await how(page, 'Calendar');
   await view.locator('[data-testid="league-team"][data-team="ARS"] button').click();
   await expect(page).toHaveURL(/view=cal&team=359/);
   expect(errors).toEqual([]);

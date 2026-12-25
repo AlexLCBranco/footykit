@@ -4296,3 +4296,31 @@ button.fk-pos-btn:focus-visible {
 .fk-vs-cell.fk-vs-right {
   align-items: flex-start;
 }
+
+/* ---------- FK-144 Leagues › List: one round, its games under their days ---------- */
+.fk-round-day {
+  margin-bottom: 12px;
+}
+.fk-round-dayhead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.fk-round-today {
+  color: var(--fk-today);
+}
+.fk-round-about {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+/* a line under a row: a stadium that is not the usual one, a game moved to another day */
+.fk-row-ground {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 18px;
+}

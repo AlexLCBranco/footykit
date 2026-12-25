@@ -18,7 +18,7 @@ describe('FK-134 roundText', () => {
     expect(roundText(snap, m)).toEqual({ full: `R${n}`, short: `R${n}` });
   });
   it('a best-guess league round keeps its "~"', () => {
-    const m = snap.matches.find((x) => x.c === 'esp.1')!;
+    const m = snap.matches.find((x) => x.c === 'bra.1')!;
     expect(roundText(snap, m)!.full).toMatch(/^~R\d+$/);
   });
   it('a cup stage with one game: the stage alone', () => {

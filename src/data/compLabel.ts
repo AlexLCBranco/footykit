@@ -4,7 +4,7 @@
 // Semi-final, 1st leg"). Pure; the rounds are worked out once per snapshot.
 
 import { compInfo } from '../../config/competitions.ts';
-import { APPROX_ROUNDS, matchdays, type Matchdays } from './leagueRounds.ts';
+import { APPROX_ROUNDS, idRounds, matchdays, type Matchdays } from './leagueRounds.ts';
 import type { Match, Snapshot } from './snapshot.ts';
 
 /** ESPN's stage names (plural, title case) as one tie's stage. Any other name is shown as ESPN gives it. */
@@ -47,21 +47,32 @@ export function stageText(r: string | undefined, leg?: number): string | undefin
 
 const cache = new WeakMap<object, Map<string, Matchdays>>();
 
+/** A league's rounds, worked out once per snapshot (also the Leagues tab's List, FK-144): the real ones when ESPN's ids
+ * give them, else from the dates. The table after round N (matchdays.ts) always goes by the dates: a game brought
+ * forward from a far round would make that round the table's latest. */
+export function leagueDays(snap: Pick<Snapshot, 'matches' | 'tables'>, league: string): Matchdays {
+  let byLeague = cache.get(snap);
+  if (!byLeague) cache.set(snap, (byLeague = new Map()));
+  let days = byLeague.get(league);
+  if (!days) {
+    // the league's members from its table, its matches among them (leagueTable.ts's leagueMatches, without the rules)
+    const members = (snap.tables[league]?.[0]?.rows ?? []).map((r) => r.team);
+    const inLeague = new Set(members);
+    const matches = snap.matches.filter((x) => x.c === league && inLeague.has(x.h) && inLeague.has(x.a));
+    days = idRounds(members, matches) ?? matchdays(members, matches);
+    byLeague.set(league, days);
+  }
+  return days;
+}
+
+/** Whether league `league`'s rounds are a best guess (shown with "~"). */
+export const approxRounds = (snap: Pick<Snapshot, 'matches' | 'tables'>, league: string): boolean => APPROX_ROUNDS.includes(league) && !leagueDays(snap, league).exact;
+
 /** A league match's round (1-based) and whether that league's rounds are a best guess. */
 export function leagueRound(snap: Pick<Snapshot, 'matches' | 'tables'>, m: Match): { n: number; approx: boolean } | undefined {
   if (compInfo(m.c).kind !== 'league') return undefined;
-  let byLeague = cache.get(snap);
-  if (!byLeague) cache.set(snap, (byLeague = new Map()));
-  let days = byLeague.get(m.c);
-  if (!days) {
-    // the league's members from its table, its matches among them (leagueTable.ts's leagueMatches, without the rules)
-    const members = (snap.tables[m.c]?.[0]?.rows ?? []).map((r) => r.team);
-    const inLeague = new Set(members);
-    days = matchdays(members, snap.matches.filter((x) => x.c === m.c && inLeague.has(x.h) && inLeague.has(x.a)));
-    byLeague.set(m.c, days);
-  }
-  const n = days.roundOf.get(m.id);
-  return n ? { n, approx: APPROX_ROUNDS.includes(m.c) } : undefined;
+  const n = leagueDays(snap, m.c).roundOf.get(m.id);
+  return n ? { n, approx: approxRounds(snap, m.c) } : undefined;
 }
 
 /** "Premier League · Round 12", "Brasileirão · ~Round 35", "Copa do Brasil · Semi-final, 1st leg", FK-134's

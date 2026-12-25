@@ -477,6 +477,10 @@
     padding: 0 8px;
     font-size: 13px;
   }
+  /* FK-144: five sections in 390 px: the words alone */
+  .fk-section svg {
+    display: none;
+  }
   /* wide content (brackets, calendars, the day strip) scrolls inside its box, never the page sideways */
   .fk-capture,
   .fk-strip {

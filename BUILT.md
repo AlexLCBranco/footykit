@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25
+- FK-144 — A "Leagues" tab: each league's own schedule (v0.152.0) — The menu has a fifth tab, "Leagues": pick a league and see its games one round at a time (List) or on the Calendar that was under Tables; a game moved to another day stays in its round and says so, and LaLiga's rounds are now the real ones (38, not 40).
+
 ## 2026-12-24
 - FK-143 — Brasileirão 2027: the new season loads (v0.151.0) — The Brasileirão, Copa do Brasil, Libertadores and Sudamericana show 2027 (the Brasileirão with its 20 new-season clubs at zero and all 380 games), 2026 is in History, what isn't known yet about 2027 is said on the page, the 2027 FIFA windows and the Women's World Cup stop are marked, and a link to a league's History now opens that league instead of the Premier League.
 

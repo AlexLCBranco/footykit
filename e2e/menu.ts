@@ -2,7 +2,7 @@
 // (from "More" when it isn't on the row), and the page's own boxes (the World Cup's edition, the Tools competition).
 import type { Page } from '@playwright/test';
 
-export type SectionId = 'slate' | 'matches' | 'tables' | 'tools';
+export type SectionId = 'slate' | 'matches' | 'leagues' | 'tables' | 'tools';
 export const section = (page: Page, s: SectionId) => page.getByTestId(`section-${s}`).click();
 
 /** A part of the open section by its value (a competition's slug, "all", "mine", "today", "clubs", "trailing"). */

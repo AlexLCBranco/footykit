@@ -37,7 +37,7 @@ export function whereOf(p: Page): Where {
     // FK-95: a competition's Slate belongs to that competition's place
     case 'slate': return !p.scomp ? 'all' : isLeague(p.scomp) ? 'leagues' : 'cups';
     case 'clubs': case 'cal': case 'list': return 'clubs';
-    case 'table': case 'relegation': return 'leagues';
+    case 'table': case 'relegation': case 'rounds': return 'leagues';
     case 'whatif': return simLeague(p) ? 'leagues' : 'cups';
     case 'history': return isLeague(p.hcomp ?? DEFAULT_LEAGUE) ? 'leagues' : 'cups';
     case 'league': return isLeague(p.lcomp ?? DEFAULT_LEAGUE) ? 'leagues' : 'cups';
@@ -52,7 +52,7 @@ export function whereOf(p: Page): Where {
  * widest set of controls beside the open part and "More" (e2e/fk106.spec.ts measures it). Narrower than that, the
  * controls go back under the header rather than being cut off. One number per section, so they never jump between pages.
  */
-export const HEADER_CONTROLS_MIN: Record<Section, number> = { slate: 1200, matches: 1320, tables: 1300, tools: 700 };
+export const HEADER_CONTROLS_MIN: Record<Section, number> = { slate: 1200, matches: 1320, leagues: 1300, tables: 1300, tools: 700 };
 export const controlsInHeader = (p: Page, width: number): boolean => width >= HEADER_CONTROLS_MIN[sectionOf(p)];
 
 /** FK-75: what the league / competition boxes list, in the order the buttons they replaced had. */
@@ -61,11 +61,10 @@ export const cupOptions = (model: Model) => CUP_WHAT.map((x) => ({ value: x, nam
 export const toolCompOptions = (model: Model) => trailingComps(model).map((x) => ({ value: x as string, name: model.comp(x).name }));
 
 // ---------- Leagues ----------
-export type LeagueHow = 'table' | 'race' | 'cal' | 'slate' | 'sim' | 'history';
+export type LeagueHow = 'table' | 'race' | 'slate' | 'sim' | 'history';
 export const LEAGUE_HOWS: [LeagueHow, string, string][] = [
   ['table', 'Table', 'The table now, and round by round'],
   ['race', 'Relegation', 'Who is in the drop zone, who is close, and the games left'],
-  ['cal', 'Calendar', "Every game of the league, a day or a week at a time"],
   ['slate', 'Slate', "The league's matches of one day as cards, with your notes and the odds"],
   ['sim', 'Simulator', 'Pick the results left to play and see the table change'],
   ['history', 'History', 'Past seasons: final tables and champions'],
@@ -77,18 +76,32 @@ export function leagueOf(p: Page): LeagueSlug {
   return isLeague(c) ? c : p.league ?? DEFAULT_LEAGUE;
 }
 export function leagueHowOf(p: Page): LeagueHow {
-  return p.view === 'league' ? 'cal' : p.view === 'slate' ? 'slate' : p.view === 'whatif' ? 'sim' : p.view === 'history' ? 'history' : p.view === 'relegation' ? 'race' : 'table';
+  return p.view === 'slate' ? 'slate' : p.view === 'whatif' ? 'sim' : p.view === 'history' ? 'history' : p.view === 'relegation' ? 'race' : 'table';
 }
 /** The day a day-by-day view opens on: the day already on screen in one (list, Slate, a competition's calendar), else today. */
 export const shownDay = (p: Page, today: string) => (p.view === 'day' || p.view === 'slate' || p.view === 'league' ? p.day : today);
-/** League `l` looked at `how` (the calendar and the Slate open on today unless the page already shows a day). */
+/** League `l` looked at `how` (the Slate opens on today unless the page already shows a day). */
 export function leaguePage(p: Page, l: LeagueSlug, how: LeagueHow, today: string): Page {
   const base: Page = { ...p, league: l, team: undefined };
-  if (how === 'cal') return { ...base, view: 'league', lcomp: l, day: shownDay(p, today), lmode: p.view === 'league' ? p.lmode : undefined };
   if (how === 'slate') return compSlatePage(base, l, shownDay(p, today));
   if (how === 'sim') return { ...base, view: 'whatif', uclSim: false };
   if (how === 'history') return historyPage(base, l, p.view === 'history' && p.hcomp === l ? p.hseason : undefined);
   return { ...base, view: how === 'race' ? 'relegation' : 'table' };
+}
+
+// ---------- FK-144: the Leagues section, each league's own schedule ----------
+export type ScheduleHow = 'list' | 'cal';
+export const SCHEDULE_HOWS: [ScheduleHow, string, string][] = [
+  ['list', 'List', "The league's games, one round at a time"],
+  ['cal', 'Calendar', 'Every game of the league, a day or a week at a time'],
+];
+export const scheduleHowOf = (p: Page): ScheduleHow => (p.view === 'league' ? 'cal' : 'list');
+/** League `l`'s schedule looked at `how`: the List on the round open for that league (else the one being played), the
+ * Calendar on the day on screen (else today). */
+export function schedulePage(p: Page, l: LeagueSlug, how: ScheduleHow, today: string): Page {
+  const base: Page = { ...p, league: l, team: undefined };
+  if (how === 'cal') return { ...base, view: 'league', lcomp: l, day: shownDay(p, today), lmode: p.view === 'league' ? p.lmode : undefined, lmark: undefined };
+  return { ...base, view: 'rounds', round: p.view === 'rounds' && p.league === l ? p.round : undefined };
 }
 
 // ---------- Cups ----------
@@ -174,12 +187,13 @@ export function whereTarget(p: Page, w: Where, today: string): Page {
 }
 
 // ---------- FK-106: the two-row menu ----------
-// The top row holds the four main sections, always all on screen; the second row the open section's parts (the open one
+// The top row holds the main sections, always all on screen; the second row the open section's parts (the open one
 // lit) and, at its right, the page's own controls. The lit section and the lit part say where you are (no trail).
-export type Section = 'slate' | 'matches' | 'tables' | 'tools';
+export type Section = 'slate' | 'matches' | 'leagues' | 'tables' | 'tools';
 export const SECTIONS: [Section, string, string][] = [
   ['slate', 'Slate', 'Every match of a day as cards, with your notes and the odds'],
   ['matches', 'Matches', "The day's matches as a list, and each club's calendar"],
+  ['leagues', 'Leagues', "Each league's whole schedule, round by round or on a calendar"],
   ['tables', 'Tables', 'League tables, cups, the Champions League and the World Cup'],
   ['tools', 'Tools', 'Smaller tools (goals while trailing, find a player)'],
 ];
@@ -189,6 +203,9 @@ export function sectionOf(p: Page): Section {
     case 'slate': return 'slate';
     case 'day': case 'clubs': case 'cal': case 'list': return 'matches';
     case 'trailing': case 'player': return 'tools';
+    case 'rounds': return 'leagues';
+    // a league's calendar is in Leagues, a cup's stays in Tables
+    case 'league': return isLeague(p.lcomp ?? DEFAULT_LEAGUE) ? 'leagues' : 'tables';
     default: return 'tables';
   }
 }
@@ -198,7 +215,7 @@ export const tablesCompOf = (p: Page): string => (whereOf(p) === 'leagues' ? lea
 
 // a league's and a cup's ways of looking that mean the same thing (a cup's "Bracket" is its main page, like a league's table)
 const toCupHow = (h: LeagueHow): CupHow => (h === 'table' || h === 'race' ? 'main' : h);
-const toLeagueHow = (h: CupHow): LeagueHow => (h === 'main' || h === 'pots' || h === 'groups' || h === 'bracket' ? 'table' : h);
+const toLeagueHow = (h: CupHow): LeagueHow => (h === 'main' || h === 'pots' || h === 'groups' || h === 'bracket' || h === 'cal' ? 'table' : h);
 /** The How a Tables page is looked at, in the league's words when it is a league's. */
 const howOf = (p: Page): LeagueHow | CupHow => (whereOf(p) === 'leagues' ? leagueHowOf(p) : cupHowOf(p));
 
@@ -211,12 +228,14 @@ export function tablesPage(p: Page, comp: string, today: string): Page {
   return cupHowPage(p, comp, asCup === 'slate' ? 'main' : asCup, today);
 }
 
-/** What a section opens: Slate = every match of the day on screen (today elsewhere); Matches = today's list; Tables = the
+/** What a section opens: Slate = every match of the day on screen (today elsewhere); Matches = today's list; Leagues = the
+ * last league's List (FK-144: Leagues and Tables remember one league together); Tables = the
  * competition open (on Tables, or a competition's Slate) on its first page, else the last league's table; Tools = the tool. */
 export function sectionTarget(p: Page, s: Section, today: string): Page {
   if (s === 'slate') return allMatchesPage(p, shownDay(p, today));
   if (s === 'matches') return whereTarget(p, 'today', today);
   if (s === 'tools') return whereTarget(p, 'tools', today);
+  if (s === 'leagues') return schedulePage(p, leagueOf(p), 'list', today);
   const comp = p.view === 'slate' && p.scomp ? p.scomp : sectionOf(p) === 'tables' ? tablesCompOf(p) : undefined;
   if (comp) return isLeague(comp) ? leaguePage(p, comp, 'table', today) : cupHowPage(p, comp, comp === WC_SLUG ? wcDefaultHow(wcYearOf(p)) : 'main', today);
   return whereTarget(p, 'leagues', today);
@@ -265,6 +284,11 @@ export function subItems(p: Page, model: Model, today: string): SubItem[] {
     ];
     if (team) out.push({ value: team, label: model.team(team).name, tip: `${model.team(team).name}'s matches`, page: p, on: true, club: team, close: { ...p, view: 'clubs', team: undefined } });
     return out;
+  }
+  if (s === 'leagues') {
+    const on = leagueOf(p);
+    // the lit one is the page itself (a round or a day picked is kept)
+    return LEAGUE_SLUGS.map((l) => ({ value: l, label: compName(model, l), tip: `The ${compName(model, l)}'s schedule`, page: l === on ? p : schedulePage(p, l, scheduleHowOf(p), today), on: l === on }));
   }
   if (s === 'tables') {
     const on = tablesCompOf(p);
@@ -315,6 +339,10 @@ export function searchEntries(p: Page, model: Model, today: string, wc: WcTeamEd
     const c = model.comp(l);
     for (const [h, how] of LEAGUE_HOWS) out.push(entry(h === 'table' ? c.name : `${c.name} · ${how}`, 'League', `${c.code} ${how} league${h === 'race' ? ' drop zone going down z4' : ''}`, leaguePage(p, l, h, today), h === 'table' ? 1 : 2));
   }
+  for (const l of LEAGUE_SLUGS) {
+    const c = model.comp(l);
+    for (const [h, how] of SCHEDULE_HOWS) out.push(entry(`${c.name} · ${how}`, 'Schedule', `${c.code} league schedule fixtures games ${h === 'list' ? 'rounds matchday' : ''}`, schedulePage(p, l, h, today), 2));
+  }
   for (const cup of CUP_WHAT) {
     const name = compName(model, cup);
     const code = cup === WC_SLUG ? 'WC fifa' : model.comp(cup).code;
@@ -347,7 +375,7 @@ export function searchFind(entries: SearchEntry[], query: string, limit = 12): S
 export function rulesTargetOf(p: Page, snap: Pick<Snapshot, 'matches' | 'generatedAt'>): { comp: string; edition: string } | undefined {
   const now = (comp: string) => ({ comp, edition: currentEdition(comp, snap) });
   switch (p.view) {
-    case 'table': case 'relegation': return now(p.league ?? DEFAULT_LEAGUE);
+    case 'table': case 'relegation': case 'rounds': return now(p.league ?? DEFAULT_LEAGUE);
     case 'whatif': return now(simLeague(p) ?? lpOf(p));
     case 'ucl': return now(lpOf(p));
     case 'cups': return now(p.cup ?? DEFAULT_CUP);

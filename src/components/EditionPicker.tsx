@@ -16,7 +16,7 @@ export function editionNeighbours<T extends string | number>(editions: readonly 
   return i < 0 ? {} : { before: editions[i - 1], after: editions[i + 1] };
 }
 
-export function EditionPicker<T extends string | number>({ value, editions, onChange, noun, testId }: {
+export function EditionPicker<T extends string | number>({ value, editions, onChange, noun, testId, inOrder = false }: {
   value: T | undefined;
   /** oldest first */
   editions: readonly Edition<T>[];
@@ -24,6 +24,8 @@ export function EditionPicker<T extends string | number>({ value, editions, onCh
   /** what one entry is called: "edition", "season" */
   noun: string;
   testId: string;
+  /** FK-144: the list first to last (a league's rounds), not newest first */
+  inOrder?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
@@ -39,8 +41,8 @@ export function EditionPicker<T extends string | number>({ value, editions, onCh
           <span data-testid="edition-now">{now?.label ?? '–'}</span><span className="fk-edition-caret" aria-hidden="true">▾</span>
         </button>
         {open && (
-          <span className="fk-crumb-menu fk-edition-menu" role="listbox" aria-label={`Every ${noun}, newest first`} data-testid="edition-list">
-            {newestFirst(editions).map((e) => (
+          <span className="fk-crumb-menu fk-edition-menu" role="listbox" aria-label={`Every ${noun}${inOrder ? '' : ', newest first'}`} data-testid="edition-list">
+            {(inOrder ? editions : newestFirst(editions)).map((e) => (
               <button key={String(e.value)} type="button" role="option" aria-selected={e.value === value} className={`fk-crumb-item${e.value === value ? ' fk-crumb-item-on' : ''}`} title={e.tip} data-value={e.value}
                 ref={e.value === value ? (el) => el?.scrollIntoView?.({ block: 'nearest' }) : undefined}
                 onClick={() => { setOpen(false); if (e.value !== value) onChange(e.value); }}>{e.label}</button>
@@ -48,7 +50,7 @@ export function EditionPicker<T extends string | number>({ value, editions, onCh
           </span>
         )}
       </span>
-      <button type="button" className="fk-edition-step" disabled={!after} aria-label={`The ${noun} after`} title={after ? `The ${noun} after: ${after.label}` : `This is the newest ${noun}`}
+      <button type="button" className="fk-edition-step" disabled={!after} aria-label={`The ${noun} after`} title={after ? `The ${noun} after: ${after.label}` : `This is the ${inOrder ? 'last' : 'newest'} ${noun}`}
         onClick={() => after && onChange(after.value)} data-testid="edition-next">▶</button>
     </span>
   );

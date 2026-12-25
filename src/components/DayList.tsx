@@ -3,9 +3,10 @@
 // window leaves room) the travel map: hovering a row focuses its match, a click pins it (again, Esc or the empty map
 // unpins; a new day starts unpinned: DayList is keyed by day).
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { fifaWindowOn } from '../data/windows';
 import { withLive } from '../data/live';
+import { groundChip, groundNote, groundText, groundTip, snapshotGrounds } from '../data/homeGround';
 import { dayLabel, isPlayed } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { CompMark, MatchLink, MatchTime, Scoreline, SeriesChip } from './Bits';
@@ -23,7 +24,20 @@ const TravelMap = lazy(() => import('../map/TravelMap'));
 export const LIST_W = 1220; // FK-102: both sides of a row carry tags, streak and last 5 (measured: 1217 px at the widest)
 const MAP_MIN = 420;
 
-export function MatchRow({ m, day, flagFifa, pinned, onHover, onPin }: { m: Match; day: string; flagFifa?: boolean; pinned?: boolean; onHover?: (id?: string) => void; onPin?: (id: string) => void }) {
+/** FK-144: where the match is, only when that is not the home team's usual stadium (the Slate card's words, FK-73). */
+function RowGround({ m }: { m: Match }) {
+  const { model } = useFooty();
+  const note = groundNote(m, snapshotGrounds(model.snap.matches));
+  if (!note) return null;
+  return (
+    <span className="fk-row-ground">
+      <span className={`fk-ground-chip fk-ground-${note.kind}`} data-testid="ground-chip" data-kind={note.kind} title={groundTip(note, m, model.team(m.h).name)}>{note.kind === 'moved' && '⚠ '}{groundChip(note)}</span>
+      <span className="fk-muted">{groundText(m)}</span>
+    </span>
+  );
+}
+
+export function MatchRow({ m, day, ground, note, flagFifa, pinned, onHover, onPin }: { m: Match; day: string; /** FK-144: say where it is when it's not the usual stadium */ ground?: boolean; /** FK-144: a line of the list's own under the row */ note?: ReactNode; flagFifa?: boolean; pinned?: boolean; onHover?: (id?: string) => void; onPin?: (id: string) => void }) {
   const { model } = useFooty();
   const fifa = flagFifa && model.comp(m.c).slug === 'bra.1' ? fifaWindowOn(day) : undefined;
   return (
@@ -38,6 +52,8 @@ export function MatchRow({ m, day, flagFifa, pinned, onHover, onPin }: { m: Matc
         <SeriesChip m={m} />
         <MatchLink m={m} />
       </span>
+      {ground && <RowGround m={m} />}
+      {note}
     </div>
   );
 }

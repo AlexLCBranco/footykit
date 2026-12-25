@@ -8,23 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-144 — A "Leagues" tab: each league's own schedule
-**In short:** The menu gets a fifth tab, "Leagues": pick a league and see its whole schedule as a List, a Calendar or a Grid.
-**Batch:** A
-**Why (owner, 2026-12-24, on the menu "Slate · Matches · Tables · Tools"):** "there should be a tab for leagues here on footykit with full leagues specific schedules on calendar view list view and grid view and all that goes with that".
-**Read in the code (Claude chat):** `src/components/nav.ts`: four sections. A league's schedule exists only as one of its six pages under Tables (Table, Relegation, Calendar, Slate, Simulator, History; `LEAGUE_HOWS`), "Calendar" being "every game of the league, a day or a week at a time". Matches has Today (the followed clubs' list) and Clubs. No page lists a league's games round by round, and there is no grid.
-**What:**
-1. "Leagues" between Matches and Tables. Its second line: the six leagues in Tables' order, then How: List · Calendar · Grid (the Grid is FK-145; until it is built the button is not drawn).
-2. List: one round at a time, "Round 17" with ◀ ▶ and a box to jump to any round, opening on the round being played (the next one between rounds). Each game one row, built from the Day List's row so everything that goes with a game there is here: time or score, home x away (FK-101), stadium when it is not the usual one, both clubs' place, streak and last-five squares, the window tags, the rivalry mark, the links. Games are grouped under their day. A postponed game stays in its round with its real date, marked.
-3. Calendar: the page that is Tables › league › Calendar today, moved here as it is.
-4. Tables › league keeps Table, Relegation, Slate, Simulator, History. Its "Calendar" entry leaves; an old address that opened it opens Leagues › Calendar.
-5. One remembered league for Leagues and Tables (`leagueOf`): going from one tab to the other stays on the same league.
-6. What every page has: its own title in the browser tab, its entries in the search box, each change a step of ← →, the head on one line at 1900 wide (`HEADER_CONTROLS_MIN` gets a value for it).
-
-Claude chat's choices, not the owner's words: leagues only (cups stay in Tables); the List by round; the Calendar moved rather than copied. Say so in the report.
-**Tests:** unit: the round a league opens on (mid-round, between rounds, season over); a postponed game listed in its round. e2e: Leagues › Premier League › List shows a round's games with scores and squares; ▶ goes to the next round and ← comes back; Calendar is the old page; the old Tables calendar address lands on it.
-**Estimate:** build ~90 min · suite ~10 min
-
 ### FK-145 — Leagues: the Grid, clubs by days
 **In short:** A league's Grid has one row per club and one column per day for two weeks, every match of every competition in its cell, so who plays twice a week is seen at once.
 **Batch:** A

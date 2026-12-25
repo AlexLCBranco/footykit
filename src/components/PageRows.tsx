@@ -11,11 +11,13 @@ import { CompPicker } from './CompPicker';
 import { EditionPicker } from './EditionPicker';
 import { useFooty } from './ctx';
 import {
-  CLUB_HOWS, cupHowOf, cupHowPage, cupHows, cupOf, LEAGUE_HOWS, leagueHowOf, leagueOf, leaguePage, sectionOf, toolCompOptions,
+  CLUB_HOWS, SCHEDULE_HOWS, scheduleHowOf, schedulePage, cupHowOf, cupHowPage, cupHows, cupOf, LEAGUE_HOWS, leagueHowOf, leagueOf, leaguePage, sectionOf, toolCompOptions,
   wcEditionPage, wcYearOf, whereOf,
 } from './nav';
 import { isLeague, vsOf, WC_SLUG, WC_YEARS, zoomOf, type LeagueMode, type Page, type Span } from './page';
 import { zoomRange } from '../data/zoom';
+import { approxRounds, leagueDays } from '../data/compLabel';
+import { openRound, shownRound } from '../data/schedule';
 
 /** A segmented switch (How, and the smaller switches beside it). */
 export function Switch<T extends string | number>({ value, options, onChange, label, testId }: { value: T; options: [T, string, string?][]; onChange: (v: T) => void; label: string; testId?: string }) {
@@ -63,6 +65,22 @@ export function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: 
   );
 }
 
+/** FK-144: the round of a league's List: ◀ Round 17 ▶ (a click on it lists every round) and "Now". */
+function RoundBlock({ page, today, onPage }: { page: Page; today: string; onPage: (p: Page) => void }) {
+  const { model } = useFooty();
+  const l = leagueOf(page);
+  const total = leagueDays(model.snap, l).rounds.length;
+  if (!total) return null;
+  const n = shownRound(model, l, page.round, today), open = openRound(model, l, today);
+  const about = approxRounds(model.snap, l) ? '~' : '';
+  return (
+    <>
+      <EditionPicker noun="round" testId="what-round" inOrder value={n} editions={Array.from({ length: total }, (_, i) => ({ value: i + 1, label: `${about}Round ${i + 1}` }))} onChange={(r) => onPage({ ...page, round: r })} />
+      <button type="button" className="fk-btn fk-today" disabled={n === open} onClick={() => onPage({ ...page, round: undefined })} data-testid="round-now" title={n === open ? 'Showing the round being played, or the next one' : 'Back to the round being played, or the next one'}>Now</button>
+    </>
+  );
+}
+
 export function PageRows({ page, today, onPage, stepTo, extra, rules, inHeader = false }: { page: Page; /** FK-128: the Rules button (a page about one competition) */ rules?: { on: boolean; toggle: () => void }; today: string; onPage: (p: Page) => void; /** the page one step back / forward (the same page when there is none) */ stepTo: (dir: 1 | -1) => Page; /** the page's own checkboxes */ extra?: ReactNode; /** drawn inside the header's tabs row (FK-75) */ inHeader?: boolean }) {
   const { model } = useFooty();
   const where = whereOf(page), section = sectionOf(page);
@@ -73,6 +91,10 @@ export function PageRows({ page, today, onPage, stepTo, extra, rules, inHeader =
     const c = page.scomp;
     if (c && isLeague(c)) how = <Switch label="How" testId="how" value={'slate' as const} options={LEAGUE_HOWS} onChange={(x) => onPage(leaguePage(page, c, x, today))} />;
     else if (c) how = <Switch label="How" testId="how" value={'slate' as const} options={cupHows(c)} onChange={(x) => onPage(cupHowPage(page, c, x, today))} />;
+  } else if (section === 'leagues') {
+    const l = leagueOf(page);
+    how = <Switch label="How" testId="how" value={scheduleHowOf(page)} options={SCHEDULE_HOWS} onChange={(x) => onPage(schedulePage(page, l, x, today))} />;
+    if (page.view === 'rounds') more = <RoundBlock page={page} today={today} onPage={onPage} />;
   } else if (where === 'today') {
     // FK-111: Today's day picker is at the left of the day strip (Footy), nothing else here
   } else if (where === 'clubs') {

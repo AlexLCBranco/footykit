@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { buildModel } from '../src/data/model';
 import type { Snapshot } from '../src/data/snapshot';
 import { bracket, type WcEdition } from '../src/data/worldcup';
-import { controlsInHeader, CUP_WHAT, dayChangePage, cupOptions, HEADER_CONTROLS_MIN, leagueOptions, toolCompOptions, trailingComps, fitParts, sectionOf, sectionTarget, SECTIONS, subItems, cupHowOf, cupHowPage, cupOf, leagueHowOf, leagueOf, leaguePage, searchEntries, searchFind, whereOf, whereTarget, type WcTeamEdition } from '../src/components/nav';
+import { LEAGUE_HOWS, SCHEDULE_HOWS, scheduleHowOf, schedulePage, controlsInHeader, CUP_WHAT, dayChangePage, cupOptions, HEADER_CONTROLS_MIN, leagueOptions, toolCompOptions, trailingComps, fitParts, sectionOf, sectionTarget, SECTIONS, subItems, cupHowOf, cupHowPage, cupOf, leagueHowOf, leagueOf, leaguePage, searchEntries, searchFind, whereOf, whereTarget, type WcTeamEdition } from '../src/components/nav';
 import { LEAGUE_SLUGS, pageFromSearch, pageSearch, WC_NO_BRACKET, WC_YEARS, type Page } from '../src/components/page';
 
 const snap = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/snapshot.json'), 'utf8')) as Snapshot;
@@ -86,7 +86,6 @@ describe('What and How', () => {
     const bra = leaguePage(sim, 'bra.1', leagueHowOf(sim), today);
     expect(pageSearch(bra)).toBe('?view=whatif&league=bra.1');
     expect(leagueHowOf(leaguePage(bra, 'bra.1', 'history', today))).toBe('history');
-    expect(pageSearch(leaguePage(bra, 'bra.1', 'cal', today))).toBe('?view=league&comp=bra.1&date=2026-11-20');
   });
   it('Cups: switching competition keeps the How it has, else its first', () => {
     const fa = cupHowPage(open('?view=ucl'), 'eng.fa', 'sim', today);
@@ -116,7 +115,7 @@ describe('What and How', () => {
 describe('FK-106: the four main sections and their parts', () => {
   const on = (p: Page) => subItems(p, model, today).filter((x) => x.on).map((x) => x.value);
   it('the sections, in order, and the one each page sits in', () => {
-    expect(SECTIONS.map(([, l]) => l)).toEqual(['Slate', 'Matches', 'Tables', 'Tools']);
+    expect(SECTIONS.map(([, l]) => l)).toEqual(['Slate', 'Matches', 'Leagues', 'Tables', 'Tools']);
     const cases: [string, string][] = [['', 'matches'], ['?view=clubs', 'matches'], [`?view=list&team=${team}`, 'matches'], ['?view=slate', 'slate'], ['?view=slate&mine=1', 'slate'],
       ['?view=slate&comp=eng.1', 'slate'], ['?view=table&league=eng.1', 'tables'], ['?view=ucl', 'tables'], ['?view=wc&year=2002', 'tables'], ['?view=history&comp=eng.1', 'tables'], ['?view=trailing', 'tools']];
     for (const [q, sec] of cases) expect(sectionOf(open(q)), q).toBe(sec);
@@ -199,13 +198,52 @@ describe('Go anywhere', () => {
     expect(pageSearch(searchFind(entries, 'fa cup simulator')[0]!.page)).toBe('?view=cups&cup=eng.fa&sim=1');
   });
   it('nothing typed: the main sections', () => {
-    expect(searchFind(entries, '').map((e) => e.label)).toEqual(['Slate', 'Matches', 'Tables', 'Tools']);
+    expect(searchFind(entries, '').map((e) => e.label)).toEqual(['Slate', 'Matches', 'Leagues', 'Tables', 'Tools']);
+  });
+});
+
+describe('FK-144: the Leagues section', () => {
+  it("a league's List and Calendar are in Leagues, a cup's Calendar stays in Tables; an old address of the league Calendar lands there", () => {
+    expect(sectionOf(open('?view=rounds&league=ger.1'))).toBe('leagues');
+    const old = open('?view=league&comp=ger.1&mode=cal');
+    expect([sectionOf(old), scheduleHowOf(old), leagueOf(old)]).toEqual(['leagues', 'cal', 'ger.1']);
+    expect(sectionOf(open('?view=league&comp=uefa.champions'))).toBe('tables');
+    expect(LEAGUE_HOWS.map(([, l]) => l)).toEqual(['Table', 'Relegation', 'Slate', 'Simulator', 'History']);
+    expect(SCHEDULE_HOWS.map(([, l]) => l).slice(0, 2)).toEqual(['List', 'Calendar']);
+  });
+  it('its second line: the six leagues, the way of looking kept, the open round only for its own league', () => {
+    const p = open('?view=rounds&league=eng.1&round=17');
+    expect(p).toMatchObject({ view: 'rounds', league: 'eng.1', round: 17 });
+    expect(pageSearch(p)).toBe('?view=rounds&league=eng.1&round=17');
+    const items = subItems(p, model, today);
+    expect(items.map((x) => x.value)).toEqual([...LEAGUE_SLUGS]);
+    expect(items.filter((x) => x.on).map((x) => pageSearch(x.page))).toEqual([pageSearch(p)]);
+    expect(pageSearch(items.find((x) => x.value === 'ita.1')!.page)).toBe('?view=rounds&league=ita.1');
+    const cal = subItems(schedulePage(p, 'eng.1', 'cal', today), model, today);
+    expect(cal.find((x) => x.value === 'bra.1')!.page).toMatchObject({ view: 'league', lcomp: 'bra.1' });
+  });
+  it('one league for Leagues and Tables: from one to the other stays on it, also after a page of neither', () => {
+    const cal = open('?view=league&comp=ita.1');
+    expect(pageSearch(sectionTarget(cal, 'tables', today))).toBe('?view=table&league=ita.1');
+    expect(pageSearch(sectionTarget(open('?view=table&league=bra.1'), 'leagues', today))).toBe('?view=rounds&league=bra.1');
+    const away = sectionTarget(cal, 'matches', today);
+    expect(pageSearch(sectionTarget(away, 'tables', today))).toBe('?view=table&league=ita.1');
+    expect(pageSearch(sectionTarget(away, 'leagues', today))).toBe('?view=rounds&league=ita.1');
+  });
+  it('from a cup\'s Calendar a league on the Tables row opens its table (its Calendar is in Leagues)', () => {
+    expect(pageSearch(subItems(open('?view=league&comp=eng.fa'), model, today).find((x) => x.value === 'eng.1')!.page)).toBe('?view=table&league=eng.1');
+  });
+  it('the search box finds them', () => {
+    const all = searchEntries(open('?'), model, today);
+    expect(pageSearch(searchFind(all, 'bundesliga list')[0]!.page)).toBe('?view=rounds&league=ger.1');
+    expect(searchFind(all, 'laliga calendar')[0]!.page).toMatchObject({ view: 'league', lcomp: 'esp.1' });
+    expect(pageSearch(searchFind(all, 'premier league')[0]!.page)).toBe('?view=table&league=eng.1');
   });
 });
 
 describe("FK-75: whose controls sit in the header's second row", () => {
   const at = (search: string, width = 1840) => controlsInHeader(open(search), width);
-  const EVERY = ['', '?view=slate', '?view=slate&comp=eng.1', '?view=slate&comp=uefa.champions', '?view=clubs', `?view=cal&team=${team}`, `?view=list&team=${team}`, '?view=table&league=eng.1', '?view=league&comp=eng.1', '?view=relegation&league=eng.1',
+  const EVERY = ['', '?view=slate', '?view=slate&comp=eng.1', '?view=slate&comp=uefa.champions', '?view=clubs', `?view=cal&team=${team}`, `?view=list&team=${team}`, '?view=table&league=eng.1', '?view=league&comp=eng.1', '?view=rounds&league=eng.1', '?view=relegation&league=eng.1',
     '?view=whatif&league=eng.1', '?view=history&comp=eng.1', '?view=ucl', '?view=cups&cup=eng.fa', '?view=wc&year=2022', '?view=trailing'];
   it('every place at a full-size window (the widget is 1840 px wide in a 1912 px window)', () => {
     for (const s of EVERY) expect(at(s), s).toBe(true);
@@ -216,7 +254,8 @@ describe("FK-75: whose controls sit in the header's second row", () => {
   });
   it('one answer per section, whatever its page: the controls never jump when a part or a view is picked', () => {
     for (const w of [1150, 1250, 1310, 1550, 1840]) {
-      expect(new Set(['?view=table&league=eng.1', '?view=league&comp=eng.1', '?view=relegation&league=eng.1', '?view=whatif&league=eng.1', '?view=history&comp=eng.1', '?view=ucl', '?view=cups&cup=eng.fa', '?view=wc&year=2022', '?view=wc&year=2022&sim=1'].map((s) => at(s, w))).size, `Tables at ${w}`).toBe(1);
+      expect(new Set(['?view=rounds&league=eng.1', '?view=league&comp=eng.1'].map((s) => at(s, w))).size, `Leagues at ${w}`).toBe(1);
+      expect(new Set(['?view=table&league=eng.1', '?view=league&comp=eng.fa', '?view=relegation&league=eng.1', '?view=whatif&league=eng.1', '?view=history&comp=eng.1', '?view=ucl', '?view=cups&cup=eng.fa', '?view=wc&year=2022', '?view=wc&year=2022&sim=1'].map((s) => at(s, w))).size, `Tables at ${w}`).toBe(1);
       expect(new Set(['?view=slate', '?view=slate&mine=1', '?view=slate&comp=eng.1', '?view=slate&comp=eng.fa'].map((s) => at(s, w))).size, `Slate at ${w}`).toBe(1);
       expect(new Set(['', '?view=clubs', `?view=cal&team=${team}`, `?view=list&team=${team}`].map((s) => at(s, w))).size, `Matches at ${w}`).toBe(1);
     }

@@ -17,6 +17,32 @@ import type { Match } from './snapshot.ts';
 /** FK-46: the leagues whose worked-out rounds are a best guess (many moved matches; see above): their labels say "~". */
 export const APPROX_ROUNDS: readonly string[] = ['esp.1', 'bra.1'];
 
+/**
+ * FK-144: a league's real rounds, when ESPN's game ids give them. For some leagues ESPN numbers the whole season round by
+ * round (LaLiga 2026-27, the Brasileirão 2027): sorted by id, every N/2 games in a row hold every team exactly once.
+ * That can't happen by chance, so it is checked, never assumed; one block that fails and the answer is undefined (the
+ * rounds are then worked out from the dates, `matchdays`). The ids may run from the last round to the first.
+ */
+export function idRounds(members: readonly string[], matches: readonly Match[]): Matchdays | undefined {
+  const n = members.length, size = n / 2;
+  if (n < 4 || !Number.isInteger(size) || matches.length !== n * (n - 1)) return undefined;
+  const list = [...matches].sort((a, b) => Number(a.id) - Number(b.id));
+  const blocks: Match[][] = [];
+  for (let i = 0; i < list.length; i += size) {
+    const block = list.slice(i, i + size);
+    if (new Set(block.flatMap((m) => [m.h, m.a])).size !== n) return undefined;
+    blocks.push(block);
+  }
+  // in the season's order, forwards or backwards: nearly every block's middle day after the one before
+  const mid = blocks.map((b) => b.map((m) => m.t).sort()[Math.floor(size / 2)]!);
+  const up = mid.filter((t, i) => i && t > mid[i - 1]!).length, down = mid.filter((t, i) => i && t < mid[i - 1]!).length;
+  if (Math.max(up, down) < 0.8 * (blocks.length - 1)) return undefined;
+  if (down > up) blocks.reverse();
+  const rounds = blocks.map((b) => b.filter((m) => m.st !== 'can').sort((a, b) => a.t.localeCompare(b.t) || a.id.localeCompare(b.id)));
+  const roundOf = new Map(rounds.flatMap((r, i) => r.map((m) => [m.id, i + 1] as const)));
+  return { rounds, roundOf, latest: rounds.reduce((l, r, i) => (r.some(isPlayed) ? i + 1 : l), 0), exact: true };
+}
+
 export interface Matchdays {
   /** the rounds in order, each its matches (kick-off order) */
   rounds: Match[][];
@@ -24,6 +50,8 @@ export interface Matchdays {
   roundOf: Map<string, number>;
   /** the last round with a played match (0 before the season starts): the table "now" */
   latest: number;
+  /** FK-144: the real rounds (`idRounds`), not worked out from the dates */
+  exact?: true;
 }
 
 /** Splits a league's matches into rounds of `members.length / 2` matches, each team once per round (see the top). */

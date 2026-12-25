@@ -23,7 +23,7 @@ const how = (page: Page, name: string) => page.getByTestId('how').getByRole('tab
 /** One page of each place and each How. */
 const MAIN: [string, string][] = [
   ['Today · List', ''], ['All matches', '?view=slate'], ['League Slate', '?view=slate&comp=eng.1'], ['Cup Slate', '?view=slate&comp=uefa.champions'], ['Clubs', '?view=clubs'], ['Club calendar', '?view=cal&team=359&span=month'],
-  ['Club list', '?view=list&team=359'], ['League table', '?view=table&league=eng.1'], ['League relegation', '?view=relegation&league=eng.1'], ['League calendar', '?view=league&comp=eng.1'],
+  ['Club list', '?view=list&team=359'], ['League table', '?view=table&league=eng.1'], ['League relegation', '?view=relegation&league=eng.1'], ['League list', '?view=rounds&league=eng.1'], ['League calendar', '?view=league&comp=eng.1'],
   ['League simulator', '?view=whatif&league=eng.1'], ['League history', '?view=history&comp=eng.1'], ['Champions League', '?view=ucl'],
   ['UCL pots', '?view=ucl&tab=pots'], ['UCL simulator', '?view=whatif'], ['Cup', '?view=cups&cup=conmebol.libertadores'],
   ['Cup simulator', '?view=cups&cup=eng.fa&sim=1'], ['World Cup bracket', '?view=wc&year=2026'], ['World Cup groups', '?view=wc&year=2002&how=groups'],
@@ -36,7 +36,7 @@ test('every main page: the same pinned header (92 px), still on screen after scr
     await page.goto(`/football/${search}`);
     const header = page.getByTestId('top-bar');
     await expect(header, name).toBeVisible();
-    await expect(page.getByTestId('sections').getByRole('button'), name).toHaveCount(4);
+    await expect(page.getByTestId('sections').getByRole('button'), name).toHaveCount(5);
     await expect(page.getByTestId('go-anywhere'), name).toBeVisible();
     expect(Math.round((await header.boundingBox())!.height), name).toBe(92);
     await page.mouse.wheel(0, 2000);
@@ -79,7 +79,7 @@ test('every section, part and How option navigates; the address round-trips on r
     await part(page, l);
     await expect(litPart(page)).toHaveAttribute('data-value', l);
   }
-  for (const h of ['Calendar', 'Simulator', 'History', 'Table']) {
+  for (const h of ['Simulator', 'History', 'Table']) {
     await how(page, h);
     await expect(page.getByTestId('how').locator('[aria-selected="true"]')).toHaveText(h);
     await reloadSame();
@@ -220,13 +220,13 @@ test('no layout shift on load and after navigating (cumulative layout shift ≈ 
   expect(errors).toEqual([]);
 });
 
-test('at 390 px: the header fits, all four sections and the lit part visible (no hamburger), no sideways page scroll', async ({ page }) => {
+test('at 390 px: the header fits, every section and the lit part visible (no hamburger), no sideways page scroll', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await open(page);
   for (const [name, search] of MAIN) {
     await page.goto(`/football/${search}`);
     await expect(page.getByTestId('top-bar'), name).toBeVisible();
-    for (const w of ['slate', 'matches', 'tables', 'tools']) await expect(page.getByTestId(`section-${w}`), `${name}: ${w}`).toBeInViewport({ ratio: 1 });
+    for (const w of ['slate', 'matches', 'leagues', 'tables', 'tools']) await expect(page.getByTestId(`section-${w}`), `${name}: ${w}`).toBeInViewport({ ratio: 1 });
     await expect(litPart(page), name).toBeInViewport({ ratio: 1 });
     await expect(page.getByTestId('go-anywhere'), name).toBeInViewport({ ratio: 1 });
     const geo = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, hw: document.querySelector('[data-testid="top-bar"]')!.scrollWidth }));
