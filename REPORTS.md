@@ -2,6 +2,17 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch A: FK-144, FK-145
+
+**Built:** v0.152.0 FK-144: the "Leagues" tab (List by round, and the Calendar moved from Tables). v0.153.0 FK-145: its Grid, clubs by days for two weeks.
+**Claude chat's choices, not yours:** leagues only (cups stay in Tables); the List goes by round; the Calendar was moved, not copied; the Grid shows 14 days with weekend / midweek bands and every competition.
+**My choices:** a "Now" button goes back to the round being played. A round counts as being played until its last day ends; after that the List opens on the next one. In the Grid a "*" marks clubs we don't follow: all their league games are there, some cup games may be missing.
+**Found on the way:** rounds worked out from dates gave LaLiga 40 rounds instead of 38. ESPN's game numbers hold the real rounds for LaLiga and the 2027 Brasileirão, so the List and the round labels now use them. The Tables page's "after round N" still goes by dates, so for LaLiga it can differ from the List.
+**Not built:** dragging the Grid sideways (it waits for calendarkit CK-181, as the spec says).
+**Checked automatically:** lint, typecheck, unit (1026), Playwright (302). In the full run 301 passed; the one failure was an old test expecting four menu tabs, corrected and passed on its own (the full run was not repeated). The end-to-end run waited 4 min for calendarkit's check, lint 1 min.
+**By hand:** nothing to test.
+**Batches still waiting:** B (FK-146), C (FK-147).
+
 ## 2026-12-24 — Batch A: FK-143
 
 **Built:** v0.151.0 FK-143: Brasileirão, Copa do Brasil, Libertadores and Sudamericana show 2027; 2026 is in History. ESPN already had all 380 Brasileirão games (27 Jan to 1 Dec). In: Fortaleza, Juventude, Novorizontino, Vila Nova. Out: Botafogo, Internacional, Remo, Chapecoense.

@@ -143,9 +143,9 @@ test('FK-15: Z4R and 1C/2C/3C are off by default; turned on they show and surviv
 test('FK-16 / FK-106: from a team page, one click on a section or the club\'s × leaves the club', async ({ page }) => {
   const errors = await open(page, '?view=cal&team=359&span=month');
   await expect(page).toHaveTitle(/^ARS /);
-  // the four sections stay, Matches is the current one, the club lit among its parts; its Calendar / List is its How
+  // the sections stay, Matches is the current one, the club lit among its parts; its Calendar / List is its How
   const tabs = page.getByTestId('sections');
-  await expect(tabs.getByRole('button')).toHaveText(['Slate', 'Matches', 'Tables', 'Tools']);
+  await expect(tabs.getByRole('button')).toHaveText(['Slate', 'Matches', 'Leagues', 'Tables', 'Tools']);
   await expect(tabs.locator('[aria-current="page"]')).toHaveText('Matches');
   await expect(litPart(page)).toHaveAttribute('data-value', '359');
   await expect(page.getByTestId('team-views')).toBeVisible();
