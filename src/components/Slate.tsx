@@ -28,6 +28,8 @@ import { SettleChip, StakeTags } from './Stakes';
 import { useFooty } from './ctx';
 import { hasCompPage } from '../data/compPage';
 import { ALL_MATCHES, MY_SLATE } from '../slate/names';
+import { FOCUS_NAME, inFocus } from '../data/focus';
+import { FocusMore } from './FocusSwitch';
 import { GameMenu } from './GameLinks';
 import { StreakChip } from './Streak';
 import { useMatchWeather } from '../slate/weather';
@@ -278,12 +280,15 @@ function SlateHeaderLabel({ day, comp, mine }: { day: string; comp?: string; min
 }
 
 export function Slate({ day, notes, showNotes, lookSwitch, comp, mine, onDay, notesBar }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-97: "My Slate": only the picked matches, any competition */ mine?: boolean; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void; /** FK-98: the notes bar above the cards (footykit's own Slates) */ notesBar?: NotesBarCtl }) {
-  const { model, live, weather, now, picks } = useFooty();
+  const { model, live, weather, now, picks, focus } = useFooty();
   // only "My Slate" follows the picks: on the other Slates a pick re-draws its star alone
   const picked = usePicks(picks, !!mine);
   // while note boxes are shown, the store follows other tabs (a note typed in the gauntlet shows here at once)
   useEffect(() => (showNotes ? notes.listen?.() : undefined), [notes, showNotes]);
-  const list = useMemo(() => withLive(slateMatchesOn(model, day, comp, mine ? picked : undefined), live), [model, day, live, comp, mine, picked]);
+  // FK-146: with a focus, only that side's matches; one competition's Slate is opened on purpose and shows them all
+  const every = useMemo(() => slateMatchesOn(model, day, comp, mine ? picked : undefined), [model, day, comp, mine, picked]);
+  const list = useMemo(() => withLive(focus && !comp ? every.filter((m) => inFocus(m.c, focus)) : every, live), [every, focus, comp, live]);
+  const hidden = every.length - list.length;
   const wx = useMatchWeather(list, weather, now);
   const ids = useMemo(() => list.map((m) => m.id), [list]);
   // FK-113: the marks' filter (a click on a count in the notes bar): this day's matches with that mark only; another day
@@ -297,10 +302,10 @@ export function Slate({ day, notes, showNotes, lookSwitch, comp, mine, onDay, no
   const shown = filter ? list.filter((m) => passes(notes.get(m.id).marks, filter)) : list;
   // the bar is there on a day without matches too (its "Switch all" is then off)
   const bar = notesBar && <NotesBar ctl={notesBar} ids={ids} hidden={!showNotes} filter={filter} onFilter={setFilter} />;
-  const withBar = (body: ReactNode) => (bar ? <>{bar}{body}</> : body);
-  if (!list.length && mine) return withBar(<NoneOnDay what="picked matches" days={pickedDays(model, picked)} day={day} onDay={onDay} lines={['No matches picked for this day. Click the star on a card.', `The cards are on "${ALL_MATCHES}" and on each league's and cup's Slate.`]} />);
+  const withBar = (body: ReactNode) => (bar || hidden ? <>{bar}{body}<FocusMore n={hidden} noun="match" /></> : body);
+  if (!list.length && mine) return withBar(<NoneOnDay what="picked matches" days={pickedDays(model, picked, focus)} day={day} onDay={onDay} lines={[focus && hidden ? `No picked matches in ${FOCUS_NAME[focus]} on this day.` : 'No matches picked for this day. Click the star on a card.', `The cards are on "${ALL_MATCHES}" and on each league's and cup's Slate.`]} />);
   if (!list.length && comp) { const name = model.comp(comp).name; const days = compMatchDays(model, comp); return withBar(<NoneOnDay what="matches" days={days} day={day} onDay={onDay} lines={[`No ${name} matches on ${dayLabel(day)}.`, ...(days.length ? [] : [`There are no ${name} matches to show yet.`])]} />); }
-  if (!list.length) return withBar(<p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>);
+  if (!list.length) return withBar(<p className="fk-empty" data-testid="no-matches">{focus ? `No matches in ${FOCUS_NAME[focus]} on this day.` : 'No matches today for the followed clubs.'}</p>);
   return withBar(
     <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" data-comp={comp} data-mine={mine || undefined} style={SLATE_VARS}>
       <div className="fk-slate-header"><SlateHeaderLabel day={day} comp={mine ? undefined : comp} mine={mine} />{lookSwitch && <PlaceSwitch />}{lookSwitch && <HaSwitch />}</div>

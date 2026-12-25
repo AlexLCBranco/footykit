@@ -4,6 +4,7 @@
 import type { LeagueSlug } from '../../config/season';
 import { DEFAULT_TRAILING, TRAILING_COMPS } from '../data/trailing';
 import type { LvMark } from '../data/compContext';
+import type { Focus } from '../data/focus';
 import { addDays, addMonths, monthLabel, monthOf, mondayOf, shortDay, type Model } from '../data/model';
 import { compMatchDays, stepDay } from '../data/slateDays';
 import { ALL_MATCHES, MY_SLATE } from '../slate/names';
@@ -88,6 +89,9 @@ export interface Page {
   vs?: string;
   /** FK-130: the match the two clubs' side-by-side view was opened from (lit on both sides) */
   vsMatch?: string;
+  /** FK-146: the side the whole site is narrowed to (unset = both). In the page, so a change is a step of ← →; not in the
+   * address: a link shows its page and leaves the reader's own choice (kept in the browser, src/data/focus.ts) alone. */
+  focus?: Focus;
   /** FK-138: the player the Player page shows (his ESPN id); unset = the search alone */
   pid?: string;
 }

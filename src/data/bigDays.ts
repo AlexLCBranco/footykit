@@ -17,6 +17,7 @@ import { matchdays } from './leagueRounds.ts';
 import type { Model } from './model.ts';
 import type { Match } from './snapshot.ts';
 import { eventMatters, type TeamEvents } from './eventFor.ts';
+import { inFocus, type Focus } from './focus.ts';
 
 export type BigDayKind = 'final' | 'last-round' | 'ucl' | 'deadline';
 
@@ -141,10 +142,12 @@ export function bigDays(model: Model): Map<string, BigDay[]> {
 }
 
 /** One day's big-day label (the first reason, "+N" for the others) and its hover (every reason, one per line).
- * FK-126: `team` (a team's own Calendar or List): only the reasons about a competition the team plays in. */
-export function bigDayOf(model: Model, date: string, team?: TeamEvents): { label: string; tip: string; days: BigDay[] } | undefined {
+ * FK-126: `team` (a team's own Calendar or List): only the reasons about a competition the team plays in.
+ * FK-146: `focus`: only the reasons about that side; `comp` (a competition's own page) keeps its own whatever the focus. */
+export function bigDayOf(model: Model, date: string, team?: TeamEvents, focus?: Focus, comp?: string): { label: string; tip: string; days: BigDay[] } | undefined {
   const all = bigDays(model).get(date);
-  const days = team ? all?.filter((d) => eventMatters(team, d)) : all;
+  const days = team ? all?.filter((d) => eventMatters(team, d))
+    : focus ? all?.filter((d) => d.comps.some((c) => c === comp || inFocus(c, focus))) : all;
   if (!days?.length) return undefined;
   return { label: days.length > 1 ? `${days[0]!.label} +${days.length - 1}` : days[0]!.label, tip: days.map((d) => d.why).join('\n'), days };
 }

@@ -155,7 +155,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     document.addEventListener('pointerdown', down);
     return () => document.removeEventListener('pointerdown', down);
   }, []);
-  const viewKey = `${page.view}|${page.scomp}|${page.smine}|${page.lcomp}|${page.lmode}|${page.league}|${page.round}|${page.cup}|${page.comp}|${page.uclTab}|${page.wcYear}|${page.wcTeam}|${page.wcSim}|${page.wcAt}|${page.hcomp}|${page.hseason}|${page.day}|${page.team}|${page.span}|${page.week}|${page.month}|${page.zoom?.from}|${page.zoom?.to}|${page.vs}`;
+  const viewKey = `${page.view}|${page.scomp}|${page.smine}|${page.lcomp}|${page.lmode}|${page.league}|${page.round}|${page.cup}|${page.comp}|${page.uclTab}|${page.wcYear}|${page.wcTeam}|${page.wcSim}|${page.wcAt}|${page.hcomp}|${page.hseason}|${page.day}|${page.team}|${page.span}|${page.week}|${page.month}|${page.zoom?.from}|${page.zoom?.to}|${page.vs}|${page.focus}`;
   useEffect(() => selection.clear(), [viewKey, selection]);
   // What a copy takes: the Slate's cards, the day's list (not the map column beside it: the map is never in a copy, and
   // its space shouldn't be either), else the whole view.
@@ -174,6 +174,8 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
 
   const ctx: FootyCtx = useMemo(() => ({
     model, now, timeZone, live, tags, hiddenTags, gameMenu: true, weather: pageWeatherStore(), picks,
+    focus: page.focus,
+    onFocusOff: () => onPage({ ...page, focus: undefined }),
     onTeam: (id, day) => onPage(teamClickPage(page, id, day, today)),
     onLeague: (comp, day, mark) => onPage({ ...leagueViewPage(page, comp, day), lmark: mark && { comp, mark } }),
     onWindow: (id, start) => onPage(windowClickPage(page, id, start)),
@@ -221,7 +223,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view !== 'slate') view = <DayList key={page.day} day={page.day} width={width} />;
 
   // FK-97: "My Slate" steps to the nearest day with a picked match (no such day: the same page, the arrow is off)
-  const stepTo = (d: 1 | -1): Page => { if (!mine) return stepPage(page, d, model); const day = stepDay(pickedDays(model, picked), page.day, d); return day ? { ...page, day } : page; };
+  const stepTo = (d: 1 | -1): Page => { if (!mine) return stepPage(page, d, model); const day = stepDay(pickedDays(model, picked, page.focus), page.day, d); return day ? { ...page, day } : page; };
   // FK-111: the day picker (‹ day ›, the date box, Today) is not in the menu on a page with a day: on a Slate it leads
   // the notes row (the row right above the Slate's top line), on Today the day strip's row (the first under the menu)
   // FK-120: a new day the open competition doesn't play on goes to "All matches"

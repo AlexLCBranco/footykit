@@ -25,7 +25,7 @@ import type { LvMark } from '../data/compContext';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-function DayGames({ day, list }: { day: string; list: Match[] }) {
+function DayGames({ day, list, comp }: { day: string; list: Match[]; comp: string }) {
   const ref = useRef<HTMLElement>(null);
   // FK-134: the rounds' column, as the Today list's
   const rounds = useRoundColumn(ref, 1220, 0, list.map((m) => m.id).join());
@@ -33,7 +33,7 @@ function DayGames({ day, list }: { day: string; list: Match[] }) {
     <section ref={ref} style={rounds.style} {...rounds.attrs} className="fk-daylist fk-lv-day" data-testid="league-day" data-day={day} aria-label={`Games on ${dayLabel(day)}`}>
       <header className="fk-day-head">
         <h2>{dayLabel(day)}</h2>
-        <BigDayLabel day={day} className="fk-bigday-head" />
+        <BigDayLabel day={day} comp={comp} className="fk-bigday-head" />
         <span className="fk-muted">{list.length ? `${list.length} game${list.length > 1 ? 's' : ''}` : ''}</span>
       </header>
       {list.length === 0
@@ -57,7 +57,7 @@ function CalGame({ m }: { m: Match }) {
   );
 }
 
-function WeekGames({ day, today, byDay, onDay }: { day: string; today: string; byDay: Map<string, Match[]>; onDay: (d: string) => void }) {
+function WeekGames({ comp, day, today, byDay, onDay }: { comp: string; day: string; today: string; byDay: Map<string, Match[]>; onDay: (d: string) => void }) {
   const start = mondayOf(day);
   return (
     <section className="fk-lv-week" data-testid="league-week" data-week={start}>
@@ -69,7 +69,7 @@ function WeekGames({ day, today, byDay, onDay }: { day: string; today: string; b
             <button type="button" className="fk-lv-colhead" title={`Open ${dayLabel(d)} in the List`} onClick={() => onDay(d)}>
               <span>{w}</span> <span className="fk-muted">{shortDay(d)}</span>
             </button>
-            <BigDayLabel day={d} className="fk-bigday-col" />
+            <BigDayLabel day={d} comp={comp} className="fk-bigday-col" />
             {list.length ? list.map((m) => <CalGame key={m.id} m={m} />) : <span className="fk-lv-none fk-muted">No games</span>}
           </div>
         );
@@ -92,7 +92,7 @@ export default function LeagueView({ comp, mode, day, today, onList, side, mark 
     <div className="fk-lv" data-testid="league-view" data-comp={comp}>
       {/* FK-79: the day's matches that can settle something (nothing when none can) */}
       {isLeague(comp) && <TodayStrip league={comp} list={byDay.get(mode === 'cal' ? today : day) ?? []} day={mode === 'cal' ? today : day} />}
-      {mode === 'cal' ? <SideHost side={side}><WeekGames day={day} today={today} byDay={byDay} onDay={onList} /></SideHost> : <DayGames day={day} list={byDay.get(day) ?? []} />}
+      {mode === 'cal' ? <SideHost side={side}><WeekGames comp={comp} day={day} today={today} byDay={byDay} onDay={onList} /></SideHost> : <DayGames comp={comp} day={day} list={byDay.get(day) ?? []} />}
       <section className="fk-lv-teams-box" data-testid="league-teams" aria-label="Teams">
         <h3>Teams <span className="fk-muted">{teams.length}</span></h3>
         <div className="fk-lv-team-list">

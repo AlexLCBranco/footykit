@@ -6,6 +6,7 @@
 import { compDays } from './leagueView.ts';
 import type { Model } from './model.ts';
 import type { Match } from './snapshot.ts';
+import { inFocus, type Focus } from './focus.ts';
 
 // one index per snapshot and competition: stepping a day or drawing a Slate never walks every match again
 const cache = new WeakMap<Model, Map<string, Map<string, Match[]>>>();
@@ -44,11 +45,12 @@ export function slateMatchesOn(model: Model, day: string, comp?: string, picked?
   return (comp ? compDayIndex(model, comp).get(day) : model.byDay.get(day)) ?? [];
 }
 
-/** FK-97: the days with a picked match, in order (a pick on a match the snapshot no longer has counts for nothing). */
-export function pickedDays(model: Model, picked: ReadonlySet<string>): string[] {
+/** FK-97: the days with a picked match, in order (a pick on a match the snapshot no longer has counts for nothing).
+ * FK-146: with a focus, only the days with a picked match of that side. */
+export function pickedDays(model: Model, picked: ReadonlySet<string>, focus?: Focus): string[] {
   if (!picked.size) return [];
   const days = new Set<string>();
-  for (const m of model.snap.matches) if (picked.has(m.id)) days.add(model.dayOf(m));
+  for (const m of model.snap.matches) if (picked.has(m.id) && inFocus(m.c, focus)) days.add(model.dayOf(m));
   return [...days].sort();
 }
 

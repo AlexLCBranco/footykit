@@ -8,6 +8,7 @@ import type { Model } from '../data/model';
 import type { TagKey, TagVariant } from './Tags';
 import type { WeatherStore } from '../slate/weather';
 import type { PicksStore } from '../slate/picks';
+import type { Focus } from '../data/focus';
 
 export interface FootyCtx {
   model: Model;
@@ -56,6 +57,10 @@ export interface FootyCtx {
   weather?: WeatherStore;
   /** FK-97: the matches picked for "My Slate"; set = every Slate card has its star (the app); none = no star */
   picks?: PicksStore;
+  /** FK-146: the side the lists show (the top bar's switch); none = both */
+  focus?: Focus;
+  /** FK-146: back to both sides (a click on "+ 6 in South America") */
+  onFocusOff?: () => void;
   /** tag types turned off (the bar's Tags menu); unset = the defaults (Z4R and 1C/2C/3C off) */
   hiddenTags?: ReadonlySet<TagKey>;
 }

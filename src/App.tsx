@@ -10,11 +10,15 @@ import { Footy } from './components/Footy';
 import { isPage, pageFromSearch, pagePart, pageSearch, pageTitle, type Page } from './components/page';
 import { buildModel, dayKey, type Model } from './data/model';
 import type { Snapshot } from './data/snapshot';
+import { FOCUS_NAME, savedFocus, saveFocus } from './data/focus';
 import { SiteVersion } from './SiteVersion';
 
 /** One history entry: the page, its place in this tab's trail, the trail's labels (for the ← → tooltips) and scroll. */
 interface Entry { fk: 1; page: Page; idx: number; trail: string[]; scroll?: number }
 const isEntry = (x: unknown): x is Entry => !!x && typeof x === 'object' && (x as Entry).fk === 1 && isPage((x as Entry).page) && Number.isInteger((x as Entry).idx) && Array.isArray((x as Entry).trail);
+
+/** A page in the ← → tooltips; with a focus on (FK-146) its side too, so the step that changed only that has its own name. */
+const trailName = (p: Page, model: Model) => `${pagePart(p, model)}${p.focus ? ` · ${FOCUS_NAME[p.focus]}` : ''}`;
 
 /** Tests fix "now" with window.__FK_NOW__ (an ISO instant). */
 const nowMs = () => {
@@ -66,8 +70,8 @@ function Loaded({ model }: { model: Model }) {
   const [entry, setEntry] = useState<Entry>(() => {
     const e: unknown = window.history.state;
     if (isEntry(e)) return e;
-    const page = pageFromSearch(location.search, today, model);
-    return { fk: 1, page, idx: 0, trail: [pagePart(page, model)] };
+    const page = { ...pageFromSearch(location.search, today, model), focus: savedFocus() };
+    return { fk: 1, page, idx: 0, trail: [trailName(page, model)] };
   });
   const scrollTo = useRef<number | undefined>(entry.scroll);
 
@@ -76,6 +80,11 @@ function Loaded({ model }: { model: Model }) {
     if (!isEntry(window.history.state)) window.history.replaceState(entry, '', pageSearch(entry.page));
     document.title = pageTitle(entry.page, model);
   }, [entry, model]);
+
+  // FK-146: the focus last chosen (← and → count) is the one a fresh visit opens with
+  const focus = entry.page.focus;
+  const keptFocus = useRef(focus);
+  useEffect(() => { if (keptFocus.current !== focus) { keptFocus.current = focus; saveFocus(focus); } }, [focus]);
 
   // a reload puts the scroll back once the view is drawn
   useEffect(() => {
@@ -110,7 +119,7 @@ function Loaded({ model }: { model: Model }) {
     const cur = current.current;
     if (JSON.stringify(cur.page) === JSON.stringify(page)) return;
     const idx = cur.idx + 1;
-    const trail = [...cur.trail.slice(0, idx), pagePart(page, model)];
+    const trail = [...cur.trail.slice(0, idx), trailName(page, model)];
     const next: Entry = { fk: 1, page, idx, trail };
     // the entry we leave learns the new page too (its → tooltip)
     window.history.replaceState({ ...cur, trail, scroll: window.scrollY }, '');

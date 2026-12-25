@@ -6,6 +6,7 @@ import type { LeagueSlug } from '../../config/season';
 import type { Model } from '../data/model';
 import { DEFAULT_TRAILING, TRAILING_COMPS } from '../data/trailing';
 import { fold } from '../data/fold';
+import { inFocus, type Focus } from '../data/focus';
 import { compDayIndex } from '../data/slateDays';
 import { currentEdition, currentYear, editionLabel, liveEditionOn } from '../data/edition';
 import type { Snapshot } from '../data/snapshot';
@@ -176,6 +177,13 @@ export const CLUB_HOWS: ['cal' | 'list', string, string][] = [['cal', 'Calendar'
 export const TOOLS: ['trailing' | 'player', string, string][] = [['trailing', 'Trailing', 'Goals scored while trailing, per competition'], ['player', 'Player', 'Find any player and see who he is']];
 export const trailingComps = (model: Model) => TRAILING_COMPS.filter((c) => model.snap.comps[c]);
 
+/** FK-146: the league a section opens on: the last one, unless the focus hides it and the page isn't showing it (then
+ * the first league of the focus). */
+function focusLeague(p: Page): LeagueSlug {
+  const l = leagueOf(p);
+  return inFocus(l, p.focus) || whereOf(p) === 'leagues' ? l : LEAGUE_SLUGS.find((x) => inFocus(x, p.focus)) ?? l;
+}
+
 /** What a Where tab opens: the place as last seen where the page remembers it. */
 export function whereTarget(p: Page, w: Where, today: string): Page {
   const base: Page = { ...p, team: undefined };
@@ -183,7 +191,7 @@ export function whereTarget(p: Page, w: Where, today: string): Page {
   // FK-95: from a day's list or a competition's Slate, the same day's full Slate; from anywhere else, today's
   if (w === 'all') return allMatchesPage(p, shownDay(p, today));
   if (w === 'clubs') return p.team && (p.view === 'cal' || p.view === 'list') ? p : { ...base, view: 'clubs' };
-  if (w === 'leagues') return leaguePage(p, leagueOf(p), 'table', today);
+  if (w === 'leagues') return leaguePage(p, focusLeague(p), 'table', today);
   if (w === 'cups') { const c = cupOf(p); return cupHowPage(p, c, c === WC_SLUG ? wcDefaultHow(wcYearOf(p)) : 'main', today); }
   return { ...base, view: 'trailing', comp: p.comp ?? DEFAULT_TRAILING };
 }
@@ -237,7 +245,7 @@ export function sectionTarget(p: Page, s: Section, today: string): Page {
   if (s === 'slate') return allMatchesPage(p, shownDay(p, today));
   if (s === 'matches') return whereTarget(p, 'today', today);
   if (s === 'tools') return whereTarget(p, 'tools', today);
-  if (s === 'leagues') return schedulePage(p, leagueOf(p), 'list', today);
+  if (s === 'leagues') return schedulePage(p, focusLeague(p), 'list', today);
   const comp = p.view === 'slate' && p.scomp ? p.scomp : sectionOf(p) === 'tables' ? tablesCompOf(p) : undefined;
   if (comp) return isLeague(comp) ? leaguePage(p, comp, 'table', today) : cupHowPage(p, comp, comp === WC_SLUG ? wcDefaultHow(wcYearOf(p)) : 'main', today);
   return whereTarget(p, 'leagues', today);
@@ -264,8 +272,14 @@ export function dayChangePage(from: Page, to: Page, model: Model): Page {
   return allMatchesPage(to, to.day);
 }
 
-/** The open section's parts, in order (the second row; the ones that don't fit go in "More"). */
-export function subItems(p: Page, model: Model, today: string): SubItem[] {
+/** The open section's parts, in order (the second row; the ones that don't fit go in "More"). FK-146: with a focus, only
+ * that side's competitions; the open one always stays, so a link to the other side still shows where you are. */
+export const subItems = (p: Page, model: Model, today: string): SubItem[] => everySubItem(p, model, today).filter((x) => x.on || inFocus(x.value, p.focus));
+/** FK-146: how many parts the focus leaves out. */
+export const subHidden = (p: Page, model: Model, today: string): number => (p.focus ? everySubItem(p, model, today).length - subItems(p, model, today).length : 0);
+
+// (a part that is not a competition, "all" or a club's id, is on no side: it always shows)
+function everySubItem(p: Page, model: Model, today: string): SubItem[] {
   const s = sectionOf(p);
   if (s === 'slate') {
     const day = shownDay(p, today);
@@ -322,9 +336,9 @@ export function fitParts(widths: number[], more: number, room: number, lit: numb
 
 // ---------- Go anywhere ----------
 export interface WcTeamEdition { code: string; name: string; year: number; reached: string }
-export interface SearchEntry { label: string; kind: string; keys: string; page: Page; rank: number }
+export interface SearchEntry { label: string; kind: string; keys: string; page: Page; rank: number; /** FK-146: the competition it is about (a club: its league), for the focus */ comp?: string }
 
-const entry = (label: string, kind: string, extra: string, page: Page, rank: number): SearchEntry => ({ label, kind, keys: fold(`${label} ${extra}`), page, rank });
+const entry = (label: string, kind: string, extra: string, page: Page, rank: number, comp?: string): SearchEntry => ({ label, kind, keys: fold(`${label} ${extra}`), page, rank, comp });
 
 /** Every place, competition (in each of its Hows), club and World Cup edition; with the World Cup index loaded, every
  * team at every edition ("brazil 2002" → Brazil's 2002 World Cup). */
@@ -339,35 +353,37 @@ export function searchEntries(p: Page, model: Model, today: string, wc: WcTeamEd
   out.push(entry('Player', 'Tools', 'find a player who is this guy footballer', playerPage(p), 1));
   for (const l of LEAGUE_SLUGS) {
     const c = model.comp(l);
-    for (const [h, how] of LEAGUE_HOWS) out.push(entry(h === 'table' ? c.name : `${c.name} · ${how}`, 'League', `${c.code} ${how} league${h === 'race' ? ' drop zone going down z4' : ''}`, leaguePage(p, l, h, today), h === 'table' ? 1 : 2));
+    for (const [h, how] of LEAGUE_HOWS) out.push(entry(h === 'table' ? c.name : `${c.name} · ${how}`, 'League', `${c.code} ${how} league${h === 'race' ? ' drop zone going down z4' : ''}`, leaguePage(p, l, h, today), h === 'table' ? 1 : 2, l));
   }
   for (const l of LEAGUE_SLUGS) {
     const c = model.comp(l);
-    for (const [h, how] of SCHEDULE_HOWS) out.push(entry(`${c.name} · ${how}`, 'Schedule', `${c.code} league schedule fixtures games ${h === 'list' ? 'rounds matchday' : h === 'grid' ? 'clubs teams by days two weeks' : ''}`, schedulePage(p, l, h, today), 2));
+    for (const [h, how] of SCHEDULE_HOWS) out.push(entry(`${c.name} · ${how}`, 'Schedule', `${c.code} league schedule fixtures games ${h === 'list' ? 'rounds matchday' : h === 'grid' ? 'clubs teams by days two weeks' : ''}`, schedulePage(p, l, h, today), 2, l));
   }
   for (const cup of CUP_WHAT) {
     const name = compName(model, cup);
     const code = cup === WC_SLUG ? 'WC fifa' : model.comp(cup).code;
-    for (const [h, how] of cupHows(cup)) out.push(entry(h === 'main' ? name : `${name} · ${how}`, 'Cup', `${code} ${how} cup`, cupHowPage(p, cup, h, today), h === 'main' ? 1 : 2));
+    for (const [h, how] of cupHows(cup)) out.push(entry(h === 'main' ? name : `${name} · ${how}`, 'Cup', `${code} ${how} cup`, cupHowPage(p, cup, h, today), h === 'main' ? 1 : 2, cup));
   }
   for (const c of model.clubs) {
     const t = model.team(c.id);
-    out.push(entry(c.name, 'Club', `${t.short} ${t.abbr} ${model.comp(c.league).name}`, teamClickPage(p, c.id, today, today), 1));
+    out.push(entry(c.name, 'Club', `${t.short} ${t.abbr} ${model.comp(c.league).name}`, teamClickPage(p, c.id, today, today), 1, c.league));
   }
   for (const y of WC_YEARS) out.push(entry(`World Cup ${y}`, 'World Cup', `wc fifa ${y}`, wcEditionPage({ ...p, wcTeam: undefined }, y), 2));
   for (const t of wc) out.push(entry(`${t.name} at the ${t.year} World Cup`, 'World Cup', `${t.code} ${t.reached} wc fifa`, { ...wcEditionPage(p, t.year), wcTeam: t.code }, 3));
   return out;
 }
 
-/** The entries matching every word of `query` (any order, case and accents ignored), best first. */
-export function searchFind(entries: SearchEntry[], query: string, limit = 12): SearchEntry[] {
+/** The entries matching every word of `query` (any order, case and accents ignored), best first. FK-146: with a
+ * focus, that side's come first and the other side's after them (one named exactly keeps its place): nothing is left out. */
+export function searchFind(entries: SearchEntry[], query: string, focus?: Focus, limit = 12): SearchEntry[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return entries.filter((e) => e.rank === 0);
   const q = fold(query).trim();
   return entries
     .filter((e) => words.every((w) => e.keys.includes(w)))
     .map((e) => ({ e, s: (fold(e.label) === q ? 0 : fold(e.label).startsWith(q) ? 1 : words.every((w) => fold(e.label).includes(w)) ? 2 : 3) * 10 + e.rank }))
-    .sort((a, b) => a.s - b.s || a.e.label.length - b.e.label.length)
+    .map((x) => ({ ...x, late: x.s >= 10 && !inFocus(x.e.comp ?? '', focus) }))
+    .sort((a, b) => Number(a.late) - Number(b.late) || a.s - b.s || a.e.label.length - b.e.label.length)
     .slice(0, limit)
     .map((x) => x.e);
 }

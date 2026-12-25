@@ -3,14 +3,17 @@
 import { useMemo } from 'react';
 import { TeamLogo } from './Bits';
 import { useFooty } from './ctx';
+import { inFocus } from '../data/focus';
+import { FocusMore } from './FocusSwitch';
 
 export function ClubsPage({ onClub }: { onClub: (id: string) => void }) {
-  const { model } = useFooty();
+  const { model, focus } = useFooty();
+  const clubs = useMemo(() => model.clubs.filter((c) => inFocus(c.league, focus)), [model, focus]); // FK-146
   const groups = useMemo(() => {
-    const m = new Map<string, typeof model.clubs>();
-    for (const c of model.clubs) m.set(c.league, [...(m.get(c.league) ?? []), c]);
+    const m = new Map<string, typeof clubs>();
+    for (const c of clubs) m.set(c.league, [...(m.get(c.league) ?? []), c]);
     return [...m.entries()].map(([league, cs]) => ({ league, clubs: [...cs].sort((a, b) => a.name.localeCompare(b.name)) }));
-  }, [model]);
+  }, [clubs]);
   return (
     <div className="fk-clubs" data-testid="clubs-page">
       <h2>Pick a club <span className="fk-muted">· or type its name in the box above</span></h2>
@@ -26,6 +29,7 @@ export function ClubsPage({ onClub }: { onClub: (id: string) => void }) {
           </div>
         </section>
       ))}
+      <FocusMore n={model.clubs.length - clubs.length} noun="club" />
     </div>
   );
 }

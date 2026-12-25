@@ -7,8 +7,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { WcIndexEntry } from '../data/worldcup';
 import { TeamLogo } from './Bits';
 import { useFooty } from './ctx';
-import { fitParts, searchEntries, searchFind, SECTIONS, sectionOf, sectionTarget, subItems, type Section, type SubItem, type WcTeamEdition } from './nav';
+import { fitParts, searchEntries, searchFind, SECTIONS, sectionOf, sectionTarget, subHidden, subItems, type Section, type SubItem, type WcTeamEdition } from './nav';
 import { defaultPage, type Page } from './page';
+import { FocusMore, FocusSwitch } from './FocusSwitch';
+import { moreText } from '../data/focus';
 import './nav.css';
 
 export interface History { back?: string; forward?: string; onBack: () => void; onForward: () => void }
@@ -34,13 +36,14 @@ export function useDismiss(open: boolean, box: React.RefObject<HTMLElement | nul
   }, [open, box, close]);
 }
 
-/** The widths the parts row needs: each part's, and the "More" button's. Measured off screen, once per set of parts. */
-function useFit(items: SubItem[]) {
+/** The widths the parts row needs: each part's, the "More" button's and (FK-146) the "+ 4 in South America" after them.
+ * Measured off screen, once per set of parts. */
+function useFit(items: SubItem[], tail: string) {
   const row = useRef<HTMLDivElement>(null);
   const ruler = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(Infinity);
   const [widths, setWidths] = useState<number[]>([]);
-  const key = items.map((i) => `${i.value}|${i.label}`).join('/');
+  const key = items.map((i) => `${i.value}|${i.label}`).join('/') + tail;
   useLayoutEffect(() => {
     const kids = [...(ruler.current?.children ?? [])] as HTMLElement[];
     setWidths(kids.map((k) => k.getBoundingClientRect().width));
@@ -54,7 +57,7 @@ function useFit(items: SubItem[]) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return { row, ruler, shown: fitParts(widths.slice(0, items.length), widths[items.length] ?? 0, room, items.findIndex((i) => i.on)) };
+  return { row, ruler, shown: fitParts(widths.slice(0, items.length), widths[items.length] ?? 0, room - (widths[items.length + 1] ?? 0), items.findIndex((i) => i.on)) };
 }
 
 function PartButton({ it, onPage }: { it: SubItem; onPage: (p: Page) => void }) {
@@ -72,8 +75,10 @@ function PartButton({ it, onPage }: { it: SubItem; onPage: (p: Page) => void }) 
 }
 
 /** The open section's parts: the lit one is where you are; the ones that don't fit are in "More". */
-function Parts({ items, onPage }: { items: SubItem[]; onPage: (p: Page) => void }) {
-  const { row, ruler, shown } = useFit(items);
+function Parts({ items, hidden, onPage }: { items: SubItem[]; /** FK-146: how many the focus leaves out */ hidden: number; onPage: (p: Page) => void }) {
+  const { focus } = useFooty();
+  const tail = focus && hidden ? moreText(hidden, focus) : '';
+  const { row, ruler, shown } = useFit(items, tail);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
   useDismiss(open, box, () => setOpen(false));
@@ -95,10 +100,12 @@ function Parts({ items, onPage }: { items: SubItem[]; onPage: (p: Page) => void 
             )}
           </span>
         )}
+        <FocusMore n={hidden} noun="competition" />
       </nav>
       <div className="fk-subs-ruler" ref={ruler} aria-hidden="true">
         {items.map((it) => <span key={it.value} data-text={it.club ? undefined : it.label} className={`fk-sub${it.on ? ' fk-sub-on' : ''}${it.club ? ' fk-sub-club' : ''}`}>{it.club && <span style={{ width: 16 }} />}{it.label}{it.club && <span className="fk-sub-x">×</span>}</span>)}
         <span className="fk-sub fk-more-btn">More ▾</span>
+        {tail && <span className="fk-focus-more">{tail}</span>}
       </div>
     </div>
   );
@@ -126,7 +133,7 @@ function GoAnywhere({ page, today, onPage }: { page: Page; today: string; onPage
     return () => { live = false; };
   }, [open, wc]);
   const entries = useMemo(() => (open ? searchEntries(page, model, today, wc) : []), [open, page, model, today, wc]);
-  const found = useMemo(() => searchFind(entries, q), [entries, q]);
+  const found = useMemo(() => searchFind(entries, q, page.focus), [entries, q, page.focus]);
   const close = () => { setOpen(false); setQ(''); setActive(0); };
   const go = (i: number) => { const e = found[i]; if (!e) return; close(); onPage(e.page); };
   return (
@@ -168,6 +175,7 @@ export function Header({ page, today, history, onPage, end, controls }: { page: 
   const { model } = useFooty();
   const section = sectionOf(page);
   const items = useMemo(() => subItems(page, model, today), [page, model, today]);
+  const hidden = useMemo(() => subHidden(page, model, today), [page, model, today]);
   return (
     <header className="fk-header" data-testid="top-bar" data-capture-exclude="true">
       <div className="fk-head-row">
@@ -181,7 +189,7 @@ export function Header({ page, today, history, onPage, end, controls }: { page: 
           onClick={(e) => {
             if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
-            onPage(defaultPage(today));
+            onPage({ ...defaultPage(today), focus: page.focus });
           }}>FootyKit</a>
         <nav className="fk-sections" aria-label="Main sections" data-testid="sections">
           {SECTIONS.map(([s, label, tip]) => (
@@ -193,12 +201,13 @@ export function Header({ page, today, history, onPage, end, controls }: { page: 
           ))}
         </nav>
         <span className="fk-head-end">
+          <FocusSwitch value={page.focus} onChange={(focus) => onPage({ ...page, focus })} />
           <GoAnywhere page={page} today={today} onPage={onPage} />
           {end}
         </span>
       </div>
       <div className="fk-where-row">
-        <Parts items={items} onPage={onPage} />
+        <Parts items={items} hidden={hidden} onPage={onPage} />
         {controls}
       </div>
     </header>

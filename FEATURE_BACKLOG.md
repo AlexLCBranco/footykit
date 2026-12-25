@@ -8,22 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-146 — Focus: Europe or South America
-**In short:** A switch in the top bar, "All · Europe · South America", narrows the whole site to one continent's leagues, cups and clubs.
-**Batch:** B
-**Why (owner, 2026-12-24):** "i should have a way of focusing on the european calendar or on the south american calendar on footykit".
-**Read in the code (Claude chat):** nothing filters by continent. The Slate's row of competitions, Matches › Today, the Clubs list and the league and cup boxes always carry both; only the travel map is drawn per continent (`src/map/`).
-**What:**
-1. In the top bar, one three-way switch: All · Europe · South America. Kept after a reload; a step of ← →.
-2. With a focus chosen, only that continent's competitions and clubs are drawn in: the Slate (All matches, its row of leagues, My Slate), Matches › Today and Clubs, the league and cup boxes of Tables and Leagues, the big-day labels (FK-126) and the search box's first suggestions.
-3. Which side a competition is on is written once in `config/competitions.ts` beside each one (Europe: the five leagues, their cups, UEFA's three; South America: the Brasileirão, the Copa do Brasil, the state leagues if the app has them, the Libertadores and the Sul-Americana). A competition of both (the World Cup, the Club World Cup, the Intercontinental Cup) shows in both.
-4. Nothing is lost quietly: where a list is shorter because of the focus, a small grey "+ 6 in South America" at its end; a click on it turns the focus off.
-5. Opening something of the other side on purpose (a search result, a link from bettracker or the whiteboard) shows it and leaves the switch where it was.
-
-Claude chat's choices, not the owner's words: a top-bar switch rather than two separate sites or tabs; the "+ 6" line. Say so in the report.
-**Tests:** unit: every competition in the config has a side; the three settings on a day with both continents. e2e: choose Europe: the Slate has no Brasileirão match and shows "+ n in South America"; reload, still Europe; ← goes back to All; a Brasileirão link from outside still opens.
-**Estimate:** build ~60 min · suite ~5 min
-
 ### FK-147 — League table: click rows to light them up, several at once
 **In short:** A click on a team's row in a league table lights it up and keeps it lit; click more rows to follow several teams at once, with a small box on how they stand against each other.
 **Batch:** C

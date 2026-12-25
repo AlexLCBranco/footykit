@@ -543,3 +543,80 @@
   height: 26px;
   font-size: 12px;
 }
+
+/* ---------- FK-146: the Focus switch, and what it left out ("+ 6 in South America") ---------- */
+.fk-root .fk-focus-more {
+  flex: none;
+  align-self: center;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--fk-muted) !important;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fk-root .fk-subs .fk-focus-more {
+  /* on the parts' own text line */
+  margin-bottom: 6px;
+}
+.fk-root .fk-focus-more:hover {
+  color: var(--fk-text) !important;
+  text-decoration: underline;
+}
+/* the top row gives up words before room as the window narrows: the search's and the tags' text first, then the signs of
+   the sections and the app's name (each keeps its hover); a phone puts the switch on a line of its own */
+@media (max-width: 1480px) {
+  .fk-go-btn {
+    min-width: 0;
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  .fk-go-text,
+  .fk-go-kbd,
+  .fk-tag-variant-text {
+    display: none;
+  }
+  .fk-tag-variant-icon {
+    display: inline;
+  }
+}
+@media (max-width: 1240px) {
+  .fk-section svg,
+  .fk-app-name {
+    display: none;
+  }
+  .fk-section {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 960px) {
+  .fk-head-row {
+    gap: 6px;
+  }
+  .fk-head-end {
+    gap: 4px;
+  }
+  .fk-section {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .fk-root .fk-focus .fk-tab {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .fk-header {
+    --fk-header-h: 170px;
+  }
+  .fk-head-end {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .fk-focus {
+    order: 1;
+  }
+}

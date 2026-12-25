@@ -11,10 +11,11 @@ import { useFooty } from './ctx';
 export const BIG_DAY_LINK_TIP = 'Click to open this day’s Slate (every game of the day as cards).';
 
 /** `inButton`: the label sits inside a <button> (a day-strip day), where another button isn't allowed: a span link.
- * `team`: on a team's own Calendar or List, only the events about a competition it plays in (FK-126). */
-export function BigDayLabel({ day, className = '', inButton = false, team }: { day: string; className?: string; inButton?: boolean; team?: string }) {
-  const { model, onBigDay } = useFooty();
-  const d = bigDayOf(model, day, team ? teamEvents(model, team) : undefined);
+ * `team`: on a team's own Calendar or List, only the events about a competition it plays in (FK-126).
+ * `comp`: on a competition's own page, its events show whatever the focus (FK-146); a team's page ignores the focus. */
+export function BigDayLabel({ day, className = '', inButton = false, team, comp }: { day: string; className?: string; inButton?: boolean; team?: string; comp?: string }) {
+  const { model, onBigDay, focus } = useFooty();
+  const d = bigDayOf(model, day, team ? teamEvents(model, team) : undefined, focus, comp);
   if (!d) return null;
   const tip = onBigDay ? `${d.tip}\n${BIG_DAY_LINK_TIP}` : d.tip;
   const shared = { className: `fk-bigday${onBigDay ? ' fk-bigday-link' : ''}${className ? ` ${className}` : ''}`, title: tip, 'aria-label': tip.replace(/\n/g, ' '), 'data-testid': 'big-day', 'data-day': day, 'data-kind': d.days[0]!.kind, 'data-capture-exclude': 'true' };

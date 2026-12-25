@@ -41,7 +41,7 @@ export default function LeagueRounds({ league, round, today }: { league: string;
       {!games.length && <p className="fk-empty">No games yet.</p>}
       {days.map((d) => (
         <div key={d.day} className="fk-round-day" data-testid="round-day" data-day={d.day}>
-          <h3 className="fk-round-dayhead">{dayLabel(d.day)}{d.day === today && <span className="fk-round-today"> · Today</span>}<BigDayLabel day={d.day} className="fk-bigday-head" /></h3>
+          <h3 className="fk-round-dayhead">{dayLabel(d.day)}{d.day === today && <span className="fk-round-today"> · Today</span>}<BigDayLabel day={d.day} comp={league} className="fk-bigday-head" /></h3>
           <div className="fk-rows">
             {withLive(d.list, live).map((m) => <MatchRow key={m.id} m={m} day={d.day} ground flagFifa note={own && (own.moved.has(m.id) || m.st === 'ppd') ? <MovedNote m={m} own={span(own.from, own.to)} /> : undefined} />)}
           </div>

@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-25
+- FK-146 — Focus: Europe or South America (v0.154.0) — A switch in the top bar, "All · Europe · South America", narrows the games, clubs, menus and big-day labels to one side; a small grey "+ 6 in South America" says what is hidden, and a click on it brings both back.
 - FK-145 — Leagues: the Grid, clubs by days (v0.153.0) — Leagues has a third button, "Grid": one row per club and one column per day for two weeks, with every match in the colour of its competition and how many each club plays, a whole league on one screen.
 - FK-144 — A "Leagues" tab: each league's own schedule (v0.152.0) — The menu has a fifth tab, "Leagues": pick a league and see its games one round at a time (List) or on the Calendar that was under Tables; a game moved to another day stays in its round and says so, and LaLiga's rounds are now the real ones (38, not 40).
 

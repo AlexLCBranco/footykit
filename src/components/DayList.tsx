@@ -13,6 +13,8 @@ import { CompMark, MatchLink, MatchTime, Scoreline, SeriesChip } from './Bits';
 import { useFooty } from './ctx';
 import { SettleChip } from './Stakes';
 import { useRoundColumn } from './roundColumn';
+import { FOCUS_NAME, inFocus } from '../data/focus';
+import { FocusMore } from './FocusSwitch';
 
 export function dayMatches(model: ReturnType<typeof useFooty>['model'], day: string, live: ReturnType<typeof useFooty>['live']): Match[] {
   return withLive(model.byDay.get(day) ?? [], live);
@@ -59,8 +61,9 @@ export function MatchRow({ m, day, ground, note, flagFifa, pinned, onHover, onPi
 }
 
 export function DayList({ day, width }: { day: string; width: number }) {
-  const { model, live } = useFooty();
-  const list = dayMatches(model, day, live);
+  const { model, live, focus } = useFooty();
+  const every = dayMatches(model, day, live);
+  const list = focus ? every.filter((m) => inFocus(m.c, focus)) : every; // FK-146
   const fifa = fifaWindowOn(day);
   const [hover, setHover] = useState<string>();
   const [pinned, setPinned] = useState<string>();
@@ -86,10 +89,11 @@ export function DayList({ day, width }: { day: string; width: number }) {
         {fifa && <span className="fk-chip fk-fifa-chip" title={`Source: ${fifa.source}`}>{fifa.label}</span>}
       </header>
       {list.length === 0 ? (
-        <p className="fk-empty" data-testid="no-matches">No matches today for the followed clubs.</p>
+        <p className="fk-empty" data-testid="no-matches">{focus ? `No matches in ${FOCUS_NAME[focus]} on this day.` : 'No matches today for the followed clubs.'}</p>
       ) : (
         <div className="fk-rows">{list.map((m) => <MatchRow key={m.id} m={m} day={day} flagFifa pinned={pinned === m.id} onHover={setHover} onPin={pin} />)}</div>
       )}
+      <FocusMore n={every.length - list.length} noun="match" />
     </section>
     {mapW >= MAP_MIN && (
       <Suspense fallback={<aside className="fk-map" data-capture-exclude="true" />}>

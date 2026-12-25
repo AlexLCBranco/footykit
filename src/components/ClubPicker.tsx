@@ -7,13 +7,15 @@ import { useFooty } from './ctx';
 import { TeamLogo } from './Bits';
 
 import { fold } from '../data/fold';
+import { inFocus } from '../data/focus';
+import { FocusMore } from './FocusSwitch';
 export { fold };
 
-interface Option { id: string | undefined; name: string; league?: string }
+interface Option { id: string | undefined; name: string; league?: string; slug?: string }
 
 /** `compareWith` (FK-130): the club box of "Compare with…": every club but that one, no "All clubs", nothing shown closed. */
 export function ClubPicker({ team, onPick, compareWith, autoFocus }: { team?: string; onPick: (id: string | undefined) => void; compareWith?: string; autoFocus?: boolean }) {
-  const { model } = useFooty();
+  const { model, focus } = useFooty();
   const [query, setQuery] = useState<string | undefined>(); // undefined: closed
   const [moved, setActive] = useState<number>(); // undefined: the default row
   const input = useRef<HTMLInputElement>(null);
@@ -24,16 +26,19 @@ export function ClubPicker({ team, onPick, compareWith, autoFocus }: { team?: st
     const groups = new Map<string, Option[]>();
     for (const c of model.clubs) {
       const k = model.comp(c.league).name;
-      groups.set(k, [...(groups.get(k) ?? []), { id: c.id, name: c.name, league: k }]);
+      groups.set(k, [...(groups.get(k) ?? []), { id: c.id, name: c.name, league: k, slug: c.league }]);
     }
     return [...groups.values()].flatMap((l) => l.sort((a, b) => a.name.localeCompare(b.name)));
   }, [model]);
 
   const open = query !== undefined;
   const q = fold(query ?? '').trim();
+  // FK-146: the list opens on the focus's clubs; typing looks through every club (a name typed is asked for on purpose)
+  const others = all.filter((o) => o.id !== compareWith);
+  const near = q ? others : others.filter((o) => inFocus(o.slug!, focus));
   const options: Option[] = [
     ...(compareWith ? [] : [{ id: undefined, name: 'All clubs' }]),
-    ...all.filter((o) => o.id !== compareWith).filter((o) => !q || fold(o.name).includes(q) || fold(model.team(o.id!).abbr) === q || fold(model.team(o.id!).short).includes(q)),
+    ...near.filter((o) => !q || fold(o.name).includes(q) || fold(model.team(o.id!).abbr) === q || fold(model.team(o.id!).short).includes(q)),
   ];
 
   // "All clubs" is always first; once something is typed, Enter takes the first club that matches
@@ -93,6 +98,7 @@ export function ClubPicker({ team, onPick, compareWith, autoFocus }: { team?: st
               </div>
             </div>
           ))}
+          <FocusMore n={others.length - near.length} noun="club" />
           {options.length === (compareWith ? 0 : 1) && <div className="fk-club-none">No club matches "{query}"</div>}
         </div>
       )}
