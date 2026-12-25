@@ -155,7 +155,7 @@ test('FK-85: the club header shows the league place and record; the place opens 
   const row = page.locator('[data-testid="league-row"][data-mark]');
   await expect(row).toHaveCount(1);
   await expect(row).toHaveAttribute('data-team', 'ARS');
-  await expect(row).toHaveClass(/fk-row-mark/);
+  await expect(row).toHaveClass(/fk-row-lit/) // FK-147: the same as a clicked row;
   const cells = await row.locator('td').allTextContents();
   expect(placeText.startsWith(cells[0]!.replace('=', ''))).toBe(true);
   // # · move · Team · Pts · P · W · D · L

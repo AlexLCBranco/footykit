@@ -14,7 +14,7 @@ test('FK-121: Goals and Assists lists beside the Premier League table, the table
   await page.goto('/football/?view=table&league=eng.1');
   const with_ = await tableBox(page);
   const box = page.getByTestId('leaders');
-  await expect(box).toHaveAttribute('data-place', 'beside');
+  await expect(page.getByTestId('beside-table')).toHaveAttribute('data-place', 'beside');
   const goals = box.locator('[data-testid="leaders-list"][data-kind="g"]');
   const assists = box.locator('[data-testid="leaders-list"][data-kind="a"]');
   await expect(goals.getByRole('heading')).toHaveText('Goals');

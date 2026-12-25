@@ -293,7 +293,7 @@ describe('FK-123: a place chip\'s marked team is in the address', () => {
   });
   it('the league table keeps its marked team', () => {
     const p = open('?view=table&league=eng.1&team=366');
-    expect(p.mark).toBe('366');
+    expect(p.lit).toEqual({ league: 'eng.1', teams: ['366'] });
     expect(pageSearch(p)).toBe('?view=table&league=eng.1&team=366');
   });
 });

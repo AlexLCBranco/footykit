@@ -72,8 +72,9 @@ export interface Page {
   hseason?: number;
   /** FK-78: the knockout tie outlined on the history page (the two team ids, sorted, joined by "-") */
   htie?: string;
-  /** FK-85: the club whose row a league table outlines (view `table`; from a club header's place) */
-  mark?: string;
+  /** FK-147: the teams whose rows are lit in league `league`'s table (views `table`, `relegation` and that league's
+   * `league`), in the address as `team=359-360`; a place chip's click (FK-85, FK-123) arrives as one lit row */
+  lit?: { league: LeagueSlug; teams: string[] };
   /** the Champions League page's tab (view `ucl`); the table when unset */
   uclTab?: 'table' | 'pots';
   span: Span;
@@ -165,7 +166,15 @@ export function windowClickPage(p: Page, team: string, start: string): Page {
   return { ...teamPage(p, team, start, 'cal'), span: 'month', month: monthOf(start), hl: { team, start } };
 }
 
-/** FK-123: the one team a League view outlines (a place chip's click), the part of its mark the address keeps. */
+/** FK-147: the rows page `p` lights: only the ones picked in the league it shows. */
+export function litOf(p: Page): string[] {
+  const league = p.view === 'league' ? p.lcomp ?? DEFAULT_LEAGUE : p.view === 'table' || p.view === 'relegation' ? p.league ?? DEFAULT_LEAGUE : undefined;
+  return league && p.lit?.league === league ? p.lit.teams : [];
+}
+/** `teams` lit in league `league`'s table (none: no row). */
+export const litIn = (league: LeagueSlug, teams: string[]): Page['lit'] => (teams.length ? { league, teams } : undefined);
+
+/** FK-123: the one team a cup's League view outlines (a place chip's click), the part of its mark the address keeps. */
 const markedTeam = (p: Page) => (p.lmark && p.lmark.comp === p.lcomp && p.lmark.mark.kind === 'rows' && p.lmark.mark.teams[0] === p.lmark.mark.teams[1] ? p.lmark.mark.teams[0] : undefined);
 
 /** The address of a page. Only the day view reads its date back (FK-142, `pageFromSearch`); the other views write it but a
@@ -182,7 +191,7 @@ export function pageSearch(p: Page): string {
   // FK-136: the Champions League's addresses stay as they were; the other league-phase competitions name themselves
   if ((p.view === 'ucl' || p.view === 'whatif') && lpOf(p) !== UCL_SLUG) q.set('cup', lpOf(p));
   if (p.view === 'ucl' || p.view === 'whatif') return `?${q}`;
-  if (p.view === 'table' || p.view === 'relegation') { q.set('league', p.league ?? DEFAULT_LEAGUE); if (p.view === 'table' && p.mark) q.set('team', p.mark); return `?${q}`; }
+  if (p.view === 'table' || p.view === 'relegation') { q.set('league', p.league ?? DEFAULT_LEAGUE); if (litOf(p).length) q.set('team', litOf(p).join('-')); return `?${q}`; }
   if (p.view === 'rounds') { q.set('league', p.league ?? DEFAULT_LEAGUE); if (p.round) q.set('round', String(p.round)); return `?${q}`; }
   if (p.view === 'clubs') return `?${q}`;
   if (p.view === 'cups') { q.set('cup', p.cup ?? DEFAULT_CUP); if (p.cupSim) q.set('sim', '1'); return `?${q}`; }
@@ -191,7 +200,7 @@ export function pageSearch(p: Page): string {
   if (p.view === 'wc') { q.set('year', String(p.wcYear ?? WC_LATEST)); if (p.wcTeam) q.set('team', p.wcTeam); if (p.wcSim) q.set('sim', '1'); else if (p.wcHow) q.set('how', p.wcHow); if (p.wcAt) q.set('at', String(p.wcAt)); return `?${q}`; }
   if (p.view === 'history') { q.set('comp', p.hcomp ?? DEFAULT_LEAGUE); if (p.hseason) q.set('season', String(p.hseason)); if (p.htie) q.set('tie', p.htie); return `?${q}`; }
   if (p.view === 'grid') q.set('league', p.league ?? DEFAULT_LEAGUE);
-  if (p.view === 'league') { q.set('comp', p.lcomp ?? DEFAULT_LEAGUE); if (p.lmode === 'cal') q.set('mode', 'cal'); const t = markedTeam(p); if (t) q.set('team', t); }
+  if (p.view === 'league') { q.set('comp', p.lcomp ?? DEFAULT_LEAGUE); if (p.lmode === 'cal') q.set('mode', 'cal'); const t = litOf(p).join('-') || markedTeam(p); if (t) q.set('team', t); }
   if (p.view === 'slate' && p.scomp) q.set('comp', p.scomp);
   else if (p.view === 'slate' && p.smine) q.set('mine', '1');
   q.set('date', p.view === 'cal' ? (p.span === 'month' ? p.month : p.week) : p.view === 'list' ? p.month : p.day);
@@ -222,6 +231,7 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
   const date = q.get('date');
   if (!view && isDay(date)) return defaultPage(date);
   const team = q.get('team') ?? undefined;
+  const litTeams = team && /^\d+(-\d+)*$/.test(team) ? [...new Set(team.split('-'))] : [];
   const span = q.get('span');
   if (span === '1' || span === '2') p.span = Number(span) as 1 | 2;
   else if (span === 'month') p.span = 'month';
@@ -255,11 +265,11 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
   if (view === 'trailing') { const c = q.get('comp'); return { ...p, view, comp: c && TRAILING_COMPS.includes(c) ? c : DEFAULT_TRAILING }; }
   if (view === 'league') {
     const lcomp = isLeagueViewComp(q.get('comp')) ? q.get('comp')! : DEFAULT_LEAGUE;
-    return { ...p, view, lcomp, ...(isLeague(lcomp) ? { league: lcomp } : {}), lmode: q.get('mode') === 'cal' ? 'cal' : undefined, ...(team && /^\d+$/.test(team) ? { lmark: { comp: lcomp, mark: { kind: 'rows' as const, teams: [team, team] as [string, string] } } } : {}) };
+    return { ...p, view, lcomp, ...(isLeague(lcomp) ? { league: lcomp, lit: litIn(lcomp, litTeams) } : {}), lmode: q.get('mode') === 'cal' ? 'cal' : undefined, ...(!isLeague(lcomp) && team && /^\d+$/.test(team) ? { lmark: { comp: lcomp, mark: { kind: 'rows' as const, teams: [team, team] as [string, string] } } } : {}) };
   }
   if (view === 'rounds') { const l = q.get('league'); const n = Number(q.get('round')); return { ...p, view, league: isLeague(l) ? l : DEFAULT_LEAGUE, ...(Number.isInteger(n) && n > 0 ? { round: n } : {}) }; }
   if (view === 'grid') { const l = q.get('league'); return { ...p, view, league: isLeague(l) ? l : DEFAULT_LEAGUE }; }
-  if (view === 'table' || view === 'relegation') { const l = q.get('league'); return { ...p, view, league: isLeague(l) ? l : DEFAULT_LEAGUE, ...(view === 'table' && team && /^\d+$/.test(team) ? { mark: team } : {}) }; }
+  if (view === 'table' || view === 'relegation') { const l = q.get('league'); const league = isLeague(l) ? l : DEFAULT_LEAGUE; return { ...p, view, league, lit: litIn(league, litTeams) }; }
   return p;
 }
 

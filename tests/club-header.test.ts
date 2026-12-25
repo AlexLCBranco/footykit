@@ -21,13 +21,13 @@ describe('leaguePosition: the record', () => {
 
 describe('table address with an outlined club', () => {
   it('writes and reads the club as team=', () => {
-    const p = { ...defaultPage('2026-11-21'), view: 'table' as const, league: 'eng.1' as const, mark: '359' };
+    const p = { ...defaultPage('2026-11-21'), view: 'table' as const, league: 'eng.1' as const, lit: { league: 'eng.1' as const, teams: ['359'] } };
     const q = pageSearch(p);
     expect(q).toBe('?view=table&league=eng.1&team=359');
-    expect(pageFromSearch(q, '2026-11-21', model)).toMatchObject({ view: 'table', league: 'eng.1', mark: '359' });
+    expect(pageFromSearch(q, '2026-11-21', model)).toMatchObject({ view: 'table', league: 'eng.1', lit: { league: 'eng.1', teams: ['359'] } });
   });
   it('a table without a club outlines none', () => {
     expect(pageSearch({ ...defaultPage('2026-11-21'), view: 'table', league: 'eng.1' })).toBe('?view=table&league=eng.1');
-    expect(pageFromSearch('?view=table&league=eng.1', '2026-11-21', model).mark).toBeUndefined();
+    expect(pageFromSearch('?view=table&league=eng.1', '2026-11-21', model).lit).toBeUndefined();
   });
 });

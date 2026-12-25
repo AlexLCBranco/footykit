@@ -115,9 +115,17 @@ function Loaded({ model }: { model: Model }) {
   // history writes happen here, not in a state updater (React may call an updater twice)
   const current = useRef(entry);
   current.current = entry;
-  const onPage = useCallback((page: Page) => {
+  const onPage = useCallback((page: Page, here?: boolean) => {
     const cur = current.current;
     if (JSON.stringify(cur.page) === JSON.stringify(page)) return;
+    // FK-147: a change of the page on screen (a row lit) is kept by its entry: no step of its own, and no scroll
+    if (here) {
+      const same: Entry = { ...cur, page, scroll: window.scrollY };
+      window.history.replaceState(same, '', pageSearch(page));
+      current.current = same;
+      setEntry(same);
+      return;
+    }
     const idx = cur.idx + 1;
     const trail = [...cur.trail.slice(0, idx), trailName(page, model)];
     const next: Entry = { fk: 1, page, idx, trail };

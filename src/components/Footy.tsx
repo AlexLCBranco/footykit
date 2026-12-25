@@ -15,7 +15,7 @@ import { DayList } from './DayList';
 import { pickedDays, stepDay } from '../data/slateDays';
 import { localPicksStore, usePicks } from '../slate/picks';
 import { DayStrip } from './DayStrip';
-import { GRID_DAYS, WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, lpOf, stepPage, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
+import { GRID_DAYS, WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, isLeague, litIn, litOf, lpOf, stepPage, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
 import { CompareView } from './CompareView';
 import { ZoomView } from './ZoomView';
 import type { LeagueSlug } from '../../config/season';
@@ -64,7 +64,8 @@ export interface FootyProps {
   timeZone?: string;
   width: number;
   history: History;
-  onPage: (p: Page) => void;
+  /** `here`: the page on screen changed a detail (its history entry is updated, not a new step) */
+  onPage: (p: Page, here?: boolean) => void;
   /** off in tests that must not fetch the day layer */
   live?: boolean;
 }
@@ -177,13 +178,14 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     focus: page.focus,
     onFocusOff: () => onPage({ ...page, focus: undefined }),
     onTeam: (id, day) => onPage(teamClickPage(page, id, day, today)),
-    onLeague: (comp, day, mark) => onPage({ ...leagueViewPage(page, comp, day), lmark: mark && { comp, mark } }),
+    // FK-147: one team's row in a league's table arrives lit, like a clicked one
+    onLeague: (comp, day, mark) => onPage({ ...leagueViewPage(page, comp, day), ...(isLeague(comp) && mark?.kind === 'rows' && mark.teams[0] === mark.teams[1] ? { lit: litIn(comp, [mark.teams[0]]) } : { lmark: mark && { comp, mark } }) }),
     onWindow: (id, start) => onPage(windowClickPage(page, id, start)),
     onHistory: (comp, season, tie) => onPage(historyPage(page, comp, season, tie)),
     onSeries: series.onSeries,
     onSeriesLeave: series.onSeriesLeave,
     onStandings: (team) => setStandings({ team }),
-    onLeagueTable: (league, team) => onPage({ ...page, view: 'table', league: league as LeagueSlug, mark: team }),
+    onLeagueTable: (league, team) => onPage({ ...page, view: 'table', league: league as LeagueSlug, lit: litIn(league as LeagueSlug, [team]) }),
     onTeamList: (team) => onPage(teamPage(page, team, today, 'list')),
     onCompare: (a, b, day, match) => onPage(comparePage(page, a, b, day || (page.view === 'cal' && page.span !== 'month' ? page.week : `${page.month}-01`), match)),
     onBigDay: (day) => onPage(allMatchesPage(page, day)),
@@ -197,6 +199,9 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const zoom = zoomOf(page);
   const vs = vsOf(page);
   const side = (page.view === 'cal' && page.team && !zoom) || (page.view === 'league' && page.lmode === 'cal') ? <SideArrows onPrev={monthNav(-1)} onNext={monthNav(1)} /> : undefined;
+  // FK-147: the lit rows of the league table on show
+  const litLeague = page.view === 'league' ? page.lcomp ?? DEFAULT_LEAGUE : page.league ?? DEFAULT_LEAGUE;
+  const lit = { lit: litOf(page), onLit: isLeague(litLeague) ? (teams: string[]) => onPage({ ...page, lit: litIn(litLeague, teams) }, true) : undefined };
   let view: ReactNode;
   // FK-129: a zoomed stretch of the club's Calendar or List
   // FK-130: two clubs side by side
@@ -209,14 +214,14 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'ucl') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><UclPage key={lpOf(page)} comp={lpOf(page)} today={today} tab={page.uclTab ?? 'table'} /></Suspense>;
   else if (page.view === 'whatif' && simLeague(page)) view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueWhatIfPage key={simLeague(page)} league={simLeague(page)!} today={today} /></Suspense>;
   else if (page.view === 'whatif') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><WhatIfPage key={lpOf(page)} comp={lpOf(page)} today={today} /></Suspense>;
-  else if (page.view === 'table') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueTablePage league={page.league ?? DEFAULT_LEAGUE} today={today} mark={page.mark} onRace={() => onPage({ ...page, view: 'relegation' })} /></Suspense>;
-  else if (page.view === 'relegation') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><RelegationPage league={page.league ?? DEFAULT_LEAGUE} today={today} onTable={() => onPage({ ...page, view: 'table' })} /></Suspense>;
+  else if (page.view === 'table') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueTablePage league={page.league ?? DEFAULT_LEAGUE} today={today} {...lit} onRace={() => onPage({ ...page, view: 'relegation' })} /></Suspense>;
+  else if (page.view === 'relegation') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><RelegationPage league={page.league ?? DEFAULT_LEAGUE} today={today} {...lit} onTable={() => onPage({ ...page, view: 'table' })} /></Suspense>;
   else if (page.view === 'cups') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><CupsPage cup={page.cup ?? DEFAULT_CUP} today={today} fit simOn={!!page.cupSim} /></Suspense>;
   else if (page.view === 'history') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><HistoryPage comp={page.hcomp ?? DEFAULT_LEAGUE} season={page.hseason} tie={page.htie} onPage={(c, y) => onPage(historyPage(page, c, y))} /></Suspense>;
   else if (page.view === 'wc') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><WorldCupPage year={page.wcYear ?? WC_LATEST} team={page.wcTeam} sim={!!page.wcSim} how={page.wcHow} at={page.wcAt} onAt={(at, how) => onPage({ ...page, view: 'wc', wcAt: at, ...(how ? { wcSim: undefined, wcHow: how } : {}) })} onPage={(year, team) => onPage({ ...page, view: 'wc', wcYear: year, wcTeam: team })} /></Suspense>;
   else if (page.view === 'trailing') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><TrailingPage comp={page.comp ?? DEFAULT_TRAILING} today={today} /></Suspense>;
   else if (page.view === 'player') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><PlayerPage pid={page.pid} today={today} onPlayer={(id) => onPage(playerPage(page, id))} /></Suspense>;
-  else if (page.view === 'league') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueView comp={page.lcomp ?? DEFAULT_LEAGUE} mode={page.lmode ?? 'list'} day={page.day} today={today} mark={page.lmark?.comp === page.lcomp ? page.lmark?.mark : undefined} onList={(d) => onPage({ ...page, day: d, lmode: undefined })} side={side} /></Suspense>;
+  else if (page.view === 'league') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueView comp={page.lcomp ?? DEFAULT_LEAGUE} mode={page.lmode ?? 'list'} day={page.day} today={today} {...lit} mark={page.lmark?.comp === page.lcomp ? page.lmark?.mark : undefined} onList={(d) => onPage({ ...page, day: d, lmode: undefined })} side={side} /></Suspense>;
   else if (page.view === 'rounds') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueRounds league={page.league ?? DEFAULT_LEAGUE} round={page.round} today={today} /></Suspense>;
   else if (page.view === 'grid') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueGrid league={page.league ?? DEFAULT_LEAGUE} start={page.day} today={today} onDay={(d) => onPage({ ...page, view: 'day', team: undefined, day: d })} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;

@@ -17,6 +17,7 @@ import { MatchRow } from './DayList';
 import { TodayStrip } from './Stakes';
 import CupsPage from './CupsPage';
 import LeagueTablePage from './LeagueTablePage';
+import type { LitProps } from './PickedTeams';
 import UclPage from './UclPage';
 import { isLeague, isLpComp, type LeagueMode } from './page';
 import { MarkContext } from './markCtx';
@@ -79,7 +80,7 @@ function WeekGames({ comp, day, today, byDay, onDay }: { comp: string; day: stri
 }
 
 /** `onList`: a Calendar day header opens that day in List mode. */
-export default function LeagueView({ comp, mode, day, today, onList, side, mark }: { comp: string; mode: LeagueMode; day: string; today: string; onList: (d: string) => void; /** FK-49: the side arrows (Calendar mode) */ side?: ReactNode; /** FK-82: the rows or tie its standings outline */ mark?: LvMark }) {
+export default function LeagueView({ comp, mode, day, today, onList, side, mark, lit, onLit }: LitProps & { comp: string; mode: LeagueMode; day: string; today: string; onList: (d: string) => void; /** FK-49: the side arrows (Calendar mode) */ side?: ReactNode; /** FK-82: the rows or tie its standings outline */ mark?: LvMark }) {
   const { model } = useFooty();
   const byDay = useMemo(() => compDays(model.snap.matches, comp, model.dayOf), [model, comp]);
   const teams = useMemo(() => compTeams(model.snap.matches, comp, (id) => model.team(id).short), [model, comp]);
@@ -100,7 +101,7 @@ export default function LeagueView({ comp, mode, day, today, onList, side, mark 
         </div>
       </section>
       <section className="fk-lv-standings" data-testid="league-standings"><MarkContext.Provider value={mark}>
-        {isLeague(comp) ? <LeagueTablePage key={comp} league={comp} today={today} /> : isLpComp(comp) ? <UclPage key={comp} comp={comp} today={today} tab={uclTab} onTab={setUclTab} /> : <CupsPage cup={comp} today={today} />}</MarkContext.Provider>
+        {isLeague(comp) ? <LeagueTablePage key={comp} league={comp} today={today} lit={lit} onLit={onLit} /> : isLpComp(comp) ? <UclPage key={comp} comp={comp} today={today} tab={uclTab} onTab={setUclTab} /> : <CupsPage cup={comp} today={today} />}</MarkContext.Provider>
       </section>
     </div>
   );

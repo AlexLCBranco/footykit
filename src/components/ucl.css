@@ -1048,3 +1048,127 @@ button.fk-rail-past-line:hover {
   color: var(--fk-link);
   text-decoration: underline;
 }
+
+/* FK-147: rows lit by a click: a band and a bar in a colour no zone has (the zone's own stripe stays, left of the bar) */
+.fk-ucl-table tr.fk-row-pick {
+  cursor: pointer;
+  user-select: none; /* a quick click on row after row never selects text */
+}
+.fk-ucl-table tr.fk-row-pick:hover td {
+  background: rgb(255 255 255 / 0.05);
+}
+.fk-ucl-table tr.fk-row-lit td {
+  background: rgb(201 139 255 / 0.2);
+}
+.fk-ucl-table tr.fk-row-lit:hover td {
+  background: rgb(201 139 255 / 0.27);
+}
+.fk-ucl-table tr.fk-row-lit td:first-child {
+  box-shadow: inset 4px 0 0 #c98bff;
+}
+.fk-picked-count {
+  font-size: 12.5px;
+  color: #d9b3ff;
+  white-space: nowrap;
+}
+.fk-picked-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.fk-picked {
+  box-sizing: border-box;
+  min-width: 440px;
+  width: max-content;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--fk-border);
+  border-left: 4px solid #c98bff;
+  border-radius: 8px;
+  background: var(--fk-surface);
+  font-size: 13px;
+}
+.fk-picked h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.fk-picked h3:not(:first-child) {
+  margin-top: 10px;
+}
+.fk-picked h3 .fk-muted {
+  font-weight: 400;
+}
+.fk-picked p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  max-width: 440px;
+}
+.fk-picked ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fk-picked-table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.fk-picked-table th,
+.fk-picked-table td {
+  padding: 2px 6px;
+  min-width: 22px;
+  text-align: center;
+}
+.fk-picked-table th {
+  color: var(--fk-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.fk-picked-table .fk-tl {
+  text-align: left;
+}
+.fk-picked-table .fk-pts {
+  font-weight: 700;
+}
+.fk-picked-gap { cursor: help; }
+.fk-picked-gap-up { color: var(--fk-win); }
+.fk-picked-gap-down { color: var(--fk-loss); }
+.fk-picked-gap-same { color: var(--fk-draw); }
+.fk-picked-game,
+.fk-picked-next {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  white-space: nowrap;
+}
+.fk-picked-game {
+  grid-template-columns: 66px 140px 42px 140px;
+}
+.fk-picked-next {
+  grid-template-columns: 66px 72px max-content max-content;
+}
+.fk-picked-day {
+  color: var(--fk-muted);
+}
+.fk-picked-home {
+  display: flex;
+  justify-content: flex-end;
+}
+.fk-picked-score {
+  color: inherit;
+  text-align: center;
+  font-weight: 700;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.fk-picked-ha {
+  color: var(--fk-muted);
+  text-decoration: none;
+}
+.fk-picked-score:hover,
+.fk-picked-ha:hover {
+  color: var(--fk-link);
+  text-decoration: underline;
+}

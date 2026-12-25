@@ -10,22 +10,29 @@ import { gapText, relegationRace, statusText } from '../data/relegation';
 import { relegationRules } from '../data/relegationRules';
 import { matchUrl } from '../data/snapshot';
 import { ordinal } from '../data/tags';
+import { leagueTable } from '../data/leagueTable';
 import { TeamLink } from './Bits';
 import { useFooty } from './ctx';
+import { BesideTable } from './LeagueLeaders';
 import { Square } from './LeagueTablePage';
+import { PickedBox, PickedCount, useLitRows, type LitProps } from './PickedTeams';
 import './ucl.css';
 
 const ZONE_CLASS = { down: 'fk-lz-rel', playoff: 'fk-lz-relpo', close: '' } as const;
 
-export default function RelegationPage({ league, today, onTable }: { league: LeagueSlug; today: string; onTable: () => void }) {
+export default function RelegationPage({ league, today, onTable, lit, onLit }: LitProps & { league: LeagueSlug; today: string; onTable: () => void }) {
   const { model, timeZone } = useFooty();
   const comp = model.comp(league);
   const race = useMemo(() => relegationRace(model.snap, league), [model, league]);
   const rules = useMemo(() => relegationRules(league, comp.name, race, (t) => model.team(t).name), [league, comp.name, race, model]);
+  // FK-147: the rows lit in the whole table are lit here too (a lit team that isn't listed here still counts)
+  const table = useMemo(() => leagueTable(model.snap, league).rows, [model, league]);
+  const picks = useLitRows({ lit, onLit }, useMemo(() => table.map((r) => r.team), [table]));
   return (
     <div className="fk-ucl fk-lt fk-rel" data-testid="rel-page" data-league={league}>
       <div className="fk-ucl-head">
         <h2>{comp.name} <span className="fk-muted">· relegation race</span></h2>
+        <PickedCount n={picks.teams.length} onClear={picks.clear} />
         <button type="button" className="fk-btn" onClick={onTable} title={`The whole ${comp.name} table`} data-testid="rel-to-table">See the whole table</button>
       </div>
 
@@ -56,6 +63,7 @@ export default function RelegationPage({ league, today, onTable }: { league: Lea
       ) : (
         <>
           {race.complete && <p className="fk-muted" data-testid="rel-over">The season is over. This is how it ended.</p>}
+          <BesideTable aside={picks.teams.length > 0 && <PickedBox league={league} teams={picks.teams} rows={table} places={table} when={race.complete ? 'final table' : 'now'} today={today} />}>
           <table className="fk-table fk-ucl-table fk-rel-table" data-testid="rel-table">
             <thead>
               <tr>
@@ -71,7 +79,7 @@ export default function RelegationPage({ league, today, onTable }: { league: Lea
             </thead>
             <tbody>
               {race.rows.map((r, i) => (
-                <tr key={r.team} className={`${ZONE_CLASS[r.status]}${race.rows[i + 1] && race.rows[i + 1]!.status !== r.status ? ' fk-zone-end' : ''}`} data-testid="rel-row" data-team={model.team(r.team).abbr} data-status={r.status}>
+                <tr key={r.team} {...picks.row(r.team).props} className={`${ZONE_CLASS[r.status]}${race.rows[i + 1] && race.rows[i + 1]!.status !== r.status ? ' fk-zone-end' : ''}${picks.row(r.team).className}`} data-testid="rel-row" data-team={model.team(r.team).abbr} data-status={r.status}>
                   <td className="fk-rank" title={`${ordinal(r.place)} of ${race.size}`}>{r.place}</td>
                   <td className="fk-tl fk-ucl-team"><TeamLink id={r.team} day={today} label="short" /></td>
                   <td className={`fk-tl fk-rel-status fk-rel-${r.status}`} data-testid="rel-status">{statusText(r.status, race.complete)}</td>
@@ -90,6 +98,7 @@ export default function RelegationPage({ league, today, onTable }: { league: Lea
               ))}
             </tbody>
           </table>
+          </BesideTable>
 
           <section className="fk-lt-extra fk-rel-between" data-testid="rel-between">
             <h3>Games between these teams still to play</h3>

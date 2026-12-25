@@ -26,6 +26,7 @@ import { useHoverPopup } from './hoverPopup';
 import { useLvMark } from './markCtx';
 import { rowMarked } from '../data/compContext';
 import { LeagueLeaders } from './LeagueLeaders';
+import { PickedBox, PickedCount, useLitRows, type LitProps } from './PickedTeams';
 
 /** FK-81: the attribute a record cell carries: "<team>:<which games>:<which result>". */
 const GAMES_ATTR = 'data-lt-games';
@@ -157,12 +158,10 @@ function MoveCell({ mv, n }: { mv?: Move; n: number }) {
 
 const zoneAt = (zones: LeagueZone[], pos: number) => zones.find((z) => pos >= z.from && pos <= z.to);
 
-export default function LeagueTablePage({ league, today, onRace, mark }: { league: LeagueSlug; today: string; /** FK-72: open this league's relegation race */ onRace?: () => void; /** FK-85: the club whose row is outlined */ mark?: string }) {
+export default function LeagueTablePage({ league, today, onRace, lit, onLit }: LitProps & { league: LeagueSlug; today: string; /** FK-72: open this league's relegation race */ onRace?: () => void }) {
   const { model } = useFooty();
   // FK-82: the League view's outline (a competition icon's click)
   const lvMark = useLvMark();
-  // FK-85: the outlined row (a club header's place opened the table) is brought into view once
-  useEffect(() => { if (mark) document.querySelector('[data-testid="league-row"][data-mark]')?.scrollIntoView({ block: 'nearest' }); }, [mark, league]);
   const rules = LEAGUES[league];
   // FK-43: the table as it stood after round N (◀ ▶ beside the label, or ← →); it opens on the latest played round
   const { days } = useMemo(() => leagueMatchdays(model.snap, league), [model, league]);
@@ -207,6 +206,8 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
   const played = useMemo(() => countedMatches(model.snap, league, n, latest), [model, league, n, latest]);
   const order = useMemo(() => table.rows.map((r) => r.team), [table]);
   const top = useMemo(() => topHalf(order), [order]);
+  // FK-147: the rows lit by a click
+  const picks = useLitRows({ lit, onLit }, order);
   const recs = useMemo(() => (set === 'main' ? undefined : setRecords(order, played, set)), [order, played, set]);
   const half = Math.ceil(order.length / 2);
   const groups: [SplitKey, SplitKey] = set === 'halves' ? ['top', 'bottom'] : ['home', 'away'];
@@ -221,14 +222,16 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
     const [team, group, res] = v.split(':') as [string, SplitKey, ResKey];
     return <RecordGames team={team} group={group} res={res} games={splitGames(team, played, group, top, res)} />;
   }, { className: 'fk-lt-games-pop', label: 'Games', testId: 'lt-games-popup', pin: true });
+  const when = fresh ? 'no games played yet' : table.complete ? 'final table' : `after ${n} round${n === 1 ? '' : 's'}`;
   return (
     <div className="fk-ucl fk-lt" data-testid="league-page" data-league={league} data-set={set} {...gamesPop.handlers}>
       <div className="fk-ucl-head">
         <h2>{comp.name} <span className="fk-muted" data-testid="lt-season">{currentEdition(league, model.snap)}</span></h2>
+        <PickedCount n={picks.teams.length} onClear={picks.clear} />
         <span className="fk-lt-nav" data-testid="lt-nav">
           <button type="button" className="fk-lt-arrow" disabled={n <= 1} aria-label="The table a round earlier" title="A round earlier (←)" onClick={() => step(-1)} data-testid="lt-prev">◀</button>
           <span className="fk-muted" data-testid="lt-round" data-round={n} title={n < latest ? `The table as it stood after round ${n}: the matches of rounds 1–${n} (a postponed match counts in its own round)` : 'The table now'}>
-            {fresh ? `No games played yet${first ? `. Round 1 is on ${shortDay(model.dayOf(first))}` : ''}` : table.complete ? 'final table' : `after ${n} round${n === 1 ? '' : 's'}`}
+            {fresh ? `No games played yet${first ? `. Round 1 is on ${shortDay(model.dayOf(first))}` : ''}` : when}
           </span>
           <button type="button" className="fk-lt-arrow" disabled={n >= latest} aria-label="The table a round later" title="A round later (→)" onClick={() => step(1)} data-testid="lt-next">▶</button>
         </span>
@@ -241,7 +244,7 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
           {rules.zones.some((z) => z.maybe) && <span className="fk-ucl-zone-key fk-lz-maybe-key">hatched: only with some outcomes</span>}
         </span>
       </div>
-      <LeagueLeaders league={league} today={today}>
+      <LeagueLeaders league={league} today={today} picked={picks.teams.length > 0 && <PickedBox league={league} teams={picks.teams} rows={table.rows} places={now.rows} when={when} today={today} />}>
       <SplitTable key={set} className="fk-table fk-ucl-table" testId="league-split" head={set === 'main' ? <tr>
             <th>#</th><th className="fk-lt-move" title="Places moved since the round before"></th><th className="fk-tl">Team</th><th title="Points">Pts</th><th title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th><th title="Goals scored">GF</th><th title="Goals let in">GA</th><th title="Goal difference: scored minus let in">GD</th>
             <th className="fk-tl" title="The last 5 league results and the next 3 league matches">Last 5 · next 3</th>
@@ -252,8 +255,9 @@ export default function LeagueTablePage({ league, today, onRace, mark }: { leagu
             const z = zones[i];
             const end = !!z && zones[i + 1]?.kind !== z.kind;
             const tip = [z?.tip ?? '', fresh ? 'No games yet: every team has 0 points' : r.level ? 'Level with another team on every rule the data allows (shared place)' : ''].filter(Boolean).join('\n');
+            const pick = picks.row(r.team);
             return (
-              <tr key={r.team} className={`${z ? `fk-lz-${z.kind}` : ''}${z?.open ? ' fk-lz-maybe' : ''}${end ? ' fk-zone-end' : ''}${r.team === mark || rowMarked(lvMark, r.team) ? ' fk-row-mark' : ''}`} data-testid="league-row" data-team={model.team(r.team).abbr} data-mark={r.team === mark || undefined} data-outline={rowMarked(lvMark, r.team) || undefined}>
+              <tr key={r.team} {...pick.props} className={`${z ? `fk-lz-${z.kind}` : ''}${z?.open ? ' fk-lz-maybe' : ''}${end ? ' fk-zone-end' : ''}${rowMarked(lvMark, r.team) ? ' fk-row-mark' : ''}${pick.className}`} data-testid="league-row" data-team={model.team(r.team).abbr} data-outline={rowMarked(lvMark, r.team) || undefined}>
                 <td className="fk-rank" title={tip || undefined}>{fresh ? '–' : r.rank}{!fresh && r.level && <span className="fk-ucl-eq">=</span>}</td>
                 <MoveCell mv={mvs?.get(r.team)} n={n} />
                 <td className="fk-tl fk-ucl-team"><TeamLink id={r.team} day={today} label="short" />{n >= latest && <StakeTagsNow league={league} team={r.team} />}</td>

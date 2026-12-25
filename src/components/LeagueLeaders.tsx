@@ -30,20 +30,20 @@ function List({ title, tip, rows, kind, today }: { title: string; tip: string; r
   );
 }
 
-/** `children`: the table. The lists are placed after measuring it, so the table lays out exactly as without them. */
-export function LeagueLeaders({ league, today, children }: { league: string; today: string; children: ReactNode }) {
-  const { model } = useFooty();
-  const l = model.snap.leaders?.[league];
+/** `children`: the table (or its SplitTable); `aside` is placed after measuring it, so the table lays out exactly as
+ * without it. The holder is there with nothing beside the table too: something appearing never re-mounts the table. */
+export function BesideTable({ aside: content, children }: { aside: ReactNode; children: ReactNode }) {
   const holder = useRef<HTMLDivElement>(null);
   const aside = useRef<HTMLElement>(null);
   const [at, setAt] = useState<{ left: number; h: number } | null>(null);
 
+  const some = !!content;
   useLayoutEffect(() => {
     const el = holder.current;
-    if (!el || !l) return;
+    if (!el || !some) return;
     const place = () => {
       const box = el.getBoundingClientRect();
-      const tables = [...el.querySelectorAll(':scope > .fk-split > table')];
+      const tables = [...el.querySelectorAll(':scope > .fk-split > table, :scope > table')];
       const right = Math.max(0, ...tables.map((t) => t.getBoundingClientRect().right - box.left));
       const w = aside.current?.offsetWidth ?? 0;
       const left = Math.ceil(right + GAP);
@@ -53,23 +53,34 @@ export function LeagueLeaders({ league, today, children }: { league: string; tod
     place();
     const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(place);
     ro?.observe(el);
-    const split = el.querySelector(':scope > .fk-split');
+    const split = el.querySelector(':scope > .fk-split, :scope > table');
     if (split) ro?.observe(split);
+    // what is beside the table changes size too (FK-147: another team picked)
+    if (aside.current) ro?.observe(aside.current);
     window.addEventListener('resize', place);
     return () => { ro?.disconnect(); window.removeEventListener('resize', place); };
-  }, [l]);
+  }, [some]);
 
-  if (!l || (!l.g.length && !l.a.length)) return <>{children}</>;
   return (
-    <div ref={holder} className="fk-ll-holder" style={at ? { minHeight: at.h } : undefined}>
+    <div ref={holder} className="fk-ll-holder" style={some && at ? { minHeight: at.h } : undefined}>
       {children}
-      <aside ref={aside} className={`fk-ll${at ? ' fk-ll-beside' : ''}`} style={at ? { left: at.left } : undefined} data-testid="leaders" data-place={at ? 'beside' : 'below'}>
-        <p className="fk-ll-head">Best players this season, in league games only</p>
-        <div className="fk-ll-lists">
-          {l.g.length > 0 && <List title="Goals" tip="Who scored the most goals" rows={l.g} kind="g" today={today} />}
-          {l.a.length > 0 && <List title="Assists" tip="An assist is the last pass to the player who scores" rows={l.a} kind="a" today={today} />}
-        </div>
-      </aside>
+      {some && <aside ref={aside} className={`fk-ll${at ? ' fk-ll-beside' : ''}`} style={at ? { left: at.left } : undefined} data-testid="beside-table" data-place={at ? 'beside' : 'below'}>{content}</aside>}
     </div>
   );
+}
+
+/** `picked`: FK-147's box about the lit rows, above the lists. */
+export function LeagueLeaders({ league, today, picked, children }: { league: string; today: string; picked?: ReactNode; children: ReactNode }) {
+  const { model } = useFooty();
+  const l = model.snap.leaders?.[league];
+  const lists = l && (l.g.length > 0 || l.a.length > 0) && (
+    <div data-testid="leaders">
+      <p className="fk-ll-head">Best players this season, in league games only</p>
+      <div className="fk-ll-lists">
+        {l.g.length > 0 && <List title="Goals" tip="Who scored the most goals" rows={l.g} kind="g" today={today} />}
+        {l.a.length > 0 && <List title="Assists" tip="An assist is the last pass to the player who scores" rows={l.a} kind="a" today={today} />}
+      </div>
+    </div>
+  );
+  return <BesideTable aside={picked || lists ? <>{picked}{lists}</> : null}>{children}</BesideTable>;
 }
