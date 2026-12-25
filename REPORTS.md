@@ -2,6 +2,15 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25 — Batch C: FK-147
+
+**Built:** v0.155.0 FK-147: a click on a row of a league table lights it, as many rows as you like. A second click, "Clear" or Esc turns them off. All six leagues, and their Relegation pages.
+**Claude chat's proposal, not your words:** what the box holds. Two or more teams: points, the gap between each pair, their games against each other (played and to come). One team: its next five league games with each opponent's place. Tell me what you would rather see there.
+**My choices:** the box sits above the top scorers' lists, which move down. It also shows on the Relegation page and under a league's Calendar. A click on a number with a dotted line still lists its games, so it does not light the row. Lighting a row is not a step of ← →. With a pop-up open, the first Esc closes that. A click on a competition's icon still only outlines the match's two teams, as before.
+**Checked automatically:** lint, typecheck, unit (1051), Playwright (316), no waiting for another repo's check. In the full run 315 passed; one old test (fk117, the marks menu) failed because the PC's network changed during it (ERR_NETWORK_CHANGED). It passed 5 times out of 5 on its own; the full run was not repeated. New: tests/fk147.test.ts, e2e/fk147.spec.ts.
+**By hand:** nothing to test.
+**Batches still waiting:** none, the backlog is empty.
+
 ## 2026-12-25 — Batch B: FK-146
 
 **Built:** v0.154.0 FK-146: a switch in the top bar, "All · Europe · South America". It narrows the Slate, My Slate, Today, Clubs, the menus of Tables and Leagues, the big-day labels and the day counts.
