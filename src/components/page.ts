@@ -14,14 +14,16 @@ import { addDaysToSpan, parseZoom, zoomParam, zoomRange, type ZoomSpan } from '.
  * cups pages, trailing = goals while trailing per competition, league = one competition's games, teams and standings
  * (FK-45), wc = the World Cup's editions (FK-59), relegation = a league's relegation race (FK-72, its league is `league`),
  * player = find a player and see who he is (FK-138, the player is `pid`), rounds = a league's schedule one round at a time
- * (FK-144, its league is `league`, its round `round`) */
-export type View = 'day' | 'slate' | 'clubs' | 'cal' | 'list' | 'ucl' | 'whatif' | 'table' | 'cups' | 'trailing' | 'league' | 'wc' | 'history' | 'relegation' | 'player' | 'rounds';
+ * (FK-144, its league is `league`, its round `round`), grid = a league's clubs by days (FK-145, two weeks from `day`) */
+export type View = 'day' | 'slate' | 'clubs' | 'cal' | 'list' | 'ucl' | 'whatif' | 'table' | 'cups' | 'trailing' | 'league' | 'wc' | 'history' | 'relegation' | 'player' | 'rounds' | 'grid';
 /** FK-65: the World Cup page's How (the simulator is `wcSim`); unset = Bracket, or Groups for an edition with no bracket */
 export type WcHow = 'groups' | 'bracket';
 /** FK-65: the one World Cup with no knockout bracket (a final group decided the title); tests/nav.test.ts checks the data */
 export const WC_NO_BRACKET = [1950];
 /** FK-45: the League view's modes, calendarkit's List (one day) and Calendar (a week of days) */
 export type LeagueMode = 'list' | 'cal';
+/** FK-145: how many days a league's Grid shows. */
+export const GRID_DAYS = 14;
 export type Span = 1 | 2 | 'month';
 
 export interface Page {
@@ -184,6 +186,7 @@ export function pageSearch(p: Page): string {
   if (p.view === 'player') { if (p.pid) q.set('id', p.pid); return `?${q}`; }
   if (p.view === 'wc') { q.set('year', String(p.wcYear ?? WC_LATEST)); if (p.wcTeam) q.set('team', p.wcTeam); if (p.wcSim) q.set('sim', '1'); else if (p.wcHow) q.set('how', p.wcHow); if (p.wcAt) q.set('at', String(p.wcAt)); return `?${q}`; }
   if (p.view === 'history') { q.set('comp', p.hcomp ?? DEFAULT_LEAGUE); if (p.hseason) q.set('season', String(p.hseason)); if (p.htie) q.set('tie', p.htie); return `?${q}`; }
+  if (p.view === 'grid') q.set('league', p.league ?? DEFAULT_LEAGUE);
   if (p.view === 'league') { q.set('comp', p.lcomp ?? DEFAULT_LEAGUE); if (p.lmode === 'cal') q.set('mode', 'cal'); const t = markedTeam(p); if (t) q.set('team', t); }
   if (p.view === 'slate' && p.scomp) q.set('comp', p.scomp);
   else if (p.view === 'slate' && p.smine) q.set('mine', '1');
@@ -251,13 +254,14 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
     return { ...p, view, lcomp, ...(isLeague(lcomp) ? { league: lcomp } : {}), lmode: q.get('mode') === 'cal' ? 'cal' : undefined, ...(team && /^\d+$/.test(team) ? { lmark: { comp: lcomp, mark: { kind: 'rows' as const, teams: [team, team] as [string, string] } } } : {}) };
   }
   if (view === 'rounds') { const l = q.get('league'); const n = Number(q.get('round')); return { ...p, view, league: isLeague(l) ? l : DEFAULT_LEAGUE, ...(Number.isInteger(n) && n > 0 ? { round: n } : {}) }; }
+  if (view === 'grid') { const l = q.get('league'); return { ...p, view, league: isLeague(l) ? l : DEFAULT_LEAGUE }; }
   if (view === 'table' || view === 'relegation') { const l = q.get('league'); return { ...p, view, league: isLeague(l) ? l : DEFAULT_LEAGUE, ...(view === 'table' && team && /^\d+$/.test(team) ? { mark: team } : {}) }; }
   return p;
 }
 
 export function isPage(x: unknown): x is Page {
   const p = x as Page;
-  return !!p && typeof p === 'object' && ['day', 'slate', 'clubs', 'cal', 'list', 'ucl', 'whatif', 'table', 'cups', 'trailing', 'league', 'wc', 'history', 'relegation', 'player', 'rounds'].includes(p.view) && typeof p.day === 'string' && typeof p.week === 'string' && typeof p.month === 'string' && typeof p.listFrom === 'string';
+  return !!p && typeof p === 'object' && ['day', 'slate', 'clubs', 'cal', 'list', 'ucl', 'whatif', 'table', 'cups', 'trailing', 'league', 'wc', 'history', 'relegation', 'player', 'rounds', 'grid'].includes(p.view) && typeof p.day === 'string' && typeof p.week === 'string' && typeof p.month === 'string' && typeof p.listFrom === 'string';
 }
 
 /** "Nov 8 – 14", "Nov 29 – Dec 5" (calendarkit's pageTitle.ts) */
@@ -280,6 +284,7 @@ export function pagePart(p: Page, model: Model): string {
   if (p.view === 'whatif') { const l = simLeague(p); return `${l ? model.comp(l).name : lpOf(p) === UCL_SLUG ? 'UCL' : model.comp(lpOf(p)).name} simulator`; }
   if (p.view === 'table') return `${model.comp(p.league ?? DEFAULT_LEAGUE).name} table`;
   if (p.view === 'rounds') return `${model.comp(p.league ?? DEFAULT_LEAGUE).name} ${p.round ? `round ${p.round}` : 'schedule'}`;
+  if (p.view === 'grid') return `${model.comp(p.league ?? DEFAULT_LEAGUE).name} grid · ${dayRange(p.day, addDays(p.day, GRID_DAYS - 1))}`;
   if (p.view === 'relegation') return `${model.comp(p.league ?? DEFAULT_LEAGUE).name} relegation race`;
   if (p.view === 'cups') return `${model.comp(p.cup ?? DEFAULT_CUP).name}${p.cupSim ? ' simulator' : ''}`;
   if (p.view === 'trailing') return `${model.comp(p.comp ?? DEFAULT_TRAILING).name} goals while trailing`;
@@ -302,6 +307,8 @@ export function stepPage(p: Page, dir: 1 | -1, model: Model): Page {
   // FK-45: the League view steps a day (List) or a week (Calendar), "no games" days included; no season bounds (a cup's
   // season isn't the followed clubs')
   if (p.view === 'league') return { ...p, day: addDays(p.day, p.lmode === 'cal' ? 7 * dir : dir) };
+  // FK-145: two weeks on screen, a week at a time
+  if (p.view === 'grid') return { ...p, day: addDays(p.day, 7 * dir) };
   // FK-95: a competition's Slate jumps to the nearest day that competition has matches, never to an empty day
   if (p.view === 'slate' && p.scomp) { const d = stepDay(compMatchDays(model, p.scomp), p.day, dir); return d ? { ...p, day: d } : p; }
   // FK-97: "My Slate" jumps between the days with a picked match; the widget does that step (it holds the picks)

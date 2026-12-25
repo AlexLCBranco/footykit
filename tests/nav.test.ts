@@ -209,7 +209,7 @@ describe('FK-144: the Leagues section', () => {
     expect([sectionOf(old), scheduleHowOf(old), leagueOf(old)]).toEqual(['leagues', 'cal', 'ger.1']);
     expect(sectionOf(open('?view=league&comp=uefa.champions'))).toBe('tables');
     expect(LEAGUE_HOWS.map(([, l]) => l)).toEqual(['Table', 'Relegation', 'Slate', 'Simulator', 'History']);
-    expect(SCHEDULE_HOWS.map(([, l]) => l).slice(0, 2)).toEqual(['List', 'Calendar']);
+    expect(SCHEDULE_HOWS.map(([, l]) => l)).toEqual(['List', 'Calendar', 'Grid']);
   });
   it('its second line: the six leagues, the way of looking kept, the open round only for its own league', () => {
     const p = open('?view=rounds&league=eng.1&round=17');
@@ -243,7 +243,7 @@ describe('FK-144: the Leagues section', () => {
 
 describe("FK-75: whose controls sit in the header's second row", () => {
   const at = (search: string, width = 1840) => controlsInHeader(open(search), width);
-  const EVERY = ['', '?view=slate', '?view=slate&comp=eng.1', '?view=slate&comp=uefa.champions', '?view=clubs', `?view=cal&team=${team}`, `?view=list&team=${team}`, '?view=table&league=eng.1', '?view=league&comp=eng.1', '?view=rounds&league=eng.1', '?view=relegation&league=eng.1',
+  const EVERY = ['', '?view=slate', '?view=slate&comp=eng.1', '?view=slate&comp=uefa.champions', '?view=clubs', `?view=cal&team=${team}`, `?view=list&team=${team}`, '?view=table&league=eng.1', '?view=league&comp=eng.1', '?view=rounds&league=eng.1', '?view=grid&league=eng.1', '?view=relegation&league=eng.1',
     '?view=whatif&league=eng.1', '?view=history&comp=eng.1', '?view=ucl', '?view=cups&cup=eng.fa', '?view=wc&year=2022', '?view=trailing'];
   it('every place at a full-size window (the widget is 1840 px wide in a 1912 px window)', () => {
     for (const s of EVERY) expect(at(s), s).toBe(true);

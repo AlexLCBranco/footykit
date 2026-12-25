@@ -37,7 +37,7 @@ export function whereOf(p: Page): Where {
     // FK-95: a competition's Slate belongs to that competition's place
     case 'slate': return !p.scomp ? 'all' : isLeague(p.scomp) ? 'leagues' : 'cups';
     case 'clubs': case 'cal': case 'list': return 'clubs';
-    case 'table': case 'relegation': case 'rounds': return 'leagues';
+    case 'table': case 'relegation': case 'rounds': case 'grid': return 'leagues';
     case 'whatif': return simLeague(p) ? 'leagues' : 'cups';
     case 'history': return isLeague(p.hcomp ?? DEFAULT_LEAGUE) ? 'leagues' : 'cups';
     case 'league': return isLeague(p.lcomp ?? DEFAULT_LEAGUE) ? 'leagues' : 'cups';
@@ -79,7 +79,7 @@ export function leagueHowOf(p: Page): LeagueHow {
   return p.view === 'slate' ? 'slate' : p.view === 'whatif' ? 'sim' : p.view === 'history' ? 'history' : p.view === 'relegation' ? 'race' : 'table';
 }
 /** The day a day-by-day view opens on: the day already on screen in one (list, Slate, a competition's calendar), else today. */
-export const shownDay = (p: Page, today: string) => (p.view === 'day' || p.view === 'slate' || p.view === 'league' ? p.day : today);
+export const shownDay = (p: Page, today: string) => (p.view === 'day' || p.view === 'slate' || p.view === 'league' || p.view === 'grid' ? p.day : today);
 /** League `l` looked at `how` (the Slate opens on today unless the page already shows a day). */
 export function leaguePage(p: Page, l: LeagueSlug, how: LeagueHow, today: string): Page {
   const base: Page = { ...p, league: l, team: undefined };
@@ -90,17 +90,19 @@ export function leaguePage(p: Page, l: LeagueSlug, how: LeagueHow, today: string
 }
 
 // ---------- FK-144: the Leagues section, each league's own schedule ----------
-export type ScheduleHow = 'list' | 'cal';
+export type ScheduleHow = 'list' | 'cal' | 'grid';
 export const SCHEDULE_HOWS: [ScheduleHow, string, string][] = [
   ['list', 'List', "The league's games, one round at a time"],
   ['cal', 'Calendar', 'Every game of the league, a day or a week at a time'],
+  ['grid', 'Grid', 'Every club of the league and all its games, two weeks at a time'],
 ];
-export const scheduleHowOf = (p: Page): ScheduleHow => (p.view === 'league' ? 'cal' : 'list');
+export const scheduleHowOf = (p: Page): ScheduleHow => (p.view === 'league' ? 'cal' : p.view === 'grid' ? 'grid' : 'list');
 /** League `l`'s schedule looked at `how`: the List on the round open for that league (else the one being played), the
- * Calendar on the day on screen (else today). */
+ * Calendar and the Grid on the day on screen (else today). */
 export function schedulePage(p: Page, l: LeagueSlug, how: ScheduleHow, today: string): Page {
   const base: Page = { ...p, league: l, team: undefined };
   if (how === 'cal') return { ...base, view: 'league', lcomp: l, day: shownDay(p, today), lmode: p.view === 'league' ? p.lmode : undefined, lmark: undefined };
+  if (how === 'grid') return { ...base, view: 'grid', day: shownDay(p, today) };
   return { ...base, view: 'rounds', round: p.view === 'rounds' && p.league === l ? p.round : undefined };
 }
 
@@ -203,7 +205,7 @@ export function sectionOf(p: Page): Section {
     case 'slate': return 'slate';
     case 'day': case 'clubs': case 'cal': case 'list': return 'matches';
     case 'trailing': case 'player': return 'tools';
-    case 'rounds': return 'leagues';
+    case 'rounds': case 'grid': return 'leagues';
     // a league's calendar is in Leagues, a cup's stays in Tables
     case 'league': return isLeague(p.lcomp ?? DEFAULT_LEAGUE) ? 'leagues' : 'tables';
     default: return 'tables';
@@ -341,7 +343,7 @@ export function searchEntries(p: Page, model: Model, today: string, wc: WcTeamEd
   }
   for (const l of LEAGUE_SLUGS) {
     const c = model.comp(l);
-    for (const [h, how] of SCHEDULE_HOWS) out.push(entry(`${c.name} · ${how}`, 'Schedule', `${c.code} league schedule fixtures games ${h === 'list' ? 'rounds matchday' : ''}`, schedulePage(p, l, h, today), 2));
+    for (const [h, how] of SCHEDULE_HOWS) out.push(entry(`${c.name} · ${how}`, 'Schedule', `${c.code} league schedule fixtures games ${h === 'list' ? 'rounds matchday' : h === 'grid' ? 'clubs teams by days two weeks' : ''}`, schedulePage(p, l, h, today), 2));
   }
   for (const cup of CUP_WHAT) {
     const name = compName(model, cup);
@@ -375,7 +377,7 @@ export function searchFind(entries: SearchEntry[], query: string, limit = 12): S
 export function rulesTargetOf(p: Page, snap: Pick<Snapshot, 'matches' | 'generatedAt'>): { comp: string; edition: string } | undefined {
   const now = (comp: string) => ({ comp, edition: currentEdition(comp, snap) });
   switch (p.view) {
-    case 'table': case 'relegation': case 'rounds': return now(p.league ?? DEFAULT_LEAGUE);
+    case 'table': case 'relegation': case 'rounds': case 'grid': return now(p.league ?? DEFAULT_LEAGUE);
     case 'whatif': return now(simLeague(p) ?? lpOf(p));
     case 'ucl': return now(lpOf(p));
     case 'cups': return now(p.cup ?? DEFAULT_CUP);

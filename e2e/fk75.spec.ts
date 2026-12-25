@@ -75,7 +75,7 @@ test('FK-75: on every page of every section the controls sit in the second row; 
   const pages: [string, string][] = [
     ['today-list', ''], ['all-matches', '?view=slate'], ['my-slate', '?view=slate&mine=1'], ['league-slate', '?view=slate&comp=eng.1'], ['cup-slate', '?view=slate&comp=uefa.champions'], ['clubs', '?view=clubs'],
     ['club-month', `?view=cal&team=${PALMEIRAS}&span=month`], ['club-2-weeks', `?view=cal&team=${PALMEIRAS}&span=2`], ['club-list', `?view=list&team=${PALMEIRAS}`],
-    ['league-table', '?view=table&league=eng.1'], ['league-relegation', '?view=relegation&league=bra.1'], ['league-list', '?view=rounds&league=bra.1'], ['league-calendar', '?view=league&comp=eng.1'], ['league-calendar-week', '?view=league&comp=bra.1&mode=cal'],
+    ['league-table', '?view=table&league=eng.1'], ['league-relegation', '?view=relegation&league=bra.1'], ['league-list', '?view=rounds&league=bra.1'], ['league-grid', '?view=grid&league=eng.1'], ['league-calendar', '?view=league&comp=eng.1'], ['league-calendar-week', '?view=league&comp=bra.1&mode=cal'],
     ['league-simulator', '?view=whatif&league=eng.1'], ['league-history', '?view=history&comp=eng.1'],
     ['ucl', '?view=ucl'], ['ucl-simulator', '?view=whatif'], ['cup', '?view=cups&cup=conmebol.sudamericana'], ['cup-calendar', '?view=league&comp=eng.league_cup'], ['cup-history', '?view=history&comp=uefa.champions'],
     ['world-cup', '?view=wc&year=2026'], ['world-cup-simulator', '?view=wc&year=2022&sim=1'], ['tools', '?view=trailing&comp=conmebol.sudamericana'],
@@ -132,14 +132,14 @@ const listed = (page: Page, row: string) => page.getByTestId(row).getByRole('opt
 const CUPS = ['uefa.champions', 'conmebol.libertadores', 'conmebol.sudamericana', 'bra.copa_do_brazil', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'fifa.world'];
 
 /** Leagues' ways of looking (FK-144) */
-const HOWS = ['List', 'Calendar'];
+const HOWS = ['List', 'Calendar', 'Grid'];
 test('FK-75: a league on its Calendar: header 92 px, nothing under the line, another league picked on the row keeps the view', async ({ page }) => {
   const errors = await open(page, '?view=league&comp=eng.1');
   await expect(page.getByTestId('league-view')).toBeVisible();
   const l = await layout(page);
   expect(l).toMatchObject({ height: 92, inHeader: true, labels: 0, inside: true, inOrder: true, cut: 0, headerOverflows: false });
   expect(l.next).toContain('fk-capture');
-  // the order on the second row: List / Calendar · Day / Week · the dates (FK-144: the league's Calendar is in Leagues)
+  // the order on the second row: List / Calendar / Grid · Day / Week · the dates (FK-144: the league's Calendar is in Leagues)
   const order = await page.getByTestId('page-rows').evaluate((el) => ['how', 'league-modes', 'date-text', 'today'].map((t) => el.querySelector(`[data-testid="${t}"]`)!.getBoundingClientRect().left));
   expect(order).toEqual([...order].sort((a, b) => a - b));
   await expect(page.getByTestId('how').getByRole('tab')).toHaveText(HOWS);

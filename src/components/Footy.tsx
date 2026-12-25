@@ -15,7 +15,7 @@ import { DayList } from './DayList';
 import { pickedDays, stepDay } from '../data/slateDays';
 import { localPicksStore, usePicks } from '../slate/picks';
 import { DayStrip } from './DayStrip';
-import { WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, lpOf, stepPage, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
+import { GRID_DAYS, WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, lpOf, stepPage, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
 import { CompareView } from './CompareView';
 import { ZoomView } from './ZoomView';
 import type { LeagueSlug } from '../../config/season';
@@ -37,7 +37,7 @@ import { saveHiddenTags, savedHiddenTags, saveTagVariant, savedTagVariant, TagMe
 import { useLive } from './useLive';
 import { playsToday } from '../data/schedule';
 import type { Model } from '../data/model';
-import { addMonths } from '../data/model';
+import { addDays, addMonths } from '../data/model';
 import './footy.css';
 
 // the Champions League page is its own chunk: the day views never download it
@@ -52,6 +52,7 @@ const TrailingPage = lazy(() => import('./TrailingPage'));
 const WorldCupPage = lazy(() => import('./WorldCupPage'));
 const HistoryPage = lazy(() => import('./HistoryPage'));
 const LeagueView = lazy(() => import('./LeagueView'));
+const LeagueGrid = lazy(() => import('./LeagueGrid'));
 const LeagueRounds = lazy(() => import('./LeagueRounds'));
 const PlayerPage = lazy(() => import('./PlayerPage'));
 
@@ -116,8 +117,10 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const picks = useMemo(() => localPicksStore(), []);
   const mine = page.view === 'slate' && !page.scomp && !!page.smine;
   const picked = usePicks(picks, mine);
-  // FK-144: a league's round keeps today's scores fresh too, only while one of its games is today
-  const roundToday = page.view === 'rounds' && playsToday(model, page.league ?? DEFAULT_LEAGUE, page.round, today);
+  // FK-144: a league's round keeps today's scores fresh too, only while one of its games is today; FK-145: and the Grid
+  // while today is one of its days
+  const roundToday = (page.view === 'rounds' && playsToday(model, page.league ?? DEFAULT_LEAGUE, page.round, today))
+    || (page.view === 'grid' && page.day <= today && today < addDays(page.day, GRID_DAYS));
   const live = useLive(roundToday ? today : page.day, timeZone, liveOn && (dayView || roundToday));
   const series = useSeriesPopup();
   const streak = useStreakPopup();
@@ -213,6 +216,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'player') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><PlayerPage pid={page.pid} today={today} onPlayer={(id) => onPage(playerPage(page, id))} /></Suspense>;
   else if (page.view === 'league') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueView comp={page.lcomp ?? DEFAULT_LEAGUE} mode={page.lmode ?? 'list'} day={page.day} today={today} mark={page.lmark?.comp === page.lcomp ? page.lmark?.mark : undefined} onList={(d) => onPage({ ...page, day: d, lmode: undefined })} side={side} /></Suspense>;
   else if (page.view === 'rounds') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueRounds league={page.league ?? DEFAULT_LEAGUE} round={page.round} today={today} /></Suspense>;
+  else if (page.view === 'grid') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueGrid league={page.league ?? DEFAULT_LEAGUE} start={page.day} today={today} onDay={(d) => onPage({ ...page, view: 'day', team: undefined, day: d })} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;
   else if (page.view !== 'slate') view = <DayList key={page.day} day={page.day} width={width} />;
 

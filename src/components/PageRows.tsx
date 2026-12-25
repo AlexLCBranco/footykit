@@ -14,7 +14,7 @@ import {
   CLUB_HOWS, SCHEDULE_HOWS, scheduleHowOf, schedulePage, cupHowOf, cupHowPage, cupHows, cupOf, LEAGUE_HOWS, leagueHowOf, leagueOf, leaguePage, sectionOf, toolCompOptions,
   wcEditionPage, wcYearOf, whereOf,
 } from './nav';
-import { isLeague, vsOf, WC_SLUG, WC_YEARS, zoomOf, type LeagueMode, type Page, type Span } from './page';
+import { GRID_DAYS, isLeague, vsOf, WC_SLUG, WC_YEARS, zoomOf, type LeagueMode, type Page, type Span } from './page';
 import { zoomRange } from '../data/zoom';
 import { approxRounds, leagueDays } from '../data/compLabel';
 import { openRound, shownRound } from '../data/schedule';
@@ -46,7 +46,7 @@ export function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: 
   const what = page.view === 'slate' && !page.scomp && page.smine ? 'a picked match' : 'matches';
   const leagueWeek = page.view === 'league' && page.lmode === 'cal' ? mondayOf(page.day) : undefined;
   const zoom = zoomOf(page);
-  const dateText = zoom ? zoomRange(zoom) : leagueWeek ? `${shortDay(leagueWeek)} – ${shortDay(addDays(leagueWeek, 6))}` : page.view === 'cal'
+  const dateText = zoom ? zoomRange(zoom) : page.view === 'grid' ? `${shortDay(page.day)} – ${shortDay(addDays(page.day, GRID_DAYS - 1))}` : leagueWeek ? `${shortDay(leagueWeek)} – ${shortDay(addDays(leagueWeek, 6))}` : page.view === 'cal'
     ? page.span === 'month' ? monthLabel(page.month) : `${shortDay(page.week)} – ${shortDay(addDays(page.week, 7 * page.span - 1))}`
     : page.view === 'list' ? monthLabel(page.month) : dayLabel(page.day);
   const isToday = zoom ? today >= zoom.from && today <= zoom.to : leagueWeek ? today >= leagueWeek && today <= addDays(leagueWeek, 6) : page.view === 'cal' ? (page.span === 'month' ? page.month === today.slice(0, 7) : today >= page.week && today <= addDays(page.week, 7 * page.span - 1)) : page.view === 'list' ? page.month === today.slice(0, 7) : page.day === today;
@@ -57,7 +57,7 @@ export function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: 
       <span className="fk-date-text" data-testid="date-text">{dateText}</span>
       <button type="button" className="fk-step" aria-label="Next" disabled={next === page} title={next === page ? (jumps ? `No later day with ${what}` : 'Nothing later') : jumps ? `The next day with ${what}: ${dayLabel(next.day)}` : 'Next'} onClick={() => onPage(next)}>›</button>
       {/* calendarkit's date block order: ‹ date › · date picker · Today (PeriodNav.tsx) */}
-      {(page.view === 'day' || page.view === 'slate' || page.view === 'league') && (
+      {(page.view === 'day' || page.view === 'slate' || page.view === 'league' || page.view === 'grid') && (
         <input type="date" className="fk-date-input" value={page.day} aria-label="Pick a date" title="Pick a date" onChange={(e) => e.target.value && onPage({ ...page, day: e.target.value })} />
       )}
       <button type="button" className="fk-btn fk-today" disabled={isToday} onClick={goToday} data-testid="today" title={isToday ? 'Showing today' : 'Back to today'}>Today</button>
@@ -95,6 +95,7 @@ export function PageRows({ page, today, onPage, stepTo, extra, rules, inHeader =
     const l = leagueOf(page);
     how = <Switch label="How" testId="how" value={scheduleHowOf(page)} options={SCHEDULE_HOWS} onChange={(x) => onPage(schedulePage(page, l, x, today))} />;
     if (page.view === 'rounds') more = <RoundBlock page={page} today={today} onPage={onPage} />;
+    if (page.view === 'grid') more = <DateBlock page={page} today={today} onPage={onPage} stepTo={stepTo} />;
   } else if (where === 'today') {
     // FK-111: Today's day picker is at the left of the day strip (Footy), nothing else here
   } else if (where === 'clubs') {

@@ -23,7 +23,7 @@ const how = (page: Page, name: string) => page.getByTestId('how').getByRole('tab
 /** One page of each place and each How. */
 const MAIN: [string, string][] = [
   ['Today · List', ''], ['All matches', '?view=slate'], ['League Slate', '?view=slate&comp=eng.1'], ['Cup Slate', '?view=slate&comp=uefa.champions'], ['Clubs', '?view=clubs'], ['Club calendar', '?view=cal&team=359&span=month'],
-  ['Club list', '?view=list&team=359'], ['League table', '?view=table&league=eng.1'], ['League relegation', '?view=relegation&league=eng.1'], ['League list', '?view=rounds&league=eng.1'], ['League calendar', '?view=league&comp=eng.1'],
+  ['Club list', '?view=list&team=359'], ['League table', '?view=table&league=eng.1'], ['League relegation', '?view=relegation&league=eng.1'], ['League list', '?view=rounds&league=eng.1'], ['League grid', '?view=grid&league=eng.1'], ['League calendar', '?view=league&comp=eng.1'],
   ['League simulator', '?view=whatif&league=eng.1'], ['League history', '?view=history&comp=eng.1'], ['Champions League', '?view=ucl'],
   ['UCL pots', '?view=ucl&tab=pots'], ['UCL simulator', '?view=whatif'], ['Cup', '?view=cups&cup=conmebol.libertadores'],
   ['Cup simulator', '?view=cups&cup=eng.fa&sim=1'], ['World Cup bracket', '?view=wc&year=2026'], ['World Cup groups', '?view=wc&year=2002&how=groups'],

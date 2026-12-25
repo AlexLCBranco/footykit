@@ -4324,3 +4324,144 @@ button.fk-pos-btn:focus-visible {
   font-size: 12px;
   line-height: 18px;
 }
+
+/* ---------- FK-145 Leagues › Grid: clubs by days, the whole league on one screen ---------- */
+.fk-grid {
+  /* the rows share what the window leaves under the header and the day row and over the key */
+  --fk-grid-row-h: clamp(22px, calc((100vh - 248px) / var(--fk-grid-rows)), 38px);
+}
+.fk-grid-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.fk-grid-table th,
+.fk-grid-table td {
+  height: var(--fk-grid-row-h);
+  padding: 1px 2px;
+  box-sizing: border-box;
+  text-align: left;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.fk-grid-table thead th {
+  height: 28px;
+  border-bottom: 1px solid var(--fk-border);
+}
+.fk-grid-table thead button {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.fk-grid-table thead button:hover,
+.fk-grid-table thead button:focus-visible {
+  color: var(--fk-link);
+}
+.fk-grid-table thead .fk-grid-today button {
+  color: var(--fk-today);
+}
+/* every second row a shade lighter (as calendarkit CK-180), under the windows' bands */
+.fk-grid-table tbody tr:nth-child(even) {
+  background: rgb(255 255 255 / 0.035);
+}
+.fk-grid-table tbody tr:hover {
+  background: rgb(255 255 255 / 0.07);
+}
+.fk-grid-mid {
+  background: var(--fk-band-mid);
+}
+.fk-grid-wkd {
+  background: var(--fk-band-wkd);
+}
+.fk-grid-table .fk-grid-club {
+  width: 138px;
+  overflow: hidden;
+}
+.fk-grid-table .fk-grid-n {
+  width: 60px;
+  text-align: center;
+  font-weight: 600;
+}
+.fk-grid-cell {
+  display: flex;
+  gap: 2px;
+}
+.fk-grid-game {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: calc(var(--fk-grid-row-h) - 4px);
+  padding: 0 3px 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--fk-muted);
+  border-radius: 4px;
+  background: var(--fk-surface);
+  color: var(--fk-text);
+  text-decoration: none;
+}
+.fk-grid-cup {
+  border-color: var(--fk-cup);
+  background: color-mix(in srgb, var(--fk-cup) 16%, var(--fk-surface));
+}
+a.fk-grid-game:hover,
+a.fk-grid-game:focus-visible {
+  outline: 1px solid var(--fk-link);
+}
+.fk-grid-opp {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* a played match: the club's name and the score share the cell */
+.fk-grid-game:has(.fk-grid-score) {
+  gap: 2px;
+  padding-right: 2px;
+  font-size: 11px;
+}
+.fk-grid-score {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.fk-grid-live .fk-grid-score {
+  color: var(--fk-live);
+}
+.fk-grid-off {
+  opacity: 0.55;
+}
+.fk-grid-off .fk-grid-opp {
+  text-decoration: line-through;
+}
+.fk-grid-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 6px 0 0;
+  color: var(--fk-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+.fk-grid-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.fk-grid-key .fk-grid-sample {
+  flex: none;
+  width: 18px;
+  height: 14px;
+  padding: 0;
+}
+.fk-grid-swatch {
+  width: 18px;
+  height: 14px;
+  border: 1px solid var(--fk-border);
+  border-radius: 3px;
+}

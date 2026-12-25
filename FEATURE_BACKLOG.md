@@ -8,23 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-### FK-145 — Leagues: the Grid, clubs by days
-**In short:** A league's Grid has one row per club and one column per day for two weeks, every match of every competition in its cell, so who plays twice a week is seen at once.
-**Batch:** A
-**Why (owner, 2026-12-24, with calendarkit's All teams Grid on screen):** "grid view would really work on footykit do it per league please".
-**Read (Claude chat):** calendarkit's Grid is `LeagueGridView.tsx` in that repo (CK-154): 30 rows by tricode, seven day columns, a cell the day's opponent, an empty cell a day off, a last column counting the games; the two repos are meant to look like one site.
-**What:**
-1. Leagues › a league › Grid. Rows: the league's clubs by short name, A to Z. Columns: 14 days from the day chosen, the weekend window (Fri to Mon) and the midweek window (Tue to Thu) told apart by a faint band, since tiredness here is counted in windows. Last column: the club's matches in the 14 days.
-2. A cell: the opponent's short name with the home / away mark the app already uses (FK-103), in the colour of its competition (FK-86: the league one tone everywhere, each cup its own), the score once played. An empty cell is a day without a match.
-3. Every competition the app knows for that club is drawn, not only the league. For a club the app follows only in its league (most of Spain, Italy, Germany, France), only league matches are known: the key under the Grid says so in one line, and nothing is invented.
-4. The whole league fits one screen at 1900 x 870 without scrolling, 20 rows (18 for the Bundesliga and Ligue 1).
-5. Hover a cell: day, time, home x away, competition and round, stadium. Click a cell: the match's link as everywhere else. Click a club: its calendar. Click a day's head: that day in Matches.
-6. ◀ ▶ move a week; every second row a shade lighter (as calendarkit CK-180); drag sideways to move a day at a time when calendarkit CK-181 is built (copy its rule then, not before).
-
-Claude chat's choices, not the owner's words: 14 days with window bands; all competitions in the cells. Say so in the report.
-**Tests:** unit: a club with a midweek cup match and two league matches has three cells in the right days and "3"; a league-only club has league cells and the key line. e2e: Premier League › Grid shows 20 rows and 14 columns with no page scroll at 1900 x 870; a cell's hover has the stadium; ▶ moves seven days.
-**Estimate:** build ~75 min · suite ~10 min
-
 ### FK-146 — Focus: Europe or South America
 **In short:** A switch in the top bar, "All · Europe · South America", narrows the whole site to one continent's leagues, cups and clubs.
 **Batch:** B

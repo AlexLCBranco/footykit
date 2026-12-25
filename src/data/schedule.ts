@@ -1,9 +1,9 @@
 // FK-144: a league's schedule for the Leagues tab: which round the List opens on, a round's games day by day, and which
-// of them are not on their round's own days. Pure; the rounds themselves come from compLabel.ts's leagueDays (ESPN gives no
+// of them are not on their round's own days; FK-145: its clubs by days (the Grid). Pure; the rounds themselves come from compLabel.ts's leagueDays (ESPN gives no
 // round numbers: read from its game ids where they prove it, else worked out from the dates).
 
 import { leagueDays } from './compLabel.ts';
-import { daysBetween, type Model } from './model.ts';
+import { addDays, daysBetween, type Model } from './model.ts';
 import type { Match } from './snapshot.ts';
 
 /** A game this many days or more from the middle of its round was moved: a round lasts at most Friday to Monday, or
@@ -71,4 +71,32 @@ export function roundDays(list: readonly Match[], dayOf: (m: Match) => string): 
     if (l) l.push(m); else out.set(d, [m]);
   }
   return [...out].map(([day, l]) => ({ day, list: l })).sort((a, b) => a.day.localeCompare(b.day));
+}
+
+export interface GridRow {
+  team: string;
+  /** every match of the club is known (a followed club); otherwise only its league's, and those against followed clubs */
+  full: boolean;
+  /** one entry per day: the club's matches that day, of every competition (none = a day without a match) */
+  cells: Match[][];
+  /** its matches in these days (a postponed one is not played, so not counted) */
+  n: number;
+}
+
+/** FK-145: league `league`'s clubs by short name, A to Z, and their matches on each of `days` days from `start`. */
+export function gridRows(model: Model, league: string, start: string, days: number): GridRow[] {
+  const rows = new Map<string, GridRow>();
+  for (const r of model.snap.tables[league]?.[0]?.rows ?? []) rows.set(r.team, { team: r.team, full: model.followed.has(r.team), cells: Array.from({ length: days }, () => []), n: 0 });
+  // the kick-off's UTC date is at most a day from the local one: the rest is skipped without working out its day
+  const lo = addDays(start, -1), hi = addDays(start, days + 1);
+  for (const m of model.snap.matches) {
+    if (m.t < lo || m.t >= hi || m.st === 'can') continue;
+    const h = rows.get(m.h), a = rows.get(m.a);
+    if (!h && !a) continue;
+    const i = daysBetween(start, model.dayOf(m));
+    if (i < 0 || i >= days) continue;
+    for (const r of [h, a]) if (r) { r.cells[i]!.push(m); if (m.st !== 'ppd') r.n++; }
+  }
+  const short = (id: string) => model.team(id).short.trim();
+  return [...rows.values()].sort((x, y) => short(x.team).localeCompare(short(y.team)));
 }
