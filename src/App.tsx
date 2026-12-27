@@ -1,7 +1,7 @@
 // App shell: loads the snapshot, keeps the page in the address and in real browser history entries (← → in the bar and
 // the browser's own buttons), sets the tab title, moves "today" along at midnight. A fresh visit (new tab, typed
-// address, bookmark) opens on today with the address's view and team, or on the address's day when it names no view (FK-142); a reload keeps the page it showed (day, view,
-// scroll) from the tab's history entry (history.state, which a reload keeps and a new visit doesn't have).
+// address, bookmark) opens on today with the address's view and team, or on the day a link names with `day=` (FK-148; the
+// address is then rewritten without it); a reload keeps the page it showed (day, view, scroll) from the tab's history entry (history.state, which a reload keeps and a new visit doesn't have).
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SNAPSHOT_URL } from './address';

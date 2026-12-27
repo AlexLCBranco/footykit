@@ -177,8 +177,8 @@ export const litIn = (league: LeagueSlug, teams: string[]): Page['lit'] => (team
 /** FK-123: the one team a cup's League view outlines (a place chip's click), the part of its mark the address keeps. */
 const markedTeam = (p: Page) => (p.lmark && p.lmark.comp === p.lcomp && p.lmark.mark.kind === 'rows' && p.lmark.mark.teams[0] === p.lmark.mark.teams[1] ? p.lmark.mark.teams[0] : undefined);
 
-/** The address of a page. Only the day view reads its date back (FK-142, `pageFromSearch`); the other views write it but a
- * fresh visit to them opens on today. */
+/** The address of a page. Its `date=` only says what is on screen: a fresh visit never reads it back (FK-148), or a bookmark
+ * would open on the day it was saved. A link that means a day says `day=` (`pageFromSearch`), which is never written here. */
 export function pageSearch(p: Page): string {
   const q = new URLSearchParams();
   if (p.view !== 'day') q.set('view', p.view);
@@ -222,22 +222,22 @@ export const zoomOf = (p: Page): ZoomSpan | undefined => ((p.view === 'cal' || p
 /** FK-142: a real day, "YYYY-MM-DD" (Date rolls Feb 31 over to March, so the day must come back unchanged). */
 const isDay = (x: string | null): x is string => !!x && /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(`${x}T12:00:00Z`)) && addDays(x, 0) === x;
 
-/** The page a fresh visit opens: the address's view, team and span, on today. FK-142: an address with a day and no view
- * (bettracker's "Football" link, or this app's own for a day) opens the day view on that day. */
+/** The page a fresh visit opens: the address's view, team and span, on today. FK-148: `day=` and no view (bettracker's
+ * "Football" link) opens the day view on that day; `date=`, which the app writes itself, is never read. */
 export function pageFromSearch(search: string, today: string, model: Model): Page {
   const q = new URLSearchParams(search);
   const p = defaultPage(today);
   const view = q.get('view');
-  const date = q.get('date');
-  if (!view && isDay(date)) return defaultPage(date);
+  const day = q.get('day');
+  if (!view && isDay(day)) return defaultPage(day);
   const team = q.get('team') ?? undefined;
   const litTeams = team && /^\d+(-\d+)*$/.test(team) ? [...new Set(team.split('-'))] : [];
   const span = q.get('span');
   if (span === '1' || span === '2') p.span = Number(span) as 1 | 2;
   else if (span === 'month') p.span = 'month';
   if ((view === 'cal' || view === 'list') && team && model.followed.has(team)) {
-    // a team link from another page (the Slate part's teamCalendarUrl) names the day to open around: `on=`.
-    // A bookmark's `date=` is still never read.
+    // a team link from another page (the Slate part's teamCalendarUrl) names the day to open around: `day=`
+    // (`on=` in links made before FK-148).
     // FK-129: a zoomed stretch is read back (a reload or a shared link shows the same days)
     const zoom = parseZoom(q.get('zoom'));
     if (zoom) return { ...teamPage(p, team, zoom.from, view), zoom };
@@ -247,8 +247,8 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
       const m = q.get('match') ? model.snap.matches.find((x) => x.id === q.get('match')) : undefined;
       return comparePage({ ...p, view }, team, vs, m ? model.dayOf(m) : today, m?.id);
     }
-    const on = q.get('on');
-    if (on && /^\d{4}-\d{2}-\d{2}$/.test(on)) return view === 'cal' && !span ? teamClickPage(p, team, on, today) : teamPage(p, team, on, view);
+    const on = day ?? q.get('on');
+    if (isDay(on)) return view === 'cal' && !span ? teamClickPage(p, team, on, today) : teamPage(p, team, on, view);
     return { ...p, view, team };
   }
   if (view === 'whatif') { const l = q.get('league'); const c = q.get('cup'); return isLeague(l) ? { ...p, view, league: l } : isLpComp(c) ? { ...p, view, uclSim: true, cup: c } : { ...p, view }; }

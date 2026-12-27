@@ -128,7 +128,7 @@ describe('neutral venues (config rules)', () => {
 
 describe('page helpers', () => {
   const p = defaultPage('2026-11-14');
-  it('the address of another view than the day view never pins a fresh visit to its date (the day view: fk142.test.ts)', () => {
+  it('an address never pins a fresh visit to its date (the day view: fk142.test.ts)', () => {
     const q = pageSearch({ ...p, view: 'slate', day: '2026-10-01' });
     expect(q).toContain('date=2026-10-01');
     expect(pageFromSearch(q, '2026-11-14', model).day).toBe('2026-11-14');

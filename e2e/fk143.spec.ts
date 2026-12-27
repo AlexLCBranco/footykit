@@ -35,7 +35,7 @@ test('FK-143: round 1\'s games are on the Brasileirão\'s day; the club calendar
   const errors = await open(page, 'view=league&comp=bra.1', '2027-01-27T15:00:00Z');
   await expect(page.getByTestId('league-day').getByTestId('match-row')).toHaveCount(10);
   await expect(page.getByTestId('league-team')).toHaveCount(20);
-  await page.goto('/football/?date=2027-07-01');
+  await page.goto('/football/?day=2027-07-01');
   await expect(page.getByText("Women's World Cup in Brazil: the Brasileirão stops until 28 July").first()).toBeVisible();
   expect(errors).toEqual([]);
 });

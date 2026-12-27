@@ -137,5 +137,5 @@ const NO_NOTES: SlateNotes = { get: () => EMPTY_NOTE, set: () => undefined, flus
 
 /** A followed club's Team Calendar around `day`, for a host outside footykit (opened in a new tab). */
 export function teamCalendarUrl(teamId: string, day: string, base = '/football/'): string {
-  return `${base}?${new URLSearchParams({ view: 'cal', team: teamId, on: day })}`;
+  return `${base}?${new URLSearchParams({ view: 'cal', team: teamId, day })}`;
 }

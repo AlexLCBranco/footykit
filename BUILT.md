@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-27
+- FK-148 — Bug: FootyKit opens on an old day (14 Nov) instead of today (v0.155.1) — Opening FootyKit from a bookmark or the address bar always lands on today, never on the day the bookmark was saved.
+
 ## 2026-12-25
 - FK-147 — League table: click rows to light them up, several at once (v0.155.0) — A click on a row of a league table (or of its Relegation page) lights it and keeps it lit, as many as you like, until a second click, "Clear" or Esc; a box beside the table shows how many points apart the lit teams are and the games between them, or one team's next five games.
 - FK-146 — Focus: Europe or South America (v0.154.0) — A switch in the top bar, "All · Europe · South America", narrows the games, clubs, menus and big-day labels to one side; a small grey "+ 6 in South America" says what is hidden, and a click on it brings both back.

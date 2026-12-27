@@ -39,7 +39,7 @@ describe('Slate part', () => {
     unmount();
     render(<SlateDay data={data} day={DAY} timeZone={TZ} now={NOW} teamLink={(id, day) => teamCalendarUrl(id, day)} />);
     const ars = document.querySelector<HTMLAnchorElement>('a.fk-team-link[data-team="ARS"]')!;
-    expect(ars.getAttribute('href')).toBe('/football/?view=cal&team=359&on=2026-11-21');
+    expect(ars.getAttribute('href')).toBe('/football/?view=cal&team=359&day=2026-11-21');
     expect(ars.target).toBe('_blank');
   });
 
@@ -56,8 +56,10 @@ describe('Slate part', () => {
   });
 
   it('teamCalendarUrl opens that team\'s calendar around the day', () => {
-    const p = pageFromSearch('?view=cal&team=359&on=2026-11-21', '2026-12-30', data);
-    expect(p).toMatchObject({ view: 'cal', team: '359', span: 'month', week: '2026-11-16', month: '2026-12' });
+    // `on=`: the links hosts made before FK-148
+    for (const q of [teamCalendarUrl('359', '2026-11-21').split('?')[1]!, '?view=cal&team=359&on=2026-11-21']) {
+      expect(pageFromSearch(q, '2026-12-30', data), q).toMatchObject({ view: 'cal', team: '359', span: 'month', week: '2026-11-16', month: '2026-12' });
+    }
     // a bookmark's date= is still never read
     expect(pageFromSearch('?view=cal&team=359&date=2026-11-16', '2026-12-30', data).week).toBe('2026-12-28');
   });
