@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-27 — Batch A: FK-148
+
+**Built:** v0.155.1 FK-148: opening FootyKit from a bookmark or the address bar always lands on today. Your old bookmark works as it is, no need to save it again.
+**Cause:** the app writes the day on screen into its own address, so the bookmark held 14 Nov, and since FK-142 a fresh visit opened that day. This is what the code does; your bookmark itself was not seen.
+**Links that mean a day** now say `day=`: bettracker's Football button already sends it. A club's name on a Slate card in the gauntlet sends it too; links in the older form (`on=`) still work.
+**Good to know:** a reload keeps the day you were on, as before. So may a tab that the browser itself reopens when it starts: that was not tested. If you still land on an old day, tell me whether it came from a reopened tab.
+**Checked automatically:** lint, typecheck, unit (1053), Playwright (317), all passed, no waiting for another repo's check. The new tests fail on the old code.
+**By hand:** nothing to test.
+**Batches still waiting:** none, the backlog is empty.
+
 ## 2026-12-25 — Batch C: FK-147
 
 **Built:** v0.155.0 FK-147: a click on a row of a league table lights it, as many rows as you like. A second click, "Clear" or Esc turns them off. All six leagues, and their Relegation pages.
