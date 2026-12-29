@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-29 — Batch A: FK-149
+
+**Built:** v0.156.0 FK-149: footykit gives the gauntlet each cup's knockout bracket as plain data. Nothing changes on screen here. The gauntlet's GT-155 waited for this.
+**Which cups:** the Champions, Europa and Conference Leagues, the Libertadores, the Sudamericana, the seven domestic cups, and every World Cup that had a final. The World Cup is a file of its own, so the gauntlet loads that one file for it (the same one footykit's page reads).
+**Good to know for GT-155:** many cups draw each round anew, so who a winner meets next is only given once it is known; it is never guessed. How to use it: docs/slate-in-gauntlet.md, "Cup brackets".
+**My choices:** a domestic cup starts at its first round of 16 ties or fewer that halves down to the final, close to what its page draws; bigger early rounds are left out. Quarter-finals, semi-finals and the final are always there, as empty places until drawn (the cup pages leave out rounds nobody has drawn). State championships and super cups have no bracket page, so they are not included.
+**Checked automatically:** lint, typecheck, unit (1069), build, Playwright (317), all passed, no waiting for another repo's check. New: tests/fk149.test.ts. The build still prints its warning about big files.
+**By hand:** nothing to test.
+**Batches still waiting:** B, C, D, E, F, G, H.
+
 ## 2026-12-27 — Batch A: FK-148
 
 **Built:** v0.155.1 FK-148: opening FootyKit from a bookmark or the address bar always lands on today. Your old bookmark works as it is, no need to save it again.
