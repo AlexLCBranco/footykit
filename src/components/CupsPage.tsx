@@ -9,7 +9,7 @@ import { cupsOf, type CupConfig } from '../../config/conmebol';
 import { domesticCup, type DomesticCup } from '../../config/domesticCups';
 import { dayLabel, isPlayed, kickoffTime, shortDay } from '../data/model';
 import { matchUrl, type Match } from '../data/snapshot';
-import { bracketColumns, cupGroups, cupRounds, isPlaceholder, openTies, stageTies, type CupGroup, type CupTie } from '../data/cups';
+import { bracketColumns, cupGroups, cupRounds, isPlaceholder, openTies, roundText, stageTies, type CupGroup, type CupTie } from '../data/cups';
 import { currentYear } from '../data/edition';
 import { TeamLink } from './Bits';
 import { HaMark } from './HaMark';
@@ -21,8 +21,6 @@ import { useLvMark } from './markCtx';
 import { rowMarked, tieMarked } from '../data/compContext';
 import './ucl.css';
 
-const ROUND_TEXT: Record<string, string> = { 'Knockout Round Playoffs': 'Play-offs', Quarterfinals: 'Quarter-finals', Semifinals: 'Semi-finals', 'Qualifying Round': 'Preliminary round' };
-const roundText = (r: string) => ROUND_TEXT[r] ?? r;
 const legsOf = (cfg: CupConfig, round: string) => (round === cfg.knockout[cfg.knockout.length - 1] || cfg.singleLeg.includes(round) ? 1 : 2);
 
 /** "Final 5 Dec 2027, <ground>", saying what isn't known yet. */

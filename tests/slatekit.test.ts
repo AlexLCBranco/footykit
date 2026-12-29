@@ -18,6 +18,8 @@ const USED = [
   'slatePickedMatches', 'slatePickedDays', 'createPicksStore', 'localPicksStore', 'parsePicks', 'PICKS_KEY', 'usePicked', 'usePicks',
   // FK-108 (gauntlet GT-30): the hover windows
   'claimPopup', 'releasePopup', 'closeSlatePopups', 'setSlatePopupLayer',
+  // FK-149 (gauntlet GT-155): the cups' brackets
+  'cupBracket', 'cupBracketComps', 'loadWorldCup',
 ];
 
 describe('the Slate kit', () => {

@@ -55,6 +55,21 @@ league's or a cup's Slate).
   `slatePickedMatches(data, day, picked).map((m) => <SlateMatchCard key={m.id} data={data} matchId={m.id} picks={picks} … />)`.
 - Live scores (`live`) work for every starred match: `/football/api/day` answers for every competition footykit shows.
 
+**Cup brackets (FK-149, v0.156.0; for gauntlet GT-155).** A cup's knockout rounds as plain data, from the snapshot
+already loaded (no request).
+- `cupBracketComps(data)` — the cups there is a bracket for: `{ comp, name }[]`.
+- `cupBracket(data, comp)` — `{ comp, name, season, rounds }`, or undefined for a competition without a knockout. The
+  World Cup is not in the snapshot: `cupBracket(data, 'fifa.world', await loadWorldCup(2026))` (one file, the one
+  footykit's own page reads; any edition from 1930).
+- A round: `{ name, legs, ties }`, first round first, `legs` = games per tie (1 or 2). `ties` always has every place of
+  the round; one not drawn yet is `{ legs: [] }`, and a tie can have only one team (`a`) known.
+- A tie: `a`, `b` (`{ id, name, short, abbr }`), `legs` (`{ id, day, start?, home, away, score?, pens? }`, to be played
+  ones without a score), `score` (the aggregate, [a, b]), `pens`, `winner` (a team id), `next`.
+- `next` — the place in the next round's `ties` this tie feeds. **Missing = not known**: many cups draw each round anew,
+  so don't read a pairing from two ties being side by side. Where known, tie `j` is fed by `2j` and `2j + 1`, or by `j`
+  alone when both rounds have as many ties (Champions League play-offs → round of 16: the other team starts there).
+- A domestic cup starts at its first round of 16 ties or fewer that halves down to the final, as on its page.
+
 **Hover windows (FK-108, v0.119.0; for gauntlet GT-30).** The cards' hover windows (streak, season series, competition,
 game links) are one at a time across every card of the page: a window opening closes the one open at once, in the same
 render, whichever card it belongs to.

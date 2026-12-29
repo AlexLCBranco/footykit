@@ -62,6 +62,10 @@ export function cupGroups(snap: Pick<Snapshot, 'matches' | 'tables' | 'teams'>, 
   });
 }
 
+/** ESPN's stage names as the pages write them. */
+const ROUND_TEXT: Record<string, string> = { 'Knockout Round Playoffs': 'Play-offs', Quarterfinals: 'Quarter-finals', Semifinals: 'Semi-finals', 'Qualifying Round': 'Preliminary round' };
+export const roundText = (r: string) => ROUND_TEXT[r] ?? r;
+
 const has = (t: CupTie, team: string) => t.a === team || t.b === team;
 
 /** The knockout stages as bracket columns, ordered from the final back (ties feeding the same tie side by side). A stage

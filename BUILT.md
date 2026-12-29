@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-29
+- FK-149 — Cup brackets handed to the gauntlet (v0.156.0) — Nothing changes on screen here: footykit now gives the gauntlet the knockout bracket of 12 cups and of the World Cups, so its Bracket widget can show them.
+
 ## 2026-12-27
 - FK-148 — Bug: FootyKit opens on an old day (14 Nov) instead of today (v0.155.1) — Opening FootyKit from a bookmark or the address bar always lands on today, never on the day the bookmark was saved.
 

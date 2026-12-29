@@ -8,16 +8,6 @@ Dropped: FK-41 (moved to IDEAS.md as I-12 on 2026-11-19), FK-63 (moved to IDEAS.
 
 ## Ready
 
-From the owner's batch of 2026-12-28 (Claude chat).
-
-### FK-149 — Cup brackets handed to the gauntlet
-**In short:** Nothing changes on screen here: footykit gives the gauntlet each cup's knockout bracket, so its Bracket widget can show it.
-**Batch:** A
-**Why (owner, 2026-12-28, on playable brackets in the gauntlet):** "soccer with the cups" (gauntlet GT-155 waits for this).
-**What:** For every competition whose knockout rounds footykit already draws (the Champions League, the Libertadores, the domestic cups and the World Cup where it has them), one function, shared with the gauntlet the way the football Slate is, that gives the bracket as plain data: the rounds in order with their names, each tie with both sides, the legs played with scores, the aggregate and who went through, and the ties not drawn yet as empty places. It reads the data the app already has: no new source, no new request. A competition with no knockout round gives none.
-**Tests:** unit: the bracket of a two-legged cup and of a one-game cup from fixtures; a round not drawn yet.
-**Estimate:** build ~45 min · suite ~10 min
-
 A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures of his live apps; the footykit ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo.
 
 From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go through stuff that should be translated to footykit". Claude chat listed what CalendarKit shipped since 2026-12-15 that footykit does not have; he took all of it ("fine with everything except 6", then, after a drawing of 6, "build it if it sucks we change it back imma save a few screenshots to compare"). For FK-152 to FK-161: the model is the CalendarKit item named in each (read its code on that repo's `main`, private build), with football's own data and words. Whatever footykit already has is skipped and named in the report.

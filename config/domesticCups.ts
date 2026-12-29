@@ -11,6 +11,8 @@ export interface DomesticCup {
   final?: { day: string; venue?: string };
   rules: string[];
   source: string;
+  /** the seeded clubs start in the round of 16, so the 8 ties before it are not the last 16 (`rules` says so too) */
+  seedsFromLast16?: true;
 }
 
 /** Copa do Brasil 2027 (FK-143, researched 2026-12-24). The rounds of two games are 2026's; the final's ground isn't
@@ -47,6 +49,7 @@ export const DOMESTIC_CUPS: DomesticCup[] = [
   },
   {
     slug: 'ita.coppa_italia',
+    seedsFromLast16: true,
     twoLeg: ['Semifinals'],
     final: { day: '2027-05-19', venue: 'Stadio Olimpico, Rome' },
     rules: ['Single matches; the semi-finals over two legs', 'Serie A\'s seeded clubs enter in the round of 16; the bracket is set in advance', 'Extra time / penalties: not stated (shootouts seen in results)'],

@@ -13,6 +13,9 @@ export { SLATE_DAY_START_HOUR, SLATE_DAY_ZONE, slateDayOf, slateMatches, slatePi
 // FK-99 (gauntlet GT-33): "My Slate" for a host: the stars' store (the picked matches, fk:picks:v1), to list a day's
 // picked matches (slatePickedMatches) and to turn the cards' star on (the `picks` prop)
 export { createPicksStore, localPicksStore, parsePicks, PICKS_KEY, usePicked, usePicks, type PicksStore } from './picks';
+// FK-149 (gauntlet GT-155): a cup's knockout bracket as plain data; the World Cup's needs its edition (one file)
+export { cupBracket, cupBracketComps, type BracketLeg, type BracketRound, type BracketTeam, type BracketTie, type CupBracket } from '../data/cupBracket';
+export { loadEdition as loadWorldCup } from '../data/worldcup';
 export { matchUrl } from '../data/snapshot';
 export {
   createNotesStore,
