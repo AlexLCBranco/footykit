@@ -32,10 +32,10 @@ async function parts(page: Page) {
 test('FK-120: a day with games in 2 leagues shows exactly those 2; a new day changes the line', async ({ page }) => {
   const errors = await open(page, '?view=slate');
   await expect(page.getByTestId('date-text')).toHaveText(/Nov 30/);
-  await expect.poll(() => parts(page)).toEqual(['all', 'mine', 'esp.1', 'ita.1']);
+  await expect.poll(() => parts(page)).toEqual(['all', 'mine', 'notes', 'esp.1', 'ita.1']);
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByTestId('date-text')).toHaveText(/Dec 1/);
-  await expect.poll(() => parts(page)).toEqual(['all', 'mine', 'eng.1', 'ita.coppa_italia', 'ger.dfb_pokal']);
+  await expect.poll(() => parts(page)).toEqual(['all', 'mine', 'notes', 'eng.1', 'ita.coppa_italia', 'ger.dfb_pokal']);
   expect(errors).toEqual([]);
 });
 
@@ -48,6 +48,6 @@ test('FK-120: a new day the open league has no game on goes to "All matches"', a
   await page.getByLabel('Pick a date').fill('2026-11-30');
   await expect(page).toHaveTitle('All matches · Nov 30 — FootyKit');
   await expect(litPart(page)).toHaveAttribute('data-value', 'all');
-  await expect.poll(() => parts(page)).toEqual(['all', 'mine', 'esp.1', 'ita.1']);
+  await expect.poll(() => parts(page)).toEqual(['all', 'mine', 'notes', 'esp.1', 'ita.1']);
   expect(errors).toEqual([]);
 });

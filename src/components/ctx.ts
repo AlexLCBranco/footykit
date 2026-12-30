@@ -49,6 +49,8 @@ export interface FootyCtx {
   onLeagueTable?: (league: string, teamId: string) => void;
   /** FK-152: links to share (the app): the page on screen (with these matches outlined), a match's day; unset = none */
   share?: { page: (games?: readonly string[]) => string; match: (m: Match) => string; /** its lines in a Slate card's "⋯" (drawn by the app, so the Slate kit carries no copy code) */ lines: (m: Match) => ReactNode };
+  /** FK-155: the small "N" on a match that has a note (the app; `small`: on a small square); unset = no marks */
+  noteMark?: (m: Match, small?: boolean) => ReactNode;
   /** FK-84: a big day's label was clicked: open that day's Slate (the app); unset = the label is plain text */
   onBigDay?: (day: string) => void;
   /** FK-138: a player's name was clicked: open his Player page (the app); unset = names are plain text */

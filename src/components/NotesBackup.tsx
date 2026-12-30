@@ -4,6 +4,7 @@
 
 import { useRef, useState } from 'react';
 import { exportFile, parseExport, type NotesMap, type NotesStore } from '../slate/notes';
+import { NoteMarksSwitch } from './NoteMark';
 import { download, pictureDay } from './share';
 
 const held = (notes: NotesMap) => { const n = Object.keys(notes).length; return `the notes of ${n} match${n === 1 ? '' : 'es'}`; };
@@ -30,6 +31,7 @@ export function NotesBackup({ store }: { store: NotesStore }) {
   return (
     <div className="fk-notes-backup" data-testid="notes-backup">
       <span className="fk-pop-head">Notes</span>
+      <NoteMarksSwitch />
       <span className="fk-notes-backup-row">
         <button type="button" className="fk-btn" data-testid="notes-export" title="Save all your Slate notes in a file" onClick={save}>Export notes</button>
         <button type="button" className="fk-btn" data-testid="notes-import" title="Add the notes from a file you saved before" onClick={() => file.current?.click()}>Import notes</button>

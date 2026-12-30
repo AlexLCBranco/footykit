@@ -37,7 +37,7 @@ export function calendarDays(span: Span, week: string, month: string): { days: s
  * (FK-20: the club first, the winner bright, the loser muted); the kickoff above it, played or not, then the chips where calendarkit puts its streak, series,
  * fatigue chips and game marker: W/D/L and form, the season series, the context tags, the competition, a derby. */
 export function CellMatch({ m, team, day, oppLine, mark }: { m: Match; team: string; day: string; /** FK-80: the opponent's line (else its words in the match's hover) */ oppLine: boolean; /** FK-130: a match between the two clubs side by side ('focus': the one the view was opened from) */ mark?: 'meet' | 'focus' }) {
-  const { model, timeZone } = useFooty();
+  const { model, timeZone, noteMark } = useFooty();
   const home = m.h === team;
   const opp = home ? m.a : m.h;
   const r = resultFor(m, team);
@@ -55,6 +55,7 @@ export function CellMatch({ m, team, day, oppLine, mark }: { m: Match; team: str
     <article className={`fk-cell-match${r ? ` fk-res-${r}` : ''}${neutral ? ' fk-neutral' : ''}${scored ? ' fk-cell-final' : ''}${mark ? ` fk-vs-${mark}` : ''}`} data-testid="cal-match" data-game-id={m.id} data-vs={mark} title={oppLine ? undefined : oppWords(model, m, opp, home ? 'a' : 'h').join('\n')}>
       {/* the kickoff on top, played or not (calendarkit's .ck-time); a live / off match shows its state */}
       <a className="fk-cell-time" {...link} title="Search the match on Google">{isPlayed(m) ? <span className="fk-time">{m.tbd ? 'TBD' : kickoffTime(m.t, timeZone)}</span> : <MatchTime m={m} />}</a>
+      {noteMark?.(m)}
       <div className="fk-cell-line" data-testid="cal-line">
         <TeamLink id={team} day={day} logoSize={16} className={r === 'L' ? 'fk-loss' : ''} />
         {scored ? (

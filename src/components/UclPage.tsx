@@ -47,7 +47,7 @@ function CanFinish({ best, worst, zones }: { best: number; worst: number; zones:
  * FK-96's logos), the score or the date. Its hover names the opponent in full, with its pot and place now (FK-92: the
  * "Left" column that had them is gone). */
 function Square({ s, team, today, place }: { s: UclSlot; team: string; today: string; place?: number }) {
-  const { model, timeZone } = useFooty();
+  const { model, timeZone, noteMark } = useFooty();
   const opp = model.team(s.opp);
   const day = model.dayOf(s.m);
   const when = `${dayLabel(day)}${s.m.tbd ? '' : `, ${kickoffTime(s.m.t, timeZone)}`}`;
@@ -66,6 +66,7 @@ function Square({ s, team, today, place }: { s: UclSlot; team: string; today: st
       <span className="fk-usq-opp" data-testid="ucl-square-opp">{opp.abbr}</span>
       <span className="fk-usq-res">{s.played ? `${s.gf}-${s.ga}` : shortDay(day)}</span>
       <HaMark home={s.home} />
+      {noteMark?.(s.m, true)}
     </a>
   );
 }

@@ -7,21 +7,21 @@ import { HaMark } from './HaMark';
 import { HeadPop } from './HeadPop';
 import type { Page } from './page';
 
-export type KeyPart = 'results' | 'cards' | 'rows' | 'cell' | 'star' | 'neutral' | 'series' | 'fifa' | 'odds' | 'comps' | 'calendar' | 'bands' | 'squares' | 'moves' | 'grid' | 'legs' | 'sure' | 'settle' | 'tags';
+export type KeyPart = 'results' | 'cards' | 'rows' | 'cell' | 'star' | 'neutral' | 'series' | 'fifa' | 'odds' | 'comps' | 'calendar' | 'bands' | 'squares' | 'moves' | 'grid' | 'legs' | 'sure' | 'settle' | 'tags' | 'note';
 
-const ROWS: KeyPart[] = ['results', 'rows', 'neutral', 'series', 'fifa', 'settle', 'tags'];
+const ROWS: KeyPart[] = ['results', 'rows', 'neutral', 'series', 'fifa', 'settle', 'tags', 'note'];
 /** The parts of page `p`'s key, in order; none: no Key button. */
 export function keyOf(p: Page): KeyPart[] {
   switch (p.view) {
-    case 'slate': return ['cards', 'comps', 'star', 'neutral', 'series', 'odds', 'sure', 'settle', 'tags'];
+    case 'slate': return ['cards', 'comps', 'star', 'neutral', 'series', 'odds', 'sure', 'settle', 'tags', 'note'];
     case 'day': case 'rounds': return ROWS;
-    case 'league': return p.lmode === 'cal' ? ['rows', 'squares', 'sure'] : [...ROWS, 'squares', 'sure'];
-    case 'cal': return ['cell', 'results', 'calendar', 'neutral', 'series', 'tags'];
-    case 'list': return ['results', 'rows', 'bands', 'neutral', 'series', 'fifa', 'tags'];
-    case 'grid': return ['grid'];
-    case 'table': return ['squares', 'moves', 'sure'];
-    case 'relegation': case 'ucl': return ['squares'];
-    case 'cups': return p.cupSim ? [] : ['legs'];
+    case 'league': return p.lmode === 'cal' ? ['rows', 'squares', 'sure', 'note'] : [...ROWS, 'squares', 'sure'];
+    case 'cal': return ['cell', 'results', 'calendar', 'neutral', 'series', 'tags', 'note'];
+    case 'list': return ['results', 'rows', 'bands', 'neutral', 'series', 'fifa', 'tags', 'note'];
+    case 'grid': return ['grid', 'note'];
+    case 'table': return ['squares', 'moves', 'sure', 'note'];
+    case 'relegation': case 'ucl': return ['squares', 'note'];
+    case 'cups': return p.cupSim ? [] : ['legs', 'note'];
     default: return [];
   }
 }
@@ -73,6 +73,7 @@ const PARTS: Record<KeyPart, () => { head?: string; rows: Row[]; testId?: string
     [<><span className="fk-stake fk-stake-bad">Down</span> <span className="fk-stake fk-stake-bad">No 4</span></>, 'the team goes down, or can’t reach the top 4 any more'],
   ] }),
   settle: () => ({ rows: [[<span className="fk-chip fk-settle">⚑ Title</span>, 'this match can decide something. Point at it to see what.']] }),
+  note: () => ({ rows: [[<span className="fk-note-mark fk-note-sample">N</span>, 'you wrote a note on this match. Point at it to read it, click it to change it.']] }),
   tags: () => ({ head: 'Tags beside a team (point at them for more)', rows: [
     [<span className="fk-tag fk-tag-cup">◂UCL</span>, 'what it played in the midweek or weekend before'],
     [<span className="fk-tag fk-tag-free">free▸</span>, 'no match in the midweek or weekend after'],

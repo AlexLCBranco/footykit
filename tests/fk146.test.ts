@@ -49,7 +49,7 @@ describe('a day with both sides', () => {
     const all = values(open('?view=slate')), eu = values(open('?view=slate', 'europe')), sa = values(open('?view=slate', 'south-america'));
     expect(eu).not.toContain('bra.1');
     expect(eu).toContain('eng.1');
-    expect(sa).toEqual(['all', 'mine', 'bra.1', 'conmebol.sudamericana']);
+    expect(sa).toEqual(['all', 'mine', 'notes', 'bra.1', 'conmebol.sudamericana']);
     expect(subHidden(open('?view=slate', 'europe'), model, today)).toBe(all.length - eu.length);
     expect(subHidden(open('?view=slate'), model, today)).toBe(0);
   });

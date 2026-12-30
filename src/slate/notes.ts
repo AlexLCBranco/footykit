@@ -11,6 +11,8 @@ export const NOTES_KEY = 'fk:notes:v1';
 export const SLOTS = ['pre', 'live', 'post'] as const;
 export type Slot = (typeof SLOTS)[number];
 export const SLOT_LABEL: Record<Slot, string> = { pre: 'PRE', live: 'LIVE', post: 'POST' };
+/** What each note is for, in words ("a note for before the match"). */
+export const SLOT_WORDS: Record<Slot, string> = { pre: 'before the match', live: 'during the match', post: 'after the match' };
 export const nextSlot = (s: Slot): Slot => SLOTS[(SLOTS.indexOf(s) + 1) % SLOTS.length]!;
 
 export interface GameNote {
@@ -27,6 +29,8 @@ export interface GameNote {
 export type NotesMap = Record<string, GameNote>;
 
 export const EMPTY_NOTE: GameNote = Object.freeze({ pre: '', live: '', post: '', shown: 'pre' }) as GameNote;
+/** The notes of a match that have words in them (only blanks: no note), in order. */
+export const filledSlots = (n: Pick<GameNote, Slot>): Slot[] => SLOTS.filter((s) => n[s].trim() !== '');
 const isEmpty = (n: GameNote) => !n.pre && !n.live && !n.post && n.shown === 'pre' && !n.marks?.length;
 const sameMarks = (a?: string[], b?: string[]) => (a ?? []).join() === (b ?? []).join();
 const sameFmt = (a?: NoteFmt, b?: NoteFmt) => JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});

@@ -40,7 +40,7 @@ function RowGround({ m }: { m: Match }) {
 }
 
 export function MatchRow({ m, day, ground, note, flagFifa, pinned, onHover, onPin }: { m: Match; day: string; /** FK-144: say where it is when it's not the usual stadium */ ground?: boolean; /** FK-144: a line of the list's own under the row */ note?: ReactNode; flagFifa?: boolean; pinned?: boolean; onHover?: (id?: string) => void; onPin?: (id: string) => void }) {
-  const { model } = useFooty();
+  const { model, noteMark } = useFooty();
   const fifa = flagFifa && model.comp(m.c).slug === 'bra.1' ? fifaWindowOn(day) : undefined;
   return (
     <div className={`fk-row${isPlayed(m) ? ' fk-row-played' : ''}${pinned ? ' fk-row-pinned' : ''}`} data-testid="match-row" data-game-id={m.id} data-comp={model.comp(m.c).code} data-pinned={pinned || undefined}
@@ -49,6 +49,7 @@ export function MatchRow({ m, day, ground, note, flagFifa, pinned, onHover, onPi
       <CompMark m={m} showName />
       <Scoreline m={m} day={day} />
       <span className="fk-row-end">
+        {noteMark?.(m)}
         {fifa && !fifa.leagues && <span className="fk-chip fk-fifa-chip" title={`${fifa.label}: clubs may be missing internationals`}>FIFA</span>}
         <SettleChip m={m} />
         <SeriesChip m={m} />

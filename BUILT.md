@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- FK-155 — Notes page, and a note mark on every match that has one (v0.162.0) — Slate has a new part, "Notes": every match you wrote on, newest first, with filters at the left; a match with a note has a small yellow "N" in the calendars, lists, tables, the Grid and on Slate cards while the notes are hidden: point at it to read the note, click it to change it.
 - Selecting matches from the window's bottom edge (v0.161.1) — A selection box can start on the empty part of the new bottom line, as it could before.
 - FK-154 — Top bar: "Options" and "Key" in words, notes export and import in Options (v0.161.0) — The top bar says "Options" and "Key" in words. Options can save your notes in a file and bring them back; Key explains only the marks of the open page; the time zone and the time of the data are on a line at the bottom.
 - FK-153 — Right-click works everywhere (v0.160.0) — A right-click on a match, a club or a competition opens a small menu at the pointer: look the match up, open its competition or a club's calendar, copy it as a picture, as text or as a link, the "⋯" links; for a club its calendar, list and compare; for a competition its page and table. Links, text boxes and the empty page keep the browser's own menu.

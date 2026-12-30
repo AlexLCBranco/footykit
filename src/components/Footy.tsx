@@ -15,11 +15,14 @@ import { KeyButton } from './PageKey';
 import { NotesBackup } from './NotesBackup';
 import { useRightClick } from './RightClickMenu';
 import { DayList } from './DayList';
+import { NoteMark, NotePopHost } from './NoteMark';
+import type { NotesFilter } from '../data/notesList';
+import { inFocus } from '../data/focus';
 import { pickedDays, stepDay } from '../data/slateDays';
 import { localPicksStore, usePicks } from '../slate/picks';
 import { DayStrip } from './DayStrip';
 import type { RankBy } from '../data/leagueSplits';
-import { GRID_DAYS, WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, isLeague, litIn, litOf, rankIn, rankOf, lpOf, stepPage, shareSearch, matchDaySearch, pagePart, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
+import { GRID_DAYS, WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, isLeague, litIn, litOf, rankIn, rankOf, lpOf, stepPage, shareSearch, matchDayPage, matchDaySearch, notesPage, pagePart, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
 import { CompareView } from './CompareView';
 import { ZoomView } from './ZoomView';
 import type { LeagueSlug } from '../../config/season';
@@ -59,6 +62,7 @@ const LeagueView = lazy(() => import('./LeagueView'));
 const LeagueGrid = lazy(() => import('./LeagueGrid'));
 const LeagueRounds = lazy(() => import('./LeagueRounds'));
 const PlayerPage = lazy(() => import('./PlayerPage'));
+const NotesPage = lazy(() => import('./NotesPage'));
 
 export interface FootyProps {
   model: Model;
@@ -130,6 +134,16 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     const el = document.querySelector<HTMLElement>(`.fk-capture [data-game-id="${firstPick[0]}"]`);
     if (el && el.getBoundingClientRect().bottom > window.innerHeight) el.scrollIntoView({ block: 'center' });
   }, [firstPick, selection]);
+  // FK-155: a match opened from the Notes page is outlined on its day's Slate, in view (after the clear above)
+  const [notesFilter, setNotesFilter] = useState<NotesFilter>({});
+  const opened = useRef<string>(undefined);
+  useEffect(() => {
+    const id = opened.current;
+    opened.current = undefined;
+    if (!id) return;
+    selection.set([id]);
+    document.querySelector(`.fk-capture [data-game-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
+  }, [viewKey, selection]);
   // What a copy takes: the Slate's cards, the day's list (not the map column beside it: the map is never in a copy, and
   // its space shouldn't be either), else the whole view.
   const captureTarget = () => {
@@ -168,6 +182,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     onCompPage: (comp) => onPage(tablesPage(page, comp, today)),
     onRules: (comp, day) => setRulesOn({ comp, edition: liveEditionOn(comp, day, model.snap) }),
     onPlayer: (id) => onPage(playerPage(page, id)),
+    noteMark: (m, small) => <NoteMark m={m} small={small} />,
     share: {
       // a League's List with no round picked shows the round being played: the link names it, so it stays that round
       page: (games) => shareUrl(shareSearch(page.view === 'rounds' ? { ...page, round: shownRound(model, page.league ?? DEFAULT_LEAGUE, page.round, today) } : page, games)),
@@ -210,6 +225,8 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'league') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueView comp={page.lcomp ?? DEFAULT_LEAGUE} mode={page.lmode ?? 'list'} day={page.day} today={today} {...lit} {...rank} mark={page.lmark?.comp === page.lcomp ? page.lmark?.mark : undefined} onList={(d) => onPage({ ...page, day: d, lmode: undefined })} side={side} /></Suspense>;
   else if (page.view === 'rounds') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueRounds league={page.league ?? DEFAULT_LEAGUE} round={page.round} today={today} /></Suspense>;
   else if (page.view === 'grid') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueGrid league={page.league ?? DEFAULT_LEAGUE} start={page.day} today={today} onDay={(d) => onPage({ ...page, view: 'day', team: undefined, day: d })} /></Suspense>;
+  else if (page.view === 'notes') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><NotesPage filter={notesFilter} onFilter={setNotesFilter} matchHref={(m) => shareUrl(matchDaySearch(page, m, model))} onSlate={() => onPage(allMatchesPage(page, today))}
+    onMatch={(m) => { opened.current = m.id; onPage({ ...matchDayPage(page, m, model), focus: inFocus(m.c, page.focus) ? page.focus : undefined }); }} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;
   else if (page.view !== 'slate') view = <DayList key={page.day} day={page.day} width={width} />;
 
@@ -236,7 +253,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
       <div ref={rootRef} className="fk-root" style={{ width }} data-testid="footy" onMouseOver={streak.onOver} onFocus={streak.onOver} onMouseLeave={streak.onLeave} onContextMenu={rightClick.onContextMenu}>
         <Header page={page} today={today} history={history} onPage={onPage} controls={inHeader ? rows : undefined}
           end={<>
-            <ShareMenu target={captureTarget} name={pagePart(page, model)} extras={copyDay ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(copyDay.day, copyDay.what) } : undefined} />
+            <ShareMenu pictures={page.view !== 'notes'} target={captureTarget} name={pagePart(page, model)} extras={copyDay ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(copyDay.day, copyDay.what) } : undefined} />
             <button type="button" className="fk-icon-btn" title="Quick standings" aria-label="Quick standings" onClick={() => setStandings(standings ? null : { team: page.team })} data-testid="standings-button">
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M2 2.5h12v2H2zM2 6.5h12v1.6H2zM2 10h12v1.6H2zM2 13.4h12V15H2z" /><path fill="currentColor" d="M5.2 6.5h1.2V15H5.2z" opacity=".55" /></svg>
             </button>
@@ -266,6 +283,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
         {series.node}
         {rightClick.node}
         {streak.node}
+        <NotePopHost page={viewKey} onAll={() => onPage(notesPage(page))} />
         {rulesTarget && <Suspense fallback={null}><RulesBox target={rulesTarget} onClose={closeRules} /></Suspense>}
         {standings && <StandingsPopup team={standings.team} onClose={() => setStandings(null)} />}
       </div>

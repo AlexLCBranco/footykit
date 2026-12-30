@@ -67,7 +67,7 @@ function TieCard({ t, today }: { t: CupTie; today: string }) {
 }
 
 function Square({ m, team, today }: { m: Match; team: string; today: string }) {
-  const { model, timeZone } = useFooty();
+  const { model, timeZone, noteMark } = useFooty();
   const home = m.h === team;
   const opp = model.team(home ? m.a : m.h);
   const day = model.dayOf(m);
@@ -80,6 +80,7 @@ function Square({ m, team, today }: { m: Match; team: string; today: string }) {
       <span className="fk-usq-opp">{opp.abbr}</span>
       <span className="fk-usq-res">{played ? `${gf}-${ga}` : shortDay(day)}</span>
       <HaMark home={home} />
+      {noteMark?.(m, true)}
     </a>
   );
 }

@@ -12,14 +12,6 @@ A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures
 
 From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go through stuff that should be translated to footykit". Claude chat listed what CalendarKit shipped since 2026-12-15 that footykit does not have; he took all of it ("fine with everything except 6", then, after a drawing of 6, "build it if it sucks we change it back imma save a few screenshots to compare"). For FK-152 to FK-161: the model is the CalendarKit item named in each (read its code on that repo's `main`, private build), with football's own data and words. Whatever footykit already has is skipped and named in the report.
 
-### FK-155 — Notes page, and a note mark on every match that has one
-**In short:** A "Notes" page lists every match he wrote on, and a small mark shows on a match with a note wherever that match appears.
-**Batch:** D
-**Why (owner, 2026-12-29, note 8):** from CalendarKit; models CK-107, CK-106 and CK-142.
-**What:** As CK-107 and CK-142: one list of every match with a note, newest first, filters at the left (competition, club, which of the three note spaces), a line when there are none, a click opens that match's day. As CK-106: the mark on Slate cards with notes hidden, calendar cells, table squares, list rows and the Grid; its hover shows the note.
-**Tests:** unit: the list and its filters. e2e: write a note on the Slate, find it on the Notes page and see the mark on the club's calendar.
-**Estimate:** build ~75 min · suite ~10 min
-
 ### FK-156 — Slate: a note for the whole day
 **In short:** The Slate gets one note box for the day as a whole, beside the matches' own.
 **Batch:** D

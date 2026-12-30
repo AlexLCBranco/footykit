@@ -46,7 +46,7 @@ function LineDate({ day, today, team, events }: { day: string; today?: boolean; 
 }
 
 export function TeamList({ team, from, to, today, onEarlier, showRest = false, showFree = true }: { team: string; from: string; to: string; today: string; onEarlier: () => void; showRest?: boolean; showFree?: boolean }) {
-  const { model, live } = useFooty();
+  const { model, live, noteMark } = useFooty();
   // FK-126: the FIFA windows and big days that matter to this team only
   const events = teamEvents(model, team);
   const all = withLive(model.byTeam.get(team) ?? [], live);
@@ -115,6 +115,7 @@ export function TeamList({ team, from, to, today, onEarlier, showRest = false, s
                   <CompMark m={m} showName />
                   <Scoreline m={m} day={day} label="short" form={false} />
                   <span className="fk-row-end">
+                    {noteMark?.(m)}
                     <RunLabel m={m} team={team} />
                     {r && <span className={`fk-res fk-res-${r}`}>{r}</span>}
                     <span className="fk-muted fk-tl-rec" title="League record W-D-L (after a played match, going into one to come)">{recordText(f.record)}</span>

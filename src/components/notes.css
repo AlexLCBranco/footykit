@@ -1,0 +1,288 @@
+/* FK-155: the note mark (NoteMark.tsx), its window, and the Notes page (NotesPage.tsx). */
+
+/* ---------- the mark ---------- */
+.fk-note-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 13px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border: 1px solid rgb(255 211 77 / 0.55);
+  border-radius: 4px;
+  background: #262110;
+  color: #ffd34d;
+  font: 800 9px/11px system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fk-note-mark:hover,
+.fk-note-mark:focus-visible {
+  border-color: #ffd34d;
+  outline: none;
+}
+.fk-note-sample {
+  cursor: inherit;
+}
+.fk-note-dots {
+  display: inline-flex;
+  gap: 1px;
+}
+.fk-note-dots i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(255 211 77 / 0.25);
+}
+.fk-note-dots i[data-on] {
+  background: #ffd34d;
+}
+/* a small square: the N alone, in the corner its words leave free */
+.fk-note-small {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  z-index: 1;
+  width: 10px;
+  height: 11px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 3px;
+  font-size: 8px;
+  line-height: 9px;
+}
+/* the Grid: under the H / A letter, in the room it keeps at the left */
+.fk-grid-game .fk-note-small {
+  right: auto;
+  left: 0;
+  bottom: 0;
+  width: 9px;
+  height: 10px;
+}
+/* a calendar's cell: at the right of the kick-off's line, which has nothing else */
+.fk-cell-match {
+  position: relative;
+}
+.fk-cell-match > .fk-note-mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.fk-zoom-match .fk-cell-match > .fk-note-mark {
+  top: 3px;
+  right: 4px;
+}
+/* a list row: the mark takes the free room at the left, it never squeezes the result beside it */
+.fk-row-end:has(> .fk-note-mark) > * {
+  flex-shrink: 0;
+}
+.fk-card-venue > .fk-note-mark {
+  margin-left: auto;
+}
+
+/* ---------- its window ---------- */
+.fk-pop.fk-note-pop {
+  position: fixed;
+  z-index: 65;
+  left: 0;
+  top: 0;
+  width: max-content;
+  min-width: 240px;
+  max-width: min(400px, calc(100vw - 16px));
+}
+.fk-note-pop-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.fk-note-pop-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(50vh, 360px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.fk-note-label {
+  color: #ffd34d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.fk-note-label .fk-muted {
+  font-weight: 500;
+  letter-spacing: 0;
+  font-size: 11px;
+}
+.fk-note-words {
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fk-note-field .fk-gnote-rich {
+  min-height: calc(1.4em + 10px);
+  box-sizing: border-box;
+  border: 1px solid var(--fk-border);
+  border-radius: 6px;
+  background: #12151b;
+  overflow: visible;
+}
+.fk-note-field .fk-gnote-rich:focus {
+  outline: none;
+  border-color: #ffd34d;
+}
+.fk-note-pop-add {
+  display: flex;
+  gap: 6px;
+}
+.fk-note-pop-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+.fk-note-pop-foot .fk-note-link {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fk-link);
+  font: inherit;
+  cursor: pointer;
+}
+.fk-note-pop-foot .fk-note-link:hover,
+.fk-note-pop-foot .fk-note-link:focus-visible {
+  text-decoration: underline;
+}
+
+/* ---------- the Notes page ---------- */
+.fk-notes-page {
+  padding: 4px 0 24px;
+}
+.fk-notes-split {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.fk-notes-filters {
+  position: sticky;
+  top: calc(var(--fk-header-h, 92px) + 8px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.fk-notes-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.fk-notes-pick select,
+.fk-notes-pick input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--fk-border);
+  border-radius: 6px;
+  background: var(--fk-surface);
+  color: var(--fk-text);
+  color-scheme: dark;
+  font: inherit;
+}
+.fk-notes-pick > [data-testid='notes-slot'] {
+  align-self: flex-start;
+}
+.fk-notes-month {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--fk-border);
+  font-size: 15px;
+}
+.fk-notes-list > section + section {
+  margin-top: 18px;
+}
+.fk-notes-card {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  margin-bottom: 8px;
+  border: 1px solid var(--fk-slate-line);
+  border-radius: 10px;
+  background: var(--fk-surface-2);
+}
+.fk-notes-card > :not(.fk-notes-day) {
+  grid-column: 2;
+  margin-inline: 12px;
+}
+.fk-notes-card > :last-child {
+  margin-bottom: 10px;
+}
+.fk-notes-day {
+  grid-column: 1;
+  grid-row: 1 / span 4; /* the match's line and its three notes at most */
+  padding: 12px 4px;
+  border-right: 1px solid var(--fk-border);
+  border-radius: 9px 0 0 9px;
+  background: rgb(0 0 0 / 0.22);
+  color: var(--fk-text);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fk-notes-day:hover,
+.fk-notes-day:focus-visible,
+.fk-notes-x:hover,
+.fk-notes-x:focus-visible {
+  color: var(--fk-link);
+  text-decoration: underline;
+}
+.fk-notes-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px 2px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.fk-notes-x {
+  color: var(--fk-text);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.fk-notes-comp {
+  font-size: 12px;
+  font-weight: 400;
+}
+.fk-notes-slot {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  margin-top: 4px;
+}
+.fk-notes-slot > .fk-note-label {
+  padding-top: 6px;
+}
+/* the words and their field are the same box, so a click into it moves nothing */
+.fk-notes-words {
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: text;
+}
+.fk-notes-words:hover,
+.fk-notes-words:focus-visible {
+  border-color: var(--fk-border);
+  outline: none;
+}
+.fk-notes-words mark {
+  border-radius: 2px;
+  background: rgb(255 211 77 / 0.45);
+  color: inherit;
+}

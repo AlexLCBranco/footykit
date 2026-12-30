@@ -48,7 +48,7 @@ export function menuKeys(e: KeyboardEvent<HTMLElement>) {
 const noNode = () => new Error('nothing to picture on this page');
 
 /** `target`: what a picture shows (the page without its menus); `extras`: what goes with a copied one (FK-131). */
-export function ShareMenu({ target, name, extras }: { target: () => HTMLElement | null; /** the page in words, for the file's name */ name: string; extras?: ClipboardExtras }) {
+export function ShareMenu({ target, name, extras, pictures = true }: { /** FK-155: off on the Notes page: your own words stay out of pictures */ pictures?: boolean; target: () => HTMLElement | null; /** the page in words, for the file's name */ name: string; extras?: ClipboardExtras }) {
   const { share } = useFooty();
   const strip = useShareStrip();
   const [open, setOpen] = useState(false);
@@ -69,12 +69,12 @@ export function ShareMenu({ target, name, extras }: { target: () => HTMLElement 
         <div className="fk-pop fk-menu fk-share-menu" role="menu" aria-label="Share this page" data-testid="share-menu"
           onKeyDown={(e) => { if (e.key === 'Escape') button.current?.focus(); else if (e.key === 'Tab') close(); menuKeys(e); }}>
           {share && <ActionLine text="Copy link" testId="share-link" title="A link that opens this same page for anyone" run={() => copyText(share.page())} />}
-          <ActionLine text="Copy picture" testId="copy-view" title="A picture of this page, without the menus" run={async () => copyPicture(await picture(), extras)} />
-          <ActionLine text="Save picture" done="Saved ✓" busy="Saving…" testId="save-view" title="The same picture, as a file" run={async () => download(await canvasToBlob(await picture(), 'image/png'), pictureName(name))} />
-          {share && canShareFiles() && <ActionLine text="Share…" done="Shared ✓" busy="Opening…" testId="share-system" run={async () => sharePicture(await picture(), pictureName(name), share.page())} />}
-          <label className="fk-check fk-menu-foot" title="A thin line under the picture with the site's name and address">
+          {pictures && <ActionLine text="Copy picture" testId="copy-view" title="A picture of this page, without the menus" run={async () => copyPicture(await picture(), extras)} />}
+          {pictures && <ActionLine text="Save picture" done="Saved ✓" busy="Saving…" testId="save-view" title="The same picture, as a file" run={async () => download(await canvasToBlob(await picture(), 'image/png'), pictureName(name))} />}
+          {pictures && share && canShareFiles() && <ActionLine text="Share…" done="Shared ✓" busy="Opening…" testId="share-system" run={async () => sharePicture(await picture(), pictureName(name), share.page())} />}
+          {pictures && <label className="fk-check fk-menu-foot" title="A thin line under the picture with the site's name and address">
             <input type="checkbox" role="menuitemcheckbox" aria-checked={strip} checked={strip} onChange={(e) => setShareStrip(e.target.checked)} data-testid="share-strip" /> Site name on pictures
-          </label>
+          </label>}
         </div>
       )}
     </span>

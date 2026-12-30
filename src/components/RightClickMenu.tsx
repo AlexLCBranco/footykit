@@ -11,6 +11,8 @@ import { matchUrl, type Match } from '../data/snapshot';
 import { copyNode } from './Copy';
 import type { FootyCtx } from './ctx';
 import { gameLinks } from './GameLinks';
+import { filledSlots, localNotesStore } from '../slate/notes';
+import { openNotes } from './NoteMark';
 import { isLeague, isLeagueViewComp, isLpComp, vsOf, WC_SLUG, type Page } from './page';
 import { closeSlatePopups } from './popupGate';
 import { thingAt, type Thing } from './rightClick';
@@ -34,11 +36,13 @@ function matchLines(m: Match, el: HTMLElement, c: FootyCtx): Line[] {
   const { model } = c;
   const day = model.dayOf(m);
   // a calendar's cell with its day number; a pop-up closes as the menu opens, so nothing in one can be pictured
-  const picture = el.closest('.fk-pop') ? undefined : el.closest<HTMLElement>('.fk-cal-cell') ?? el;
+  const picture = el.closest('.fk-pop, .fk-notes-page') ? undefined : el.closest<HTMLElement>('.fk-cal-cell') ?? el;
   return [
     { id: 'open', text: 'Look this match up on Google', href: matchUrl(m, model) },
     ...(c.onLeague && isLeagueViewComp(m.c) ? [{ id: 'comp', text: `Open the ${model.comp(m.c).name}`, go: () => c.onLeague!(m.c, day, markFor(model.snap, m)) }] : []),
     ...[m.h, m.a].flatMap((id, i) => (c.onTeam && model.followed.has(id) ? [{ id: i ? 'away' : 'home', text: `Open ${model.team(id).short.trim()}’s calendar`, go: () => c.onTeam!(id, day) }] : [])),
+    // FK-155: the note's window beside the match (a first note is written from here); the Notes page shows the words itself
+    ...(c.noteMark && !el.closest('.fk-notes-page') ? [{ id: 'note', text: filledSlots(localNotesStore().get(m.id)).length ? 'Open your note' : 'Write a note', go: () => openNotes(m, el.getBoundingClientRect(), true) }] : []),
     ...(picture ? [{ id: 'copy-picture', text: 'Copy as a picture', copy: () => copyNode(picture) }] : []),
     { id: 'copy-text', text: 'Copy as text', copy: () => copyText(matchText(m, model, c.timeZone)) },
     ...(c.share ? [{ id: 'copy-link', text: 'Copy link to this match’s day', copy: () => copyText(c.share!.match(m)) }] : []),

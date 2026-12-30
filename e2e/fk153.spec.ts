@@ -32,7 +32,7 @@ test('a Slate card: its lines, at the pointer; copied as text, as a picture and 
   await rightClick(page, spot, 'match');
   await expect(line(page, 'open')).toHaveAttribute('href', /google\.com\/search/);
   await expect(line(page, 'comp')).toHaveText('Open the Premier League');
-  await expect(menu(page).getByRole('menuitem')).toHaveCount(10);
+  await expect(menu(page).getByRole('menuitem')).toHaveCount(11);
   await page.screenshot({ path: 'test-output/fk153/card.png' });
   await line(page, 'copy-text').click();
   await expect(menu(page)).toHaveCount(0);

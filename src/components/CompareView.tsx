@@ -68,7 +68,7 @@ export function CompareView({ a, b, mode, month, week, today, focus, side, onSwa
 
 /** One club's day in the List: its match(es) on one line each, or why there is none. */
 function SideDay({ team, day, matches, meet, focus }: { team: string; day: string; matches: Match[]; meet: ReadonlySet<string>; focus?: string }) {
-  const { model } = useFooty();
+  const { model, noteMark } = useFooty();
   if (!matches.length) {
     const rest = restPlace(model, team, day);
     return <span className="fk-vs-none">{rest ? 'Rest' : 'No match'}</span>;
@@ -91,6 +91,7 @@ function SideDay({ team, day, matches, meet, focus }: { team: string; day: strin
             <TeamLink id={opp} day={day} label="short" logoSize={16} />
             <LeaguePos id={opp} />
             <CompMark m={m} />
+            {noteMark?.(m)}
           </span>
         );
       })}

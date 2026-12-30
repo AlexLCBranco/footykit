@@ -19,7 +19,7 @@ import { neutralVenue } from '../data/neutral';
 import type { Match } from '../data/snapshot';
 import { HaSwitch } from './HaMark';
 import { NoteBox } from '../slate/NoteBox';
-import { SLOT_LABEL, SLOTS, type NotesStore, type SlateNotes, type Slot } from '../slate/notes';
+import { SLOT_LABEL, SLOT_WORDS, SLOTS, type NotesStore, type SlateNotes } from '../slate/notes';
 import { slateHeaderLabel, slateVars } from '../slate/layout';
 import { PLACE_MODES, setPlaceMode, usePlaceMode } from '../data/position';
 import { CompMark, FormGames, LastFiveGames, MatchPos, MatchLink, MatchTime, SeriesChip, TeamLink, tieNote } from './Bits';
@@ -90,14 +90,15 @@ function SideRow({ m, side, day, odds, wx }: { m: Match; side: 'a' | 'h'; day: s
 
 /** FK-73: the stadium and city under the team rows, and a chip when the home team isn't at its usual ground (how far
  * from it), or "Neutral ground". */
-function VenueLine({ m }: { m: Match }) {
-  const { model } = useFooty();
+function VenueLine({ m, mark }: { m: Match; /** FK-155: the note boxes are hidden: the "N" of a match with a note, at the line's end */ mark: boolean }) {
+  const { model, noteMark } = useFooty();
   const where = groundText(m);
   const note = groundNote(m, snapshotGrounds(model.snap.matches));
   return (
     <div className="fk-card-venue" data-testid="card-venue">
       <span className={`fk-card-venue-name${where ? '' : ' fk-muted'}`} data-testid="card-stadium" title={where ? `Where the match is played: ${where}` : 'The stadium has not been announced yet'}>{where ?? 'Stadium not known yet'}</span>
       {note && <span className={`fk-ground-chip fk-ground-${note.kind}`} data-testid="ground-chip" data-kind={note.kind} data-km={note.kind === 'moved' ? note.km : undefined} title={groundTip(note, m, model.team(m.h).name)}>{note.kind === 'moved' && '⚠ '}{groundChip(note)}</span>}
+      {mark && noteMark?.(m)}
     </div>
   );
 }
@@ -142,7 +143,7 @@ export function SlateCard({ m, day, notes, wx }: { m: Match; day: string; notes?
           <SideRow m={m} side="a" day={day} odds={o?.a} wx={wx} />
         </div>
       </div>
-      <VenueLine m={m} />
+      <VenueLine m={m} mark={!notes} />
       {notes && (
         <div className="fk-card-note">
           <NoteBox store={notes} gameId={m.id} label={label} />
@@ -167,8 +168,6 @@ function PlaceSwitch() {
     </span>
   );
 }
-
-const SLOT_WORDS: Record<Slot, string> = { pre: 'before the match', live: 'during the match', post: 'after the match' };
 
 /** FK-98: what footykit's own Slates pass to get the notes bar: the store (it has "Switch all") and the show / hide switch. */
 export interface NotesBarCtl { store: NotesStore; onShow: (show: boolean) => void; /** FK-111: the day picker, at the row's left end */ lead?: ReactNode }

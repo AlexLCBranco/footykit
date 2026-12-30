@@ -34,7 +34,7 @@ export function gridTip(m: Match, model: Model, timeZone?: string): string {
 }
 
 function GridGame({ m, team }: { m: Match; team: string }) {
-  const { model, timeZone } = useFooty();
+  const { model, timeZone, noteMark } = useFooty();
   const home = m.h === team;
   const color = compColor(m.c);
   return (
@@ -43,6 +43,7 @@ function GridGame({ m, team }: { m: Match; team: string }) {
       {!neutralVenue(m) && <HaMark home={home} />}
       <span className="fk-grid-opp">{model.team(home ? m.a : m.h).short.trim()}</span>
       {scored(m) && <b className="fk-grid-score">{home ? `${m.hs}-${m.as}` : `${m.as}-${m.hs}`}</b>}
+      {noteMark?.(m, true)}
     </a>
   );
 }

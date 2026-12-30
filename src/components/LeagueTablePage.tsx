@@ -94,7 +94,7 @@ export const DOUBLE_CLICK_WAIT = 250;
  * click the Google search in a new tab. Ctrl / middle click still open the link. A team with no schedule page in the
  * app (not followed) keeps one click = Google. FK-151: `place` = the opponent's place in the table on show, after its code. */
 export function Square({ m, team, today, schedule, place }: { m: Match; team: string; today: string; schedule?: boolean; place?: number }) {
-  const { model, timeZone, onTeam, teamHref } = useFooty();
+  const { model, timeZone, onTeam, teamHref, noteMark } = useFooty();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const sched = schedule && model.followed.has(team) && (onTeam || teamHref) ? model.team(team).short.trim() : undefined;
@@ -125,6 +125,7 @@ export function Square({ m, team, today, schedule, place }: { m: Match; team: st
       <span className="fk-usq-opp">{opp.abbr}<SquarePlace place={place} /></span>
       <span className="fk-usq-res">{played ? `${gf}-${ga}` : m.st === 'ppd' ? 'PPD' : shortDay(day)}</span>
       <HaMark home={home} />
+      {noteMark?.(m, true)}
     </a>
   );
 }

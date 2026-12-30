@@ -12,7 +12,7 @@ import { currentEdition, currentYear, editionLabel, liveEditionOn } from '../dat
 import type { Snapshot } from '../data/snapshot';
 import {
   CUP_SLUGS, DEFAULT_CUP, DEFAULT_LEAGUE, LEAGUE_SLUGS, LP_SLUGS, UCL_SLUG, isLpComp, lpOf, WC_LATEST, WC_NO_BRACKET, WC_SLUG, WC_YEARS, cupPage, historyPage, isLeague,
-  ALL_MATCHES, allMatchesPage, compSlatePage, MY_SLATE, mySlatePage, playerPage, simLeague, teamClickPage, type Page,
+  ALL_MATCHES, allMatchesPage, compSlatePage, notesPage, MY_SLATE, mySlatePage, playerPage, simLeague, teamClickPage, type Page,
 } from './page';
 
 export type Where = 'today' | 'all' | 'clubs' | 'leagues' | 'cups' | 'tools';
@@ -37,6 +37,7 @@ export function whereOf(p: Page): Where {
     case 'day': return 'today';
     // FK-95: a competition's Slate belongs to that competition's place
     case 'slate': return !p.scomp ? 'all' : isLeague(p.scomp) ? 'leagues' : 'cups';
+    case 'notes': return 'all';
     case 'clubs': case 'cal': case 'list': return 'clubs';
     case 'table': case 'relegation': case 'rounds': case 'grid': return 'leagues';
     case 'whatif': return simLeague(p) ? 'leagues' : 'cups';
@@ -210,7 +211,7 @@ export const SECTIONS: [Section, string, string][] = [
 
 export function sectionOf(p: Page): Section {
   switch (p.view) {
-    case 'slate': return 'slate';
+    case 'slate': case 'notes': return 'slate';
     case 'day': case 'clubs': case 'cal': case 'list': return 'matches';
     case 'trailing': case 'player': return 'tools';
     case 'rounds': case 'grid': return 'leagues';
@@ -287,8 +288,9 @@ function everySubItem(p: Page, model: Model, today: string): SubItem[] {
     // shows where you are)
     const comps = ([...LEAGUE_SLUGS, ...LP_SLUGS, ...CUP_SLUGS] as string[]).filter((c) => p.scomp === c || playsOn(model, c, day));
     return [
-      { value: 'all', label: ALL_MATCHES, tip: 'Every match of the day as cards', page: allMatchesPage(p, day), on: !p.scomp && !p.smine },
-      { value: 'mine', label: `★ ${MY_SLATE}`, tip: 'Only the matches you picked: click the star on a card to pick it', page: mySlatePage(p, day), on: !p.scomp && !!p.smine },
+      { value: 'all', label: ALL_MATCHES, tip: 'Every match of the day as cards', page: allMatchesPage(p, day), on: p.view === 'slate' && !p.scomp && !p.smine },
+      { value: 'mine', label: `★ ${MY_SLATE}`, tip: 'Only the matches you picked: click the star on a card to pick it', page: mySlatePage(p, day), on: p.view === 'slate' && !p.scomp && !!p.smine },
+      { value: 'notes', label: 'Notes', tip: 'Every match you wrote a note on, the newest first', page: notesPage(p), on: p.view === 'notes' },
       ...comps.map((c) => ({ value: c, label: model.comp(c).name, tip: `The ${model.comp(c).name}'s matches of the day as cards`, page: compSlatePage(p, c, day), on: p.scomp === c })),
     ];
   }
@@ -349,6 +351,7 @@ export function searchEntries(p: Page, model: Model, today: string, wc: WcTeamEd
   out.push(entry('Today', 'Matches', "the day's matches list", whereTarget(p, 'today', today), 1));
   out.push(entry('Clubs', 'Matches', 'every club calendar list', whereTarget(p, 'clubs', today), 1));
   out.push(entry(MY_SLATE, 'Slate', 'picked starred favourites favorites slate', mySlatePage(p, today), 1));
+  out.push(entry('Notes', 'Slate', 'my notes every match i wrote on words', notesPage(p), 1));
   out.push(entry('Trailing', 'Tools', 'goals while trailing', { ...p, view: 'trailing', team: undefined }, 1));
   out.push(entry('Player', 'Tools', 'find a player who is this guy footballer', playerPage(p), 1));
   for (const l of LEAGUE_SLUGS) {
