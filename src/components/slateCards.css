@@ -41,8 +41,10 @@
   font-weight: 700;
   line-height: 22px;
 }
+/* the card's edge stays free of links and buttons: a selection box starts there */
 .fk-slate-cards .fk-card-chips {
   justify-content: center;
+  padding: 0 5px;
 }
 .fk-slate-cards .fk-card-chips .fk-chip {
   font-size: 11px;

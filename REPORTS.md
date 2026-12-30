@@ -10,6 +10,7 @@ Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built lis
 **My choices:** league and cup Slates and My Slate have the new cards too. The small squares of last and next games did not grow: bigger ones cut names like "Real Madrid".
 **Not changed:** the gauntlet's Slate, and every picture you copy or save.
 **Checked automatically:** lint, typecheck, unit (1153), build, Playwright (356), all passed on the third full run, no waiting for another repo's check. The first two runs failed one speed test: the new Slate opened too slowly on a busy PC. Fixed: it now opens about as fast as the old one. The older tests that fixed the card's size now follow the new size. The build still prints its warning about big files.
+**After the push:** GitHub's own check failed: a selection box could not always start on a new card's left edge, where a mark was too close. Fixed in v0.163.2, with a test.
 **By hand:** only the look: do you like it better than the old one?
 **Batches still waiting:** D (FK-156), F, G, H.
 

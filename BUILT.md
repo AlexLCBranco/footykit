@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- Selecting matches from a Slate card's left edge (v0.163.2) — A selection box can start on the edge of the new cards, as it could on the old ones.
 - FK-157 — Slate: each match its own card with a time rail (v0.163.1) — On the Slate each match is a separate, bigger card with its time on a rail at the left, three across (two with notes); an empty place in the last row holds a "This day" card: how many matches, first and last kick-off, which leagues and cups, old rivals, and clubs without a rest. Pictures and the gauntlet keep the old tight grid.
 - FK-155 — Notes page, and a note mark on every match that has one (v0.162.0) — Slate has a new part, "Notes": every match you wrote on, newest first, with filters at the left; a match with a note has a small yellow "N" in the calendars, lists, tables, the Grid and on Slate cards while the notes are hidden: point at it to read the note, click it to change it.
 - Selecting matches from the window's bottom edge (v0.161.1) — A selection box can start on the empty part of the new bottom line, as it could before.

@@ -132,6 +132,20 @@ test('"This day" has room for all it says, on every day of three weeks that show
   expect(seen).toBeGreaterThan(5);
 });
 
+test("a selection box can start on a card's left edge: no button or link in its first 6 px, also with wider letters", async ({ page }) => {
+  await page.setViewportSize(OWNER);
+  await open(page);
+  for (const font of ['', '.fk-root * { font-family: Verdana, "DejaVu Sans", sans-serif !important; }']) {
+    if (font) await page.addStyleTag({ content: font });
+    const hit = await page.getByTestId('slate-card').evaluateAll((cs) => cs.flatMap((c) => {
+      const r = c.getBoundingClientRect(), hits: string[] = [];
+      for (let y = 2; y < r.height && r.y + y < innerHeight - 20; y += 3) for (const x of [2, 4, 6]) { const e = document.elementFromPoint(r.x + x, r.y + y)?.closest('button, a'); if (e) hits.push(`${x},${y} ${e.textContent}`); }
+      return hits;
+    }));
+    expect(hit, font || 'the page\'s own letters').toEqual([]);
+  }
+});
+
 test('a picture keeps the tight grid: cards of 561 × 96 sharing their borders, no "This day", the page as it was', async ({ page }) => {
   await page.setViewportSize(OWNER);
   await open(page);
