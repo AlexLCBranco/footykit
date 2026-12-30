@@ -72,3 +72,18 @@
 .fk-selbar-link .fk-menu-line {
   padding: 5px 8px;
 }
+.fk-pop.fk-rc-menu {
+  position: fixed;
+  z-index: 70;
+  min-width: 240px;
+  outline: none;
+}
+.fk-rc-title {
+  padding: 4px 10px 7px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--fk-border);
+  color: var(--fk-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}

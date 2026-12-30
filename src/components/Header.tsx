@@ -52,14 +52,14 @@ function useFit(items: SubItem[], tail: string) {
 
 function PartButton({ it, onPage }: { it: SubItem; onPage: (p: Page) => void }) {
   if (it.club) return (
-    <span className={`fk-sub fk-sub-on fk-sub-club`} aria-current="page" data-testid="sub-item" data-value={it.value} title={it.tip}>
+    <span className={`fk-sub fk-sub-on fk-sub-club`} aria-current="page" data-testid="sub-item" data-value={it.value} data-rc-team={it.club} title={it.tip}>
       <TeamLogo id={it.club} size={16} />
       <span>{it.label}</span>
       <button type="button" className="fk-sub-x" aria-label={`Leave ${it.label}`} title={`Leave ${it.label}: back to every club`} onClick={() => it.close && onPage(it.close)} data-testid="sub-close">×</button>
     </span>
   );
   return (
-    <button type="button" className={`fk-sub${it.on ? ' fk-sub-on' : ''}`} aria-current={it.on ? 'page' : undefined} title={it.tip} data-value={it.value} data-text={it.label}
+    <button type="button" className={`fk-sub${it.on ? ' fk-sub-on' : ''}`} aria-current={it.on ? 'page' : undefined} title={it.tip} data-value={it.value} data-rc-comp={it.value} data-text={it.label}
       onClick={() => !it.on && onPage(it.page)} data-testid="sub-item">{it.label}</button>
   );
 }
@@ -83,7 +83,7 @@ function Parts({ items, hidden, onPage }: { items: SubItem[]; /** FK-146: how ma
             {open && (
               <span className="fk-crumb-menu" role="menu" data-testid="sub-more-menu">
                 {rest.map((it) => (
-                  <button key={it.value} type="button" role="menuitem" className="fk-crumb-item" data-value={it.value} data-testid="sub-item"
+                  <button key={it.value} type="button" role="menuitem" className="fk-crumb-item" data-value={it.value} data-rc-comp={it.value} data-testid="sub-item"
                     onClick={() => { setOpen(false); onPage(it.page); }}>{it.label}</button>
                 ))}
               </span>

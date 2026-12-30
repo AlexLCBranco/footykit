@@ -22,7 +22,7 @@ export function ClubsPage({ onClub }: { onClub: (id: string) => void }) {
           <h3>{model.comp(g.league).name}</h3>
           <div className="fk-clubs-grid">
             {g.clubs.map((c) => (
-              <button key={c.id} type="button" className="fk-clubs-club" onClick={() => onClub(c.id)} title={`${c.name}: calendar`} data-testid="club-chip" data-team={c.id}>
+              <button key={c.id} type="button" className="fk-clubs-club" onClick={() => onClub(c.id)} title={`${c.name}: calendar`} data-testid="club-chip" data-team={c.id} data-rc-team={c.id}>
                 <TeamLogo id={c.id} size={20} /><span>{c.name}</span>
               </button>
             ))}

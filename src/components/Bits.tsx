@@ -71,7 +71,7 @@ export function TeamLink({ id, day, label = 'abbr', logo = 'before', logoSize, c
     </>
   );
   // Only followed clubs have a Team Calendar; another team's name is plain text with its full name on hover.
-  if (!followed || (!onTeam && !teamHref)) return <span className={`fk-team fk-team-plain ${className}`} title={t.name}>{content}</span>;
+  if (!followed || (!onTeam && !teamHref)) return <span className={`fk-team fk-team-plain ${className}`} title={t.name} data-rc-team={id}>{content}</span>;
   if (!onTeam && teamHref) {
     return (
       <a className={`fk-team fk-team-link ${className}`} href={teamHref(id, day)} target="_blank" rel="noopener noreferrer" title={`${t.name} — open its calendar`} data-team={t.abbr} draggable={false} onClick={(e) => e.stopPropagation()}>
@@ -80,7 +80,7 @@ export function TeamLink({ id, day, label = 'abbr', logo = 'before', logoSize, c
     );
   }
   return (
-    <button type="button" className={`fk-team fk-team-link ${className}`} title={`${t.name} — open its calendar`} data-team={t.abbr} onClick={(e) => { e.stopPropagation(); onTeam!(id, day); }}>
+    <button type="button" className={`fk-team fk-team-link ${className}`} title={`${t.name} — open its calendar`} data-team={t.abbr} data-rc-team={id} onClick={(e) => { e.stopPropagation(); onTeam!(id, day); }}>
       {content}
     </button>
   );
@@ -125,7 +125,7 @@ export function CompMark({ m, showName = false, to = 'league', round: roundChip 
   const hoverProps = { onMouseEnter: (e: MouseEvent<HTMLElement>) => { claimPopup(close); setHover({ at: e.currentTarget.getBoundingClientRect(), s: popScale(e.currentTarget) }); }, onMouseLeave: close };
   const pop = hover && <CompPopup m={m} at={hover.at} scale={hover.s} label={label} hint={hint} />;
   const mark = (
-    <span className={`fk-comp fk-comp-${c.kind}`} data-comp={showName ? undefined : c.code} data-testid={showName ? undefined : 'comp-mark'} {...(showName || open || chip ? {} : hoverProps)}>
+    <span className={`fk-comp fk-comp-${c.kind}`} data-rc-comp={slug} data-comp={showName ? undefined : c.code} data-testid={showName ? undefined : 'comp-mark'} {...(showName || open || chip ? {} : hoverProps)}>
       {failed ? <span className="fk-comp-code">{c.code}</span> : <img src={compLogoUrl(slug)} alt={c.code} width={16} height={16} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
       {!showName && !open && !chip && pop}
     </span>
@@ -146,14 +146,14 @@ export function CompMark({ m, showName = false, to = 'league', round: roundChip 
   }
   if (open) {
     return (
-      <button type="button" className={`fk-comp-btn${showName ? ' fk-comp-named' : chip ? ' fk-comp-chipped' : ''}`} aria-label={title} data-comp={c.code} data-testid="comp-link" onClick={open} {...hoverProps}>
+      <button type="button" className={`fk-comp-btn${showName ? ' fk-comp-named' : chip ? ' fk-comp-chipped' : ''}`} aria-label={title} data-comp={c.code} data-rc-comp={slug} data-testid="comp-link" onClick={open} {...hoverProps}>
         {inner}
         {pop}
       </button>
     );
   }
   if (!showName && !chip) return mark;
-  return <span className={`fk-comp-named${chip ? ' fk-comp-chipped' : ''}`} aria-label={title} data-comp={c.code} {...hoverProps}>{inner}{pop}</span>;
+  return <span className={`fk-comp-named${chip ? ' fk-comp-chipped' : ''}`} aria-label={title} data-comp={c.code} data-rc-comp={slug} {...hoverProps}>{inner}{pop}</span>;
 }
 
 const RESULT_TEXT = { W: 'win', D: 'draw', L: 'defeat' } as const;

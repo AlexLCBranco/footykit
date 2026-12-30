@@ -40,6 +40,9 @@ export interface FootyCtx {
   /** FK-130: two followed clubs' schedules side by side (`a` on the left), on `day`'s month (empty: the month on show),
    * `match` lit (the app) */
   onCompare?: (a: string, b: string, day: string, match?: string) => void;
+  /** FK-153: the club whose "Compare with…" box should open now (asked by the right-click menu), and the word it did */
+  compareAsk?: string;
+  onCompareAsked?: () => void;
   /** open the quick standings popup on a team's league */
   onStandings?: (teamId: string) => void;
   /** FK-85: a club header's league place: that league's table with the club's row outlined */

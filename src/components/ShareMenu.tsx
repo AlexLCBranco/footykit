@@ -14,7 +14,7 @@ import './share.css';
 export const FEEDBACK_MS = 2000;
 
 /** A menu line that does something and says how it went. */
-export function ActionLine({ text, done = 'Copied ✓', busy = 'Copying…', run, testId, title, role = 'menuitem' }: { text: string; done?: string; busy?: string; run: () => Promise<unknown>; testId: string; title?: string; role?: string }) {
+export function ActionLine({ text, done = 'Copied ✓', busy = 'Copying…', run, testId, title, role = 'menuitem', after }: { text: string; done?: string; busy?: string; run: () => Promise<unknown>; testId: string; title?: string; role?: string; /** once done: called a second later (a menu closes) */ after?: () => void }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'fail'>('idle');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -25,8 +25,9 @@ export function ActionLine({ text, done = 'Copied ✓', busy = 'Copying…', run
         if (state === 'busy') return;
         clearTimeout(timer.current);
         setState('busy');
-        try { await run(); setState('done'); } catch (error) { console.warn(`${text} failed`, error); setState('fail'); }
-        timer.current = setTimeout(() => setState('idle'), FEEDBACK_MS);
+        let ok = true;
+        try { await run(); setState('done'); } catch (error) { ok = false; console.warn(`${text} failed`, error); setState('fail'); }
+        timer.current = setTimeout(ok && after ? after : () => setState('idle'), ok && after ? FEEDBACK_MS / 2 : FEEDBACK_MS);
       }}>
       {state === 'busy' ? busy : state === 'done' ? done : state === 'fail' ? 'That did not work. Try again' : text}
     </button>

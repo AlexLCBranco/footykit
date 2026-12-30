@@ -12,14 +12,6 @@ A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures
 
 From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go through stuff that should be translated to footykit". Claude chat listed what CalendarKit shipped since 2026-12-15 that footykit does not have; he took all of it ("fine with everything except 6", then, after a drawing of 6, "build it if it sucks we change it back imma save a few screenshots to compare"). For FK-152 to FK-161: the model is the CalendarKit item named in each (read its code on that repo's `main`, private build), with football's own data and words. Whatever footykit already has is skipped and named in the report.
 
-### FK-153 — Right-click works everywhere
-**In short:** A right-click on any match, club or competition opens a small menu of what can be done with it.
-**Batch:** C
-**Why (owner, 2026-12-29, note 8):** from CalendarKit; model CK-167.
-**What:** As CK-167: on a match (open it, its competition, each club's schedule, copy, the links the "…" button has), on a club (calendar, list, compare), on a competition (its page, its table). Text boxes and links keep the browser's own menu.
-**Tests:** e2e: the menu on a Slate card, on a table row and on a calendar cell; one item of each works.
-**Estimate:** build ~60 min · suite ~10 min
-
 ### FK-154 — Top bar: "Options" and "Key" in words, notes export and import in Options
 **In short:** The top bar says "Options" and "Key" in words, and exporting or importing the notes is inside Options.
 **Batch:** C

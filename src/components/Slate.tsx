@@ -275,7 +275,7 @@ function SlateHeaderLabel({ day, comp, mine }: { day: string; comp?: string; min
   const tip = `Open the ${name} page${href ? ' in a new tab' : ''}`;
   const link = href
     ? <a className="fk-slate-comp" href={href} target="_blank" rel="noopener noreferrer" title={tip} data-testid="slate-comp-link" draggable={false}>{name}</a>
-    : <button type="button" className="fk-slate-comp" title={tip} data-testid="slate-comp-link" onClick={() => onCompPage!(comp)}>{name}</button>;
+    : <button type="button" className="fk-slate-comp" title={tip} data-rc-comp={comp} data-testid="slate-comp-link" onClick={() => onCompPage!(comp)}>{name}</button>;
   return <span data-testid="slate-header">{label.slice(0, label.length - name.length)}{link}</span>;
 }
 

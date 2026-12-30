@@ -4,7 +4,7 @@
 // place and its record in that league, on the same line (the header keeps its height): the place opens the league's
 // table with the club's row outlined, the record opens the club's List.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { teamLogoUrl } from '../address';
 import { monthLabel } from '../data/model';
 import { leaguePosition } from '../data/position';
@@ -31,7 +31,9 @@ export function fmtMonthSpan(from: string, to: string): string {
 
 /** FK-130: "Compare with…": a club box; the club picked opens beside this one. */
 function CompareWith({ team, onCompare }: { team: string; onCompare: (other: string) => void }) {
+  const { compareAsk, onCompareAsked } = useFooty();
   const [open, setOpen] = useState(false);
+  useEffect(() => { if (compareAsk === team) { setOpen(true); onCompareAsked?.(); } }, [compareAsk, onCompareAsked, team]);
   return (
     <span className="fk-compare" data-capture-exclude="true">
       {open
@@ -52,7 +54,7 @@ export function TeamHeader({ team, period, compare = true }: { team: string; per
       <span className="fk-logo-backing" aria-hidden="true">
         {!failed && <img src={teamLogoUrl(team)} alt="" width={48} height={48} onError={() => setFailed(true)} />}
       </span>
-      <h2 className="fk-team-header-name" data-testid="team-header-name">{name}</h2>
+      <h2 data-rc-team={team} className="fk-team-header-name" data-testid="team-header-name">{name}</h2>
       {p && (
         <span className="fk-team-header-league">
           <button type="button" className="fk-team-header-chip" data-testid="team-header-place" onClick={() => onLeagueTable?.(p.league, team)}

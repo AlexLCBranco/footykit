@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- FK-153 — Right-click works everywhere (v0.160.0) — A right-click on a match, a club or a competition opens a small menu at the pointer: look the match up, open its competition or a club's calendar, copy it as a picture, as text or as a link, the "⋯" links; for a club its calendar, list and compare; for a competition its page and table. Links, text boxes and the empty page keep the browser's own menu.
 - FK-152 — Share: one button for a link or a picture (v0.159.0) — The top bar has a "Share" button: "Copy link" opens the same page, day, club and competition for anyone, "Copy picture" and "Save picture" show the page without the menus; a Slate card's "⋯" and a box of selected matches can share a link too.
 - FK-151 — League table squares: the opponent's place (v0.158.0) — Each last-5 and next-3 square in a league's table says the opponent's place after its name, like "BRE 7th"; the Relegation page and past seasons have it too.
 - FK-150 — League table: rank it by home, away or half (v0.157.0) — In a league's Home / Away table (or the top / bottom half one), a click on "Home" or "Away" puts the teams in that order with new places, and ▲▼ says how far each one is from its real place; a second click brings the real table back.

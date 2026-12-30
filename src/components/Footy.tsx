@@ -11,6 +11,7 @@ import { pageWeatherStore } from '../slate/weather';
 import { Ctx, type FootyCtx } from './ctx';
 import { MatchShareLines, ShareMenu } from './ShareMenu';
 import { shareUrl } from './share';
+import { useRightClick } from './RightClickMenu';
 import { DayList } from './DayList';
 import { pickedDays, stepDay } from '../data/slateDays';
 import { localPicksStore, usePicks } from '../slate/picks';
@@ -184,7 +185,11 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     : [];
   const copyDay = useMemo(() => copyComp && copyWhat ? { day: throughDay(model, copyComp, today), what: copyWhat } : undefined, [model, copyComp, copyWhat, today]);
 
+  // FK-153: "Compare with another club…" opens the club's calendar with that box open
+  const [compareAsk, setCompareAsk] = useState<string>();
+  const onCompareAsked = useMemo(() => () => setCompareAsk(undefined), []);
   const ctx: FootyCtx = useMemo(() => ({
+    compareAsk, onCompareAsked,
     model, now, timeZone, live, tags, hiddenTags, gameMenu: true, weather: pageWeatherStore(), picks,
     focus: page.focus,
     onFocusOff: () => onPage({ ...page, focus: undefined }),
@@ -209,7 +214,9 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
       match: (m) => shareUrl(matchDaySearch(page, m, model)),
       lines: (m) => <MatchShareLines m={m} />,
     },
-  }), [model, now, timeZone, live, tags, hiddenTags, picks, page, onPage, today, series.onSeries, series.onSeriesLeave]);
+  }), [compareAsk, onCompareAsked, model, now, timeZone, live, tags, hiddenTags, picks, page, onPage, today, series.onSeries, series.onSeriesLeave]);
+
+  const rightClick = useRightClick(ctx, page, (team) => { setCompareAsk(team); if (page.view !== 'cal' || page.team !== team || zoomOf(page) || vsOf(page)) onPage(teamClickPage(page, team, today, today)); });
 
   // FK-49: a month back / forward beside every calendar view (disabled at the data's first / last month)
   const monthNav = (dir: 1 | -1) => { const p = monthStep(page, dir, model); return p && (() => onPage(p)); };
@@ -266,7 +273,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   );
   return (
     <Ctx.Provider value={ctx}>
-      <div ref={rootRef} className="fk-root" style={{ width }} data-testid="footy" onMouseOver={streak.onOver} onFocus={streak.onOver} onMouseLeave={streak.onLeave}>
+      <div ref={rootRef} className="fk-root" style={{ width }} data-testid="footy" onMouseOver={streak.onOver} onFocus={streak.onOver} onMouseLeave={streak.onLeave} onContextMenu={rightClick.onContextMenu}>
         <Header page={page} today={today} history={history} onPage={onPage} controls={inHeader ? rows : undefined}
           end={<>
             <TagVariantPicker value={tags} onChange={(v) => { setTags(v); saveTagVariant(v); }} />
@@ -293,6 +300,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
           dayOf: (id) => { const m = model.byTeam.get(page.team!)?.find((x) => x.id === id); return m && model.dayOf(m); },
         } : {})} />
         {series.node}
+        {rightClick.node}
         {streak.node}
         {rulesTarget && <Suspense fallback={null}><RulesBox target={rulesTarget} onClose={closeRules} /></Suspense>}
         {standings && <StandingsPopup team={standings.team} onClose={() => setStandings(null)} />}
