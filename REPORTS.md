@@ -2,6 +2,17 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30 — Batch D: FK-156
+
+**Built:** v0.169.0 FK-156: on the Slate, click "Show notes": a thin line above the matches takes a note about the whole day. One note per day. It is on the Notes page as "The whole day", before that day's matches, and goes with Export and Import.
+**How it looks:** like CalendarKit's today: one thin line that grows only while you type; the rest of a long note is in its hover. In the Batch E report I said the note would take the empty place in the last row. It does not: on 2026-12-28 you had that box taken away in CalendarKit. The "This day" card stays there.
+**Different from CalendarKit:** the line hides with the notes, as the item says (CalendarKit's stays). With the notes hidden nothing on the Slate says a day has a note; the Notes page lists it.
+**My choices:** the same note shows on every league's and cup's Slate and on My Slate, also on a day without matches. A click on the day on the Notes page opens that Slate with the notes on show. A picture of the whole day has the note; a picture of a few matches does not. Picking a league, a club or PRE / LIVE / POST on the Notes page leaves the days out.
+**Not changed:** the gauntlet's Slate does not show the line. These notes are saved under a name of their own (`fk:notes:days:v1`).
+**Checked automatically:** lint, typecheck, unit (1197), build and Playwright (383), all passed on the first full run, no waiting for another repo's check. The build still prints its warning about big files.
+**By hand:** only the look: is the line in the right place.
+**Batches still waiting:** none, the backlog is empty.
+
 ## 2026-12-30 — Batch H: FK-162
 
 **Built:** v0.168.0 FK-162: on the Slate a Premier League match says how many players of each club are injured, like "ARS 3 out". Point at it: who, why, when they should be back, and "Checked 3 hours ago". A club's Calendar and List have the same list under the club's name.
