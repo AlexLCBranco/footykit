@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30 — Batch D: FK-155
+
+**Built:** v0.162.0 FK-155: Slate has a new part, "Notes": every match you wrote on, newest first, by month. At the left you pick a league or cup, a club, a month, PRE / LIVE / POST, or type a word to find. A click on the day opens that day's Slate with the match outlined. A match with a note has a small yellow "N" on Slate cards (while the notes are hidden), in the calendars, lists, tables and the Grid: point at it to read the note, click it to change it.
+**Left, not started:** FK-156 (a note for the whole day). This session's memory filled up and was summarised once, and the rule is then to finish the item in hand and stop. It is not blocked: the next session can build it as it is.
+**My choices:** three small dots beside the N say which of the three notes have words; the small squares have room for the N only. Options can turn the N off. A right-click on a match has "Write a note" / "Open your note". On the Notes page a click on the words changes them there. Your notes never go into a picture or a link: the Notes page's Share has only "Copy link", and the N is left out of pictures. Notes on old matches the site no longer has are counted in a line, not listed.
+**No N here:** the small last / next squares on Slate cards, the season series and streak windows, History, the World Cup and the travel map.
+**Checked automatically:** lint, typecheck, unit (1148), build, Playwright (348), all passed, no waiting for another repo's check. New: fk155, unit and e2e; it also checks that no cell or row grows or moves because of the N. The build still prints its warning about big files.
+**By hand:** only the look: is the N easy to see and not in the way.
+**Batches still waiting:** D (FK-156), E, F, G, H.
+
 ## 2026-12-30 — Batch C: FK-152, FK-153, FK-154
 
 **Built:** v0.159.0 FK-152: "Share" in the top bar gives a link to the page on screen, or a picture of it. v0.160.0 FK-153: a right-click on a match, a club or a competition opens a menu with what you can do with it. v0.161.0 FK-154: "Options" and "Key" in words; Options saves your notes in a file and brings them back; a line at the bottom says the time zone and when the data was updated. v0.161.1: a fix, see Checked.
