@@ -14,6 +14,7 @@ const ROWS: KeyPart[] = ['results', 'rows', 'neutral', 'series', 'fifa', 'settle
 export function keyOf(p: Page): KeyPart[] {
   switch (p.view) {
     case 'slate': return ['cards', 'comps', 'star', 'neutral', 'series', 'odds', 'sure', 'settle', 'tags', 'note'];
+    case 'spots': return ['neutral', 'series', 'fifa', 'note'];
     case 'day': case 'rounds': return ROWS;
     case 'league': return p.lmode === 'cal' ? ['rows', 'squares', 'sure', 'note'] : [...ROWS, 'squares', 'sure'];
     case 'cal': return ['cell', 'results', 'calendar', 'neutral', 'series', 'tags', 'note'];

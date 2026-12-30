@@ -20,17 +20,6 @@ From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go t
 **Tests:** e2e: a day's note stays on that day only and is back after a reload.
 **Estimate:** build ~30 min · suite ~10 min
 
-### FK-161 — "Spots": who is rested and who plays twice this week
-**In short:** A "Spots" line over the Slate and a Spots page say which of the day's clubs are rested, on their second match of the week, or on a long trip.
-**Batch:** G
-**Why (owner, 2026-12-29, note 8):** from CalendarKit; models CK-100, CK-140 (the one line over the Slate) and CK-141. Claude chat said this one is not a copy: it has to be made for football.
-**What:**
-1. Football's own rules, counted in windows (weekend Fri to Mon, midweek Tue to Thu), never in days or hours: "2nd match this week" (played in the window before this one), "free week before", "cup in the next window", and a long trip where footykit's map knows the distance.
-2. As CK-140: the day's spots as one line over the Slate; a click opens the Spots page on those clubs. As CK-141: the page, full width, a match's two clubs in one card.
-3. Every rule is explained on the page in words a 5-year-old reads, with a real club as the example.
-**Tests:** unit: each rule from fixture schedules. e2e: the line over the Slate and the page it opens.
-**Estimate:** build ~120 min · suite ~10 min
-
 ### FK-162 — Injury news, where a free source has it
 **In short:** A club's page and its Slate cards say who is out or doubtful, with when that was last checked, for the leagues a free source covers.
 **Batch:** H

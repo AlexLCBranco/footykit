@@ -1,0 +1,245 @@
+/* FK-161: Spots: the line over the Slate (SpotsLine.tsx) and the page (SpotsPage.tsx). A spot has one colour everywhere:
+   2nd match yellow, rested teal, cup purple, long trip the away runs' pink. */
+.fk-root .fk-spot-go,
+.fk-root .fk-spot-chip {
+  --fk-spot: #f0d24a;
+  border: 1px solid color-mix(in srgb, var(--fk-spot) 55%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--fk-spot) 12%, var(--fk-bg));
+  color: var(--fk-spot);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fk-root .fk-spot-rested.fk-spot-rested { --fk-spot: #4fd1c5; }
+.fk-root .fk-spot-cup.fk-spot-cup { --fk-spot: #c4b5fd; }
+.fk-root .fk-spot-trip.fk-spot-trip { --fk-spot: #ef7f96; }
+.fk-root .fk-spot-go {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.fk-root .fk-spot-go:hover:not(:disabled),
+.fk-root .fk-spot-go:focus-visible {
+  border-color: var(--fk-spot);
+}
+.fk-root .fk-spot-go[aria-pressed='true'] {
+  background: var(--fk-spot);
+  color: #14161b;
+}
+.fk-root .fk-spot-go:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.fk-spot-chip {
+  flex: none;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 20px;
+}
+.fk-spots-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 0 0 8px;
+  font-size: 13px;
+}
+
+/* ---------- the page ---------- */
+.fk-spots {
+  padding: 0 0 24px;
+}
+.fk-spots p {
+  margin: 0;
+}
+.fk-spots-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+}
+.fk-spots-rules {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.fk-spots-rule {
+  padding: 10px 12px;
+  border: 1px solid var(--fk-border);
+  border-radius: 10px;
+  background: var(--fk-surface);
+  font-size: 13px;
+  line-height: 18px;
+}
+.fk-spots-rule > .fk-spot-go {
+  margin-bottom: 6px;
+}
+.fk-spots .fk-spots-example {
+  margin-top: 4px;
+}
+/* one set of columns for the head and every card, so they line up */
+.fk-spots-table {
+  --fk-spots-rail: 116px;
+  --fk-spots-cols: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.7fr) minmax(0, 0.9fr);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.fk-spots-table.fk-spots-single {
+  --fk-spots-cols: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.7fr) minmax(0, 0.9fr);
+}
+.fk-spots-head {
+  display: grid;
+  grid-template-columns: var(--fk-spots-rail) var(--fk-spots-cols);
+  padding: 0 1px;
+  color: var(--fk-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.fk-spots-head > span {
+  padding: 2px 10px 6px;
+}
+.fk-spots-head > span:first-child {
+  text-align: center;
+}
+.fk-root .fk-spots-sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fk-root .fk-spots-sort:hover,
+.fk-root [aria-sort] > .fk-spots-sort {
+  color: var(--fk-text);
+}
+.fk-spots-card {
+  display: grid;
+  grid-template-columns: var(--fk-spots-rail) minmax(0, 1fr);
+  margin-bottom: 8px;
+  border: 1px solid var(--fk-slate-line);
+  border-radius: 10px;
+  background: var(--fk-surface-2);
+}
+.fk-spots-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 6px 4px;
+  border-right: 1px solid var(--fk-border);
+  border-radius: 9px 0 0 9px;
+  background: rgb(0 0 0 / 0.22);
+}
+.fk-root .fk-spots-time {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.fk-spots-time > .fk-time {
+  font-size: 18px;
+  font-weight: 700;
+}
+.fk-spots-time:hover > .fk-time,
+.fk-spots-time:focus-visible > .fk-time {
+  color: var(--fk-link);
+}
+.fk-spots-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.fk-spots-rows {
+  display: grid;
+  min-width: 0;
+}
+.fk-spots-row {
+  display: grid;
+  grid-template-columns: var(--fk-spots-cols);
+  align-items: center;
+  min-height: 40px;
+}
+.fk-spots-row + .fk-spots-row {
+  border-top: 1px solid var(--fk-border);
+}
+.fk-spots-row > span {
+  min-width: 0;
+  padding: 4px 10px;
+}
+.fk-spots-row > .fk-spots-club {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fk-spots-club .fk-team {
+  min-width: 0;
+}
+.fk-spots-club .fk-team-name {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fk-spots-row > .fk-spots-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+}
+/* a badge can be black: on a light plate, as beside every match */
+.fk-spots-other img {
+  padding: 1px;
+  border-radius: 3px;
+  background: #fff;
+  vertical-align: -2px;
+}
+
+/* ---------- Next 7 days ---------- */
+.fk-spots-week {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fk-spots-week > li {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--fk-border);
+}
+.fk-spots-week-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.fk-root .fk-spots-week-name > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fk-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fk-root .fk-spots-week-name > button:hover {
+  color: var(--fk-link);
+}
+.fk-spots-week p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 12px;
+  padding: 2px 0;
+}

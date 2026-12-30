@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- FK-161 — "Spots": who is rested and who plays twice this week (v0.167.0) — A line over the Slate counts the day's clubs on their 2nd match of the week, rested, with a cup match next, or on a long trip; a click opens the new Spots page on those clubs, with each rule in plain words and a real club as the example.
 - FK-160 — The Grid: CalendarKit's fixes (v0.166.0) — In Leagues › Grid you can pull the days left or right with the mouse; a played match says "W 2-1" on green, grey or red; each day says how many matches it has and why it is a big day; the key is on top; "Matches" sorts the clubs; pointing at a match lights its two clubs' rows.
 - FK-159 — Club calendar: "↗" on every match, and a day's number opens that day (v0.165.0) — In a club's calendar (month, 1 week, 2 weeks, a zoomed stretch) every match has the small "↗" beside its time, and a click on a day's number opens that day's Slate with every match; ← comes back.
 - FK-158 — Hover a club's name: its matches around this one (v0.164.0) — Point at a club's name on a match: a window shows its three matches before and three after, in every competition, by weekend and midweek, with this match marked and the weekends and midweeks without a match; a click on one opens that match's day.

@@ -12,7 +12,7 @@ import { currentEdition, currentYear, editionLabel, liveEditionOn } from '../dat
 import type { Snapshot } from '../data/snapshot';
 import {
   CUP_SLUGS, DEFAULT_CUP, DEFAULT_LEAGUE, LEAGUE_SLUGS, LP_SLUGS, UCL_SLUG, isLpComp, lpOf, WC_LATEST, WC_NO_BRACKET, WC_SLUG, WC_YEARS, cupPage, historyPage, isLeague,
-  ALL_MATCHES, allMatchesPage, compSlatePage, notesPage, MY_SLATE, mySlatePage, playerPage, simLeague, teamClickPage, type Page,
+  ALL_MATCHES, allMatchesPage, compSlatePage, notesPage, spotsPage, MY_SLATE, mySlatePage, playerPage, simLeague, teamClickPage, type Page,
 } from './page';
 
 export type Where = 'today' | 'all' | 'clubs' | 'leagues' | 'cups' | 'tools';
@@ -37,7 +37,7 @@ export function whereOf(p: Page): Where {
     case 'day': return 'today';
     // FK-95: a competition's Slate belongs to that competition's place
     case 'slate': return !p.scomp ? 'all' : isLeague(p.scomp) ? 'leagues' : 'cups';
-    case 'notes': return 'all';
+    case 'notes': case 'spots': return 'all';
     case 'clubs': case 'cal': case 'list': return 'clubs';
     case 'table': case 'relegation': case 'rounds': case 'grid': return 'leagues';
     case 'whatif': return simLeague(p) ? 'leagues' : 'cups';
@@ -81,7 +81,7 @@ export function leagueHowOf(p: Page): LeagueHow {
   return p.view === 'slate' ? 'slate' : p.view === 'whatif' ? 'sim' : p.view === 'history' ? 'history' : p.view === 'relegation' ? 'race' : 'table';
 }
 /** The day a day-by-day view opens on: the day already on screen in one (list, Slate, a competition's calendar), else today. */
-export const shownDay = (p: Page, today: string) => (p.view === 'day' || p.view === 'slate' || p.view === 'league' || p.view === 'grid' ? p.day : today);
+export const shownDay = (p: Page, today: string) => (p.view === 'day' || p.view === 'slate' || p.view === 'league' || p.view === 'grid' || p.view === 'spots' ? p.day : today);
 /** League `l` looked at `how` (the Slate opens on today unless the page already shows a day). */
 export function leaguePage(p: Page, l: LeagueSlug, how: LeagueHow, today: string): Page {
   const base: Page = { ...p, league: l, team: undefined };
@@ -211,7 +211,7 @@ export const SECTIONS: [Section, string, string][] = [
 
 export function sectionOf(p: Page): Section {
   switch (p.view) {
-    case 'slate': case 'notes': return 'slate';
+    case 'slate': case 'notes': case 'spots': return 'slate';
     case 'day': case 'clubs': case 'cal': case 'list': return 'matches';
     case 'trailing': case 'player': return 'tools';
     case 'rounds': case 'grid': return 'leagues';
@@ -269,6 +269,8 @@ export const playsOn = (model: Model, comp: string, day: string) => !!compDayInd
 
 /** FK-120: a day change (`from` → `to`) on a competition's Slate that has no match on the new day goes to "All matches". */
 export function dayChangePage(from: Page, to: Page, model: Model): Page {
+  // FK-161: another day's Spots shows every club again
+  if (to.view === 'spots' && to.spot && to.day !== from.day) return { ...to, spot: undefined };
   if (to.view !== 'slate' || !to.scomp || to.day === from.day || playsOn(model, to.scomp, to.day)) return to;
   return allMatchesPage(to, to.day);
 }
@@ -291,6 +293,7 @@ function everySubItem(p: Page, model: Model, today: string): SubItem[] {
       { value: 'all', label: ALL_MATCHES, tip: 'Every match of the day as cards', page: allMatchesPage(p, day), on: p.view === 'slate' && !p.scomp && !p.smine },
       { value: 'mine', label: `★ ${MY_SLATE}`, tip: 'Only the matches you picked: click the star on a card to pick it', page: mySlatePage(p, day), on: p.view === 'slate' && !p.scomp && !!p.smine },
       { value: 'notes', label: 'Notes', tip: 'Every match you wrote a note on, the newest first', page: notesPage(p), on: p.view === 'notes' },
+      { value: 'spots', label: 'Spots', tip: 'Which clubs of the day are rested, and which play twice this week', page: spotsPage(p, day), on: p.view === 'spots' },
       ...comps.map((c) => ({ value: c, label: model.comp(c).name, tip: `The ${model.comp(c).name}'s matches of the day as cards`, page: compSlatePage(p, c, day), on: p.scomp === c })),
     ];
   }
@@ -352,6 +355,7 @@ export function searchEntries(p: Page, model: Model, today: string, wc: WcTeamEd
   out.push(entry('Clubs', 'Matches', 'every club calendar list', whereTarget(p, 'clubs', today), 1));
   out.push(entry(MY_SLATE, 'Slate', 'picked starred favourites favorites slate', mySlatePage(p, today), 1));
   out.push(entry('Notes', 'Slate', 'my notes every match i wrote on words', notesPage(p), 1));
+  out.push(entry('Spots', 'Slate', 'rested tired rest second match this week cup next long trip travel', spotsPage(p, today), 1));
   out.push(entry('Trailing', 'Tools', 'goals while trailing', { ...p, view: 'trailing', team: undefined }, 1));
   out.push(entry('Player', 'Tools', 'find a player who is this guy footballer', playerPage(p), 1));
   for (const l of LEAGUE_SLUGS) {

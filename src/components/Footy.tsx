@@ -22,7 +22,7 @@ import { pickedDays, stepDay } from '../data/slateDays';
 import { localPicksStore, usePicks } from '../slate/picks';
 import { DayStrip } from './DayStrip';
 import type { RankBy } from '../data/leagueSplits';
-import { GRID_DAYS, WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, isLeague, litIn, litOf, rankIn, rankOf, lpOf, stepPage, shareSearch, matchDayPage, matchDaySearch, notesPage, pagePart, pageSearch, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
+import { GRID_DAYS, WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, isLeague, litIn, litOf, rankIn, rankOf, lpOf, stepPage, shareSearch, matchDayPage, matchDaySearch, notesPage, spotsPage, pagePart, pageSearch, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
 import { CompareView } from './CompareView';
 import { ZoomView } from './ZoomView';
 import type { LeagueSlug } from '../../config/season';
@@ -34,6 +34,7 @@ import { liveEditionOn } from '../data/edition';
 import { DateBlock, PageRows } from './PageRows';
 import { StandingsPopup, useSeriesPopup } from './Popups';
 import { Slate } from './Slate';
+import { SpotsLine } from './SpotsLine';
 import { SLATE_PAGE_CARDS } from '../slate/layout';
 import './slateCards.css';
 import { SideArrows } from './SideArrows';
@@ -68,6 +69,7 @@ const LeagueGrid = lazy(() => import('./LeagueGrid'));
 const LeagueRounds = lazy(() => import('./LeagueRounds'));
 const PlayerPage = lazy(() => import('./PlayerPage'));
 const NotesPage = lazy(() => import('./NotesPage'));
+const SpotsPage = lazy(() => import('./SpotsPage'));
 
 export interface FootyProps {
   model: Model;
@@ -129,7 +131,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     document.addEventListener('pointerdown', down);
     return () => document.removeEventListener('pointerdown', down);
   }, []);
-  const viewKey = `${page.view}|${page.scomp}|${page.smine}|${page.lcomp}|${page.lmode}|${page.league}|${page.round}|${page.cup}|${page.comp}|${page.uclTab}|${page.wcYear}|${page.wcTeam}|${page.wcSim}|${page.wcAt}|${page.hcomp}|${page.hseason}|${page.day}|${page.team}|${page.span}|${page.week}|${page.month}|${page.zoom?.from}|${page.zoom?.to}|${page.vs}|${page.focus}`;
+  const viewKey = `${page.view}|${page.scomp}|${page.smine}|${page.lcomp}|${page.lmode}|${page.league}|${page.round}|${page.cup}|${page.comp}|${page.uclTab}|${page.wcYear}|${page.wcTeam}|${page.wcSim}|${page.wcAt}|${page.hcomp}|${page.hseason}|${page.day}|${page.team}|${page.span}|${page.week}|${page.month}|${page.zoom?.from}|${page.zoom?.to}|${page.vs}|${page.focus}|${page.spot}`;
   useEffect(() => selection.clear(), [viewKey, selection]);
   // FK-152: a shared link's matches, once the first page is drawn (after the clear above)
   const [firstPick] = useState(outlined);
@@ -245,7 +247,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'notes') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><NotesPage filter={notesFilter} onFilter={setNotesFilter} matchHref={(m) => shareUrl(matchDaySearch(page, m, model))} onSlate={() => onPage(allMatchesPage(page, today))}
     onMatch={openMatchDay} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;
-  else if (page.view !== 'slate') view = <DayList key={page.day} day={page.day} width={width} />;
+  else if (page.view !== 'slate' && page.view !== 'spots') view = <DayList key={page.day} day={page.day} width={width} />;
 
   // FK-97: "My Slate" steps to the nearest day with a picked match (no such day: the same page, the arrow is off)
   const stepTo = (d: 1 | -1): Page => { if (!mine) return stepPage(page, d, model); const day = stepDay(pickedDays(model, picked, page.focus), page.day, d); return day ? { ...page, day } : page; };
@@ -253,8 +255,10 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   // the notes row (the row right above the Slate's top line), on Today the day strip's row (the first under the menu)
   // FK-120: a new day the open competition doesn't play on goes to "All matches"
   const onDayPage = (p: Page) => onPage(dayChangePage(page, p, model));
-  const dayPicker = dayView ? <DateBlock page={page} today={today} onPage={onDayPage} stepTo={stepTo} /> : undefined;
-  const notesBar = { store: notes, onShow: setShowNotes, lead: dayPicker };
+  const spots = page.view === 'spots';
+  const dayPicker = dayView || spots ? <DateBlock page={page} today={today} onPage={onDayPage} stepTo={stepTo} /> : undefined;
+  const notesBar = { store: notes, onShow: setShowNotes, lead: dayPicker, under: !page.scomp && !mine && <SpotsLine model={model} day={page.day} focus={page.focus} onSpot={(f) => onPage(spotsPage(page, page.day, f))} /> };
+  if (spots) view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><SpotsPage day={page.day} spot={page.spot} onSpot={(spot) => onPage({ ...page, spot }, true)} onDay={(day) => onDayPage({ ...page, day })} onMatch={openMatchDay} /></Suspense>;
   if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} lookSwitch onDay={(d) => onDayPage({ ...page, day: d })} notesBar={notesBar} cards={SLATE_PAGE_CARDS} />;
   // FK-75: Today's and Clubs' controls sit in the header's tabs row; the other places keep their rows under the header
   const inHeader = controlsInHeader(page, width);
@@ -284,10 +288,10 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
           </>} />
         {!inHeader && rows}
         {/* the strip counts every followed club's matches: not shown on one competition's Slate (FK-95) */}
-        {page.view === 'day' ? (
+        {page.view === 'day' || spots ? (
           <div className="fk-day-row">
             <span className="fk-day-picker" data-testid="day-picker" data-capture-exclude="true">{dayPicker}</span>
-            <DayStrip day={page.day} today={today} onDay={(d) => onPage({ ...page, day: d })} />
+            <DayStrip day={page.day} today={today} onDay={(d) => onDayPage({ ...page, day: d })} />
           </div>
         ) : dayView && !(page.scomp || page.smine) && <DayStrip day={page.day} today={today} onDay={(d) => onPage({ ...page, day: d })} />}
         <div className="fk-capture fk-select-area" key={page.view}>{view}</div>

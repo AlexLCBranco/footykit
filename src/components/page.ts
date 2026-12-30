@@ -6,6 +6,7 @@ import { DEFAULT_TRAILING, TRAILING_COMPS } from '../data/trailing';
 import type { LvMark } from '../data/compContext';
 import type { RankBy } from '../data/leagueSplits';
 import type { Focus } from '../data/focus';
+import { isSpotFlag, type SpotFlag } from '../data/spots';
 import { addDays, addMonths, monthLabel, monthOf, mondayOf, shortDay, type Model } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { compMatchDays, stepDay } from '../data/slateDays';
@@ -18,8 +19,8 @@ import { addDaysToSpan, parseZoom, zoomParam, zoomRange, type ZoomSpan } from '.
  * (FK-45), wc = the World Cup's editions (FK-59), relegation = a league's relegation race (FK-72, its league is `league`),
  * player = find a player and see who he is (FK-138, the player is `pid`), rounds = a league's schedule one round at a time
  * (FK-144, its league is `league`, its round `round`), grid = a league's clubs by days (FK-145, two weeks from `day`), notes =
- * every match with a note (FK-155) */
-export type View = 'day' | 'slate' | 'clubs' | 'cal' | 'list' | 'ucl' | 'whatif' | 'table' | 'cups' | 'trailing' | 'league' | 'wc' | 'history' | 'relegation' | 'player' | 'rounds' | 'grid' | 'notes';
+ * every match with a note (FK-155), spots = how rested the day's clubs are (FK-161) */
+export type View = 'day' | 'slate' | 'clubs' | 'cal' | 'list' | 'ucl' | 'whatif' | 'table' | 'cups' | 'trailing' | 'league' | 'wc' | 'history' | 'relegation' | 'player' | 'rounds' | 'grid' | 'notes' | 'spots';
 /** FK-65: the World Cup page's How (the simulator is `wcSim`); unset = Bracket, or Groups for an edition with no bracket */
 export type WcHow = 'groups' | 'bracket';
 /** FK-65: the one World Cup with no knockout bracket (a final group decided the title); tests/nav.test.ts checks the data */
@@ -58,6 +59,8 @@ export interface Page {
   scomp?: string;
   /** FK-97: view `slate` shows "My Slate": only the matches the person picked (never together with `scomp`) */
   smine?: boolean;
+  /** FK-161: the one spot the Spots page is narrowed to (view `spots`), in the address as `spot=cup`; another day shows all */
+  spot?: SpotFlag;
   /** FK-82: the rows or tie the League view outlines (a competition icon's click), for that competition only; FK-123: in the
    * address (`team=`) when it is one team's row (a place chip's click) */
   lmark?: { comp: string; mark: LvMark };
@@ -117,6 +120,8 @@ export const allMatchesPage = (p: Page, day: string): Page => ({ ...p, view: 'sl
 export const mySlatePage = (p: Page, day: string): Page => ({ ...allMatchesPage(p, day), smine: true });
 /** FK-155: every match with a note. */
 export const notesPage = (p: Page): Page => ({ ...p, view: 'notes', scomp: undefined, smine: undefined, team: undefined, hl: undefined });
+/** FK-161: how rested the clubs of `day` are, or only the ones with `spot`. */
+export const spotsPage = (p: Page, day: string, spot?: SpotFlag): Page => ({ ...allMatchesPage(p, day), view: 'spots', spot });
 /** FK-95: one competition's Slate on `day`. */
 export const compSlatePage = (p: Page, comp: string, day: string): Page => ({ ...p, view: 'slate', scomp: comp, smine: undefined, team: undefined, day, hl: undefined });
 
@@ -220,6 +225,7 @@ export function pageSearch(p: Page): string {
   if (p.view === 'league') { q.set('comp', p.lcomp ?? DEFAULT_LEAGUE); if (p.lmode === 'cal') q.set('mode', 'cal'); const t = litOf(p).join('-') || markedTeam(p); if (t) q.set('team', t); if (rankOf(p)) q.set('by', rankOf(p)!); }
   if (p.view === 'slate' && p.scomp) q.set('comp', p.scomp);
   else if (p.view === 'slate' && p.smine) q.set('mine', '1');
+  if (p.view === 'spots' && p.spot) q.set('spot', p.spot);
   q.set('date', p.view === 'cal' ? (p.span === 'month' ? p.month : p.week) : p.view === 'list' ? p.month : p.day);
   return `?${q}`;
 }
@@ -300,11 +306,12 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
     }
     return { ...p, view, team };
   }
-  if (isDay(day) && (view === 'slate' || view === 'league' || view === 'grid')) p.day = day;
+  if (isDay(day) && (view === 'slate' || view === 'league' || view === 'grid' || view === 'spots')) p.day = day;
   if (view === 'whatif') { const l = q.get('league'); const c = q.get('cup'); return isLeague(l) ? { ...p, view, league: l } : isLpComp(c) ? { ...p, view, uclSim: true, cup: c } : { ...p, view }; }
   if (view === 'ucl') { const c = q.get('cup'); const cup = isLpComp(c) ? c : UCL_SLUG; return q.get('tab') === 'pots' && cup === UCL_SLUG ? { ...p, view, cup, uclTab: 'pots' } : { ...p, view, cup }; }
   if (view === 'slate') { const c = q.get('comp'); return isLeagueViewComp(c) ? { ...p, view, scomp: c } : q.get('mine') === '1' ? { ...p, view, smine: true } : { ...p, view }; }
   if (view === 'clubs' || view === 'notes') return { ...p, view };
+  if (view === 'spots') { const s = q.get('spot'); return spotsPage(p, p.day, isSpotFlag(s) ? s : undefined); }
   if (view === 'wc' || (view === 'cups' && q.get('cup') === WC_SLUG)) {
     const y = Number(q.get('year')); const t = q.get('team');
     return { ...p, view: 'wc', cup: WC_SLUG, wcYear: WC_YEARS.includes(y) ? y : WC_LATEST, ...(t && /^[A-Z]{3}$/.test(t) ? { wcTeam: t } : {}), ...(q.get('sim') === '1' ? { wcSim: true } : {}), ...(q.get('how') === 'groups' || q.get('how') === 'bracket' ? { wcHow: q.get('how') as WcHow } : {}), ...(q.get('at') === '1' || q.get('at') === '2' ? { wcAt: Number(q.get('at')) } : {}) };
@@ -325,7 +332,7 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
 
 export function isPage(x: unknown): x is Page {
   const p = x as Page;
-  return !!p && typeof p === 'object' && ['day', 'slate', 'clubs', 'cal', 'list', 'ucl', 'whatif', 'table', 'cups', 'trailing', 'league', 'wc', 'history', 'relegation', 'player', 'rounds', 'grid', 'notes'].includes(p.view) && typeof p.day === 'string' && typeof p.week === 'string' && typeof p.month === 'string' && typeof p.listFrom === 'string';
+  return !!p && typeof p === 'object' && ['day', 'slate', 'clubs', 'cal', 'list', 'ucl', 'whatif', 'table', 'cups', 'trailing', 'league', 'wc', 'history', 'relegation', 'player', 'rounds', 'grid', 'notes', 'spots'].includes(p.view) && typeof p.day === 'string' && typeof p.week === 'string' && typeof p.month === 'string' && typeof p.listFrom === 'string';
 }
 
 /** "Nov 8 – 14", "Nov 29 – Dec 5" (calendarkit's pageTitle.ts) */
@@ -345,6 +352,7 @@ export function pagePart(p: Page, model: Model): string {
   if (p.view === 'slate') return `${p.scomp ? `${model.comp(p.scomp).name} Slate` : p.smine ? MY_SLATE : ALL_MATCHES} · ${shortDay(p.day)}`;
   if (p.view === 'clubs') return 'Clubs';
   if (p.view === 'notes') return 'My notes';
+  if (p.view === 'spots') return `Spots · ${shortDay(p.day)}`;
   if (p.view === 'ucl') return lpOf(p) !== UCL_SLUG ? model.comp(lpOf(p)).name : p.uclTab === 'pots' ? 'Champions League pots' : 'Champions League';
   if (p.view === 'whatif') { const l = simLeague(p); return `${l ? model.comp(l).name : lpOf(p) === UCL_SLUG ? 'UCL' : model.comp(lpOf(p)).name} simulator`; }
   if (p.view === 'table') return `${model.comp(p.league ?? DEFAULT_LEAGUE).name} table`;
@@ -378,7 +386,7 @@ export function stepPage(p: Page, dir: 1 | -1, model: Model): Page {
   if (p.view === 'slate' && p.scomp) { const d = stepDay(compMatchDays(model, p.scomp), p.day, dir); return d ? { ...p, day: d } : p; }
   // FK-97: "My Slate" jumps between the days with a picked match; the widget does that step (it holds the picks)
   if (p.view === 'slate' && p.smine) return p;
-  // day and "All matches": every day, "no matches" days included (never skipped), within the season
+  // day, "All matches" and Spots: every day, "no matches" days included (never skipped), within the season
   const day = addDays(p.day, dir);
   // (only away from it: an address can open a day outside, which steps back towards the season)
   if (dir < 0 ? day < addDays(model.firstDay, -7) : day > addDays(model.lastDay, 7)) return p;

@@ -174,7 +174,7 @@ function PlaceSwitch() {
 }
 
 /** FK-98: what footykit's own Slates pass to get the notes bar: the store (it has "Switch all") and the show / hide switch. */
-export interface NotesBarCtl { store: NotesStore; onShow: (show: boolean) => void; /** FK-111: the day picker, at the row's left end */ lead?: ReactNode }
+export interface NotesBarCtl { store: NotesStore; onShow: (show: boolean) => void; /** FK-111: the day picker, at the row's left end */ lead?: ReactNode; /** FK-161: a line under the bar, over the cards (the day's spots) */ under?: ReactNode }
 
 /**
  * FK-98: the notes bar above the cards, calendarkit's (NotesTools in its SlateView.tsx) without Export / Import:
@@ -327,7 +327,7 @@ export function Slate({ day, notes, showNotes, lookSwitch, comp, mine, onDay, no
   const free = cards ? slateFreeCells(shown.length, cols) : 0;
   // the bar is there on a day without matches too (its "Switch all" is then off)
   const bar = notesBar && <NotesBar ctl={notesBar} ids={ids} hidden={!showNotes} filter={filter} onFilter={setFilter} />;
-  const withBar = (body: ReactNode) => (bar || hidden ? <>{bar}{body}<FocusMore n={hidden} noun="match" /></> : body);
+  const withBar = (body: ReactNode) => (bar || hidden ? <>{bar}{notesBar?.under}{body}<FocusMore n={hidden} noun="match" /></> : body);
   if (!list.length && mine) return withBar(<NoneOnDay what="picked matches" days={pickedDays(model, picked, focus)} day={day} onDay={onDay} lines={[focus && hidden ? `No picked matches in ${FOCUS_NAME[focus]} on this day.` : 'No matches picked for this day. Click the star on a card.', `The cards are on "${ALL_MATCHES}" and on each league's and cup's Slate.`]} />);
   if (!list.length && comp) { const name = model.comp(comp).name; const days = compMatchDays(model, comp); return withBar(<NoneOnDay what="matches" days={days} day={day} onDay={onDay} lines={[`No ${name} matches on ${dayLabel(day)}.`, ...(days.length ? [] : [`There are no ${name} matches to show yet.`])]} />); }
   if (!list.length) return withBar(<p className="fk-empty" data-testid="no-matches">{focus ? `No matches in ${FOCUS_NAME[focus]} on this day.` : 'No matches today for the followed clubs.'}</p>);

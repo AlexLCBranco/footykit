@@ -63,7 +63,7 @@ export function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: 
       <span className={`fk-date-text${page.view === 'grid' ? ' fk-date-grid' : ''}`} data-testid="date-text">{dateText}</span>
       <button type="button" className="fk-step" aria-label="Next" disabled={next === page} title={next === page ? (jumps ? `No later day with ${what}` : 'Nothing later') : jumps ? `The next day with ${what}: ${dayLabel(next.day)}` : 'Next'} onClick={() => onPage(next)}>›</button>
       {/* calendarkit's date block order: ‹ date › · date picker · Today (PeriodNav.tsx) */}
-      {(page.view === 'day' || page.view === 'slate' || page.view === 'league' || page.view === 'grid') && (
+      {(page.view === 'day' || page.view === 'slate' || page.view === 'spots' || page.view === 'league' || page.view === 'grid') && (
         <input type="date" className="fk-date-input" value={page.day} aria-label="Pick a date" title="Pick a date" onChange={(e) => e.target.value && onPage({ ...page, day: e.target.value })} />
       )}
       <button type="button" className="fk-btn fk-today" disabled={isToday} onClick={goToday} data-testid="today" title={isToday ? 'Showing today' : 'Back to today'}>Today</button>

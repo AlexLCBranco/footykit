@@ -20,12 +20,12 @@ describe('FK-120: the Slate line lists only the competitions that play on the da
   const at = (q: string, day: string) => ({ ...open(q), day });
   const values = (q: string, day: string) => subItems(at(q, day), model, today).map((x) => x.value);
   it('a day with games in two leagues lists exactly those two, in the usual order', () => {
-    expect(values('?view=slate', '2026-11-30')).toEqual(['all', 'mine', 'notes', 'esp.1', 'ita.1']);
-    expect(values('?view=slate&mine=1', '2026-11-19')).toEqual(['all', 'mine', 'notes', 'bra.1']);
-    expect(values('?view=slate', '2026-12-01')).toEqual(['all', 'mine', 'notes', 'eng.1', 'ita.coppa_italia', 'ger.dfb_pokal']);
+    expect(values('?view=slate', '2026-11-30')).toEqual(['all', 'mine', 'notes', 'spots', 'esp.1', 'ita.1']);
+    expect(values('?view=slate&mine=1', '2026-11-19')).toEqual(['all', 'mine', 'notes', 'spots', 'bra.1']);
+    expect(values('?view=slate', '2026-12-01')).toEqual(['all', 'mine', 'notes', 'spots', 'eng.1', 'ita.coppa_italia', 'ger.dfb_pokal']);
   });
   it('the open competition stays lit on a day it does not play (its Slate opened from Tables on such a day)', () => {
-    expect(values('?view=slate&comp=eng.1', '2026-11-30')).toEqual(['all', 'mine', 'notes', 'eng.1', 'esp.1', 'ita.1']);
+    expect(values('?view=slate&comp=eng.1', '2026-11-30')).toEqual(['all', 'mine', 'notes', 'spots', 'eng.1', 'esp.1', 'ita.1']);
   });
   it('a day change the open competition does not play on goes to "All matches"; one it plays on stays', () => {
     const from = at('?view=slate&comp=eng.1', '2026-11-29');
@@ -125,8 +125,8 @@ describe('FK-106: the four main sections and their parts', () => {
   });
   it('Slate: All matches · ★ My Slate · each league · each cup, the open one lit', () => {
     const items = subItems({ ...open('?view=slate'), day: '2026-11-22' }, model, today);
-    expect(items.slice(0, 3).map((x) => x.label)).toEqual(['All matches', '★ My Slate', 'Notes']);
-    expect(items.slice(3, 9).map((x) => x.value)).toEqual([...LEAGUE_SLUGS]);
+    expect(items.slice(0, 4).map((x) => x.label)).toEqual(['All matches', '★ My Slate', 'Notes', 'Spots']);
+    expect(items.slice(4, 10).map((x) => x.value)).toEqual([...LEAGUE_SLUGS]);
     expect(items.some((x) => x.value === 'fifa.world')).toBe(false);
     expect(on(open('?view=slate'))).toEqual(['all']);
     expect(on(open('?view=slate&mine=1'))).toEqual(['mine']);
