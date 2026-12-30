@@ -92,9 +92,9 @@ function Meeting({ m, today }: { m: Match; today: string }) {
   return (
     <li className="fk-picked-game" data-testid="picked-game" data-match={m.id} data-played={isPlayed(m) || undefined}>
       <When m={m} />
-      <span className="fk-picked-home"><TeamLink id={m.h} day={today} label="short" logo="after" logoSize={16} /></span>
+      <span className="fk-picked-home"><TeamLink id={m.h} day={today} label="short" logo="after" logoSize={16} match={m.id} /></span>
       <a className="fk-picked-score" href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" draggable={false} title="Search the match on Google">{isPlayed(m) ? `${m.hs} × ${m.as}` : '×'}</a>
-      <TeamLink id={m.a} day={today} label="short" logoSize={16} />
+      <TeamLink id={m.a} day={today} label="short" logoSize={16} match={m.id} />
     </li>
   );
 }
@@ -127,7 +127,7 @@ export function PickedBox({ league, teams, rows, places, when, today }: {
                 <li key={m.id} className="fk-picked-next" data-testid="picked-next" data-match={m.id}>
                   <When m={m} />
                   <a className="fk-picked-ha" href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" draggable={false} title="Search the match on Google">{m.h === team ? 'at home to' : 'away at'}</a>
-                  <TeamLink id={opp} day={today} label="short" logoSize={16} />
+                  <TeamLink id={opp} day={today} label="short" logoSize={16} match={m.id} />
                   {at !== undefined && <span className="fk-muted" title={`${name(opp)}'s place in the table now`} data-testid="picked-place">{ordinal(at)}</span>}
                 </li>
               );

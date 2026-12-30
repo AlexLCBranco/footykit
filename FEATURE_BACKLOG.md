@@ -20,14 +20,6 @@ From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go t
 **Tests:** e2e: a day's note stays on that day only and is back after a reload.
 **Estimate:** build ~30 min · suite ~10 min
 
-### FK-158 — Hover a club's name: its matches around this one
-**In short:** Pointing at a club's name shows its few matches before and after this one, in every competition.
-**Batch:** F
-**Why (owner, 2026-12-29, note 8):** from CalendarKit; model CK-170.
-**What:** As CK-170, wherever a club's name is a link: the matches around this one as squares with competition colour, home or away, score or date, this match marked. In windows (weekend, midweek), since tiredness is counted in windows here. A click on a square opens that match's day.
-**Tests:** unit: the matches around one, across two competitions. e2e: the pop-up on a Slate card's club.
-**Estimate:** build ~45 min · suite ~10 min
-
 ### FK-159 — Club calendar: "↗" on every match, and a day's number opens that day
 **In short:** In a club's calendar every match cell gets its "↗" link, and a click on a day's number opens that day's list of every match.
 **Batch:** F

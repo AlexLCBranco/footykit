@@ -22,7 +22,7 @@ import { pickedDays, stepDay } from '../data/slateDays';
 import { localPicksStore, usePicks } from '../slate/picks';
 import { DayStrip } from './DayStrip';
 import type { RankBy } from '../data/leagueSplits';
-import { GRID_DAYS, WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, isLeague, litIn, litOf, rankIn, rankOf, lpOf, stepPage, shareSearch, matchDayPage, matchDaySearch, notesPage, pagePart, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
+import { GRID_DAYS, WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, isLeague, litIn, litOf, rankIn, rankOf, lpOf, stepPage, shareSearch, matchDayPage, matchDaySearch, notesPage, pagePart, pageSearch, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
 import { CompareView } from './CompareView';
 import { ZoomView } from './ZoomView';
 import type { LeagueSlug } from '../../config/season';
@@ -38,6 +38,7 @@ import { SLATE_PAGE_CARDS } from '../slate/layout';
 import './slateCards.css';
 import { SideArrows } from './SideArrows';
 import { useStreakPopup } from './Streak';
+import { useClubAround } from './ClubAround';
 import { createSelectionStore, useMarqueeSelection, useShiftClickSelection } from './selection';
 import { SelectionBar, SelectionStyle } from './SelectionBar';
 import { TeamCalendar } from './TeamCalendar';
@@ -46,6 +47,7 @@ import { saveHiddenTags, savedHiddenTags, saveTagVariant, savedTagVariant, TagMe
 import { useLive } from './useLive';
 import { playsToday, shownRound } from '../data/schedule';
 import type { Model } from '../data/model';
+import type { Match } from '../data/snapshot';
 import { addDays, addMonths } from '../data/model';
 import './footy.css';
 
@@ -193,6 +195,18 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     },
   }), [compareAsk, onCompareAsked, model, now, timeZone, live, tags, hiddenTags, picks, page, onPage, today, series.onSeries, series.onSeriesLeave]);
 
+  // a match opened from another place: its day's Slate, the match outlined (the effect on viewKey, above)
+  const openMatchDay = (m: Match) => {
+    const to = { ...matchDayPage(page, m, model), focus: inFocus(m.c, page.focus) ? page.focus : undefined };
+    if (pageSearch(to) === pageSearch(page)) { selection.set([m.id]); return; }
+    opened.current = m.id;
+    onPage(to);
+  };
+  // FK-158: a club's name on a match: its matches around that one
+  const around = useClubAround(ctx, openMatchDay);
+  const { close: closeAround } = around;
+  useEffect(closeAround, [viewKey, closeAround]);
+
   const rightClick = useRightClick(ctx, page, (team) => { setCompareAsk(team); if (page.view !== 'cal' || page.team !== team || zoomOf(page) || vsOf(page)) onPage(teamClickPage(page, team, today, today)); });
 
   // FK-49: a month back / forward beside every calendar view (disabled at the data's first / last month)
@@ -228,7 +242,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'rounds') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueRounds league={page.league ?? DEFAULT_LEAGUE} round={page.round} today={today} /></Suspense>;
   else if (page.view === 'grid') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueGrid league={page.league ?? DEFAULT_LEAGUE} start={page.day} today={today} onDay={(d) => onPage({ ...page, view: 'day', team: undefined, day: d })} /></Suspense>;
   else if (page.view === 'notes') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><NotesPage filter={notesFilter} onFilter={setNotesFilter} matchHref={(m) => shareUrl(matchDaySearch(page, m, model))} onSlate={() => onPage(allMatchesPage(page, today))}
-    onMatch={(m) => { opened.current = m.id; onPage({ ...matchDayPage(page, m, model), focus: inFocus(m.c, page.focus) ? page.focus : undefined }); }} /></Suspense>;
+    onMatch={openMatchDay} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;
   else if (page.view !== 'slate') view = <DayList key={page.day} day={page.day} width={width} />;
 
@@ -252,7 +266,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   );
   return (
     <Ctx.Provider value={ctx}>
-      <div ref={rootRef} className="fk-root" style={{ width }} data-testid="footy" onMouseOver={streak.onOver} onFocus={streak.onOver} onMouseLeave={streak.onLeave} onContextMenu={rightClick.onContextMenu}>
+      <div ref={rootRef} className="fk-root" style={{ width }} data-testid="footy" onMouseOver={(e) => { streak.onOver(e); around.handlers.onMouseOver(e); }} onFocus={(e) => { streak.onOver(e); around.handlers.onFocus(e); }} onMouseLeave={() => { streak.onLeave(); around.handlers.onMouseLeave(); }} onContextMenu={rightClick.onContextMenu}>
         <Header page={page} today={today} history={history} onPage={onPage} controls={inHeader ? rows : undefined}
           end={<>
             <ShareMenu pictures={page.view !== 'notes'} target={captureTarget} name={pagePart(page, model)} extras={copyDay ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(copyDay.day, copyDay.what) } : undefined} />
@@ -285,6 +299,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
         {series.node}
         {rightClick.node}
         {streak.node}
+        {around.node}
         <NotePopHost page={viewKey} onAll={() => onPage(notesPage(page))} />
         {rulesTarget && <Suspense fallback={null}><RulesBox target={rulesTarget} onClose={closeRules} /></Suspense>}
         {standings && <StandingsPopup team={standings.team} onClose={() => setStandings(null)} />}

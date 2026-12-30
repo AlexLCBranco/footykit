@@ -7,26 +7,30 @@
 // Used by the league tables' records (FK-81) and the competition icons' tables (FK-82).
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { claimPopup, releasePopup } from './popupGate';
 
 /** How long the pop-up stays after the pointer leaves the element and the pop-up (the trip into it). */
 export const HOVER_CLOSE_MS = 100;
 
-export function useHoverPopup(attr: string, render: (value: string, close: () => void) => ReactNode, box: { className: string; label: string; testId: string; pin?: boolean }) {
-  const [open, setOpen] = useState<{ value: string; x: number; top: number; bottom: number }>();
+export function useHoverPopup(attr: string, render: (value: string, close: () => void) => ReactNode, box: { className: string; label: string; testId: string; pin?: boolean; /** FK-158: opens once the pointer has rested this long on the element (ms), and closes the page's other hover windows (popupGate) */ delay?: number; /** FK-158: over the element first, where there is room */ above?: (el: Element) => boolean }) {
+  const [open, setOpen] = useState<{ value: string; x: number; top: number; bottom: number; above?: boolean }>();
   const ref = useRef<HTMLDivElement>(null);
   const closer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const opener = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isOpen = useRef(false);
   const pinned = useRef(false);
   const [isPinned, setPinned] = useState(false);
   const [close] = useState(() => () => {
     clearTimeout(closer.current);
+    clearTimeout(opener.current);
+    releasePopup(close);
     if (!isOpen.current) return;
     isOpen.current = false;
     pinned.current = false;
     setPinned(false);
     setOpen(undefined);
   });
-  const keep = () => clearTimeout(closer.current);
+  const keep = () => { clearTimeout(closer.current); clearTimeout(opener.current); };
   const later = () => {
     keep();
     if (pinned.current) return;
@@ -34,10 +38,12 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
   };
   const show = (el: Element) => {
     keep();
+    if (!el.isConnected) return;
+    if (box.delay) claimPopup(close);
     isOpen.current = true;
     const r = el.getBoundingClientRect();
     const value = el.getAttribute(attr)!;
-    setOpen((o) => (o && o.value === value && o.top === r.top && o.x === r.left + r.width / 2 ? o : { value, x: r.left + r.width / 2, top: r.top, bottom: r.bottom }));
+    setOpen((o) => (o && o.value === value && o.top === r.top && o.x === r.left + r.width / 2 ? o : { value, x: r.left + r.width / 2, top: r.top, bottom: r.bottom, above: box.above?.(el) }));
   };
   const over = (e: SyntheticEvent) => {
     const t = e.target as Element;
@@ -46,7 +52,11 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
     if (!el) return later();
     // pinned: another element's pop-up waits for the pin to end
     if (pinned.current && el.getAttribute(attr) !== open?.value) return;
-    show(el);
+    if (!box.delay || (isOpen.current && el.getAttribute(attr) === open?.value)) return show(el);
+    // a click's own focus opens nothing: the click goes to another page
+    if (e.type === 'focus' && !el.matches(':focus-visible')) return;
+    later();
+    opener.current = setTimeout(() => show(el), box.delay);
   };
   useLayoutEffect(() => {
     const el = ref.current;
@@ -54,7 +64,9 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
     const w = el.offsetWidth;
     el.style.left = `${Math.max(8, Math.min(open.x - w / 2, window.innerWidth - w - 8))}px`;
     const below = open.bottom + 6;
-    el.style.top = `${below + el.offsetHeight <= window.innerHeight - 4 ? below : Math.max(4, open.top - el.offsetHeight - 6)}px`;
+    const over = open.top - el.offsetHeight - 6;
+    if (open.above && over >= 4) el.style.top = `${over}px`;
+    else el.style.top = `${below + el.offsetHeight <= window.innerHeight - 4 ? below : Math.max(4, over)}px`;
   });
   useEffect(() => {
     if (!open) return;

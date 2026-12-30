@@ -110,9 +110,9 @@ function NoteCard({ entry: { match: m, day, note }, filter, editing, onEdit, hre
     <article className="fk-notes-card" data-testid="notes-card" data-match={m.id}>
       <a className="fk-notes-day" data-testid="notes-day-link" {...open}>{dayLabel(day)}</a>
       <div className="fk-notes-line" data-testid="notes-line">
-        <TeamLink id={m.h} day={day} label="short" logoSize={24} />
+        <TeamLink id={m.h} day={day} label="short" logoSize={24} match={m.id} />
         <a className="fk-notes-x" data-testid="notes-score" {...open}>{scored ? `${m.hs} × ${m.as}` : '×'}</a>
-        <TeamLink id={m.a} day={day} label="short" logo="after" logoSize={24} />
+        <TeamLink id={m.a} day={day} label="short" logo="after" logoSize={24} match={m.id} />
         <span className="fk-muted fk-notes-comp">{compLabel(model.snap, m, model.comp(m.c).name)}</span>
       </div>
       {slots.map((s) => (

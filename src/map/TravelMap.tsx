@@ -175,7 +175,7 @@ function PanelLine({ label, m, team, leg }: { label: string; m?: Match; team: st
   return (
     <div className="fk-map-pl">
       <span className="fk-map-pk">{label}</span>
-      <span>{home ? 'vs' : '@'} <TeamLink id={home ? m.a : m.h} day={day} logo="none" /> · {model.comp(m.c).code} · {weekdayShort(day)} {shortDay(day)} {m.tbd ? 'TBD' : kickoffTime(m.t, timeZone)} · {m.city ?? m.v ?? 'venue unknown'}{(() => { const e = venueOf(m)?.elev; return altitudeLevel(e) ? <span className={`fk-alt-note fk-alt-${altitudeLevel(e)!.rank}`}> ▲ {altitudeText(e!)}</span> : null; })()}</span>
+      <span>{home ? 'vs' : '@'} <TeamLink id={home ? m.a : m.h} day={day} logo="none" match={m.id} /> · {model.comp(m.c).code} · {weekdayShort(day)} {shortDay(day)} {m.tbd ? 'TBD' : kickoffTime(m.t, timeZone)} · {m.city ?? m.v ?? 'venue unknown'}{(() => { const e = venueOf(m)?.elev; return altitudeLevel(e) ? <span className={`fk-alt-note fk-alt-${altitudeLevel(e)!.rank}`}> ▲ {altitudeText(e!)}</span> : null; })()}</span>
       {leg && <span className="fk-map-pkm">{leg.stayed ? 'same ground' : leg.km !== undefined ? fmtKm(leg.km) : '? km'} · {leg.days} day{leg.days === 1 ? '' : 's'}</span>}
     </div>
   );
@@ -185,7 +185,7 @@ function Panel({ t, m, side }: { t: TeamTravel; m: Match; side: 'a' | 'h' }) {
   const { model } = useFooty();
   return (
     <div className="fk-map-team" style={{ color: COLOR[side] }}>
-      <div className="fk-map-tname"><TeamLink id={t.team} day={model.dayOf(m)} label="short" logoSize={16} /></div>
+      <div className="fk-map-tname"><TeamLink id={t.team} day={model.dayOf(m)} label="short" logoSize={16} match={m.id} /></div>
       {t.followed ? (
         <>
           <PanelLine label="last" m={t.prev?.m} team={t.team} leg={t.prev} />

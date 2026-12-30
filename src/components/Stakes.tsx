@@ -47,7 +47,7 @@ export function TodayStrip({ league, list, day }: { league: LeagueSlug; list: Ma
       <span className="fk-today-title">Today in the {model.comp(league).name}</span>
       {rows.map(({ m, s }) => (
         <span key={m.id} className="fk-today-game" data-testid="today-game" data-game-id={m.id} title={settleTip(s!, model).join('\n')}>
-          <TeamLink id={m.h} day={day} label="short" logoSize={16} /> <span className="fk-muted">v</span> <TeamLink id={m.a} day={day} label="short" logoSize={16} />
+          <TeamLink id={m.h} day={day} label="short" logoSize={16} match={m.id} /> <span className="fk-muted">v</span> <TeamLink id={m.a} day={day} label="short" logoSize={16} match={m.id} />
           <span className="fk-chip fk-settle">⚑ {settleChip(s!)}</span>
         </span>
       ))}

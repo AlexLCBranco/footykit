@@ -56,8 +56,9 @@ export function CrestText({ text, title, team }: { text: string; title?: string;
   );
 }
 
-/** Name and/or logo of a team, a link to its Team Calendar. `label`: abbr (default), short or full name. */
-export function TeamLink({ id, day, label = 'abbr', logo = 'before', logoSize, className = '' }: { id: string; day: string; label?: 'abbr' | 'short' | 'name' | 'none'; logo?: 'before' | 'after' | 'none'; logoSize?: number; className?: string }) {
+/** Name and/or logo of a team, a link to its Team Calendar. `label`: abbr (default), short or full name. `match`: the match
+ * the name is on: pointing at it shows the club's matches around that one (FK-158, ClubAround.tsx; the app only). */
+export function TeamLink({ id, day, label = 'abbr', logo = 'before', logoSize, className = '', match }: { id: string; day: string; match?: string; label?: 'abbr' | 'short' | 'name' | 'none'; logo?: 'before' | 'after' | 'none'; logoSize?: number; className?: string }) {
   const { model, onTeam, teamHref } = useFooty();
   const t = model.team(id);
   const followed = model.followed.has(id);
@@ -80,7 +81,7 @@ export function TeamLink({ id, day, label = 'abbr', logo = 'before', logoSize, c
     );
   }
   return (
-    <button type="button" className={`fk-team fk-team-link ${className}`} title={`${t.name} — open its calendar`} data-team={t.abbr} data-rc-team={id} onClick={(e) => { e.stopPropagation(); onTeam!(id, day); }}>
+    <button type="button" className={`fk-team fk-team-link ${className}`} {...(match ? { 'data-around': `${id}|${match}`, title: '', 'aria-label': text ? undefined : `${t.name} — open its calendar` } : { title: `${t.name} — open its calendar` })} data-team={t.abbr} data-rc-team={id} onClick={(e) => { e.stopPropagation(); onTeam!(id, day); }}>
       {content}
     </button>
   );
@@ -410,7 +411,7 @@ export function Scoreline({ m, day, label = 'abbr', form = true, logoSize = 20, 
         {tags && <TeamTags m={m} side="h" align="end" />}
         {form && <StreakChip teamId={m.h} m={m} />}
         {fh && <FormSquares line={fh} teamId={m.h} />}
-        <TeamLink id={m.h} day={day} label={label} logoSize={logoSize} />
+        <TeamLink id={m.h} day={day} label={label} logoSize={logoSize} match={m.id} />
         <LeaguePos id={m.h} />
       </span>
       <button type="button" className="fk-at" title={`${matchWords(m, model)}${venue ? ` — ${venue}` : ''}${neutral ? ` (neutral ground: ${neutral.why})` : ''}${tie ? `\n${tie}` : ''}\n${compare ? `Click: see ${model.team(m.h).short} and ${model.team(m.a).short}'s matches side by side` : 'Search the match on Google'}`}
@@ -422,7 +423,7 @@ export function Scoreline({ m, day, label = 'abbr', form = true, logoSize = 20, 
       </button>
       <span className="fk-side fk-right fk-away">
         <LeaguePos id={m.a} />
-        <TeamLink id={m.a} day={day} label={label} logo="after" logoSize={logoSize} />
+        <TeamLink id={m.a} day={day} label={label} logo="after" logoSize={logoSize} match={m.id} />
         {fa && <FormSquares line={fa} teamId={m.a} />}
         {form && <StreakChip teamId={m.a} m={m} />}
         {tags && <TeamTags m={m} side="a" />}

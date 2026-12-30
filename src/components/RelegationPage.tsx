@@ -110,7 +110,7 @@ export default function RelegationPage({ league, today, onTable, lit, onLit }: L
                 {race.between.map((m) => (
                   <li key={m.id} data-testid="rel-between-match">
                     <span className="fk-rel-when">{dayLabel(model.dayOf(m))}{m.tbd ? '' : `, ${kickoffTime(m.t, timeZone)}`}</span>
-                    <TeamLink id={m.h} day={today} label="short" /> <span className="fk-muted">at home to</span> <TeamLink id={m.a} day={today} label="short" />
+                    <TeamLink id={m.h} day={today} label="short" match={m.id} /> <span className="fk-muted">at home to</span> <TeamLink id={m.a} day={today} label="short" match={m.id} />
                     {m.st === 'ppd' && <span className="fk-muted"> · postponed, no new date yet</span>}
                     <a className="fk-rel-search" href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" title="Search the match on Google">↗</a>
                   </li>

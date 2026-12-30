@@ -88,7 +88,7 @@ function SideDay({ team, day, matches, meet, focus }: { team: string; day: strin
               ? <span className="fk-vs-score" title={r === 'W' ? 'Won' : r === 'L' ? 'Lost' : 'Draw'}>{r} {mine}-{theirs}</span>
               : <MatchTime m={m} />}
             <span className="fk-vs-ha" title={neutralVenue(m) ? 'Neutral ground: neither club is at home' : home ? 'At home' : 'Away'}>{neutralVenue(m) ? 'v' : home ? 'vs' : '@'}</span>
-            <TeamLink id={opp} day={day} label="short" logoSize={16} />
+            <TeamLink id={opp} day={day} label="short" logoSize={16} match={m.id} />
             <LeaguePos id={opp} />
             <CompMark m={m} />
             {noteMark?.(m)}

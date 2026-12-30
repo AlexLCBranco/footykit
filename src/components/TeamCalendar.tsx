@@ -57,7 +57,7 @@ export function CellMatch({ m, team, day, oppLine, mark }: { m: Match; team: str
       <a className="fk-cell-time" {...link} title="Search the match on Google">{isPlayed(m) ? <span className="fk-time">{m.tbd ? 'TBD' : kickoffTime(m.t, timeZone)}</span> : <MatchTime m={m} />}</a>
       {noteMark?.(m)}
       <div className="fk-cell-line" data-testid="cal-line">
-        <TeamLink id={team} day={day} logoSize={16} className={r === 'L' ? 'fk-loss' : ''} />
+        <TeamLink id={team} day={day} match={m.id} logoSize={16} className={r === 'L' ? 'fk-loss' : ''} />
         {scored ? (
           <a className="fk-cell-score" {...link} title={`${model.team(m.a).name} ${m.as}-${m.hs} ${model.team(m.h).name}${tie ? ` · ${tie}` : ''} (${haTip.toLowerCase()}) — search on Google`}>
             {num(mine, r === 'W', r === 'L')}
@@ -68,7 +68,7 @@ export function CellMatch({ m, team, day, oppLine, mark }: { m: Match; team: str
         ) : (
           <span className="fk-cell-ha" title={haTip}>{ha}</span>
         )}
-        <TeamLink id={opp} day={day} logo="after" logoSize={16} className={r === 'W' ? 'fk-loss' : ''} />
+        <TeamLink id={opp} day={day} match={m.id} logo="after" logoSize={16} className={r === 'W' ? 'fk-loss' : ''} />
       </div>
       <div className="fk-cell-tags">
         {r && <span className={`fk-res fk-res-${r}`} title={r === 'W' ? 'Win' : r === 'L' ? 'Defeat' : 'Draw'}>{r}</span>}

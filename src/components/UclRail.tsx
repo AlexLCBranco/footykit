@@ -233,7 +233,7 @@ function TeamBody({ pic, today, last }: { pic: TeamPicture; today: string; last?
             <div key={slot.m.id} className="fk-rail-game" data-testid="ucl-rail-game" data-opp={model.team(opp.team).abbr} data-place={at}>
               <a className="fk-rail-date" href={matchUrl(slot.m, model)} target="_blank" rel="noopener noreferrer" draggable={false} title="Search the match on Google">{shortDay(day)}</a>
               <span className="fk-muted fk-rail-ha">{slot.home ? 'home' : 'away'}</span>
-              <TeamLink id={opp.team} day={today} label="short" logoSize={16} />
+              <TeamLink id={opp.team} day={today} label="short" logoSize={16} match={slot.m.id} />
               <span className="fk-muted" title={`${model.team(opp.team).short} is ${ord(at)} now`}>{ord(at)}</span>
               <span className="fk-form fk-form-plain" title={form}>{Array.from({ length: 5 }, (_, k) => { const x = opp.last5[k - (5 - opp.last5.length)]; return <span key={k} className={`fk-form-sq${x ? ` fk-form-${x}` : ''}`} />; })}</span>
             </div>

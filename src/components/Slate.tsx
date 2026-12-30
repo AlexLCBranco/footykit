@@ -72,12 +72,12 @@ function SideRow({ m, side, day, odds, wx }: { m: Match; side: 'a' | 'h'; day: s
       {/* FK-38: the home team is the first line, so no "@": the order says it (a neutral venue has its N mark).
           FK-40: the first line's empty cell holds the game button (no extra width); FK-39: the second line's, the weather. */}
       <span className="fk-card-at">{side === 'h' ? menu && <GameMenu m={m} extra={wx && <WeatherLines m={m} w={wx} />} /> : wx && <WeatherMark w={wx} />}</span>
-      <TeamLink id={id} day={day} label="none" logoSize={28} className="fk-card-logo" />
+      <TeamLink id={id} day={day} label="none" logoSize={28} className="fk-card-logo" match={m.id} />
       {/* FK-31: the score right after the name (and its league place, FK-28). FK-52: the name and place in a box of one
           width (a long name ends in "…", the full name on hover), so every card's score sits in the same column */}
       <span className="fk-card-teamcell">
         <span className="fk-card-namebox">
-          <TeamLink id={id} day={day} label="short" logo="none" className="fk-card-team" />
+          <TeamLink id={id} day={day} label="short" logo="none" className="fk-card-team" match={m.id} />
           <MatchPos m={m} id={id} />
         </span>
         {shown && <span className="fk-card-score" data-testid="card-score">{score}</span>}
