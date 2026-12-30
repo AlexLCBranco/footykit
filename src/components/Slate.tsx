@@ -284,17 +284,18 @@ function SlateHeaderLabel({ day, comp, mine }: { day: string; comp?: string; min
 /** FK-157: the columns of the big cards in the width the grid has now; worked out again on every resize, before it is drawn. */
 function useCardColumns(on: boolean, notes: boolean) {
   const [grid, setGrid] = useState<HTMLDivElement | null>(null);
-  const [width, setWidth] = useState(1840);
+  // the count is kept, not the width: a width that changes nothing (a first look, a scrollbar) draws no card again
+  const [cols, setCols] = useState(() => slateCardsColumns(typeof window === 'undefined' ? 1840 : document.documentElement.clientWidth || 1840, notes));
   useLayoutEffect(() => {
     if (!on || !grid) return;
-    const measure = () => { if (grid.clientWidth) setWidth(grid.clientWidth); };
+    const measure = () => { if (grid.clientWidth) setCols(slateCardsColumns(grid.clientWidth, notes)); };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(measure);
     ro.observe(grid);
     return () => ro.disconnect();
-  }, [on, grid]);
-  return { ref: on ? setGrid : undefined, cols: slateCardsColumns(width, notes) };
+  }, [on, grid, notes]);
+  return { ref: on ? setGrid : undefined, cols };
 }
 
 export function Slate({ day, notes, showNotes, lookSwitch, comp, mine, onDay, notesBar, cards = false }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-97: "My Slate": only the picked matches, any competition */ mine?: boolean; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void; /** FK-98: the notes bar above the cards (footykit's own Slates) */ notesBar?: NotesBarCtl; /** FK-157: each match a separate, bigger card with a time rail; off (a host's Slate): the tight grid */ cards?: boolean }) {
