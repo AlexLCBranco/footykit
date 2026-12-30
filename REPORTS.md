@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30 — Batch G: FK-161
+
+**Built:** v0.167.0 FK-161: over the Slate's cards one line, "Spots", counts the day's clubs: "2nd match this week", "Rested", "Cup match next", "Long trip". A click opens the new page Slate › Spots on those clubs. There each match is one card with its two clubs: what each played just before, what comes just after, and how far the trip is. Every rule is on the page in plain words with a real club as the example. "Next 7 days" names the clubs day by day; a click on a column's name sorts.
+**My choices, say if you want another:** a long trip is 1,000 km or more from the last match's stadium, in a straight line (about 1 in 10 trips in Europe, 1 in 3 in Brazil). A club that rested and plays at home made no trip. Two matches in the same weekend count as "2nd match this week" too. "Free week before" is called "Rested".
+**Good to know:** on a midweek day nearly every club is on its 2nd match (42 on Dec 2), because the rule counts the weekend before. A club FootyKit does not follow says "not known" where its matches are missing, never "Rested". Free days that were for national teams have the "FIFA" mark.
+**Where the line is not:** on one league's or cup's Slate, on My Slate, in the gauntlet's Slate and in pictures.
+**Checked automatically:** lint, typecheck, unit (1177), build and Playwright (375), all passed on the first full run, no waiting for another repo's check. The build still prints its warning about big files.
+**By hand:** only the look: is the line over the Slate useful or in the way.
+**Batches still waiting:** D (FK-156), H (FK-162).
+
 ## 2026-12-30 — Batch F: FK-158, FK-159, FK-160
 
 **Built:** v0.164.0 FK-158: point at a club's name on a match and a window shows its three matches before and three after, by weekend and midweek, this match marked; a click on one opens that day. v0.165.0 FK-159: every match in a club's calendar has "↗"; a day's number opens that day's Slate. v0.166.0 FK-160: the Grid (below).
