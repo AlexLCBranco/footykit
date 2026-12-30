@@ -12,20 +12,6 @@ A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures
 
 From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go through stuff that should be translated to footykit". Claude chat listed what CalendarKit shipped since 2026-12-15 that footykit does not have; he took all of it ("fine with everything except 6", then, after a drawing of 6, "build it if it sucks we change it back imma save a few screenshots to compare"). For FK-152 to FK-161: the model is the CalendarKit item named in each (read its code on that repo's `main`, private build), with football's own data and words. Whatever footykit already has is skipped and named in the report.
 
-### FK-151 — League table squares: the opponent's place
-**In short:** Each last-5 and next-3 square in a league's table says the opponent's place after its name, like "BRE 7th".
-**Batch:** B
-**Why (owner, 2026-12-29, note 22, picture of the two-line squares: "H BRE" over "1-1", "A FUL" over "Dec 30"):** "what would look like if these cells had the teams placement in the standings im fine with making each cell bigger to make it work imma need visuals now that i think about it the page has to still show the full standings without scrolling down so not that much bigger maybe 2 collums for a better view makes sense here lets talk it out". Three looks were drawn on the real two-line square (place small in the empty corner, a badge on the corner, the place after the code); he picked the third: "now im feeling 3".
-**What:**
-1. Where: `Square` of the league table (`.fk-lt-squares`). The square keeps its two lines. The first becomes the code and the place: "BRE 7th", the place in lighter, smaller type than the code. The second line (score or date) and the H / A letter do not change.
-2. Each square is about 12px wider so nothing is cut; rows keep their height, and the table stays one column.
-3. The place is the opponent's place in this league's table as the page shows it (so it follows the "after N rounds" stepper).
-4. The page must still show all the teams with no scrolling at the owner's size (about 1900 x 870), beside the next-games and top-scorers panel. If the wider table does not fit beside it, do not shrink or drop anything: build it, say so in the report with a picture, and leave the choice to him.
-5. The other tables that use these squares get the same.
-**Chosen in Claude chat, not yet confirmed by the owner:** the place shown is the opponent's place in the table on screen, not its place on the day of that match.
-**Tests:** unit: the place for a played and an unplayed match, and with the stepper. e2e @size: 20 rows on screen with the side panel, no scrollbar, no square cut.
-**Estimate:** build ~40 min · suite ~10 min
-
 ### FK-152 — Share: one button for a link or a picture
 **In short:** A "Share" button gives a link to, or a picture of, exactly what is on screen.
 **Batch:** C

@@ -10,7 +10,9 @@ import { rankTable } from '../data/leagueTable';
 import { histBracket, loadHistIndex, loadHistSeason, records, type HistIndex, type HistSeason, type HistSummary } from '../data/history';
 import type { CupTie } from '../data/cups';
 import { googleMatchUrl, type Match } from '../data/snapshot';
+import { opponentPlaces } from '../data/position';
 import { HaMark } from './HaMark';
+import { SquarePlace } from './SquarePlace';
 import { haWords } from '../data/homeAway';
 import { useFooty } from './ctx';
 import { EditionPicker } from './EditionPicker';
@@ -35,7 +37,7 @@ function useSeasonTools(s: HistSeason) {
   return { name, day, url, team };
 }
 
-function Squares({ s, team }: { s: HistSeason; team: string }) {
+function Squares({ s, team, placeOf }: { s: HistSeason; team: string; /** FK-151: the opponent's place in the season's table */ placeOf: ReturnType<typeof opponentPlaces> }) {
   const { name, url, day } = useSeasonTools(s);
   const last = s.matches.filter((m) => (m.h === team || m.a === team) && m.st === 'post' && !m.r).slice(-5);
   return (
@@ -46,7 +48,7 @@ function Squares({ s, team }: { s: HistSeason; team: string }) {
         const k = gf > ga ? 'W' : gf < ga ? 'L' : 'D';
         return (
           <a key={m.id} className={`fk-usq fk-usq-${k}`} href={url(m)} target="_blank" rel="noopener noreferrer" title={`${k === 'W' ? 'Won' : k === 'L' ? 'Lost' : 'Drew'} ${gf}-${ga} ${haWords(home)} ${name(home ? m.a : m.h)}\n${day(m)}\nSearch the match on Google`} data-testid="hist-square">
-            <span className="fk-usq-opp">{s.teams[home ? m.a : m.h]?.abbr}</span>
+            <span className="fk-usq-opp">{s.teams[home ? m.a : m.h]?.abbr}<SquarePlace place={placeOf(team, m)} /></span>
             <span className="fk-usq-res">{gf}-{ga}</span>
             <HaMark home={home} />
           </a>
@@ -66,6 +68,7 @@ function LeagueSeason({ s }: { s: HistSeason }) {
     const cfg = LEAGUES[s.comp as LeagueSlug];
     return cfg ? rankTable(members, s.matches.filter((m) => !m.r), cfg, (id) => s.teams[id]?.name ?? id).rows.map((r) => ({ ...r, zone: undefined, zc: undefined })) : [];
   }, [official, s]);
+  const placeOf = useMemo(() => opponentPlaces(rows), [rows]);
   return (
     <>
       {!official && <p className="fk-muted" data-testid="hist-computed">ESPN has no standings for {s.label}: the table is worked out from its results with today's tiebreak rules.</p>}
@@ -76,7 +79,7 @@ function LeagueSeason({ s }: { s: HistSeason }) {
             <tr key={r.team} data-testid="hist-row" data-team={r.team} title={r.zone || undefined} style={r.zc ? { boxShadow: `inset 3px 0 0 #${r.zc.replace('#', '')}` } : undefined}>
               <td className="fk-rank">{r.rank}</td><td className="fk-tl fk-ucl-team">{team(r.team)}</td><td className="fk-pts">{r.pts}</td>
               <td>{r.p}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td><td>{r.gf}</td><td>{r.ga}</td><td>{r.gd > 0 ? `+${r.gd}` : r.gd < 0 ? `−${-r.gd}` : 0}</td>
-              <td className="fk-tl"><Squares s={s} team={r.team} /></td>
+              <td className="fk-tl"><Squares s={s} team={r.team} placeOf={placeOf} /></td>
             </tr>
           ))}
         </tbody>

@@ -11,6 +11,7 @@ import { relegationRules } from '../data/relegationRules';
 import { matchUrl } from '../data/snapshot';
 import { ordinal } from '../data/tags';
 import { leagueTable } from '../data/leagueTable';
+import { opponentPlaces } from '../data/position';
 import { TeamLink } from './Bits';
 import { useFooty } from './ctx';
 import { BesideTable } from './LeagueLeaders';
@@ -27,6 +28,7 @@ export default function RelegationPage({ league, today, onTable, lit, onLit }: L
   const rules = useMemo(() => relegationRules(league, comp.name, race, (t) => model.team(t).name), [league, comp.name, race, model]);
   // FK-147: the rows lit in the whole table are lit here too (a lit team that isn't listed here still counts)
   const table = useMemo(() => leagueTable(model.snap, league).rows, [model, league]);
+  const placeOf = useMemo(() => opponentPlaces(table), [table]); // FK-151
   const picks = useLitRows({ lit, onLit }, useMemo(() => table.map((r) => r.team), [table]));
   return (
     <div className="fk-ucl fk-lt fk-rel" data-testid="rel-page" data-league={league}>
@@ -89,9 +91,9 @@ export default function RelegationPage({ league, today, onTable, lit, onLit }: L
                   <td className="fk-tl">
                     <span className="fk-lt-squares">
                       {Array.from({ length: 5 - r.row.last.length }, (_, k) => <span key={`e${k}`} />)}
-                      {r.row.last.map((m) => <Square key={m.id} m={m} team={r.team} today={today} />)}
+                      {r.row.last.map((m) => <Square key={m.id} m={m} team={r.team} today={today} place={placeOf(r.team, m)} />)}
                       <span className="fk-lt-gap" />
-                      {r.row.next.map((m) => <Square key={m.id} m={m} team={r.team} today={today} />)}
+                      {r.row.next.map((m) => <Square key={m.id} m={m} team={r.team} today={today} place={placeOf(r.team, m)} />)}
                     </span>
                   </td>
                 </tr>

@@ -146,6 +146,15 @@
   font-weight: 700;
   padding-right: 5px;
 }
+/* clear of the H / A mark in the corner */
+.fk-lt-squares .fk-usq-opp {
+  padding: 0 0 0 9px;
+}
+.fk-usq-place {
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0.8;
+}
 .fk-usq-res {
   font-weight: 800;
 }
@@ -352,7 +361,7 @@
 }
 .fk-lt-squares {
   display: inline-grid;
-  grid-template-columns: repeat(5, 56px) 8px repeat(3, 56px);
+  grid-template-columns: repeat(5, 68px) 8px repeat(3, 68px); /* FK-151: room for the opponent's place after its code */
   gap: 2px;
 }
 .fk-lt-extra {

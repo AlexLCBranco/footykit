@@ -12,6 +12,12 @@ import { ordinal } from './tags.ts';
 /** No team has played: the table's order says nothing. */
 export const notStarted = (rows: readonly { p: number }[]) => rows.every((r) => r.p === 0);
 
+/** FK-151: for a game square in a row of table `rows`: the opponent's place in that same table (none before its first game). */
+export function opponentPlaces(rows: readonly { team: string; rank: number; p: number }[]): (team: string, m: Pick<Match, 'h' | 'a'>) => number | undefined {
+  const places = new Map(notStarted(rows) ? [] : rows.map((r) => [r.team, r.rank]));
+  return (team, m) => places.get(m.h === team ? m.a : m.h);
+}
+
 /** w / d / l: the club's league record (FK-85) */
 export interface LeaguePlace { rank: number; league: string; teams: number; w: number; d: number; l: number }
 

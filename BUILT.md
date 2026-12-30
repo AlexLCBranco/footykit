@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- FK-151 — League table squares: the opponent's place (v0.158.0) — Each last-5 and next-3 square in a league's table says the opponent's place after its name, like "BRE 7th"; the Relegation page and past seasons have it too.
 - FK-150 — League table: rank it by home, away or half (v0.157.0) — In a league's Home / Away table (or the top / bottom half one), a click on "Home" or "Away" puts the teams in that order with new places, and ▲▼ says how far each one is from its real place; a second click brings the real table back.
 
 ## 2026-12-29

@@ -9,13 +9,14 @@ import type { LeagueSlug } from '../../config/season';
 import { braRowZones, finalOf, type Finals, type RowZone } from '../data/braPlaces';
 import { currentYear, currentEdition } from '../data/edition';
 import { leagueTable } from '../data/leagueTable';
-import { notStarted } from '../data/position';
+import { notStarted, opponentPlaces } from '../data/position';
 import { leagueMatchdays, movesAfter, tableAfter, type Move } from '../data/matchdays';
 import { ordinal } from '../data/tags';
 import { dayLabel, isPlayed, kickoffTime, shortDay } from '../data/model';
 import { matchUrl, type Match } from '../data/snapshot';
 import { TeamLink } from './Bits';
 import { HaMark } from './HaMark';
+import { SquarePlace } from './SquarePlace';
 import { haWords } from '../data/homeAway';
 import { StakeTagsNow } from './Stakes';
 import { useFooty } from './ctx';
@@ -91,8 +92,8 @@ export const DOUBLE_CLICK_WAIT = 250;
 
 /** FK-141: `schedule` (the league table's squares): one click opens the row team's schedule page in the app, a double
  * click the Google search in a new tab. Ctrl / middle click still open the link. A team with no schedule page in the
- * app (not followed) keeps one click = Google. */
-export function Square({ m, team, today, schedule }: { m: Match; team: string; today: string; schedule?: boolean }) {
+ * app (not followed) keeps one click = Google. FK-151: `place` = the opponent's place in the table on show, after its code. */
+export function Square({ m, team, today, schedule, place }: { m: Match; team: string; today: string; schedule?: boolean; place?: number }) {
   const { model, timeZone, onTeam, teamHref } = useFooty();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -115,12 +116,13 @@ export function Square({ m, team, today, schedule }: { m: Match; team: string; t
   const tip = [
     played ? `${res === 'W' ? 'Won' : res === 'L' ? 'Lost' : 'Drew'} ${gf}-${ga} ${haWords(home)} ${opp.name}` : `${haWords(home)} ${opp.name}`,
     `${dayLabel(day)}${m.tbd ? '' : `, ${kickoffTime(m.t, timeZone)}`}`,
+    place ? `${opp.short.trim()} is ${ordinal(place)} in this table` : '',
     m.st === 'ppd' ? 'Postponed' : '',
     ...(sched ? [`Click: see ${sched}'s games`, 'Double-click: look this match up on Google'] : ['Search the match on Google']),
   ].filter(Boolean).join('\n');
   return (
     <a className={`fk-usq fk-usq-${res ?? 'next'}${m.st === 'in' || (!played && day === today) ? ' fk-usq-now' : ''}`} href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" draggable={false} title={tip} onClick={sched ? onClick : undefined} data-schedule={sched ? 'true' : undefined} data-testid="league-square">
-      <span className="fk-usq-opp">{opp.abbr}</span>
+      <span className="fk-usq-opp">{opp.abbr}<SquarePlace place={place} /></span>
       <span className="fk-usq-res">{played ? `${gf}-${ga}` : m.st === 'ppd' ? 'PPD' : shortDay(day)}</span>
       <HaMark home={home} />
     </a>
@@ -223,6 +225,8 @@ export default function LeagueTablePage({ league, today, onRace, lit, onLit, ran
     const cfg = zoneAt(rules.zones, i + 1);
     return cfg && { kind: cfg.kind, open: !!cfg.maybe, tip: `${cfg.label}${cfg.maybe ? `\nOnly ${cfg.maybe}` : ''}` };
   });
+  // FK-151: each team's place in the table on show, for the squares
+  const placeOf = useMemo(() => opponentPlaces(table.rows), [table]);
   // FK-81: the column set, and every record counted from the same matches as the table shown (rounds 1..n)
   const [setPick, setSetPick] = useState<LeagueSet>('main');
   // FK-150: a ranked table shows the columns it is ranked by; other columns are the real order again
@@ -305,9 +309,9 @@ export default function LeagueTablePage({ league, today, onRace, lit, onLit, ran
                   <td className="fk-tl">
                     <span className="fk-lt-squares">
                       {Array.from({ length: 5 - r.last.length }, (_, k) => <span key={`e${k}`} />)}
-                      {r.last.map((m) => <Square key={m.id} m={m} team={r.team} today={today} schedule />)}
+                      {r.last.map((m) => <Square key={m.id} m={m} team={r.team} today={today} schedule place={placeOf(r.team, m)} />)}
                       <span className="fk-lt-gap" />
-                      {r.next.map((m) => <Square key={m.id} m={m} team={r.team} today={today} schedule />)}
+                      {r.next.map((m) => <Square key={m.id} m={m} team={r.team} today={today} schedule place={placeOf(r.team, m)} />)}
                     </span>
                   </td>
                 </>}
