@@ -12,12 +12,14 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { DROPPED } from '../config/competitions.ts';
+import { FPL_URL } from '../config/injurySources.ts';
 import { CONTINENTAL, DOMESTIC_CUPS, EUROPE_SEASON_YEAR, FOLLOWED, LEAGUE_LIST, type LeagueSlug } from '../config/season.ts';
 import { SITE, STANDINGS, type EspnEvent } from '../src/data/espn.ts';
 import { isCalendarComp } from '../src/data/seasonYear.ts';
 import type { Snapshot } from '../src/data/snapshot.ts';
 import { buildSnapshot, resolveClubs, type RawInput, type StandingsJson, type StatsJson, type TeamLite } from './snapshot/build.ts';
 import { get, requestCount, type Json } from './snapshot/fetch.ts';
+import { keepLastNews, slimFpl, type FplJson } from './snapshot/injuries.ts';
 import { currentSeason } from './snapshot/season.ts';
 import { buildPlayers, slimRoster, type RawRoster, type RosterJson } from './snapshot/players.ts';
 
@@ -103,7 +105,18 @@ export async function fetchRaw(): Promise<RawInput> {
     const j = await get(`${SITE}/${league}/teams/${t.id}/roster`);
     return { league, team: t.id, json: j.__status ? null : slimRoster(j as RosterJson) };
   })));
-  return { generatedAt, teamLists, feeds, boards, standings, teamFeeds, leaders, rosters };
+  // FK-162: who is injured (one request); no usable answer never fails the run
+  const fpl = await get(FPL_URL);
+  const injuries = { at: new Date().toISOString(), json: fpl.__status ? null : slimFpl(fpl as FplJson) };
+  return { generatedAt, teamLists, feeds, boards, standings, teamFeeds, leaders, rosters, injuries };
+}
+
+/** FK-162: the live snapshot, read from the Blob store itself (not through the site: its requests are a budget). */
+async function liveSnapshot(): Promise<Snapshot | undefined> {
+  const { rewrites } = JSON.parse(readFileSync('vercel.json', 'utf8')) as { rewrites: { source: string; destination: string }[] };
+  const url = rewrites.find((r) => r.source.endsWith('/data/snapshot.json'))?.destination;
+  const j = url ? await get(url) : undefined;
+  return j && !j.__status ? (j as unknown as Snapshot) : undefined;
 }
 
 /** Reasons the snapshot must not replace the live one. */
@@ -123,6 +136,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const from = arg('--from');
   const raw: RawInput = from ? JSON.parse(gunzipSync(readFileSync(from)).toString()) : await fetchRaw();
   const { snapshot, report } = buildSnapshot(raw);
+  if (!from && !snapshot.injuries) console.log(`WARN FK-162: no injury news from the Fantasy Premier League this time; ${keepLastNews(snapshot, await liveSnapshot()) ? 'the last news is kept, with its own time' : 'no earlier news to keep'}`);
+  for (const [l, x] of Object.entries(snapshot.injuries ?? {})) console.log(`FK-162: ${l}: ${Object.values(x.by).flat().length} injured players of ${Object.keys(x.by).length} clubs, checked ${x.at}`);
+  if (report.unknownInjuryClubs.length) console.log(`WARN FK-162: clubs not in config/injurySources.ts (no injury news shown): ${report.unknownInjuryClubs.join(', ')}`);
   const bad = problems(snapshot);
   const json = JSON.stringify(snapshot);
   console.log(`${snapshot.clubs.length} clubs, ${snapshot.matches.length} matches, ${Object.keys(snapshot.teams).length} teams, ${Object.keys(snapshot.comps).length} competitions; ${(json.length / 1024).toFixed(0)} KB (${(gzipSync(json).length / 1024).toFixed(0)} KB gzipped); ${requestCount()} requests, ${((Date.now() - t0) / 1000).toFixed(0)} s`);

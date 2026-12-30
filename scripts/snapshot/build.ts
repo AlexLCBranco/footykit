@@ -6,6 +6,7 @@ import { EUROPE_SEASON_YEAR, FOLLOWED, SEASON_ID, type LeagueSlug } from '../../
 import { slimMatch, teamsOf, type EspnEvent } from '../../src/data/espn.ts';
 import { isCalendarComp } from '../../src/data/seasonYear.ts';
 import { formExtras } from './formExtras.ts';
+import { injuriesOf, type RawInjuries } from './injuries.ts';
 import { yearOfEvent } from './season.ts';
 import type { Club, Comp, Leader, Leaders, Match, Snapshot, Table, Team } from '../../src/data/snapshot.ts';
 
@@ -26,6 +27,8 @@ export interface RawInput {
   leaders?: { slug: string; json: StatsJson }[];
   /** FK-138: every club's roster (slimmed) in the leagues footykit loads; absent in raw files saved before */
   rosters?: import('./players.ts').RawRoster[];
+  /** FK-162: the Fantasy Premier League's answer (slimmed); absent in raw files saved before */
+  injuries?: RawInjuries;
 }
 
 type LeaderTeam = { id?: string; abbreviation?: string; displayName?: string; shortDisplayName?: string; name?: string };
@@ -102,7 +105,7 @@ function mergeMatch(a: Match | undefined, b: Match): Match {
   return out;
 }
 
-export interface BuildReport { unknownComps: string[]; droppedPostponed: string[]; /** FK-102: teams shown with no results */ noResults: string[] }
+export interface BuildReport { unknownComps: string[]; droppedPostponed: string[]; /** FK-102: teams shown with no results */ noResults: string[]; /** FK-162: clubs of the injury source that config/injurySources.ts does not know */ unknownInjuryClubs: string[] }
 
 export function buildSnapshot(raw: RawInput): { snapshot: Snapshot; report: BuildReport } {
   const clubs = resolveClubs(raw.teamLists);
@@ -150,6 +153,8 @@ export function buildSnapshot(raw: RawInput): { snapshot: Snapshot; report: Buil
     (snapshot.leaders ??= {})[s.slug] = leaders;
     for (const t of met) teams[t.id] ??= t;
   }
+  const injuries = raw.injuries && injuriesOf(raw.injuries);
+  if (injuries) snapshot.injuries = { 'eng.1': injuries.news };
   const noResults: string[] = [];
   if (raw.teamFeeds) {
     const x = formExtras(matches, new Set(clubs.map((c) => c.id)), raw.teamFeeds);
@@ -163,5 +168,5 @@ export function buildSnapshot(raw: RawInput): { snapshot: Snapshot; report: Buil
     const followed = new Set(clubs.map((c) => c.id));
     for (const id of new Set(matches.flatMap((m) => [m.h, m.a]))) if (!followed.has(id) && !/^TBD\b/i.test(teams[id]?.name ?? '') && (!withResult.has(id) || x.noForm.includes(id))) noResults.push(teams[id]?.name ?? id);
   }
-  return { snapshot, report: { unknownComps: [...unknown].sort(), droppedPostponed, noResults: noResults.sort() } };
+  return { snapshot, report: { unknownComps: [...unknown].sort(), droppedPostponed, noResults: noResults.sort(), unknownInjuryClubs: injuries?.unknown ?? [] } };
 }

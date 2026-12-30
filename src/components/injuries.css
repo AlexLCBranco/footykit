@@ -1,0 +1,67 @@
+/* FK-162: the "3 out" chips at the right end of a Slate card's stadium line, their window, and the list on a club's page */
+.fk-inj-chips {
+  flex: none;
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+.fk-inj-chip {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgb(229 83 75 / 0.18);
+  color: #ff938c;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: help;
+}
+.fk-inj-chip.fk-inj-maybe {
+  background: rgb(224 166 60 / 0.18);
+  color: var(--fk-fifa);
+}
+.fk-inj-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: max-content;
+  max-width: 460px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.fk-inj-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fk-inj-head {
+  font-weight: 700;
+}
+.fk-inj-head-out {
+  color: #ff938c;
+}
+.fk-inj-head-maybe,
+.fk-inj-old {
+  color: var(--fk-fifa);
+}
+.fk-inj-checked {
+  color: var(--fk-muted);
+}
+.fk-inj-checked a {
+  color: var(--fk-link);
+}
+/* a club's page: the players run on in lines, so the calendar under them keeps its room */
+.fk-inj-club {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 19px;
+}
+.fk-inj-club .fk-inj-group ul,
+.fk-inj-club .fk-inj-group li {
+  display: inline;
+}
+.fk-inj-club .fk-inj-head {
+  margin-right: 8px;
+}
+.fk-inj-club .fk-inj-group li:not(:last-child)::after {
+  content: ' · ';
+  color: var(--fk-muted);
+}

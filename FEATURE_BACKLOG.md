@@ -19,15 +19,3 @@ From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go t
 **What:** As CK-182: one box per day, saved with the notes, shown with them and hidden with them, in the Notes page (FK-155) and in the export (FK-154).
 **Tests:** e2e: a day's note stays on that day only and is back after a reload.
 **Estimate:** build ~30 min · suite ~10 min
-
-### FK-162 — Injury news, where a free source has it
-**In short:** A club's page and its Slate cards say who is out or doubtful, with when that was last checked, for the leagues a free source covers.
-**Batch:** H
-**Why (owner, 2026-12-29, note 9):** "can we put injury news on footykit smehow even with delay". From I-2 (its injuries half; suspensions stay there). Said in Claude chat, from memory and not checked that day: the official Fantasy Premier League feed is free and carries injury news per player, so the Premier League is likely; no free source is known for the other leagues.
-**What:**
-1. First, find out, and write what was found in the report: for each league footykit has, whether a free source with no key gives who is out (first tries: the Fantasy Premier League's public feed for the Premier League; ESPN's team and match data, already used, for the others). A source that turns scripts away is not used and not worked around.
-2. For the leagues that have one: read with the snapshot job, never from the browser to a new site; a club's page lists who is out or doubtful, with the reason and expected return when the source says them, and "checked 3 h ago". A Slate card gets a small "3 out" chip per club, the list in its hover.
-3. A delay is fine: the time checked is always shown, so old news is seen as old.
-4. A league with no source shows nothing, never a guess. If no league has one, build nothing and leave this item with a `Blocked:` line saying what was tried.
-**Tests:** unit: the list from a fixture answer; a league with no source. e2e (fixture data): the chip and its hover on a Slate card, the list on a club's page.
-**Estimate:** build ~120 min · suite ~10 min

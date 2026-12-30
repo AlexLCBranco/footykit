@@ -16,6 +16,7 @@ import { CompMark, MatchLink, MatchTime, Scoreline, SeriesChip } from './Bits';
 import { useFooty } from './ctx';
 import { WindowLegend } from './TeamCalendar';
 import { RunLabel } from './Runs';
+import { ClubInjuryList } from './Injuries';
 import { fmtMonthSpan, TeamHeader } from './TeamHeader';
 import { StreakChip } from './Streak';
 
@@ -69,6 +70,7 @@ export function TeamList({ team, from, to, today, onEarlier, showRest = false, s
   return (
     <section ref={listRef} className="fk-teamlist" style={rounds.style} {...rounds.attrs} data-testid="team-list">
       <TeamHeader team={team} period={fmtMonthSpan(from, to)} />
+      <ClubInjuryList team={team} />
       {from > earliest && (
         <button type="button" className="fk-btn fk-earlier" data-capture-exclude="true" onClick={onEarlier}>Load earlier ({monthLabel(addMonths(from, -1))})</button>
       )}

@@ -17,6 +17,7 @@ import { ordinal } from '../data/tags';
 import { useFooty } from './ctx';
 import { DerbyTag, TeamTags, windowWords } from './Tags';
 import { RunLabel } from './Runs';
+import { ClubInjuryList } from './Injuries';
 import { fmtRange, TeamHeader } from './TeamHeader';
 import type { Span } from './page';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -141,7 +142,7 @@ export function byDayFor(model: Model, team: string, live: ReturnType<typeof use
 
 /** FK-18: the week rows grow so the grid reaches the bottom of the window (the page's bottom padding still fits
  * under it); each span's own minimum row height stays, so a short window scrolls instead of squashing. */
-function useFillHeight(weeks: number) {
+function useFillHeight(weeks: number, team: string) {
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number>();
   useLayoutEffect(() => {
@@ -154,7 +155,7 @@ function useFillHeight(weeks: number) {
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [weeks]);
+  }, [weeks, team]); // FK-162: a club's injured players take one line or three over the grid
   return { ref, height };
 }
 
@@ -203,7 +204,7 @@ export function TeamCalendar({ team, span, week, month, today, showFree = true, 
   const { model, live, now, tags, hiddenTags } = useFooty();
   const { days, month: m } = calendarDays(span, week, month);
   const weeks = days.length / 7;
-  const fill = useFillHeight(weeks);
+  const fill = useFillHeight(weeks, team);
   const byDay = byDayFor(model, team, live);
   // FK-126: the FIFA windows and big days that matter to this team only
   const events = teamEvents(model, team);
@@ -216,6 +217,7 @@ export function TeamCalendar({ team, span, week, month, today, showFree = true, 
   return (
     <section className={`fk-cal fk-cal-${span}`} data-testid="team-calendar">
       <TeamHeader team={team} compare={!compare} period={span === 'month' ? monthLabel(month) : fmtRange(days[0]!, days[days.length - 1]!)} />
+      {!compare && <ClubInjuryList team={team} />}
       <SideHost side={side}><div className="fk-cal-grid" ref={fill.ref} data-weeks={weeks} data-scale={scale} data-opp={oppLine || undefined}
         style={{ ...(fill.height ? { minHeight: fill.height } : {}), gridTemplateRows: `auto repeat(${weeks}, minmax(${TEAM_CELL_MIN_HEIGHT}px, 1fr))`, '--fk-cal-scale': scale } as CSSProperties}>
         {days.slice(0, 7).map((d) => <div key={`h${d}`} className="fk-cal-wd" role="columnheader">{weekdayShort(d)}</div>)}

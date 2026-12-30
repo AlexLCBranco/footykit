@@ -5,6 +5,7 @@
 // the score right after it, the tags (highlights; every tag in the hover popup), the strip of 5 windows around the match (FK-47), the
 // team's price. With notes shown, the note box sits under the rows across the card (5 lines, then its own scrollbar).
 // FK-73: one more line under the rows: the stadium and city, and a chip when the home team is away from its usual ground.
+// FK-162: at that line's end, how many players of each club are injured (the app only).
 // Weather (FK-39): the sky at kick-off in the second line's empty cell, the full forecast in the game pop-up.
 // FK-157: footykit's own Slate pages draw the same card as a separate, bigger one with the time on a rail (`cards`,
 // slateCards.css; the switch is SLATE_PAGE_CARDS in src/slate/layout.ts); only a class and the grid's columns differ.
@@ -95,13 +96,14 @@ function SideRow({ m, side, day, odds, wx }: { m: Match; side: 'a' | 'h'; day: s
 /** FK-73: the stadium and city under the team rows, and a chip when the home team isn't at its usual ground (how far
  * from it), or "Neutral ground". */
 function VenueLine({ m, mark }: { m: Match; /** FK-155: the note boxes are hidden: the "N" of a match with a note, at the line's end */ mark: boolean }) {
-  const { model, noteMark } = useFooty();
+  const { model, noteMark, injuryChips } = useFooty();
   const where = groundText(m);
   const note = groundNote(m, snapshotGrounds(model.snap.matches));
   return (
     <div className="fk-card-venue" data-testid="card-venue">
       <span className={`fk-card-venue-name${where ? '' : ' fk-muted'}`} data-testid="card-stadium" title={where ? `Where the match is played: ${where}` : 'The stadium has not been announced yet'}>{where ?? 'Stadium not known yet'}</span>
       {note && <span className={`fk-ground-chip fk-ground-${note.kind}`} data-testid="ground-chip" data-kind={note.kind} data-km={note.kind === 'moved' ? note.km : undefined} title={groundTip(note, m, model.team(m.h).name)}>{note.kind === 'moved' && '⚠ '}{groundChip(note)}</span>}
+      {injuryChips?.(m)}
       {mark && noteMark?.(m)}
     </div>
   );

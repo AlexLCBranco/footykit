@@ -4,6 +4,7 @@
 
 import type { CompKind } from '../../config/competitions.ts';
 import type { LeagueSlug } from '../../config/season.ts';
+import type { LeagueInjuries } from './injuries.ts';
 
 /** pre = not started, in = live, post = finished; ppd / can / abd / susp = postponed, cancelled, abandoned, suspended. */
 export type MatchStatus = 'pre' | 'in' | 'post' | 'ppd' | 'can' | 'abd' | 'susp';
@@ -105,6 +106,8 @@ export interface Snapshot {
   /** FK-121: a league's top scorers (g) and assist makers (a) this season, top 10 each, as ESPN lists them; a league
    * missing here (or one list empty) had none in the feed: nothing is shown for it */
   leaders?: Record<string, Leaders>;
+  /** FK-162: league slug → who is injured, only for the leagues a free source covers (config/injurySources.ts) */
+  injuries?: Record<string, LeagueInjuries>;
 }
 
 /** FK-121: one leader: player name, club id, goals (or assists) */

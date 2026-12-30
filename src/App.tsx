@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SNAPSHOT_URL } from './address';
+import { nowMs } from './clock';
 import { Footy } from './components/Footy';
 import { gamesFromSearch, isPage, pageFromSearch, pagePart, pageSearch, pageTitle, type Page } from './components/page';
 import { buildModel, dayKey, type Model } from './data/model';
@@ -18,12 +19,6 @@ const isEntry = (x: unknown): x is Entry => !!x && typeof x === 'object' && (x a
 
 /** A page in the ← → tooltips; with a focus on (FK-146) its side too, so the step that changed only that has its own name. */
 const trailName = (p: Page, model: Model) => `${pagePart(p, model)}${p.focus ? ` · ${FOCUS_NAME[p.focus]}` : ''}`;
-
-/** Tests fix "now" with window.__FK_NOW__ (an ISO instant). */
-const nowMs = () => {
-  const t = (window as { __FK_NOW__?: string }).__FK_NOW__;
-  return t ? Date.parse(t) : Date.now();
-};
 
 function useSnapshot() {
   const [state, setState] = useState<{ snap?: Snapshot; error?: string }>({});

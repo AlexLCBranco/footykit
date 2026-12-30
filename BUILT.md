@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- FK-162 — Injury news for the Premier League (v0.168.0) — A Slate card in the next 7 days says how many players of each Premier League club are injured ("ARS 3 out"); point at it for who, why, when they should be back and when this was last checked; a club's Calendar and List have the same list. No free source was found for the other leagues, so they show nothing.
 - FK-161 — "Spots": who is rested and who plays twice this week (v0.167.0) — A line over the Slate counts the day's clubs on their 2nd match of the week, rested, with a cup match next, or on a long trip; a click opens the new Spots page on those clubs, with each rule in plain words and a real club as the example.
 - FK-160 — The Grid: CalendarKit's fixes (v0.166.0) — In Leagues › Grid you can pull the days left or right with the mouse; a played match says "W 2-1" on green, grey or red; each day says how many matches it has and why it is a big day; the key is on top; "Matches" sorts the clubs; pointing at a match lights its two clubs' rows.
 - FK-159 — Club calendar: "↗" on every match, and a day's number opens that day (v0.165.0) — In a club's calendar (month, 1 week, 2 weeks, a zoomed stretch) every match has the small "↗" beside its time, and a click on a day's number opens that day's Slate with every match; ← comes back.

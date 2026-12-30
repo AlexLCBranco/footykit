@@ -40,6 +40,7 @@ import './slateCards.css';
 import { SideArrows } from './SideArrows';
 import { useStreakPopup } from './Streak';
 import { useClubAround } from './ClubAround';
+import { InjuryChips, useInjuryPopup } from './Injuries';
 import { createSelectionStore, useMarqueeSelection, useShiftClickSelection } from './selection';
 import { SelectionBar, SelectionStyle } from './SelectionBar';
 import { TeamCalendar } from './TeamCalendar';
@@ -190,6 +191,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     onRules: (comp, day) => setRulesOn({ comp, edition: liveEditionOn(comp, day, model.snap) }),
     onPlayer: (id) => onPage(playerPage(page, id)),
     noteMark: (m, small) => <NoteMark m={m} small={small} />,
+    injuryChips: (m) => <InjuryChips m={m} />,
     share: {
       // a League's List with no round picked shows the round being played: the link names it, so it stays that round
       page: (games) => shareUrl(shareSearch(page.view === 'rounds' ? { ...page, round: shownRound(model, page.league ?? DEFAULT_LEAGUE, page.round, today) } : page, games)),
@@ -208,7 +210,9 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   // FK-158: a club's name on a match: its matches around that one
   const around = useClubAround(ctx, openMatchDay);
   const { close: closeAround } = around;
-  useEffect(closeAround, [viewKey, closeAround]);
+  const injuries = useInjuryPopup(ctx);
+  const { close: closeInjuries } = injuries;
+  useEffect(() => { closeAround(); closeInjuries(); }, [viewKey, closeAround, closeInjuries]);
 
   const rightClick = useRightClick(ctx, page, (team) => { setCompareAsk(team); if (page.view !== 'cal' || page.team !== team || zoomOf(page) || vsOf(page)) onPage(teamClickPage(page, team, today, today)); });
 
@@ -271,7 +275,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   );
   return (
     <Ctx.Provider value={ctx}>
-      <div ref={rootRef} className="fk-root" style={{ width }} data-testid="footy" onMouseOver={(e) => { streak.onOver(e); around.handlers.onMouseOver(e); }} onFocus={(e) => { streak.onOver(e); around.handlers.onFocus(e); }} onMouseLeave={() => { streak.onLeave(); around.handlers.onMouseLeave(); }} onContextMenu={rightClick.onContextMenu}>
+      <div ref={rootRef} className="fk-root" style={{ width }} data-testid="footy" onMouseOver={(e) => { streak.onOver(e); around.handlers.onMouseOver(e); injuries.handlers.onMouseOver(e); }} onFocus={(e) => { streak.onOver(e); around.handlers.onFocus(e); injuries.handlers.onFocus(e); }} onMouseLeave={() => { streak.onLeave(); around.handlers.onMouseLeave(); injuries.handlers.onMouseLeave(); }} onContextMenu={rightClick.onContextMenu}>
         <Header page={page} today={today} history={history} onPage={onPage} controls={inHeader ? rows : undefined}
           end={<>
             <ShareMenu pictures={page.view !== 'notes'} target={captureTarget} name={pagePart(page, model)} extras={copyDay ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(copyDay.day, copyDay.what) } : undefined} />
@@ -305,6 +309,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
         {rightClick.node}
         {streak.node}
         {around.node}
+        {injuries.node}
         <NotePopHost page={viewKey} onAll={() => onPage(notesPage(page))} />
         {rulesTarget && <Suspense fallback={null}><RulesBox target={rulesTarget} onClose={closeRules} /></Suspense>}
         {standings && <StandingsPopup team={standings.team} onClose={() => setStandings(null)} />}

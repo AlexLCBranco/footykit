@@ -7,13 +7,13 @@ import { HaMark } from './HaMark';
 import { HeadPop } from './HeadPop';
 import type { Page } from './page';
 
-export type KeyPart = 'results' | 'cards' | 'rows' | 'cell' | 'star' | 'neutral' | 'series' | 'fifa' | 'odds' | 'comps' | 'calendar' | 'bands' | 'squares' | 'moves' | 'grid' | 'legs' | 'sure' | 'settle' | 'tags' | 'note';
+export type KeyPart = 'results' | 'cards' | 'rows' | 'cell' | 'star' | 'neutral' | 'series' | 'fifa' | 'odds' | 'injuries' | 'comps' | 'calendar' | 'bands' | 'squares' | 'moves' | 'grid' | 'legs' | 'sure' | 'settle' | 'tags' | 'note';
 
 const ROWS: KeyPart[] = ['results', 'rows', 'neutral', 'series', 'fifa', 'settle', 'tags', 'note'];
 /** The parts of page `p`'s key, in order; none: no Key button. */
 export function keyOf(p: Page): KeyPart[] {
   switch (p.view) {
-    case 'slate': return ['cards', 'comps', 'star', 'neutral', 'series', 'odds', 'sure', 'settle', 'tags', 'note'];
+    case 'slate': return ['cards', 'comps', 'star', 'neutral', 'series', 'odds', 'injuries', 'sure', 'settle', 'tags', 'note'];
     case 'spots': return ['neutral', 'series', 'fifa', 'note'];
     case 'day': case 'rounds': return ROWS;
     case 'league': return p.lmode === 'cal' ? ['rows', 'squares', 'sure', 'note'] : [...ROWS, 'squares', 'sure'];
@@ -41,6 +41,7 @@ const PARTS: Record<KeyPart, () => { head?: string; rows: Row[]; testId?: string
   series: () => ({ rows: [[<span className="fk-chip">2/3</span>, 'these two teams play 3 times this season, and this is the 2nd. Point at it to see all 3.']] }),
   fifa: () => ({ rows: [[<span className="fk-chip fk-fifa-chip">FIFA</span>, 'days when players leave their clubs to play for their countries']] }),
   odds: () => ({ rows: [[<b>1.85</b>, 'the odds: if you bet 1 and this team wins, you get 1.85 back (from DraftKings)']] }),
+  injuries: () => ({ rows: [[<span className="fk-inj-chip">ARS 3 out</span>, '3 of the club’s players are injured and can’t play. Point at it to see who. Only for matches in the next 7 days, and only for Premier League clubs: no free news was found for the others.'], [<span className="fk-inj-chip fk-inj-maybe">ARS 2 maybe</span>, 'nobody is out for sure, but 2 players may miss the match']] }),
   comps: () => ({ head: 'Small squares: last and next matches', testId: 'comp-colors-key', rows: [
     [<><Sq r="W" /> <Sq r="D" /> <Sq r="L" /></>, 'won, drew, lost'],
     ['Frame', <>the colour of a square’s frame is its competition: <span className="fk-key-comp"><span className="fk-key-sq fk-fg-league" /> any league</span>{compColorKey().map((c) => <span key={c.slug} className="fk-key-comp" data-comp={c.slug}><span className="fk-key-sq fk-fg-cup" style={{ '--fk-cup': c.color } as CSSProperties} /> {c.name}</span>)}</>],
