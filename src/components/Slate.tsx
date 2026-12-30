@@ -11,6 +11,7 @@
 // Odds: ESPN's DraftKings lines (decimal), free, Slate only.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { markCounts, MARK_FILTERS, passes, type MarkFilter } from '../slate/marks';
 import { dayLabel, isPlayed } from '../data/model';
 import { withLive } from '../data/live';
@@ -281,21 +282,24 @@ function SlateHeaderLabel({ day, comp, mine }: { day: string; comp?: string; min
   return <span data-testid="slate-header">{label.slice(0, label.length - name.length)}{link}</span>;
 }
 
-/** FK-157: the columns of the big cards in the width the grid has now; worked out again on every resize, before it is drawn. */
+/** FK-157: the columns of the big cards, without and with notes, in the width the grid has now. The first draw guesses from
+ * the window (the page's sides are about 60 px), so opening the Slate draws its cards once and measures nothing; the
+ * browser then tells the real width, on that same frame and on every resize, and only another count draws again. */
+const bothColumns = (width: number) => ({ plain: slateCardsColumns(width, false), notes: slateCardsColumns(width, true) });
 function useCardColumns(on: boolean, notes: boolean) {
-  const [grid, setGrid] = useState<HTMLDivElement | null>(null);
-  // the count is kept, not the width: a width that changes nothing (a first look, a scrollbar) draws no card again
-  const [cols, setCols] = useState(() => slateCardsColumns(typeof window === 'undefined' ? 1840 : document.documentElement.clientWidth || 1840, notes));
-  useLayoutEffect(() => {
-    if (!on || !grid) return;
-    const measure = () => { if (grid.clientWidth) setCols(slateCardsColumns(grid.clientWidth, notes)); };
-    measure();
+  const [cols, setCols] = useState(() => bothColumns((document.documentElement.clientWidth || 1900) - 60));
+  // the grid comes and goes with the day's matches: watched from a ref, so no state change (and no second draw) starts it
+  const ref = useCallback((grid: HTMLDivElement) => {
     if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(([e]) => {
+      const next = bothColumns(e!.contentRect.width + 2); // the grid's 1 px sides
+      // drawn before the browser paints this frame: the wrong count is never seen
+      flushSync(() => setCols((was) => (was.plain === next.plain && was.notes === next.notes ? was : next)));
+    });
     ro.observe(grid);
     return () => ro.disconnect();
-  }, [on, grid, notes]);
-  return { ref: on ? setGrid : undefined, cols };
+  }, []);
+  return { ref: on ? ref : undefined, cols: notes ? cols.notes : cols.plain };
 }
 
 export function Slate({ day, notes, showNotes, lookSwitch, comp, mine, onDay, notesBar, cards = false }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-97: "My Slate": only the picked matches, any competition */ mine?: boolean; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void; /** FK-98: the notes bar above the cards (footykit's own Slates) */ notesBar?: NotesBarCtl; /** FK-157: each match a separate, bigger card with a time rail; off (a host's Slate): the tight grid */ cards?: boolean }) {
