@@ -63,9 +63,12 @@ const PARTS: Record<KeyPart, () => { head?: string; rows: Row[]; testId?: string
   moves: () => ({ rows: [['▲ ▼', 'places the team went up or down since the round before'], ['BRE 7th', 'the other team, and its place in this table']] }),
   grid: () => ({ head: 'Grid', rows: [
     [<><Ha home /> <Ha home={false} /></>, 'at home, away'],
-    ['Colour', 'a frame in colour is a cup match. The names are under the grid.'],
+    [<><span className="fk-grid-game fk-grid-sample fk-grid-W">W</span> <span className="fk-grid-game fk-grid-sample fk-grid-D">D</span> <span className="fk-grid-game fk-grid-sample fk-grid-L">L</span></>, 'won, drew, lost: the goals of the club at the left come first'],
+    ['Colour', 'a frame in colour is a cup match. The names are over the grid.'],
     [<><span className="fk-grid-swatch fk-grid-wkd" /> <span className="fk-grid-swatch fk-grid-mid" /></>, 'weekend (Friday to Monday), midweek (Tuesday to Thursday)'],
     ['Empty', 'no match that day'],
+    ['Drag', 'pull the days to the left or right to see later or earlier ones'],
+    ['Matches', 'click this word to put the clubs with the most matches first'],
   ] }),
   legs: () => ({ head: 'Cup matches', rows: [['agg 3-2', 'two matches added together: 3 goals to 2'], ['pens 4-3', 'nobody was ahead, so they took penalty kicks: 4 to 3']] }),
   sure: () => ({ head: 'Sure already', testId: 'stakes-key', rows: [

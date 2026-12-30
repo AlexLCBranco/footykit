@@ -1,0 +1,253 @@
+/* FK-145 / FK-160 Leagues › Grid: clubs by days, the whole league on one screen (LeagueGrid.tsx). The cell's look is also
+   the header's Key's (PageKey.tsx), so this file is loaded with the app, not with the page. */
+.fk-grid {
+  /* the rows share what the window leaves under the header, the key and the day row */
+  --fk-grid-row-h: clamp(22px, calc((100vh - 268px) / var(--fk-grid-rows)), 38px);
+  font-size: 13px;
+}
+.fk-grid-table {
+  cursor: grab;
+  user-select: none;
+}
+.fk-grid-row {
+  display: grid;
+  grid-template-columns: 138px minmax(0, 1fr) 72px;
+  height: var(--fk-grid-row-h);
+  white-space: nowrap;
+}
+.fk-grid-row > * {
+  display: flex;
+  align-items: center;
+}
+.fk-grid-row > .fk-grid-days {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  align-items: stretch;
+}
+/* the day and its date, its number of matches under them, a big day's label on its own lines: always room for all of
+   them, so the rows never move */
+.fk-grid-row.fk-grid-head {
+  height: 62px;
+  border-bottom: 1px solid var(--fk-border);
+}
+.fk-grid-day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 1px 2px 0;
+  box-sizing: border-box;
+}
+.fk-grid-head .fk-grid-date {
+  all: unset;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 4px;
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 17px;
+}
+.fk-grid-date > small {
+  display: block;
+  min-height: 14px;
+  color: var(--fk-muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+}
+.fk-grid-date:hover,
+.fk-grid-date:focus-visible {
+  color: var(--fk-link);
+}
+.fk-grid-today .fk-grid-date {
+  color: var(--fk-today);
+}
+.fk-root .fk-grid-day > .fk-bigday {
+  padding: 0 5px;
+  border-radius: 7px;
+  font-size: 10px;
+  line-height: 12px;
+}
+/* every second row a shade lighter (calendarkit CK-180), under the windows' bands; the row under the pointer clearly
+   stronger, and with it the other club's row of the match under the pointer (CK-197), the rest a little dimmer */
+.fk-grid-alt {
+  background: rgb(255 255 255 / 0.035);
+}
+.fk-grid-row:not(.fk-grid-head):hover,
+.fk-grid-row[data-lit] {
+  background: rgb(255 255 255 / 0.16);
+}
+.fk-grid-table[data-lit] > .fk-grid-row:not(.fk-grid-head, [data-lit]) {
+  opacity: 0.6;
+}
+.fk-grid-mid {
+  background: var(--fk-band-mid);
+}
+.fk-grid-wkd {
+  background: var(--fk-band-wkd);
+}
+.fk-grid-row > .fk-grid-club {
+  gap: 2px;
+  padding: 0 2px;
+  overflow: hidden;
+}
+.fk-grid-row > .fk-grid-n {
+  justify-content: center;
+  font-weight: 600;
+}
+.fk-grid-sort {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.fk-root .fk-grid-sort {
+  font-weight: 600;
+}
+.fk-grid-sort:hover,
+.fk-grid-sort[data-sort] {
+  color: var(--fk-link);
+}
+/* the arrow has its place before there is one, so the word stays put */
+.fk-grid-sort > span {
+  display: inline-block;
+  width: 10px;
+  font-size: 8px;
+}
+.fk-grid-cell {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  padding: 1px 2px;
+  box-sizing: border-box;
+  align-items: center;
+}
+
+/* ---------- the drag (gridDrag.ts): the days slide inside their own box, one more at each side ---------- */
+.fk-grid-moving,
+.fk-grid-moving * {
+  cursor: grabbing !important;
+}
+.fk-grid-moving .fk-grid-days {
+  overflow-x: clip;
+}
+.fk-grid-moving .fk-grid-days > * {
+  transform: translateX(var(--fk-gdx, 0px));
+}
+.fk-grid-moving[data-settle] .fk-grid-days > * {
+  transition: transform 0.12s ease-out;
+}
+.fk-grid-before,
+.fk-grid-after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--fk-gpitch, 0px));
+  width: var(--fk-gpitch, 0px);
+}
+.fk-grid-after {
+  left: 100%;
+}
+
+/* ---------- one match ---------- */
+.fk-grid-game {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: calc(var(--fk-grid-row-h) - 4px);
+  padding: 0 3px 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--fk-muted);
+  border-radius: 4px;
+  background: var(--fk-surface);
+  color: var(--fk-text);
+  text-decoration: none;
+}
+.fk-grid-cup {
+  border-color: var(--fk-cup);
+  background: color-mix(in srgb, var(--fk-cup) 16%, var(--fk-surface));
+}
+a.fk-grid-game:hover,
+a.fk-grid-game:focus-visible {
+  outline: 1px solid var(--fk-link);
+}
+/* a played match: how it went, in the result's colour; the frame still says the competition */
+.fk-grid-game.fk-grid-W {
+  background: #1f7a52;
+  color: #fff;
+}
+.fk-grid-game.fk-grid-D {
+  background: #4d5566;
+  color: #fff;
+}
+.fk-grid-game.fk-grid-L {
+  background: #a33a35;
+  color: #fff;
+}
+.fk-grid-opp {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the result and the club's name share the cell */
+.fk-grid-game:has(.fk-grid-score) {
+  gap: 2px;
+  padding: 0 0 0 8px;
+  font-size: 11px;
+  letter-spacing: -0.03em;
+}
+.fk-grid-score + .fk-grid-opp:not(.fk-grid-long) {
+  margin-left: 2px;
+}
+.fk-grid-long {
+  font-size: 10px;
+}
+.fk-grid-score {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.fk-grid-live .fk-grid-score {
+  color: var(--fk-live);
+}
+.fk-grid-off {
+  opacity: 0.55;
+}
+.fk-grid-off .fk-grid-opp {
+  text-decoration: line-through;
+}
+
+/* ---------- the key ---------- */
+.fk-grid-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0 0 4px;
+  color: var(--fk-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+.fk-grid-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.fk-grid-sample {
+  flex: none;
+  width: 18px;
+  height: 14px;
+  padding: 0;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+.fk-grid-swatch {
+  width: 18px;
+  height: 14px;
+  border: 1px solid var(--fk-border);
+  border-radius: 3px;
+}

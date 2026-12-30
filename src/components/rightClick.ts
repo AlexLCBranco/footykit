@@ -31,7 +31,7 @@ export function thingAt(target: Element, known: Known): Thing | undefined {
       const id = games.length === 1 ? games[0]!.dataset.gameId! : undefined;
       return id && known.match(id) ? { kind: 'match', id, el: games[0]! } : undefined;
     }
-    if (el.matches('tr')) {
+    if (el.matches('tr, .fk-grid-row')) {
       const id = el.querySelector<HTMLElement>('[data-rc-team]')?.dataset.rcTeam;
       return id && known.team(id) ? { kind: 'team', id, el } : undefined;
     }

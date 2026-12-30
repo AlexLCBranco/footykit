@@ -254,13 +254,7 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
       if (drawing && pressed.closest(GAME_LINK)) {
         // the click that ends a drag started on a game link must not open it (only that click: the listener goes
         // after this task)
-        const swallow = (e: MouseEvent) => {
-          if (!(e.target instanceof Node) || !area.contains(e.target)) return;
-          e.preventDefault();
-          e.stopPropagation();
-        };
-        window.addEventListener('click', swallow, { capture: true, once: true });
-        setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
+        swallowNextClick(area);
       }
       if (!drawing && !additive) store.clear();
     }
@@ -272,6 +266,17 @@ export function useMarqueeSelection(store: SelectionStore, box: RefObject<HTMLDi
     window.addEventListener('scroll', handleScroll, true);
     window.addEventListener('dragstart', noNativeDrag, true);
   };
+}
+
+/** The next click inside `area` does nothing (it ends a drag, and would open what is under it); only that click. */
+export function swallowNextClick(area: Element) {
+  const swallow = (e: MouseEvent) => {
+    if (!(e.target instanceof Node) || !area.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  window.addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
 }
 
 /** FK-135: where a Shift + click is the note's own (typing, picking text in it) or a pop-up's, not a pick. */

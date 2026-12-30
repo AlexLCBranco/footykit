@@ -37,6 +37,12 @@ const Row = ({ label, children }: { label: string; children: ReactNode }) => (
 );
 
 /** `stepTo`: the page one step back / forward; the same page = nowhere to go, and that arrow is off. */
+/** The Grid's two weeks (FK-160): "Nov 21 – Dec 4"; the year only when they go into another one: "Dec 28 – Jan 10, 2027". */
+export function gridRange(from: string): string {
+  const to = addDays(from, GRID_DAYS - 1);
+  return `${shortDay(from)} – ${shortDay(to)}${from.slice(0, 4) === to.slice(0, 4) ? '' : `, ${to.slice(0, 4)}`}`;
+}
+
 /** ‹ date › · date box · Today. FK-111: on a page with a day (a Slate, Today) it is not in the menu: Footy puts it at the
  * left of the row under the menu, where the eye is when the day changes. */
 export function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: string; onPage: (p: Page) => void; stepTo: (dir: 1 | -1) => Page }) {
@@ -46,7 +52,7 @@ export function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: 
   const what = page.view === 'slate' && !page.scomp && page.smine ? 'a picked match' : 'matches';
   const leagueWeek = page.view === 'league' && page.lmode === 'cal' ? mondayOf(page.day) : undefined;
   const zoom = zoomOf(page);
-  const dateText = zoom ? zoomRange(zoom) : page.view === 'grid' ? `${shortDay(page.day)} – ${shortDay(addDays(page.day, GRID_DAYS - 1))}` : leagueWeek ? `${shortDay(leagueWeek)} – ${shortDay(addDays(leagueWeek, 6))}` : page.view === 'cal'
+  const dateText = zoom ? zoomRange(zoom) : page.view === 'grid' ? gridRange(page.day) : leagueWeek ? `${shortDay(leagueWeek)} – ${shortDay(addDays(leagueWeek, 6))}` : page.view === 'cal'
     ? page.span === 'month' ? monthLabel(page.month) : `${shortDay(page.week)} – ${shortDay(addDays(page.week, 7 * page.span - 1))}`
     : page.view === 'list' ? monthLabel(page.month) : dayLabel(page.day);
   const isToday = zoom ? today >= zoom.from && today <= zoom.to : leagueWeek ? today >= leagueWeek && today <= addDays(leagueWeek, 6) : page.view === 'cal' ? (page.span === 'month' ? page.month === today.slice(0, 7) : today >= page.week && today <= addDays(page.week, 7 * page.span - 1)) : page.view === 'list' ? page.month === today.slice(0, 7) : page.day === today;
@@ -54,7 +60,7 @@ export function DateBlock({ page, today, onPage, stepTo }: { page: Page; today: 
   return (
     <span className="fk-date-block">
       <button type="button" className="fk-step" aria-label="Previous" disabled={prev === page} title={prev === page ? (jumps ? `No earlier day with ${what}` : 'Nothing earlier') : jumps ? `The day before with ${what}: ${dayLabel(prev.day)}` : 'Previous'} onClick={() => onPage(prev)}>‹</button>
-      <span className="fk-date-text" data-testid="date-text">{dateText}</span>
+      <span className={`fk-date-text${page.view === 'grid' ? ' fk-date-grid' : ''}`} data-testid="date-text">{dateText}</span>
       <button type="button" className="fk-step" aria-label="Next" disabled={next === page} title={next === page ? (jumps ? `No later day with ${what}` : 'Nothing later') : jumps ? `The next day with ${what}: ${dayLabel(next.day)}` : 'Next'} onClick={() => onPage(next)}>›</button>
       {/* calendarkit's date block order: ‹ date › · date picker · Today (PeriodNav.tsx) */}
       {(page.view === 'day' || page.view === 'slate' || page.view === 'league' || page.view === 'grid') && (

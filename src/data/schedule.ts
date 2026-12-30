@@ -83,6 +83,13 @@ export interface GridRow {
   n: number;
 }
 
+/** FK-160: the rows' order by the "Matches" heading: most first, fewest first, or none (A to Z). */
+export type GridSort = 'most' | 'fewest' | undefined;
+/** What the next click on it sorts by. */
+export const nextGridSort = (s: GridSort): GridSort => (s === undefined ? 'most' : s === 'most' ? 'fewest' : undefined);
+/** The rows in that order; clubs with as many matches keep theirs (A to Z). */
+export const sortGridRows = (rows: readonly GridRow[], sort: GridSort): GridRow[] => (sort ? [...rows].sort((a, b) => (sort === 'most' ? b.n - a.n : a.n - b.n)) : [...rows]);
+
 /** FK-145: league `league`'s clubs by short name, A to Z, and their matches on each of `days` days from `start`. */
 export function gridRows(model: Model, league: string, start: string, days: number): GridRow[] {
   const rows = new Map<string, GridRow>();

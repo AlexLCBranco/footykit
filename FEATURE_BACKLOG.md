@@ -20,14 +20,6 @@ From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go t
 **Tests:** e2e: a day's note stays on that day only and is back after a reload.
 **Estimate:** build ~30 min · suite ~10 min
 
-### FK-160 — The Grid: CalendarKit's fixes
-**In short:** The Leagues Grid gets what CalendarKit's Grid got since: every second row a shade lighter, dragging sideways to move the days, and its eight fixes.
-**Batch:** F
-**Why (owner, 2026-12-29, note 8):** from CalendarKit; models CK-180, CK-181 and CK-197. footykit's Grid (FK-145) was made from CalendarKit's as it was on 2026-12-25.
-**What:** As CK-180 and CK-181. Of CK-197's eight fixes, each one that applies to footykit's Grid; one that does not apply (an NBA-only mark) is named in the report. The ideas of I-22 (a colour per competition, improving the grid) are not part of this.
-**Tests:** e2e: the shaded rows, a drag that moves one day, and one test per fix taken.
-**Estimate:** build ~60 min · suite ~10 min
-
 ### FK-161 — "Spots": who is rested and who plays twice this week
 **In short:** A "Spots" line over the Slate and a Spots page say which of the day's clubs are rested, on their second match of the week, or on a long trip.
 **Batch:** G

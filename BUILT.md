@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- FK-160 — The Grid: CalendarKit's fixes (v0.166.0) — In Leagues › Grid you can pull the days left or right with the mouse; a played match says "W 2-1" on green, grey or red; each day says how many matches it has and why it is a big day; the key is on top; "Matches" sorts the clubs; pointing at a match lights its two clubs' rows.
 - FK-159 — Club calendar: "↗" on every match, and a day's number opens that day (v0.165.0) — In a club's calendar (month, 1 week, 2 weeks, a zoomed stretch) every match has the small "↗" beside its time, and a click on a day's number opens that day's Slate with every match; ← comes back.
 - FK-158 — Hover a club's name: its matches around this one (v0.164.0) — Point at a club's name on a match: a window shows its three matches before and three after, in every competition, by weekend and midweek, with this match marked and the weekends and midweeks without a match; a click on one opens that match's day.
 - Selecting matches from a Slate card's left edge (v0.163.2) — A selection box can start on the edge of the new cards, as it could on the old ones.
