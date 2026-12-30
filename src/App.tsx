@@ -5,13 +5,12 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SNAPSHOT_URL } from './address';
-import { BUILD_INFO } from './build-info';
 import { Footy } from './components/Footy';
 import { gamesFromSearch, isPage, pageFromSearch, pagePart, pageSearch, pageTitle, type Page } from './components/page';
 import { buildModel, dayKey, type Model } from './data/model';
 import type { Snapshot } from './data/snapshot';
 import { FOCUS_NAME, savedFocus, saveFocus } from './data/focus';
-import { SiteVersion } from './SiteVersion';
+import { SiteFooter } from './SiteFooter';
 
 /** One history entry: the page, its place in this tab's trail, the trail's labels (for the ← → tooltips) and scroll. */
 interface Entry { fk: 1; page: Page; idx: number; trail: string[]; scroll?: number }
@@ -145,7 +144,7 @@ function Loaded({ model }: { model: Model }) {
     onBack: () => window.history.back(),
     onForward: () => window.history.forward(),
   };
-  return <Footy model={model} page={entry.page} today={today} now={now} timeZone={timeZone} width={width} history={history} onPage={onPage} outlined={outlined} />;
+  return <><Footy model={model} page={entry.page} today={today} now={now} timeZone={timeZone} width={width} history={history} onPage={onPage} outlined={outlined} /><SiteFooter generatedAt={model.snap.generatedAt} now={now} timeZone={timeZone} /></>;
 }
 
 export function App() {
@@ -153,12 +152,11 @@ export function App() {
   const model = useMemo(() => (snap ? buildModel(snap) : undefined), [snap]);
   return (
     <div className="app">
-      {model ? <Loaded model={model} /> : error ? (
+      {model ? <Loaded model={model} /> : <>{error ? (
         <div className="app-status"><p>Couldn't load the schedule ({error}).</p><button type="button" className="app-retry" onClick={retry}>Try again</button></div>
       ) : (
         <div className="app-status">Loading…</div>
-      )}
-      <SiteVersion {...BUILD_INFO} />
+      )}<SiteFooter /></>}
     </div>
   );
 }

@@ -225,17 +225,6 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.fk-info {
-  display: inline-grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  font-size: 11px;
-  font-style: italic;
-  font-weight: 700;
-}
 .fk-pop-wrap {
   position: relative;
   display: inline-flex;
@@ -252,11 +241,6 @@
   flex-direction: column;
   gap: 8px;
   font-size: 13px;
-}
-.fk-info-pop {
-  top: calc(100% + 6px);
-  right: 0;
-  width: 420px;
 }
 .fk-pop-head {
   color: var(--fk-muted);
@@ -1994,15 +1978,9 @@ button.fk-chip:hover {
 }
 
 /* FK-15: the Tags menu (each tag type on / off) */
-.fk-tag-menu-btn {
-  height: 26px;
-  padding: 0 8px;
-  font-size: 12px;
-}
 .fk-tag-menu {
-  right: 0;
-  top: calc(100% + 4px);
-  width: 360px;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
 }
 .fk-tag-menu-row {
@@ -2316,14 +2294,6 @@ button.fk-chip:hover {
   height: 22px;
   margin-left: 2px;
 }
-.fk-root .fk-tag-menu-btn {
-  height: 28px;
-  border-radius: 999px;
-  font-size: 12px;
-}
-.fk-tag-menu-btn[aria-expanded='true'] {
-  border-color: var(--fk-accent);
-}
 /* focus rings in the accent */
 .fk-root :focus-visible {
   outline: 2px solid var(--fk-accent);
@@ -2529,14 +2499,6 @@ button.fk-chip:hover {
 .fk-comp-pill-super {
   color: #d9a521; /* calendarkit's --ck-cup */
   border-color: #d9a521;
-}
-/* the club Calendar's key in the ⓘ popover (calendarkit's .ck-info-key) */
-.fk-info-key {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--fk-border);
 }
 
 /* ---------- FK-25: parity pass against calendarkit at 1920 × 911 (docs/parity/) ---------- */
@@ -2860,15 +2822,9 @@ a.fk-series-sq:hover {
 
 /* FK-34: the Tags setting's choices, each with its one-line description */
 .fk-tag-variant-pop {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: 40;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  width: 320px;
-  padding: 4px;
 }
 .fk-tag-variant-opt {
   display: flex;

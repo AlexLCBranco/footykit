@@ -53,18 +53,34 @@ body {
 .app-retry:hover {
   border-color: #4ea1ff;
 }
-/* site version, bottom-right corner of the window (SiteVersion.tsx), inside the page's bottom padding */
-.app-version {
+/* the bottom line (SiteFooter.tsx): as high as the page's bottom padding, so it covers nothing at the page's end; the
+   version in the window's bottom-right corner */
+.app-footer {
   position: fixed;
-  right: 6px;
-  bottom: 1px;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 20;
-  padding: 0 5px;
-  line-height: 13px;
-  border-radius: 4px;
-  background: rgba(15, 17, 21, 0.85);
+  box-sizing: border-box;
+  height: 16px;
+  padding: 0 11px;
+  display: flex;
+  gap: 12px;
+  background: #0f1115;
   color: #8b93a3;
   font-size: 11px;
-  font-variant-numeric: tabular-nums;
+  line-height: 15px;
+  white-space: nowrap;
   cursor: default;
+}
+.app-facts {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-old {
+  color: #e08a3c;
+}
+.app-version {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }

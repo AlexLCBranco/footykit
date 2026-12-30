@@ -121,7 +121,7 @@ test('FK-15: Z4R and 1C/2C/3C are off by default; turned on they show and surviv
   await expect(z4).toHaveCount(0);
   await expect(alive).toHaveCount(0);
   await expect(page.locator('[data-tag="prev"]').first()).toBeVisible(); // the other tags stay on
-  await page.getByTestId('tag-menu').click();
+  await page.getByTestId('options-button').click();
   await expect(page.getByTestId('tag-menu-pop')).toContainText('relegation');
   await page.getByTestId('tag-on-z4').check();
   await page.getByTestId('tag-on-alive').check();
@@ -130,10 +130,10 @@ test('FK-15: Z4R and 1C/2C/3C are off by default; turned on they show and surviv
   await page.reload();
   await expect(z4.first()).toBeVisible();
   await expect(alive.first()).toBeVisible();
+  await page.getByTestId('options-button').click();
   // Rail drops a hidden tag's segment too
-  await page.getByTestId('tag-variant').click(); await page.getByTestId('tag-variant-rail').click();
+  await page.getByTestId('tag-variant-rail').click();
   await expect(page.locator('.fk-rail-mark[data-tag="alive"]').first()).toBeVisible();
-  await page.getByTestId('tag-menu').click();
   await page.getByTestId('tag-on-alive').uncheck();
   await expect(page.locator('.fk-rail-mark[data-tag="alive"]')).toHaveCount(0);
   await page.evaluate(() => { localStorage.removeItem('fk:tags:hidden:v1'); localStorage.removeItem('fk:tags:v1'); });
@@ -338,11 +338,11 @@ test('FK-24: Team Calendar cells on calendarkit design: scaled content, pills, t
   const played = page.locator('.fk-cal-cell[data-day="2026-11-04"]').getByTestId('cal-match');
   await expect(played.locator('.fk-cell-time')).toHaveText(/^\d\d:\d\d$/);
   await expect(played.getByTestId('cal-comp')).toHaveText('UCL');
-  // no legend under the grid: it's in the ⓘ
+  // no legend under the grid: it's in the Key
   await expect(page.getByTestId('window-legend')).toHaveCount(0);
-  await page.getByTestId('bar-info').click();
+  await page.getByTestId('key-button').click();
   await expect(page.getByTestId('calendar-key')).toContainText('free window');
-  await page.getByTestId('bar-info').click();
+  await page.getByTestId('key-button').click();
   // week views scale up to 3
   await page.getByTestId('span').getByRole('tab', { name: '1 week' }).click();
   await expect.poll(async () => Number(await grid.getAttribute('data-scale'))).toBeGreaterThan(scale);
@@ -481,19 +481,17 @@ test('FK-31 / FK-32: Slate card score beside the name; bigger last-games squares
 test('FK-34: the Tags setting says what each choice does; the saved choice still works', async ({ page }) => {
   await page.addInitScript(() => { if (!sessionStorage.getItem('fk34')) { localStorage.setItem('fk:tags:v1', 'rail'); sessionStorage.setItem('fk34', '1'); } });
   const errors = await open(page);
-  const pick = page.getByTestId('tag-variant');
-  await expect(pick).toHaveText('Tags: Window strip ▾'); // an old saved "rail" reads as its new name
-  await pick.click();
+  await page.getByTestId('options-button').click();
   const opts = page.getByTestId('tag-variant-pop').getByRole('option');
   await expect(opts.locator('strong')).toHaveText(['All tags', 'Window strip', 'Highlights only', 'Hide tags']);
   for (const o of await opts.all()) await expect(o.locator('.fk-muted')).toHaveText(/^\S+( \S+){3,}$/); // a sentence, not a bare word
-  await expect(page.getByTestId('tag-variant-rail')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('tag-variant-rail')).toHaveAttribute('aria-selected', 'true'); // an old saved "rail" is its new name
   await page.getByTestId('tag-variant-alerts').click();
-  await expect(page.getByTestId('tag-variant-pop')).toHaveCount(0);
-  await expect(pick).toHaveText('Tags: Highlights only ▾');
+  await expect(page.getByTestId('tag-variant-alerts')).toHaveAttribute('aria-selected', 'true');
   expect(await page.evaluate(() => localStorage.getItem('fk:tags:v1'))).toBe('alerts');
   await page.reload();
-  await expect(page.getByTestId('tag-variant')).toHaveText('Tags: Highlights only ▾');
+  await page.getByTestId('options-button').click();
+  await expect(page.getByTestId('tag-variant-alerts')).toHaveAttribute('aria-selected', 'true');
   await page.evaluate(() => localStorage.removeItem('fk:tags:v1'));
   expect(errors).toEqual([]);
 });

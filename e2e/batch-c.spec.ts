@@ -61,7 +61,7 @@ test('FK-84: the club List, the League view and the day strip show the labels to
   expect(errors).toEqual([]);
 });
 
-test('FK-86: strip borders: two cups differ, two leagues share one grey (played and to come), card still 561 × 96, same in a copy, the ⓘ key lists the cups', async ({ page, context }) => {
+test('FK-86: strip borders: two cups differ, two leagues share one grey (played and to come), card still 561 × 96, same in a copy, the Key lists the cups', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const errors = await open(page, '?view=slate');
   const cards = page.getByTestId('slate-card');
@@ -118,8 +118,8 @@ test('FK-86: strip borders: two cups differ, two leagues share one grey (played 
 
   // the hover names the competition
   await expect(page.locator('[data-testid="strip-slot"][data-count]').first()).toHaveAttribute('title', /\(\w{3} \d+, [^)]+\)/);
-  // the ⓘ key lists each cup with its colour
-  await page.getByTestId('bar-info').click();
+  // the Key lists each cup with its colour
+  await page.getByTestId('key-button').click();
   const key = page.getByTestId('comp-colors-key');
   await expect(key).toContainText('Libertadores');
   await expect(key.locator('[data-comp="conmebol.sudamericana"]')).toContainText('Sudamericana');

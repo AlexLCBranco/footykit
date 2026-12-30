@@ -24,29 +24,18 @@ export const TAG_VARIANTS: [TagVariant, string, string][] = [
   ['off', 'Hide tags', 'No tags next to the teams'],
 ];
 
-/** The bar's Tags setting: a button with the choice's name, opening the four choices, each with its one-line description. */
+/** Options' Tags setting: the four choices, each with its one-line description. */
 export function TagVariantPicker({ value, onChange }: { value: TagVariant; onChange: (v: TagVariant) => void }) {
-  const [open, setOpen] = useState(false);
-  const current = TAG_VARIANTS.find(([v]) => v === value) ?? TAG_VARIANTS[0]!;
   return (
-    <span className="fk-pop-wrap" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}
-      onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
-      <button type="button" className="fk-btn fk-tag-variant-btn" aria-haspopup="listbox" aria-expanded={open} data-testid="tag-variant" data-value={value}
-        aria-label={`Tags: ${current[1]}`} title={`Tags: ${current[2]}`} onClick={() => setOpen(!open)}>
-        <span className="fk-tag-variant-icon" aria-hidden="true" /><span className="fk-tag-variant-text">Tags: {current[1]}</span> ▾
-      </button>
-      {open && (
-        <div className="fk-pop fk-tag-variant-pop" role="listbox" aria-label="How tags show" data-testid="tag-variant-pop">
-          {TAG_VARIANTS.map(([v, name, about]) => (
-            <button key={v} type="button" role="option" aria-selected={v === value} className={`fk-tag-variant-opt${v === value ? ' fk-tag-variant-on' : ''}`}
-              data-testid={`tag-variant-${v}`} onClick={() => { onChange(v); setOpen(false); }}>
-              <strong>{name}</strong>
-              <span className="fk-muted">{about}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </span>
+    <div className="fk-tag-variant-pop" role="listbox" aria-label="How tags show" data-testid="tag-variant-pop">
+      {TAG_VARIANTS.map(([v, name, about]) => (
+        <button key={v} type="button" role="option" aria-selected={v === value} className={`fk-tag-variant-opt${v === value ? ' fk-tag-variant-on' : ''}`}
+          data-testid={`tag-variant-${v}`} onClick={() => onChange(v)}>
+          <strong>{name}</strong>
+          <span className="fk-muted">{about}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -229,27 +218,18 @@ export function DerbyTag({ m }: { m: Match }) {
   return <span className="fk-chip fk-derby" title={`Derby: ${d.name}`} data-testid="derby">{variant === 'rail' ? 'D' : 'DERBY'}</span>;
 }
 
-/** The bar's "Tags ▾" menu: each tag type on or off, with what it means. */
+/** Options' list of tag types: each on or off, with what it means. */
 export function TagMenu({ hidden, onChange }: { hidden: ReadonlySet<TagKey>; onChange: (s: ReadonlySet<TagKey>) => void }) {
-  const [open, setOpen] = useState(false);
-  const shown = TAG_TYPES.length - TAG_TYPES.filter((t) => hidden.has(t.key)).length;
   return (
-    <span className="fk-pop-wrap" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}>
-      <button type="button" className="fk-btn fk-tag-menu-btn" aria-expanded={open} aria-haspopup="true" title="Which tags show" data-testid="tag-menu" onClick={() => setOpen(!open)}>
-        {shown}/{TAG_TYPES.length} ▾
-      </button>
-      {open && (
-        <div className="fk-pop fk-tag-menu" role="group" aria-label="Tags shown" data-testid="tag-menu-pop">
-          {TAG_TYPES.map((t) => (
-            <label key={t.key} className="fk-check fk-tag-menu-row">
-              <input type="checkbox" checked={!hidden.has(t.key)} data-testid={`tag-on-${t.key}`}
-                onChange={(e) => { const s = new Set(hidden); if (e.target.checked) s.delete(t.key); else s.add(t.key); onChange(s); }} />
-              <span><strong>{t.label}</strong> <span className="fk-muted">{t.about}</span></span>
-            </label>
-          ))}
-        </div>
-      )}
-    </span>
+    <div className="fk-tag-menu" role="group" aria-label="Tags shown" data-testid="tag-menu-pop">
+      {TAG_TYPES.map((t) => (
+        <label key={t.key} className="fk-check fk-tag-menu-row">
+          <input type="checkbox" checked={!hidden.has(t.key)} data-testid={`tag-on-${t.key}`}
+            onChange={(e) => { const s = new Set(hidden); if (e.target.checked) s.delete(t.key); else s.add(t.key); onChange(s); }} />
+          <span><strong>{t.label}</strong> <span className="fk-muted">{t.about}</span></span>
+        </label>
+      ))}
+    </div>
   );
 }
 

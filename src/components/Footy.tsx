@@ -2,8 +2,7 @@
 // (`model`), its size, optional `now` / `timeZone`, the page to show, and raises page changes; it never touches the
 // URL or history (App.tsx does).
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { compColorKey } from '../data/compColors';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { GAUNTLET_DAY_TYPE, gauntletDayText, throughDay } from '../data/gauntletDay';
 import { DEFAULT_TRAILING } from '../data/trailing';
 import { localNotesStore } from '../slate/notes';
@@ -11,6 +10,9 @@ import { pageWeatherStore } from '../slate/weather';
 import { Ctx, type FootyCtx } from './ctx';
 import { MatchShareLines, ShareMenu } from './ShareMenu';
 import { shareUrl } from './share';
+import { HeadPop } from './HeadPop';
+import { KeyButton } from './PageKey';
+import { NotesBackup } from './NotesBackup';
 import { useRightClick } from './RightClickMenu';
 import { DayList } from './DayList';
 import { pickedDays, stepDay } from '../data/slateDays';
@@ -72,48 +74,6 @@ export interface FootyProps {
   outlined?: readonly string[];
   /** off in tests that must not fetch the day layer */
   live?: boolean;
-}
-
-function Info({ model, timeZone, calendarKey }: { model: Model; timeZone?: string; calendarKey?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const when = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(Date.parse(model.snap.generatedAt));
-  const zone = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return (
-    <span className="fk-pop-wrap">
-      <button type="button" className="fk-icon-btn" aria-label="About this page" aria-expanded={open} title={`Times in ${zone}\nData updated ${when}`} onClick={() => setOpen(!open)} data-testid="bar-info">
-        <span className="fk-info">i</span>
-      </button>
-      {open && (
-        <div className="fk-pop fk-info-pop" role="dialog">
-          <span>Times in your zone ({zone}).</span>
-          <span data-testid="data-updated">Schedule data updated {when}; scores and odds of the day on screen refresh every minute while a match is live.</span>
-          <span className="fk-pop-head">Key</span>
-          <span><span className="fk-form-sq fk-form-W" /> <span className="fk-form-sq fk-form-D" /> <span className="fk-form-sq fk-form-L" /> last 5 results, all competitions (after a played match, going into one to come). Click: standings.</span>
-          <span data-testid="comp-colors-key">Slate last / next games: green is a win, grey is a draw, red is a defeat. The square's border is the competition. <span className="fk-key-sq fk-fg-league" /> every league match (all six leagues the same grey) · {compColorKey().map((c) => <span key={c.slug} className="fk-key-comp" data-comp={c.slug}><span className="fk-key-sq fk-fg-cup" style={{ '--fk-cup': c.color } as CSSProperties} /> {c.name}</span>)}</span>
-          <span>Every match reads home team × away team: the team on the left plays at home.</span>
-          <span><span className="fk-neutral-tag">N</span> neutral ground: neither team plays at home; the competition's order is kept.</span>
-          <span><span className="fk-chip">2/3</span> meeting k of n this season — hover for the season series (click keeps it open).</span>
-          <span><span className="fk-chip fk-fifa-chip">FIFA</span> inside a FIFA window (Brasileirão matches flagged).</span>
-          <span>Odds: DraftKings via ESPN, decimal, Slate only.</span>
-          {calendarKey && (
-            // the club Calendar's key lives here, as calendarkit keeps its Team Calendar free of a legend (FK-24)
-            <div className="fk-info-key" data-testid="calendar-key">
-              <span className="fk-pop-head">Club calendar</span>
-              <span><span className="fk-key fk-key-free" /> free window (no match that midweek Tue–Thu / weekend Fri–Mon)</span>
-              <span><span className="fk-key fk-key-fifa">FIFA</span> FIFA window</span>
-              <span><span className="fk-run-label" data-run="road">Road trip · 2/4</span> <span className="fk-run-label" data-run="home">Homestand · 1/3</span> 3+ matches in a row away / at home</span>
-            </div>
-          )}
-          <span className="fk-pop-head">Settled for sure (leagues)</span>
-          <span data-testid="stakes-key"><span className="fk-stake fk-stake-good">Champs</span> <span className="fk-stake fk-stake-good">Top 4</span> <span className="fk-stake fk-stake-good">Safe</span> good news that can't change any more · <span className="fk-stake fk-stake-bad">Down</span> <span className="fk-stake fk-stake-bad">No 4</span> relegated, or a place the team can't reach any more. Only when it is sure whatever happens.</span>
-          <span><span className="fk-chip fk-settle">⚑ Title</span> this match can settle something: hover it to see which result settles what.</span>
-          <span className="fk-pop-head">Tags (hover them for details)</span>
-          <span><span className="fk-tag fk-tag-cup">◂UCL</span> <span className="fk-tag fk-tag-free">free▸</span> previous / next window (midweek Tue–Thu, weekend Fri–Mon): free, league or cup / continental; a second leg shows the first-leg score.</span>
-          <span><span className="fk-tag fk-tag-streak">5th</span> straight window with a match · <span className="fk-tag fk-tag-rest">REST</span> had the previous window free while the opponent played · <span className="fk-tag fk-tag-alive">3C</span> competitions still alive · <span className="fk-tag fk-tag-z4">Z4R</span> relegation race · <span className="fk-chip fk-derby">DERBY</span> rivalry.</span>
-        </div>
-      )}
-    </span>
-  );
 }
 
 export function Footy({ model, page, today, now, timeZone, width, history, onPage, outlined, live: liveOn = true }: FootyProps) {
@@ -276,13 +236,17 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
       <div ref={rootRef} className="fk-root" style={{ width }} data-testid="footy" onMouseOver={streak.onOver} onFocus={streak.onOver} onMouseLeave={streak.onLeave} onContextMenu={rightClick.onContextMenu}>
         <Header page={page} today={today} history={history} onPage={onPage} controls={inHeader ? rows : undefined}
           end={<>
-            <TagVariantPicker value={tags} onChange={(v) => { setTags(v); saveTagVariant(v); }} />
-            {tags !== 'off' && <TagMenu hidden={hiddenTags} onChange={(s) => { setHiddenTags(s); saveHiddenTags(s); }} />}
             <ShareMenu target={captureTarget} name={pagePart(page, model)} extras={copyDay ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(copyDay.day, copyDay.what) } : undefined} />
             <button type="button" className="fk-icon-btn" title="Quick standings" aria-label="Quick standings" onClick={() => setStandings(standings ? null : { team: page.team })} data-testid="standings-button">
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M2 2.5h12v2H2zM2 6.5h12v1.6H2zM2 10h12v1.6H2zM2 13.4h12V15H2z" /><path fill="currentColor" d="M5.2 6.5h1.2V15H5.2z" opacity=".55" /></svg>
             </button>
-            <Info model={model} timeZone={timeZone} calendarKey={page.view === 'cal' && !!page.team} />
+            <HeadPop word="Options" title="Options: the tags beside the teams, and your notes as a file" testId="options-button" icon={<path d="M1.5 4.5h7M12.5 4.5h2M1.5 11.5h2M7.5 11.5h7M10.5 2.5v4M5.5 9.5v4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />}>
+              <span className="fk-pop-head">Tags beside each team</span>
+              <TagVariantPicker value={tags} onChange={(v) => { setTags(v); saveTagVariant(v); }} />
+              {tags !== 'off' && <><span className="fk-pop-head">Which tags show</span><TagMenu hidden={hiddenTags} onChange={(s) => { setHiddenTags(s); saveHiddenTags(s); }} /></>}
+              <NotesBackup store={notes} />
+            </HeadPop>
+            <KeyButton page={page} />
           </>} />
         {!inHeader && rows}
         {/* the strip counts every followed club's matches: not shown on one competition's Slate (FK-95) */}

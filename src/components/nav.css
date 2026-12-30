@@ -444,13 +444,6 @@
   max-width: 720px;
 }
 
-/* a tag sign on narrow windows, drawn by CSS so the button's text stays "Tags: …" */
-.fk-tag-variant-icon {
-  display: none;
-}
-.fk-tag-variant-icon::before {
-  content: "\1F3F7";
-}
 
 /* ---------- narrow windows (phones): every place still visible, nothing in a hamburger ---------- */
 @media (max-width: 700px) {
@@ -527,12 +520,6 @@
   .fk-head-end {
     gap: 4px;
   }
-  .fk-tag-variant-text {
-    display: none;
-  }
-  .fk-tag-variant-icon {
-    display: inline;
-  }
 }
 
 /* the quick standings popup: its competitions as chips */
@@ -564,7 +551,7 @@
   color: var(--fk-text) !important;
   text-decoration: underline;
 }
-/* the top row gives up words before room as the window narrows: the search's and the tags' text first, then the signs of
+/* the top row gives up words before room as the window narrows: the search's text first, then the signs of
    the sections and the app's name (each keeps its hover); a phone puts the switch on a line of its own */
 @media (max-width: 1480px) {
   .fk-go-btn {
@@ -574,12 +561,8 @@
     justify-content: center;
   }
   .fk-go-text,
-  .fk-go-kbd,
-  .fk-tag-variant-text {
+  .fk-go-kbd {
     display: none;
-  }
-  .fk-tag-variant-icon {
-    display: inline;
   }
 }
 @media (max-width: 1240px) {

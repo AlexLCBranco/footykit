@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-30
+- FK-154 — Top bar: "Options" and "Key" in words, notes export and import in Options (v0.161.0) — The top bar says "Options" and "Key" in words. Options can save your notes in a file and bring them back; Key explains only the marks of the open page; the time zone and the time of the data are on a line at the bottom.
 - FK-153 — Right-click works everywhere (v0.160.0) — A right-click on a match, a club or a competition opens a small menu at the pointer: look the match up, open its competition or a club's calendar, copy it as a picture, as text or as a link, the "⋯" links; for a club its calendar, list and compare; for a competition its page and table. Links, text boxes and the empty page keep the browser's own menu.
 - FK-152 — Share: one button for a link or a picture (v0.159.0) — The top bar has a "Share" button: "Copy link" opens the same page, day, club and competition for anyone, "Copy picture" and "Save picture" show the page without the menus; a Slate card's "⋯" and a box of selected matches can share a link too.
 - FK-151 — League table squares: the opponent's place (v0.158.0) — Each last-5 and next-3 square in a league's table says the opponent's place after its name, like "BRE 7th"; the Relegation page and past seasons have it too.

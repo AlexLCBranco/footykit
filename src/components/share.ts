@@ -30,11 +30,12 @@ export const useShareStrip = () => useSyncExternalStore((f) => { listeners.add(f
 /** The site's address without "https://": what the line under a picture says. */
 export const siteAddress = (loc: Pick<Location, 'host' | 'pathname'> = window.location) => `${loc.host}${loc.pathname.replace(/\/(index\.html)?$/, '')}`;
 
+/** Today as "2026-11-21", for a file's name. */
+export const pictureDay = (now = new Date()) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 /** A picture's file name: "footykit-<what>-<YYYY-MM-DD>.png". */
 export function pictureName(what: string, now = new Date()): string {
   const slug = what.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, '');
-  const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  return `${SITE_NAME.toLowerCase()}${slug ? `-${slug}` : ''}-${day}.png`;
+  return `${SITE_NAME.toLowerCase()}${slug ? `-${slug}` : ''}-${pictureDay(now)}.png`;
 }
 
 export const STRIP_HEIGHT = 22;

@@ -12,14 +12,6 @@ A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures
 
 From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go through stuff that should be translated to footykit". Claude chat listed what CalendarKit shipped since 2026-12-15 that footykit does not have; he took all of it ("fine with everything except 6", then, after a drawing of 6, "build it if it sucks we change it back imma save a few screenshots to compare"). For FK-152 to FK-161: the model is the CalendarKit item named in each (read its code on that repo's `main`, private build), with football's own data and words. Whatever footykit already has is skipped and named in the report.
 
-### FK-154 — Top bar: "Options" and "Key" in words, notes export and import in Options
-**In short:** The top bar says "Options" and "Key" in words, and exporting or importing the notes is inside Options.
-**Batch:** C
-**Why (owner, 2026-12-29, note 8):** from CalendarKit; models CK-132 and CK-134.
-**What:** As CK-132: the two buttons with words, the time zone and the data's time on a bottom line. As CK-134: Options has "Export notes" and "Import notes" for the Slate's notes (footykit has neither today), in CalendarKit's file format for notes so one tool reads both.
-**Tests:** e2e: both buttons by their words; export then import brings a note back.
-**Estimate:** build ~50 min · suite ~10 min
-
 ### FK-155 — Notes page, and a note mark on every match that has one
 **In short:** A "Notes" page lists every match he wrote on, and a small mark shows on a match with a note wherever that match appears.
 **Batch:** D
