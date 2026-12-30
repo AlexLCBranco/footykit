@@ -34,7 +34,9 @@ export async function copyNode(node: HTMLElement, only?: ReadonlySet<string>, ex
 
 /** The picture of `node` (with `only`: just those matches, see isolate()). A Slate's cards are first laid out by
  * copyColumns; everything is put back after. `strip` (FK-152): the site's name and address in a thin line under it. */
-export async function pictureOf(node: HTMLElement, only?: ReadonlySet<string>, strip = false): Promise<HTMLCanvasElement> {
+export async function pictureOf(from: HTMLElement, only?: ReadonlySet<string>, strip = false): Promise<HTMLCanvasElement> {
+  const tight = tightTwin(from);
+  const node = tight?.node ?? from;
   const restore: (() => void)[] = [];
   if (only) restore.push(isolate(node, only));
   const cards = [...node.querySelectorAll<HTMLElement>(':scope > .fk-card')].filter((c) => c.style.display !== 'none');
@@ -51,7 +53,28 @@ export async function pictureOf(node: HTMLElement, only?: ReadonlySet<string>, s
     return strip ? withStrip(canvas, canvas.width / Math.max(1, node.getBoundingClientRect().width)) : canvas;
   } finally {
     restore.reverse().forEach((f) => f());
+    tight?.remove();
   }
+}
+
+/**
+ * FK-157: pictures keep the tight grid whatever the Slate page looks like. For a Slate of big cards (or one of its cards):
+ * the same cards in the tight grid, off the screen, so the page never jumps while its picture is made. The two looks are
+ * the same elements, told apart by one class. Undefined for anything else.
+ */
+export function tightTwin(from: HTMLElement): { node: HTMLElement; remove: () => void } | undefined {
+  const grid = from.closest<HTMLElement>('.fk-slate-cards');
+  if (!grid || (from !== grid && !from.matches('.fk-card'))) return undefined;
+  const box = document.createElement('div');
+  box.setAttribute('aria-hidden', 'true');
+  Object.assign(box.style, { position: 'fixed', left: '-20000px', top: '0', width: `${grid.clientWidth}px` });
+  const twin = grid.cloneNode(from === grid) as HTMLElement;
+  twin.classList.remove('fk-slate-cards');
+  twin.querySelector('.fk-day-card')?.remove();
+  const node = from === grid ? twin : twin.appendChild(from.cloneNode(true) as HTMLElement);
+  box.append(twin);
+  grid.parentElement!.append(box);
+  return { node, remove: () => box.remove() };
 }
 
 /**

@@ -6,6 +6,8 @@
 // team's price. With notes shown, the note box sits under the rows across the card (5 lines, then its own scrollbar).
 // FK-73: one more line under the rows: the stadium and city, and a chip when the home team is away from its usual ground.
 // Weather (FK-39): the sky at kick-off in the second line's empty cell, the full forecast in the game pop-up.
+// FK-157: footykit's own Slate pages draw the same card as a separate, bigger one with the time on a rail (`cards`,
+// slateCards.css; the switch is SLATE_PAGE_CARDS in src/slate/layout.ts); only a class and the grid's columns differ.
 // Odds: ESPN's DraftKings lines (decimal), free, Slate only.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
@@ -20,7 +22,8 @@ import type { Match } from '../data/snapshot';
 import { HaSwitch } from './HaMark';
 import { NoteBox } from '../slate/NoteBox';
 import { SLOT_LABEL, SLOT_WORDS, SLOTS, type NotesStore, type SlateNotes } from '../slate/notes';
-import { slateHeaderLabel, slateVars } from '../slate/layout';
+import { slateCardsColumns, slateCardsVars, slateFreeCells, slateHeaderLabel, slateVars } from '../slate/layout';
+import { DayCard } from './DayCard';
 import { PLACE_MODES, setPlaceMode, usePlaceMode } from '../data/position';
 import { CompMark, FormGames, LastFiveGames, MatchPos, MatchLink, MatchTime, SeriesChip, TeamLink, tieNote } from './Bits';
 import { DerbyTag, TeamTags } from './Tags';
@@ -278,7 +281,23 @@ function SlateHeaderLabel({ day, comp, mine }: { day: string; comp?: string; min
   return <span data-testid="slate-header">{label.slice(0, label.length - name.length)}{link}</span>;
 }
 
-export function Slate({ day, notes, showNotes, lookSwitch, comp, mine, onDay, notesBar }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-97: "My Slate": only the picked matches, any competition */ mine?: boolean; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void; /** FK-98: the notes bar above the cards (footykit's own Slates) */ notesBar?: NotesBarCtl }) {
+/** FK-157: the columns of the big cards in the width the grid has now; worked out again on every resize, before it is drawn. */
+function useCardColumns(on: boolean, notes: boolean) {
+  const [grid, setGrid] = useState<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(1840);
+  useLayoutEffect(() => {
+    if (!on || !grid) return;
+    const measure = () => { if (grid.clientWidth) setWidth(grid.clientWidth); };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(grid);
+    return () => ro.disconnect();
+  }, [on, grid]);
+  return { ref: on ? setGrid : undefined, cols: slateCardsColumns(width, notes) };
+}
+
+export function Slate({ day, notes, showNotes, lookSwitch, comp, mine, onDay, notesBar, cards = false }: { day: string; notes: SlateNotes; showNotes: boolean; /** FK-94: footykit's own Slate shows the Place switch */ lookSwitch?: boolean; /** FK-95: only this competition's matches (every team of it); unset = every followed club's match */ comp?: string; /** FK-97: "My Slate": only the picked matches, any competition */ mine?: boolean; /** FK-95: opens another day (the empty state's buttons) */ onDay?: (d: string) => void; /** FK-98: the notes bar above the cards (footykit's own Slates) */ notesBar?: NotesBarCtl; /** FK-157: each match a separate, bigger card with a time rail; off (a host's Slate): the tight grid */ cards?: boolean }) {
   const { model, live, weather, now, picks, focus } = useFooty();
   // only "My Slate" follows the picks: on the other Slates a pick re-draws its star alone
   const picked = usePicks(picks, !!mine);
@@ -299,6 +318,8 @@ export function Slate({ day, notes, showNotes, lookSwitch, comp, mine, onDay, no
     () => (filter ? ids.map((id) => (notes.get(id).marks ?? []).join(',')).join('|') : ''),
   );
   const shown = filter ? list.filter((m) => passes(notes.get(m.id).marks, filter)) : list;
+  const { ref, cols } = useCardColumns(cards, showNotes);
+  const free = cards ? slateFreeCells(shown.length, cols) : 0;
   // the bar is there on a day without matches too (its "Switch all" is then off)
   const bar = notesBar && <NotesBar ctl={notesBar} ids={ids} hidden={!showNotes} filter={filter} onFilter={setFilter} />;
   const withBar = (body: ReactNode) => (bar || hidden ? <>{bar}{body}<FocusMore n={hidden} noun="match" /></> : body);
@@ -306,9 +327,10 @@ export function Slate({ day, notes, showNotes, lookSwitch, comp, mine, onDay, no
   if (!list.length && comp) { const name = model.comp(comp).name; const days = compMatchDays(model, comp); return withBar(<NoneOnDay what="matches" days={days} day={day} onDay={onDay} lines={[`No ${name} matches on ${dayLabel(day)}.`, ...(days.length ? [] : [`There are no ${name} matches to show yet.`])]} />); }
   if (!list.length) return withBar(<p className="fk-empty" data-testid="no-matches">{focus ? `No matches in ${FOCUS_NAME[focus]} on this day.` : 'No matches today for the followed clubs.'}</p>);
   return withBar(
-    <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}`} data-testid="slate" data-comp={comp} data-mine={mine || undefined} style={SLATE_VARS}>
+    <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}${cards ? ' fk-slate-cards' : ''}`} ref={ref} data-cols={cards ? cols : undefined} data-testid="slate" data-comp={comp} data-mine={mine || undefined} style={cards ? { ...SLATE_VARS, ...slateCardsVars(cols) } as CSSProperties : SLATE_VARS}>
       <div className="fk-slate-header"><SlateHeaderLabel day={day} comp={mine ? undefined : comp} mine={mine} />{lookSwitch && <PlaceSwitch />}{lookSwitch && <HaSwitch />}</div>
       {shown.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} wx={wx.get(m.id)} />)}
+      {free > 0 && <DayCard list={list} day={day} span={free} comp={mine ? undefined : comp} />}
     </div>,
   );
 }

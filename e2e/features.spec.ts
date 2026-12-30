@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { CARD_GAP, CARD_SIZE, CARD_W } from './cardSize';
 import { litPart, part, section, where, what, copyView } from './menu';
 
 /** FK-39: tests never call Open-Meteo: every weather request gets the recorded answer (the Etihad's hours, per venue). */
@@ -560,22 +561,22 @@ test('FK-47: the Slate strip shows 5 window slots per team, the middle one (this
   expect([...byResult.get('W')!][0]).not.toBe([...byResult.get('L')!][0]);
   // the card keeps calendarkit's size
   const sizes = await page.getByTestId('slate-card').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${r.width}x${r.height}`; }));
-  expect(new Set(sizes)).toEqual(new Set(['561x96']));
+  expect(new Set(sizes)).toEqual(new Set([CARD_SIZE]));
   expect(errors).toEqual([]);
 });
 
-test('FK-35: Slate cards are calendarkit\'s size, in a tight grid, under "SLATE · dd-mm · Football"', async ({ page }) => {
+test('FK-35: Slate cards are all one size, evenly apart (FK-157), under "SLATE · dd-mm · Football"', async ({ page }) => {
   const errors = await open(page, '?view=slate');
   await expect(page.getByTestId('slate-header')).toHaveText('SLATE · 21-11 · Football');
   // calendarkit's info-only card, measured on its live Slate (src/slate/layout.ts there): 509 × 78; ours 20 px wider since FK-53, 18 px taller since FK-73 (the stadium line)
   const sizes = await page.getByTestId('slate-card').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${r.width}x${r.height}`; }));
   expect(sizes.length).toBeGreaterThan(3);
-  expect(new Set(sizes)).toEqual(new Set(['561x96']));
+  expect(new Set(sizes)).toEqual(new Set([CARD_SIZE]));
   // nothing spills out of a row; neighbours share their 1 px border
   const spill = await page.locator('.fk-card-row').evaluateAll((els) => els.filter((r) => r.scrollWidth > r.clientWidth).length);
   expect(spill).toBe(0);
   const [a, b] = await page.getByTestId('slate-card').evaluateAll((els) => els.slice(0, 2).map((e) => e.getBoundingClientRect()));
-  expect(b!.left - a!.right).toBe(-1);
+  expect(b!.left - a!.right).toBeCloseTo(CARD_GAP, 1);
   // the row's tracks: "@", logo, name, tags, games, odds — the same x on every card
   const odds = await page.getByTestId('card-odds').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().right - e.closest('.fk-card')!.getBoundingClientRect().left))).size);
   expect(odds).toBe(1);
@@ -618,7 +619,7 @@ test('FK-40: the Slate game button opens a pop-up of links (injuries, odds and p
   await page.mouse.move(5, 5);
   await expect(pop).toHaveCount(0);
   // the card keeps calendarkit's size with the button in it
-  expect(await card.evaluate((e) => { const r = e.getBoundingClientRect(); return `${r.width}x${r.height}`; })).toBe('561x96');
+  expect(await card.evaluate((e) => { const r = e.getBoundingClientRect(); return `${r.width}x${r.height}`; })).toBe(CARD_SIZE);
   expect(errors).toEqual([]);
 });
 
@@ -639,7 +640,7 @@ test('FK-39: the weather at kick-off — a sign on the Slate card, the forecast 
   await expect(lines).toContainText(/feels .+ · rain \d+% · wind \d+ km\/h/);
   await expect(lines.getByRole('link', { name: 'Weather data by Open-Meteo.com' })).toHaveAttribute('href', 'https://open-meteo.com/');
   // no extra width
-  expect(await card.evaluate((e) => e.getBoundingClientRect().width)).toBe(561);
+  expect(await card.evaluate((e) => Math.round(e.getBoundingClientRect().width))).toBe(CARD_W);
   expect(errors).toEqual([]);
 });
 
@@ -827,7 +828,7 @@ test('FK-48: ◀ ▶ on the Slate strip move it one window earlier / later; a cl
   // the other team's strip didn't move; the card keeps calendarkit's size
   expect(await card.locator('.fk-card-row').nth(1).getByTestId('strip-slot').nth(2).getAttribute('data-window')).toBe('2026-11-20');
   const box = (await card.boundingBox())!;
-  expect([box.width, box.height]).toEqual([561, 96]);
+  expect(`${box.width}x${box.height}`).toBe(CARD_SIZE);
   expect(errors).toEqual([]);
 });
 
@@ -854,7 +855,7 @@ test('FK-48 fix: the strip arrows show only on hover (moved or not) and sit besi
   await expect.poll(opacity).toEqual(['0', '0']);
   // the cards keep calendarkit's size, nothing spills out of a row
   const sizes = await cards.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${r.width}x${r.height}`; }));
-  expect(new Set(sizes)).toEqual(new Set(['561x96']));
+  expect(new Set(sizes)).toEqual(new Set([CARD_SIZE]));
   expect(await page.locator('.fk-card-row').evaluateAll((els) => els.filter((r) => r.scrollWidth > r.clientWidth).length)).toBe(0);
   expect(errors).toEqual([]);
 });
@@ -987,7 +988,7 @@ test('FK-53: bigger last-games squares (21 px, crest scaled), lined up across ca
   expect(rows.some((r) => r.spill)).toBe(false);
   // the card widened by the squares' growth (509 + 5 × 4) and FK-50's streak track (+32)
   const box = (await cards.first().boundingBox())!;
-  expect([box.width, box.height]).toEqual([561, 96]);
+  expect(`${box.width}x${box.height}`).toBe(CARD_SIZE);
   expect(errors).toEqual([]);
 });
 

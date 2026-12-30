@@ -20,18 +20,6 @@ From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go t
 **Tests:** e2e: a day's note stays on that day only and is back after a reload.
 **Estimate:** build ~30 min · suite ~10 min
 
-### FK-157 — Slate: each match its own card with a time rail
-**In short:** On the Slate page each match becomes a separate, bigger card with its kick-off time on a rail at the left, three across.
-**Batch:** E
-**Why (owner, 2026-12-29, note 8):** from CalendarKit; models CK-139, CK-140 and CK-184. Claude chat warned that a full football Saturday has far more matches than an NBA night, so this means more scrolling; he saw a drawing and said: "build it if it sucks we change it back imma save a few screenshots to compare".
-**What:**
-1. As CK-139: on the Slate page each match is a separate rounded card, the time on a rail at the left, names, places and chips a step bigger, the note box beside the rail. As CK-140: three columns, two with notes showing. As CK-184: a free cell in the last row is put to use.
-2. Everything a card shows today stays on it.
-3. The gauntlet's football Slate and copied pictures keep today's tight grid.
-4. Going back must be cheap: the tight grid's code stays, and which of the two the Slate page draws is one switch in the code. The report says where it is.
-**Tests:** e2e @size: three columns at the owner's size, two with notes; a card has everything the old one had; the gauntlet's Slate is unchanged.
-**Estimate:** build ~90 min · suite ~10 min
-
 ### FK-158 — Hover a club's name: its matches around this one
 **In short:** Pointing at a club's name shows its few matches before and after this one, in every competition.
 **Batch:** F

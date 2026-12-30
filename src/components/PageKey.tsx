@@ -32,7 +32,7 @@ type Row = [mark: ReactNode, text: ReactNode];
 
 const PARTS: Record<KeyPart, () => { head?: string; rows: Row[]; testId?: string }> = {
   results: () => ({ head: 'Results', rows: [[<><Sq r="W" /> <Sq r="D" /> <Sq r="L" /></>, 'won, drew, lost: the team’s last 5 matches, in every competition. The newest is at the right.']] }),
-  cards: () => ({ head: 'Cards', rows: [['1st line', 'the team that plays at home'], ['2nd line', 'the team that plays away'], [<><Ha home /> <Ha home={false} /></>, 'in a small square: that match was at home, or away']] }),
+  cards: () => ({ head: 'Cards', rows: [['1st line', 'the team that plays at home'], ['2nd line', 'the team that plays away'], [<><Ha home /> <Ha home={false} /></>, 'in a small square: that match was at home, or away'], ['No rest', 'on the “This day” card: clubs that play every midweek and every weekend, 3 or more in a row']] }),
   rows: () => ({ head: 'Matches', rows: [['A × B', 'A plays at home, B plays away']] }),
   cell: () => ({ head: 'Matches', rows: [['vs', 'the club plays at home'], ['@', 'the club plays away']] }),
   star: () => ({ rows: [['☆', 'click it to put the match on My Slate'], ['★', 'the match is on My Slate']] }),

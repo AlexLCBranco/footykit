@@ -2,6 +2,7 @@
 // that competition in front), or in its home league, by the "Place" switch on the Slate's header line. The hover says
 // both; a click opens the table the number is from. "Now" fixed at 2026-11-21 12:00 Brazil time, the recorded snapshot.
 import { expect, test, type Page } from '@playwright/test';
+import { CARD_SIZE } from './cardSize';
 
 const NOW = '2026-11-21T15:00:00Z';
 
@@ -31,14 +32,14 @@ test.describe('FK-94: the place in the competition being played', () => {
     // the hover: both places in plain words, which one the number is, and what a click does
     await expect(arsenal).toHaveAttribute('title', 'Arsenal: 1st in the Premier League · 3rd in the Champions League\nThe number here is its place in the Champions League.\nClick to open that table.');
     const size = async () => { const b = (await card.boundingBox())!; return `${b.width}x${b.height}`; };
-    expect(await size()).toBe('561x96');
+    expect(await size()).toBe(CARD_SIZE);
 
     await page.getByTestId('place-mode-home').click();
     await expect(arsenal).toHaveText('1st');
     await expect(arsenal).toHaveAttribute('data-from', 'home');
     await expect(arsenal.getByTestId('pos-icon')).toHaveCount(0);
     await expect(arsenal).toHaveAttribute('title', /^Arsenal: 1st in the Premier League · 3rd in the Champions League\nThe number here is its place in the Premier League\./);
-    expect(await size()).toBe('561x96');
+    expect(await size()).toBe(CARD_SIZE);
     // remembered once picked
     expect(await page.evaluate(() => localStorage.getItem('fk:place:v1'))).toBe('home');
     await page.reload();

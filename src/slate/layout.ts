@@ -55,6 +55,44 @@ export const slateVars = () => ({
 });
 
 /**
+ * FK-157: which of the two looks footykit's own Slate pages draw. true: each match a separate rounded card with a time
+ * rail, three across (slateCards.css, the SLATE_CARDS sizes below). false: the tight grid above, as it was before
+ * FK-157. This one line is the whole switch. The gauntlet's Slate and every picture are the tight grid either way.
+ */
+export const SLATE_PAGE_CARDS: boolean = true;
+/** FK-157 (calendarkit CK-139): the card's rail, its padding, the room between cards, and the team row's parts, a step
+ * bigger than the tight grid's. The name takes the room that is left, at least SLATE_CARDS_NAME_MIN. The strip of games
+ * keeps the tight card's size: bigger squares would cut names that are whole there. */
+export const SLATE_CARDS_RAIL = 76;
+export const SLATE_CARDS_PAD = 8;
+export const SLATE_CARDS_GAP = 8;
+export const SLATE_CARDS_ROW_GAP = 5;
+export const SLATE_CARDS_NAME_MIN = 146;
+export const SLATE_CARDS_TRACKS = { at: 14, logo: 32, streak: 31, tags: 36, games: 160, odds: 37 } as const;
+/** The narrowest such card that still holds all its parts. */
+export const SLATE_CARDS_MIN = SLATE_CARDS_RAIL + 2 * (SLATE_CARDS_PAD + SLATE_CARD_BORDER) + trackSum({ ...SLATE_CARDS_TRACKS, name: SLATE_CARDS_NAME_MIN }) + 6 * (SLATE_CARDS_ROW_GAP - SLATE_ROW_GAP);
+/** Columns in `width` px: as many as fit (three on the owner's screen); with notes the tight grid's rule (two there), so
+ * a note box keeps its room. */
+export const slateCardsColumns = (width: number, notes: boolean) => {
+  const fit = Math.max(1, Math.floor((width + SLATE_CARDS_GAP) / (SLATE_CARDS_MIN + SLATE_CARDS_GAP)));
+  return notes ? Math.min(fit, Math.max(1, Math.floor(width / (SLATE_CARD_WIDTH + SLATE_NOTE_GAP + SLATE_NOTE_MIN)))) : fit;
+};
+/** The empty places after the last of `n` cards in `cols` columns (calendarkit CK-184). */
+export const slateFreeCells = (n: number, cols: number) => (cols - (n % cols)) % cols;
+/** The cards' sizes as CSS variables, beside the tight grid's (slateVars). */
+export const slateCardsVars = (cols: number) => {
+  const { at, logo, streak, tags, games, odds } = SLATE_CARDS_TRACKS;
+  return {
+    '--fk-cards-cols': String(cols),
+    '--fk-cards-rail': `${SLATE_CARDS_RAIL}px`,
+    '--fk-cards-pad': `${SLATE_CARDS_PAD}px`,
+    '--fk-cards-gap': `${SLATE_CARDS_GAP}px`,
+    '--fk-cards-row-gap': `${SLATE_CARDS_ROW_GAP}px`,
+    '--fk-cards-tracks': `${at}px ${logo}px minmax(0, 1fr) ${[streak, tags, games, odds].map((v) => `${v}px`).join(' ')}`,
+  };
+};
+
+/**
  * "SLATE · 18-11 · Football": the header line across the Slate's top, the same pattern as calendarkit's (CK-10), so a
  * combined Slate reads "SLATE · 18-11 · NBA + Football" — pass every sport shown, in the order shown.
  */

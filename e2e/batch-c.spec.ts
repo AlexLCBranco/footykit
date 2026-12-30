@@ -1,6 +1,7 @@
 // Batch C (FK-84 big days, FK-86 cup border colours, FK-91 match links). Same setup as features.spec.ts: "now" fixed
 // at 2026-11-21 12:00 Brazil time, the recorded snapshot, nothing from ESPN.
 import { expect, test, type Page } from '@playwright/test';
+import { CARD_H, CARD_W } from './cardSize';
 import { copyView } from './menu';
 
 const NOW = '2026-11-21T15:00:00Z';
@@ -61,14 +62,14 @@ test('FK-84: the club List, the League view and the day strip show the labels to
   expect(errors).toEqual([]);
 });
 
-test('FK-86: strip borders: two cups differ, two leagues share one grey (played and to come), card still 561 × 96, same in a copy, the Key lists the cups', async ({ page, context }) => {
+test('FK-86: strip borders: two cups differ, two leagues share one grey (played and to come), card the same size, same in a copy, the Key lists the cups', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const errors = await open(page, '?view=slate');
   const cards = page.getByTestId('slate-card');
   await expect(cards.first()).toBeVisible();
   const box = await cards.first().boundingBox();
-  expect(Math.round(box!.width)).toBe(561);
-  expect(Math.round(box!.height)).toBe(96);
+  expect(Math.round(box!.width)).toBe(CARD_W);
+  expect(Math.round(box!.height)).toBe(CARD_H);
 
   type Sq = { comp: string; border: string; played: boolean; shadow: string };
   const read = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="slate-card"] [data-testid="form-game"]:not([data-now])')].map((s) => {
@@ -100,7 +101,7 @@ test('FK-86: strip borders: two cups differ, two leagues share one grey (played 
   const [a, b] = [two![0]!, two!.find((x) => x.comp !== two![0]!.comp)!];
   expect(a.shadow).not.toBe(b.shadow);
   expect(a.shadow).not.toBe(leagueShadow);
-  expect((await cards.first().boundingBox())!.height).toBeCloseTo(96, 0);
+  expect((await cards.first().boundingBox())!.height).toBeCloseTo(CARD_H, 0);
 
   // the copy draws the same borders (read while the capture is drawn)
   const sq = await read();

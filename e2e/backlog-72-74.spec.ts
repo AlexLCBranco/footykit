@@ -1,6 +1,7 @@
 // FK-72 (relegation race), FK-73 (stadium on Slate cards, "not their stadium") and FK-74 (edition dropdown). Same
 // setup as features.spec.ts: "now" fixed at 2026-11-21 12:00 Brazil time, the recorded snapshot, nothing from ESPN.
 import { expect, test, type Page } from '@playwright/test';
+import { CARD_SIZE, VENUE_FONT } from './cardSize';
 import { litPart, part } from './menu';
 
 const NOW = '2026-11-21T15:00:00Z';
@@ -95,9 +96,9 @@ test('FK-73: every Slate card shows its stadium; a moved home match says "Not th
   const box = (await moved.boundingBox())!, line = (await moved.getByTestId('card-venue').boundingBox())!;
   expect(line.x + line.width).toBeLessThanOrEqual(box.x + box.width);
   expect(line.y + line.height).toBeLessThanOrEqual(box.y + box.height);
-  await expect(chip).toHaveCSS('font-size', '12px');
+  await expect(chip).toHaveCSS('font-size', VENUE_FONT);
   const sizes = await cards.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return `${r.width}x${r.height}`; }));
-  expect(new Set(sizes)).toEqual(new Set(['561x96']));
+  expect(new Set(sizes)).toEqual(new Set([CARD_SIZE]));
   expect(errors).toEqual([]);
 });
 

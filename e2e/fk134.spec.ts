@@ -4,6 +4,7 @@
 // chip after the logo, the card's size unchanged. Fixture snapshot, "now" fixed at 2026-11-07 12:00 Brazil time: the
 // followed clubs play in five leagues and the Copa do Brasil (Cruzeiro v Corinthians, semi-final, game 2).
 import { expect, test, type Page } from '@playwright/test';
+import { CARD_H, CARD_W } from './cardSize';
 
 const NOW = '2026-11-07T15:00:00Z';
 
@@ -82,7 +83,7 @@ test('FK-134: the Slate cards: the short round after the logo, inside the link; 
   for (let i = 0; i < n; i++) {
     const c = cards.nth(i);
     const box = (await c.boundingBox())!;
-    expect([Math.round(box.width), Math.round(box.height)]).toEqual([561, 96]);
+    expect([Math.round(box.width), Math.round(box.height)]).toEqual([CARD_W, CARD_H]);
     await expect(c.locator('[data-testid="comp-link"] [data-testid="comp-round"]')).toHaveText(/^~?R\d+$|^SF 2$/);
   }
   await expect(page.locator('[data-comp="bra.copa_do_brazil"] [data-testid="comp-round"]')).toHaveText('SF 2');

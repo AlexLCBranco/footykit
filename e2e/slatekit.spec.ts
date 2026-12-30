@@ -118,14 +118,13 @@ test("FK-76: the kit's module imports in a blank page and draws a day's Slate wi
   expect(fromKit.length).toBeGreaterThan(0);
   expect(fromKit.map((c) => c.id)).toEqual(onSite.map((c) => c.id));
   expect(fromKit.map((c) => c.label)).toEqual(onSite.map((c) => c.label));
-  // the same card, the same size (561 × 96 without notes), nothing redrawn
+  // the same card; the kit keeps the tight size (561 × 96 without notes) whatever the site's own Slate looks like (FK-157)
   for (const c of fromKit) expect([c.w, c.h], c.label).toEqual([561, 96]);
-  expect(fromKit.map((c) => [c.w, c.h])).toEqual(onSite.map((c) => [c.w, c.h]));
   if (!LIVE) expect(fromKit.map((c) => c.text)).toEqual(onSite.map((c) => c.text)); // live: a score may arrive between the two reads
   expect(errors).toEqual([]);
 });
 
-test("FK-77: the day's list is in start order, and one card drawn alone is the same size and content as that match's card in the site's Slate", async ({ page, context }) => {
+test("FK-77: the day's list is in start order, and one card drawn alone is 561 × 96 with the content of that match's card in the site's Slate", async ({ page, context }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   const { day } = await blankHost(page);
@@ -146,7 +145,6 @@ test("FK-77: the day's list is in start order, and one card drawn alone is the s
     await expect(page.getByTestId('slate-card')).toHaveCount(1);
     const [alone] = await cards(page, '[data-testid="slate-match"]');
     const there = onSite.find((c) => c.id === m.id)!;
-    expect([alone!.w, alone!.h], there.label).toEqual([there.w, there.h]);
     expect([alone!.w, alone!.h], there.label).toEqual([561, 96]);
     expect(alone!.label).toBe(there.label);
     if (!LIVE) expect(alone!.text).toBe(there.text);
@@ -235,4 +233,15 @@ test("FK-124: the kit's card squares (last and next games) are links to their ga
   const tags = await squares.evaluateAll((els) => els.map((e) => `${e.tagName}|${(e as HTMLAnchorElement).target}|${/^https:\/\/www\.google\.com\/search\?q=.+-ai$/.test((e as HTMLAnchorElement).href)}`));
   expect(new Set(tags)).toEqual(new Set(['A|_blank|true']));
   expect(errors).toEqual([]);
+});
+
+test("FK-157: the gauntlet's Slate stays the tight grid: square cards sharing one border, no rail, no \"This day\" card, as many 561 px columns as fit", async ({ page }) => {
+  const { day } = await blankHost(page);
+  await draw(page, 'SlateDay', { day, width: 1840 });
+  await expect(page.getByTestId('slate-card').first()).toBeVisible();
+  const got = await page.getByTestId('slate').evaluate((s) => {
+    const cs = [...s.querySelectorAll('.fk-card')], r = cs.map((c) => c.getBoundingClientRect());
+    return { cls: s.className, radius: getComputedStyle(cs[0]!).borderTopLeftRadius, rail: getComputedStyle(cs[0]!.querySelector('.fk-card-strip')!).borderRightWidth, name: getComputedStyle(cs[0]!.querySelector('.fk-card-team .fk-team-name')!).fontSize, share: r[1]!.left - r[0]!.right, cols: new Set(r.map((x) => Math.round(x.left))).size, day: s.querySelectorAll('.fk-day-card').length };
+  });
+  expect(got).toEqual({ cls: 'fk-slate', radius: '0px', rail: '0px', name: '16px', share: -1, cols: 3, day: 0 });
 });

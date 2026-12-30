@@ -1,6 +1,7 @@
 // FK-78 … FK-86 (calendarkit ports, stakes, cup border colours). Same setup as features.spec.ts: "now" fixed at
 // 2026-11-21 12:00 Brazil time, the recorded snapshot, nothing from ESPN.
 import { expect, test, type Page } from '@playwright/test';
+import { CARD_H, CARD_W } from './cardSize';
 
 const NOW = '2026-11-21T15:00:00Z';
 
@@ -84,7 +85,7 @@ test('FK-79: certain tags on Slate cards and the league table; the League view\'
   await expect(chip).toHaveAttribute('title', /If Bahia win: Bahia will finish in the top 11 for sure/);
   // Slate card size unchanged
   const box = (await card('BAH').boundingBox())!;
-  expect([Math.round(box.width), Math.round(box.height)]).toEqual([561, 96]);
+  expect([Math.round(box.width), Math.round(box.height)]).toEqual([CARD_W, CARD_H]);
   // the league table says the same in full words
   await page.goto('/football/?view=table&league=bra.1');
   await expect(page.locator('[data-testid="league-row"][data-team="CHA"] [data-testid="stake-tag"]')).toHaveText('Relegated');

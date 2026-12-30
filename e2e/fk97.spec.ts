@@ -1,6 +1,7 @@
 // FK-97: "My Slate": a star on every Slate card picks the match; "My Slate" (beside "All matches") shows only the
 // picked matches of the day, and its arrows jump between the days with a pick. Same setup as nav.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
+import { CARD_H, CARD_W } from './cardSize';
 import { part, section } from './menu';
 
 const NOW = '2026-11-21T15:00:00Z';
@@ -34,7 +35,7 @@ test('FK-97: pick on one Slate, see it on "My Slate" and on the other Slates; un
   // the star does not change the card's size, and it sits inside the card
   const after = await first.boundingBox(), star = await first.getByTestId('pick-star').boundingBox();
   expect([Math.round(after!.width), Math.round(after!.height)]).toEqual([Math.round(size!.width), Math.round(size!.height)]);
-  expect([Math.round(after!.width), Math.round(after!.height)]).toEqual([561, 96]);
+  expect([Math.round(after!.width), Math.round(after!.height)]).toEqual([CARD_W, CARD_H]);
   expect(star!.x >= after!.x && star!.x + star!.width <= after!.x + after!.width && star!.y >= after!.y && star!.y + star!.height <= after!.y + after!.height).toBe(true);
 
   // the same match on the Premier League's Slate: its star is lit; pick one more there, on Nov 27

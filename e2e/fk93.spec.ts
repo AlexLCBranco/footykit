@@ -3,6 +3,7 @@
 // 2026-12-08; the three looks tried first and their switch are gone). Squares still to play stay as they were; the
 // border still says the competition; the card is no bigger. "Now" fixed at 2026-11-21 12:00 Brazil time.
 import { expect, test, type Page } from '@playwright/test';
+import { CARD_SIZE } from './cardSize';
 
 const NOW = '2026-11-21T15:00:00Z';
 const PLAYED = '[data-testid="form-game"][data-result]:not([data-now])';
@@ -73,7 +74,7 @@ test.describe('FK-93: a played square always shows its result', () => {
     expect(new Set(played.map((s) => s.border)).size).toBeGreaterThan(1);
     for (const s of played) { expect(s.border).not.toBe('none'); expect(s.borderOnTop).toBe(s.border); }
     const sizes = await page.getByTestId('slate-card').evaluateAll((els) => [...new Set(els.map((e) => { const r = e.getBoundingClientRect(); return `${r.width}x${r.height}`; }))]);
-    expect(sizes).toEqual(['561x96']);
+    expect(sizes).toEqual([CARD_SIZE]);
     expect(await page.getByTestId('form').evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().width)))).toBeLessThanOrEqual(160);
     // no square is taller than the team's row
     for (const s of await squares(page, '[data-testid="form-game"]')) expect(s.h).toBeLessThanOrEqual(28);

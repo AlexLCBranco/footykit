@@ -1,0 +1,187 @@
+/* FK-157 (calendarkit CK-139 / CK-140): footykit's own Slate pages: each match a separate rounded card, the time and the
+   chips on a rail down its left side, the two team rows a step bigger, the note box beside the rail under them. The same
+   elements as the tight grid (footy.css), which the gauntlet's Slate and every picture keep: only the class
+   .fk-slate-cards changes the look. Sizes: src/slate/layout.ts SLATE_CARDS_*; the switch is SLATE_PAGE_CARDS there. */
+.fk-slate.fk-slate-cards {
+  grid-template-columns: repeat(var(--fk-cards-cols), minmax(0, 1fr));
+  gap: var(--fk-cards-gap);
+  padding: 0 1px 8px;
+}
+.fk-slate-cards > .fk-slate-header {
+  margin: 0;
+  border-radius: 10px;
+}
+/* rail | rows: the rail runs down the whole card; the stadium line and the note box take the rest under the rows */
+.fk-slate-cards > .fk-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--fk-cards-rail) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  margin: 0;
+  padding: 0;
+  border-radius: 10px;
+}
+.fk-slate-cards .fk-card-main {
+  display: contents;
+}
+.fk-slate-cards .fk-card-strip {
+  grid-area: 1 / 1 / -1 / 2;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  max-height: none;
+  padding: 8px 2px 6px;
+  border-right: 1px solid var(--fk-border);
+  border-radius: 9px 0 0 9px;
+  background: rgb(0 0 0 / 0.22);
+}
+.fk-slate-cards .fk-card-time {
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.fk-slate-cards .fk-card-chips {
+  justify-content: center;
+}
+.fk-slate-cards .fk-card-chips .fk-chip {
+  font-size: 11px;
+}
+.fk-slate-cards .fk-card-rows {
+  grid-area: 1 / 2 / 2 / 3;
+  gap: 6px;
+  padding: 8px var(--fk-cards-pad) 0;
+}
+.fk-slate-cards .fk-card-row {
+  grid-template-columns: var(--fk-cards-tracks);
+  column-gap: var(--fk-cards-row-gap);
+  height: 32px;
+}
+/* the logo's own size is written on it for the tight card */
+.fk-slate-cards .fk-card-logo :is(.fk-logo, img) {
+  width: 32px !important;
+  height: 32px !important;
+}
+.fk-slate-cards .fk-card-team .fk-team-name {
+  font-size: 18px;
+}
+.fk-slate-cards .fk-card-teamcell {
+  grid-template-columns: minmax(0, 1fr) 24px;
+}
+.fk-slate-cards .fk-card-score {
+  font-size: 20px;
+}
+.fk-slate-cards .fk-card-row .fk-pos,
+.fk-slate-cards .fk-card-row .fk-pos-btn {
+  font-size: 12px;
+}
+.fk-slate-cards .fk-pos-icon {
+  width: 12px;
+  height: 12px;
+}
+.fk-slate-cards .fk-card-streak,
+.fk-slate-cards .fk-card-odds {
+  font-size: 13px;
+}
+.fk-slate-cards .fk-card-venue {
+  grid-area: 2 / 2 / 3 / 3;
+  box-sizing: border-box;
+  width: auto;
+  height: 16px;
+  margin: 5px 0 7px;
+  padding: 0 var(--fk-cards-pad);
+  font-size: 13px;
+  line-height: 16px;
+}
+/* the note box; its eyes and PRE ⇄ stand in the room right of the rows, which keep the tight card's kind of width */
+.fk-slate-cards.fk-slate-notes .fk-card-rows,
+.fk-slate-cards.fk-slate-notes .fk-card-venue {
+  max-width: 560px;
+}
+.fk-slate-cards .fk-card-note {
+  grid-area: 3 / 2 / 4 / 3;
+  min-width: 0;
+  margin: 0 var(--fk-cards-pad) var(--fk-cards-pad);
+}
+/* the cards stand apart: a neutral ground's or a live match's colour is the card's own border */
+.fk-slate-cards > .fk-card.fk-neutral {
+  border-color: var(--fk-neutral);
+  box-shadow: 0 0 0 1px var(--fk-neutral);
+}
+.fk-slate-cards > .fk-card.fk-card-live {
+  border-color: var(--fk-live);
+  box-shadow: 0 0 0 1px var(--fk-live);
+}
+
+/* the "This day" card in the last row's free place: the cards' box and rail. Its parts lie over it (absolute), so the row
+   keeps the match cards' height however much it says */
+.fk-day-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--fk-border);
+  border-radius: 10px;
+  color: var(--fk-muted);
+  font-size: 13px;
+  line-height: 17px;
+  overflow: hidden;
+}
+.fk-day-card-rail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: var(--fk-cards-rail);
+  border-right: 1px solid var(--fk-border);
+  background: rgb(0 0 0 / 0.22);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.fk-day-card-rail > b {
+  color: var(--fk-text);
+  font-size: 15px;
+}
+.fk-day-card-lines {
+  position: absolute;
+  inset: 0 0 0 var(--fk-cards-rail);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: safe center;
+  gap: 3px 10px;
+  padding: 4px var(--fk-cards-pad);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.fk-day-card-line {
+  display: contents;
+}
+.fk-day-card-label {
+  white-space: nowrap;
+}
+.fk-day-card-label[title] {
+  cursor: help;
+}
+.fk-day-card-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--fk-text);
+}
+.fk-day-card-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+.fk-root .fk-day-card-comp {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.fk-root .fk-day-card-comp:hover,
+.fk-root .fk-day-card-comp:focus-visible {
+  color: var(--fk-link);
+}

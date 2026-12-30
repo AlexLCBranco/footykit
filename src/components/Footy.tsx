@@ -34,6 +34,8 @@ import { liveEditionOn } from '../data/edition';
 import { DateBlock, PageRows } from './PageRows';
 import { StandingsPopup, useSeriesPopup } from './Popups';
 import { Slate } from './Slate';
+import { SLATE_PAGE_CARDS } from '../slate/layout';
+import './slateCards.css';
 import { SideArrows } from './SideArrows';
 import { useStreakPopup } from './Streak';
 import { createSelectionStore, useMarqueeSelection, useShiftClickSelection } from './selection';
@@ -238,7 +240,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const onDayPage = (p: Page) => onPage(dayChangePage(page, p, model));
   const dayPicker = dayView ? <DateBlock page={page} today={today} onPage={onDayPage} stepTo={stepTo} /> : undefined;
   const notesBar = { store: notes, onShow: setShowNotes, lead: dayPicker };
-  if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} lookSwitch onDay={(d) => onDayPage({ ...page, day: d })} notesBar={notesBar} />;
+  if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} lookSwitch onDay={(d) => onDayPage({ ...page, day: d })} notesBar={notesBar} cards={SLATE_PAGE_CARDS} />;
   // FK-75: Today's and Clubs' controls sit in the header's tabs row; the other places keep their rows under the header
   const inHeader = controlsInHeader(page, width);
   const rows = (
