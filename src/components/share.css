@@ -1,0 +1,74 @@
+/* FK-152: the header's buttons with a word, and the menus of lines (Share; FK-153's right-click menu). */
+.fk-root .fk-head-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.fk-head-word svg {
+  flex: none;
+  color: var(--fk-muted);
+}
+.fk-root .fk-head-word[aria-expanded='true'] {
+  border-color: var(--fk-accent);
+}
+.fk-menu {
+  gap: 0;
+  min-width: 220px;
+  padding: 6px;
+}
+.fk-share-menu {
+  top: calc(100% + 6px);
+  right: 0;
+}
+.fk-menu-line {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fk-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fk-menu-line:hover,
+.fk-menu-line:focus-visible {
+  background: var(--fk-surface-2);
+  outline: none;
+}
+.fk-menu-line[data-state='done'] {
+  color: #5fd38a;
+}
+.fk-menu-line[data-state='fail'] {
+  color: #ff8a80;
+}
+.fk-menu-foot {
+  margin-top: 4px;
+  padding: 8px 10px 4px;
+  border-top: 1px solid var(--fk-border);
+  color: var(--fk-muted);
+  font-size: 12px;
+}
+.fk-menu-lines {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--fk-border);
+}
+.fk-menu-lines .fk-menu-line {
+  padding: 5px 6px;
+}
+@media (max-width: 960px) {
+  .fk-head-text {
+    display: none;
+  }
+}
+.fk-selbar-link .fk-menu-line {
+  padding: 5px 8px;
+}

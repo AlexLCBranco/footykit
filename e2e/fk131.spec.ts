@@ -4,6 +4,7 @@
 // faint until the card is hovered and the four watch marks each look different (CK-80); a copied table carries its day
 // for the gauntlet (CK-76).
 import { expect, test, type Page } from '@playwright/test';
+import { copyView } from './menu';
 
 async function open(page: Page, search: string, now = '2026-12-01T15:00:00Z') {
   const errors: string[] = [];
@@ -98,10 +99,7 @@ test('FK-131: a copied table carries its day for the gauntlet; a copied Slate do
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const errors = await open(page, '?view=table&league=eng.1');
   const copy = async () => {
-    const btn = page.getByTestId('copy').first();
-    await expect(btn).not.toHaveText('✓');
-    await btn.click();
-    await expect(btn).toHaveText('✓');
+    await copyView(page);
     return page.evaluate(async () => {
       const item = (await navigator.clipboard.read())[0]!;
       const type = 'web application/x-gauntlet-day';

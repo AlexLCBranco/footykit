@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { WcIndexEntry } from '../data/worldcup';
 import { TeamLogo } from './Bits';
 import { useFooty } from './ctx';
+import { useDismiss } from './dismiss';
 import { fitParts, searchEntries, searchFind, SECTIONS, sectionOf, sectionTarget, subHidden, subItems, type Section, type SubItem, type WcTeamEdition } from './nav';
 import { defaultPage, type Page } from './page';
 import { FocusMore, FocusSwitch } from './FocusSwitch';
@@ -24,17 +25,6 @@ const ICONS: Record<Section, ReactNode> = {
   tables: <><path d="M2 3h12M2 6.3h12M2 9.6h12M2 12.9h12" stroke="currentColor" strokeWidth="1.4" /><path d="M5 2v12" stroke="currentColor" strokeWidth="1.4" opacity=".6" /></>,
   tools: <><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2z" fill="currentColor" /><path d="M10.8 9h1.4v2.3h2.3v1.4h-2.3V15h-1.4v-2.3H8.5v-1.4h2.3z" fill="currentColor" /></>,
 };
-
-/** Closes a popover on Escape or a click outside `box`. */
-export function useDismiss(open: boolean, box: React.RefObject<HTMLElement | null>, close: () => void) {
-  useEffect(() => {
-    if (!open) return;
-    const f = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) close(); };
-    document.addEventListener('pointerdown', f);
-    document.addEventListener('keydown', f);
-    return () => { document.removeEventListener('pointerdown', f); document.removeEventListener('keydown', f); };
-  }, [open, box, close]);
-}
 
 /** The widths the parts row needs: each part's, the "More" button's and (FK-146) the "+ 4 in South America" after them.
  * Measured off screen, once per set of parts. */

@@ -1,10 +1,11 @@
 // What every view's small parts need without passing it down each level: the model, the clock and zone, and the
 // widget's events (team link, season series, standings).
 
-import { createContext, useContext } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import type { LvMark } from '../data/compContext';
 import type { LiveLayer } from '../data/live';
 import type { Model } from '../data/model';
+import type { Match } from '../data/snapshot';
 import type { TagKey, TagVariant } from './Tags';
 import type { WeatherStore } from '../slate/weather';
 import type { PicksStore } from '../slate/picks';
@@ -43,6 +44,8 @@ export interface FootyCtx {
   onStandings?: (teamId: string) => void;
   /** FK-85: a club header's league place: that league's table with the club's row outlined */
   onLeagueTable?: (league: string, teamId: string) => void;
+  /** FK-152: links to share (the app): the page on screen (with these matches outlined), a match's day; unset = none */
+  share?: { page: (games?: readonly string[]) => string; match: (m: Match) => string; /** its lines in a Slate card's "⋯" (drawn by the app, so the Slate kit carries no copy code) */ lines: (m: Match) => ReactNode };
   /** FK-84: a big day's label was clicked: open that day's Slate (the app); unset = the label is plain text */
   onBigDay?: (day: string) => void;
   /** FK-138: a player's name was clicked: open his Player page (the app); unset = names are plain text */

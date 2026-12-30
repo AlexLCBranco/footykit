@@ -1,6 +1,16 @@
 // FK-106: the header's two rows, as the e2e specs drive them: a main section on the top row, a part on the second row
 // (from "More" when it isn't on the row), and the page's own boxes (the World Cup's edition, the Tools competition).
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+
+/** FK-152: the header's Share menu → "Copy picture": resolves once the picture is on the clipboard. */
+export async function copyView(page: Page) {
+  const button = page.getByTestId('share-button');
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  const line = page.getByTestId('copy-view');
+  await expect(line).toHaveText('Copy picture');
+  await line.click();
+  await expect(line).toHaveText('Copied ✓', { timeout: 20_000 });
+}
 
 export type SectionId = 'slate' | 'matches' | 'leagues' | 'tables' | 'tools';
 export const section = (page: Page, s: SectionId) => page.getByTestId(`section-${s}`).click();

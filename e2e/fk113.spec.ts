@@ -4,6 +4,7 @@
 // notes bar and their filter, copies drawing the set marks only — and the cards, the notes and the Slate keeping their
 // exact sizes with no mark, one and four, on the full Slate and on My Slate. Same setup as fk98.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
+import { copyView } from './menu';
 
 const NOW = '2026-11-21T15:00:00Z';
 const KEY = 'fk:notes:v1';
@@ -192,10 +193,7 @@ test('FK-113 copy as image: the set marks are drawn, the faint unset eyes and th
   /** The copied image's pixels, and how many are the one bet's gold (#f4b740) or stay away's red (#ff5a5a). */
   const copy = async () => {
     // the button shows ✓ once the image is on the clipboard (and for 1.5 s after): wait for it to be ready, then for ✓
-    const btn = page.getByTestId('copy').first();
-    await expect(btn).not.toHaveText('✓');
-    await btn.click();
-    await expect(btn).toHaveText('✓');
+    await copyView(page);
     return page.evaluate(async () => {
       const items = await navigator.clipboard.read();
       const bmp = await createImageBitmap(await items[0]!.getType('image/png'));

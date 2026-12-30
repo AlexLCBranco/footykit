@@ -7,6 +7,7 @@ import type { LvMark } from '../data/compContext';
 import type { RankBy } from '../data/leagueSplits';
 import type { Focus } from '../data/focus';
 import { addDays, addMonths, monthLabel, monthOf, mondayOf, shortDay, type Model } from '../data/model';
+import type { Match } from '../data/snapshot';
 import { compMatchDays, stepDay } from '../data/slateDays';
 import { ALL_MATCHES, MY_SLATE } from '../slate/names';
 import { addDaysToSpan, parseZoom, zoomParam, zoomRange, type ZoomSpan } from '../data/zoom';
@@ -220,6 +221,31 @@ export function pageSearch(p: Page): string {
   return `?${q}`;
 }
 
+/** FK-152: at most this many outlined matches in a link. */
+export const SHARE_GAMES_MAX = 40;
+/** FK-152: the address of page `p` as a link to share: the day (month, week) on screen as `day=`, which a fresh visit does
+ * read, instead of `date=`; `games` = the matches it outlines. Nothing personal: no notes, picks or focus. */
+export function shareSearch(p: Page, games: readonly string[] = []): string {
+  const q = new URLSearchParams(pageSearch(p));
+  const zoomed = q.has('zoom');
+  if (p.view === 'day' || (q.has('date') && !zoomed)) q.set('day', p.view === 'cal' ? (p.span === 'month' || vsOf(p) ? `${p.month}-01` : p.week) : p.view === 'list' ? `${p.month}-01` : p.day);
+  q.delete('date');
+  if (p.view === 'list' && !zoomed && !vsOf(p) && p.listFrom < p.month) q.set('from', p.listFrom);
+  if (games.length) q.set('games', games.slice(0, SHARE_GAMES_MAX).join(','));
+  return `?${q}`;
+}
+/** FK-152: a match's own day, it outlined: "All matches" when it is there, else its competition's Slate. */
+export function matchDaySearch(p: Page, m: Match, model: Model): string {
+  const day = model.dayOf(m);
+  const all = (model.byDay.get(day) ?? []).some((x) => x.id === m.id) || !isLeagueViewComp(m.c);
+  return shareSearch(all ? allMatchesPage(p, day) : compSlatePage(p, m.c, day), [m.id]);
+}
+/** FK-152: the matches a link outlines (`games=`), the ones the data has. */
+export function gamesFromSearch(search: string, model: Model): string[] {
+  const ids = new Set((new URLSearchParams(search).get('games') ?? '').split(',').filter((id) => /^\d{5,12}$/.test(id)).slice(0, SHARE_GAMES_MAX));
+  return ids.size ? model.snap.matches.filter((m) => ids.has(m.id)).map((m) => m.id) : [];
+}
+
 /** FK-130: the second club a club page shows beside its own, if any. */
 export const vsOf = (p: Page): string | undefined => ((p.view === 'cal' || p.view === 'list') && p.team && p.vs && p.vs !== p.team ? p.vs : undefined);
 
@@ -236,13 +262,15 @@ export const zoomOf = (p: Page): ZoomSpan | undefined => ((p.view === 'cal' || p
 const isDay = (x: string | null): x is string => !!x && /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(`${x}T12:00:00Z`)) && addDays(x, 0) === x;
 
 /** The page a fresh visit opens: the address's view, team and span, on today. FK-148: `day=` and no view (bettracker's
- * "Football" link) opens the day view on that day; `date=`, which the app writes itself, is never read. */
+ * "Football" link) opens the day view on that day; `date=`, which the app writes itself, is never read. FK-152: every page
+ * that shows a day, week or month opens on `day=` (a shared link). */
 export function pageFromSearch(search: string, today: string, model: Model): Page {
   const q = new URLSearchParams(search);
   const p = defaultPage(today);
   const view = q.get('view');
   const day = q.get('day');
   if (!view && isDay(day)) return defaultPage(day);
+  const from = q.get('from');
   const team = q.get('team') ?? undefined;
   const litTeams = team && /^\d+(-\d+)*$/.test(team) ? [...new Set(team.split('-'))] : [];
   const span = q.get('span');
@@ -258,12 +286,16 @@ export function pageFromSearch(search: string, today: string, model: Model): Pag
     const vs = q.get('vs');
     if (vs && vs !== team && model.followed.has(vs)) {
       const m = q.get('match') ? model.snap.matches.find((x) => x.id === q.get('match')) : undefined;
-      return comparePage({ ...p, view }, team, vs, m ? model.dayOf(m) : today, m?.id);
+      return comparePage({ ...p, view }, team, vs, isDay(day) ? day : m ? model.dayOf(m) : today, m?.id);
     }
     const on = day ?? q.get('on');
-    if (isDay(on)) return view === 'cal' && !span ? teamClickPage(p, team, on, today) : teamPage(p, team, on, view);
+    if (isDay(on)) {
+      const at = view === 'cal' && !span ? teamClickPage(p, team, on, today) : teamPage(p, team, on, view);
+      return view === 'list' && from && isDay(`${from}-01`) && from < at.month ? { ...at, listFrom: from } : at;
+    }
     return { ...p, view, team };
   }
+  if (isDay(day) && (view === 'slate' || view === 'league' || view === 'grid')) p.day = day;
   if (view === 'whatif') { const l = q.get('league'); const c = q.get('cup'); return isLeague(l) ? { ...p, view, league: l } : isLpComp(c) ? { ...p, view, uclSim: true, cup: c } : { ...p, view }; }
   if (view === 'ucl') { const c = q.get('cup'); const cup = isLpComp(c) ? c : UCL_SLUG; return q.get('tab') === 'pots' && cup === UCL_SLUG ? { ...p, view, cup, uclTab: 'pots' } : { ...p, view, cup }; }
   if (view === 'slate') { const c = q.get('comp'); return isLeagueViewComp(c) ? { ...p, view, scomp: c } : q.get('mine') === '1' ? { ...p, view, smine: true } : { ...p, view }; }

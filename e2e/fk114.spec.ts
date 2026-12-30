@@ -3,6 +3,7 @@
 // unchanged, each space keeping its own styled text, the box keeping its size, the styles in the copied image.
 // Same setup as fk98.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
+import { copyView } from './menu';
 
 const NOW = '2026-11-21T15:00:00Z';
 const KEY = 'fk:notes:v1';
@@ -198,10 +199,7 @@ test('FK-114 copy as image shows the colours', async ({ page, context }) => {
   /** How many of the copied image's pixels are the note's green (#4cd98a). */
   const greens = async () => {
     // the button shows ✓ once the image is on the clipboard (and for 1.5 s after): wait for it to be ready, then for ✓
-    const btn = page.getByTestId('copy').first();
-    await expect(btn).not.toHaveText('✓');
-    await btn.click();
-    await expect(btn).toHaveText('✓');
+    await copyView(page);
     return page.evaluate(async () => {
       const items = await navigator.clipboard.read();
       const bmp = await createImageBitmap(await items[0]!.getType('image/png'));

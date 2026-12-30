@@ -4,7 +4,8 @@
 // shows the cards largest.
 
 import { useState } from 'react';
-import { COPY_PIXEL_RATIO, copyAsImage, type ClipboardExtras } from './copyAsImage';
+import { canvasToBlob, COPY_PIXEL_RATIO, renderToCanvas, writePng, type ClipboardExtras } from './copyAsImage';
+import { withStrip } from './share';
 
 /** FK-35: calendarkit's tight copy (CK-7): the cards share one 1 px divider line (a gap of -1, each card reaching 1 px
  * into the next), with COPY_MARGIN of transparent page around them. */
@@ -26,9 +27,14 @@ export function copyColumns(n: number, card: { width: number; height: number }, 
   return best;
 }
 
-/** Copies `node` (with `only`: just those matches, see isolate()). A Slate's cards are first laid out by
- * copyColumns; everything is put back after. */
+/** Copies `node` to the clipboard (see pictureOf). */
 export async function copyNode(node: HTMLElement, only?: ReadonlySet<string>, extras?: ClipboardExtras): Promise<void> {
+  await writePng(await canvasToBlob(await pictureOf(node, only), 'image/png'), extras);
+}
+
+/** The picture of `node` (with `only`: just those matches, see isolate()). A Slate's cards are first laid out by
+ * copyColumns; everything is put back after. `strip` (FK-152): the site's name and address in a thin line under it. */
+export async function pictureOf(node: HTMLElement, only?: ReadonlySet<string>, strip = false): Promise<HTMLCanvasElement> {
   const restore: (() => void)[] = [];
   if (only) restore.push(isolate(node, only));
   const cards = [...node.querySelectorAll<HTMLElement>(':scope > .fk-card')].filter((c) => c.style.display !== 'none');
@@ -41,7 +47,8 @@ export async function copyNode(node: HTMLElement, only?: ReadonlySet<string>, ex
     restore.push(() => (old === null ? node.removeAttribute('style') : node.setAttribute('style', old)));
   }
   try {
-    await copyAsImage(node, { pixelRatio: COPY_PIXEL_RATIO }, undefined, extras);
+    const canvas = await renderToCanvas(node, { pixelRatio: COPY_PIXEL_RATIO });
+    return strip ? withStrip(canvas, canvas.width / Math.max(1, node.getBoundingClientRect().width)) : canvas;
   } finally {
     restore.reverse().forEach((f) => f());
   }

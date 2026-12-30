@@ -1,7 +1,7 @@
 // FK-98: the Slate's notes bar (calendarkit's): "Notes · Switch all: PRE LIVE POST · Show notes / Hide all notes",
 // above the cards on every Slate inside footykit. Same setup as nav.spec.ts.
 import { expect, test, type Page } from '@playwright/test';
-import { section } from './menu';
+import { section, copyView } from './menu';
 
 const NOW = '2026-11-21T15:00:00Z';
 
@@ -119,8 +119,7 @@ test('FK-98: the bar is never in a copy of the Slate', async ({ page, context })
   await expect(bar).toHaveAttribute('data-capture-exclude', 'true');
   // the copied image is exactly the cards' grid (7 cards in 3 columns), with no row added for the bar: same size with the bar's buttons used or not
   const copy = async () => {
-    await page.getByTestId('copy').first().click();
-    await expect(page.getByTestId('copy').first()).toBeEnabled();
+    await copyView(page);
     return page.evaluate(async () => {
       const items = await navigator.clipboard.read();
       const blob = await items[0]!.getType('image/png');

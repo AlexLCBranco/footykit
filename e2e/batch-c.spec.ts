@@ -1,6 +1,7 @@
 // Batch C (FK-84 big days, FK-86 cup border colours, FK-91 match links). Same setup as features.spec.ts: "now" fixed
 // at 2026-11-21 12:00 Brazil time, the recorded snapshot, nothing from ESPN.
 import { expect, test, type Page } from '@playwright/test';
+import { copyView } from './menu';
 
 const NOW = '2026-11-21T15:00:00Z';
 const PALMEIRAS = '2029';
@@ -30,8 +31,7 @@ test('FK-84: a club calendar shows a final\'s label; a click opens that day\'s S
   await expect(cal.locator('[data-testid="big-day"][data-day="2026-11-24"]')).toHaveCount(0);
   // never in a copied image: tagged for the capture to skip, and the copy still works
   await expect(label).toHaveAttribute('data-capture-exclude', 'true');
-  await page.getByTestId('top-bar').getByTestId('copy').click();
-  await expect(page.getByTestId('top-bar').getByTestId('copy')).toHaveText('✓');
+  await copyView(page);
 
   await label.click();
   await expect(page).toHaveURL(/view=slate&date=2026-11-28/);
@@ -112,8 +112,7 @@ test('FK-86: strip borders: two cups differ, two leagues share one grey (played 
       w.__fkBorders = [...root.querySelectorAll<HTMLElement>('[data-testid="slate-card"] [data-testid="form-game"]:not([data-now])')].map((s) => getComputedStyle(s).boxShadow);
     }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
   });
-  await page.getByTestId('top-bar').getByTestId('copy').click();
-  await expect(page.getByTestId('top-bar').getByTestId('copy')).toHaveText('✓');
+  await copyView(page);
   const inCopy = await page.evaluate(() => (window as unknown as { __fkBorders?: string[] }).__fkBorders!);
   expect(inCopy).toEqual(sq.map((s) => s.shadow));
 

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { SNAPSHOT_URL } from './address';
 import { BUILD_INFO } from './build-info';
 import { Footy } from './components/Footy';
-import { isPage, pageFromSearch, pagePart, pageSearch, pageTitle, type Page } from './components/page';
+import { gamesFromSearch, isPage, pageFromSearch, pagePart, pageSearch, pageTitle, type Page } from './components/page';
 import { buildModel, dayKey, type Model } from './data/model';
 import type { Snapshot } from './data/snapshot';
 import { FOCUS_NAME, savedFocus, saveFocus } from './data/focus';
@@ -66,6 +66,8 @@ function useWidth() {
 function Loaded({ model }: { model: Model }) {
   const timeZone = model.timeZone;
   const [today, now] = useToday(timeZone);
+  // FK-152: the matches a shared link outlines, on the visit that opened it only (a reload is the tab's own page)
+  const [outlined] = useState(() => (isEntry(window.history.state) ? [] : gamesFromSearch(location.search, model)));
   const width = useWidth();
   const [entry, setEntry] = useState<Entry>(() => {
     const e: unknown = window.history.state;
@@ -143,7 +145,7 @@ function Loaded({ model }: { model: Model }) {
     onBack: () => window.history.back(),
     onForward: () => window.history.forward(),
   };
-  return <Footy model={model} page={entry.page} today={today} now={now} timeZone={timeZone} width={width} history={history} onPage={onPage} />;
+  return <Footy model={model} page={entry.page} today={today} now={now} timeZone={timeZone} width={width} history={history} onPage={onPage} outlined={outlined} />;
 }
 
 export function App() {

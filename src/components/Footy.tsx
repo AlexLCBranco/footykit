@@ -4,19 +4,19 @@
 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { compColorKey } from '../data/compColors';
-import { dayLabel } from '../data/model';
 import { GAUNTLET_DAY_TYPE, gauntletDayText, throughDay } from '../data/gauntletDay';
 import { DEFAULT_TRAILING } from '../data/trailing';
 import { localNotesStore } from '../slate/notes';
 import { pageWeatherStore } from '../slate/weather';
 import { Ctx, type FootyCtx } from './ctx';
-import { CopyButton } from './Copy';
+import { MatchShareLines, ShareMenu } from './ShareMenu';
+import { shareUrl } from './share';
 import { DayList } from './DayList';
 import { pickedDays, stepDay } from '../data/slateDays';
 import { localPicksStore, usePicks } from '../slate/picks';
 import { DayStrip } from './DayStrip';
 import type { RankBy } from '../data/leagueSplits';
-import { GRID_DAYS, WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, isLeague, litIn, litOf, rankIn, rankOf, lpOf, stepPage, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
+import { GRID_DAYS, WC_LATEST, allMatchesPage, historyPage, DEFAULT_CUP, DEFAULT_LEAGUE, windowClickPage, leagueViewPage, playerPage, monthStep, simLeague, isLeague, litIn, litOf, rankIn, rankOf, lpOf, stepPage, shareSearch, matchDaySearch, pagePart, teamClickPage, teamPage, zoomOf, vsOf, comparePage, type Page } from './page';
 import { CompareView } from './CompareView';
 import { ZoomView } from './ZoomView';
 import type { LeagueSlug } from '../../config/season';
@@ -36,7 +36,7 @@ import { TeamCalendar } from './TeamCalendar';
 import { TeamList } from './TeamList';
 import { saveHiddenTags, savedHiddenTags, saveTagVariant, savedTagVariant, TagMenu, TagVariantPicker, type TagVariant } from './Tags';
 import { useLive } from './useLive';
-import { playsToday } from '../data/schedule';
+import { playsToday, shownRound } from '../data/schedule';
 import type { Model } from '../data/model';
 import { addDays, addMonths } from '../data/model';
 import './footy.css';
@@ -67,6 +67,8 @@ export interface FootyProps {
   history: History;
   /** `here`: the page on screen changed a detail (its history entry is updated, not a new step) */
   onPage: (p: Page, here?: boolean) => void;
+  /** FK-152: the matches outlined when the page opens (a shared link's) */
+  outlined?: readonly string[];
   /** off in tests that must not fetch the day layer */
   live?: boolean;
 }
@@ -113,7 +115,7 @@ function Info({ model, timeZone, calendarKey }: { model: Model; timeZone?: strin
   );
 }
 
-export function Footy({ model, page, today, now, timeZone, width, history, onPage, live: liveOn = true }: FootyProps) {
+export function Footy({ model, page, today, now, timeZone, width, history, onPage, outlined, live: liveOn = true }: FootyProps) {
   const dayView = page.view === 'day' || page.view === 'slate';
   // FK-97: the picked matches; the widget itself follows them only on "My Slate" (its arrows go by the picked days)
   const picks = useMemo(() => localPicksStore(), []);
@@ -159,6 +161,14 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   }, []);
   const viewKey = `${page.view}|${page.scomp}|${page.smine}|${page.lcomp}|${page.lmode}|${page.league}|${page.round}|${page.cup}|${page.comp}|${page.uclTab}|${page.wcYear}|${page.wcTeam}|${page.wcSim}|${page.wcAt}|${page.hcomp}|${page.hseason}|${page.day}|${page.team}|${page.span}|${page.week}|${page.month}|${page.zoom?.from}|${page.zoom?.to}|${page.vs}|${page.focus}`;
   useEffect(() => selection.clear(), [viewKey, selection]);
+  // FK-152: a shared link's matches, once the first page is drawn (after the clear above)
+  const [firstPick] = useState(outlined);
+  useEffect(() => {
+    if (!firstPick?.length) return;
+    selection.set(firstPick);
+    const el = document.querySelector<HTMLElement>(`.fk-capture [data-game-id="${firstPick[0]}"]`);
+    if (el && el.getBoundingClientRect().bottom > window.innerHeight) el.scrollIntoView({ block: 'center' });
+  }, [firstPick, selection]);
   // What a copy takes: the Slate's cards, the day's list (not the map column beside it: the map is never in a copy, and
   // its space shouldn't be either), else the whole view.
   const captureTarget = () => {
@@ -193,6 +203,12 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     onCompPage: (comp) => onPage(tablesPage(page, comp, today)),
     onRules: (comp, day) => setRulesOn({ comp, edition: liveEditionOn(comp, day, model.snap) }),
     onPlayer: (id) => onPage(playerPage(page, id)),
+    share: {
+      // a League's List with no round picked shows the round being played: the link names it, so it stays that round
+      page: (games) => shareUrl(shareSearch(page.view === 'rounds' ? { ...page, round: shownRound(model, page.league ?? DEFAULT_LEAGUE, page.round, today) } : page, games)),
+      match: (m) => shareUrl(matchDaySearch(page, m, model)),
+      lines: (m) => <MatchShareLines m={m} />,
+    },
   }), [model, now, timeZone, live, tags, hiddenTags, picks, page, onPage, today, series.onSeries, series.onSeriesLeave]);
 
   // FK-49: a month back / forward beside every calendar view (disabled at the data's first / last month)
@@ -255,7 +271,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
           end={<>
             <TagVariantPicker value={tags} onChange={(v) => { setTags(v); saveTagVariant(v); }} />
             {tags !== 'off' && <TagMenu hidden={hiddenTags} onChange={(s) => { setHiddenTags(s); saveHiddenTags(s); }} />}
-            <CopyButton target={captureTarget} extras={copyDay ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(copyDay.day, copyDay.what) } : undefined} label={`Copy ${dayView ? dayLabel(page.day) : 'this view'} as an image`} />
+            <ShareMenu target={captureTarget} name={pagePart(page, model)} extras={copyDay ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(copyDay.day, copyDay.what) } : undefined} />
             <button type="button" className="fk-icon-btn" title="Quick standings" aria-label="Quick standings" onClick={() => setStandings(standings ? null : { team: page.team })} data-testid="standings-button">
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M2 2.5h12v2H2zM2 6.5h12v1.6H2zM2 10h12v1.6H2zM2 13.4h12V15H2z" /><path fill="currentColor" d="M5.2 6.5h1.2V15H5.2z" opacity=".55" /></svg>
             </button>

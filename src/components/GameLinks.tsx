@@ -35,7 +35,7 @@ export function gameLinks(model: Model, m: Match): { label: string; url: string;
 
 /** The card's game button ("⋯") and its pop-up. `extra`: more lines on top of the links (the weather, FK-39). */
 export function GameMenu({ m, extra, mark }: { m: Match; extra?: ReactNode; mark?: ReactNode }) {
-  const { model } = useFooty();
+  const { model, share } = useFooty();
   const [at, setAt] = useState<DOMRect>();
   const [s, setS] = useState(1);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -56,7 +56,7 @@ export function GameMenu({ m, extra, mark }: { m: Match; extra?: ReactNode; mark
   const label = `${model.team(m.h).name} vs ${model.team(m.a).name}`;
   const width = 320;
   const left = at ? Math.max(8, Math.min(at.left, innerWidth - width - 8)) : 0;
-  const below = at ? at.bottom + 160 < innerHeight : true;
+  const below = at ? at.bottom + (share ? 240 : 160) < innerHeight : true;
   // FK-116: drawn at the host's --slate-pop-scale, measured and placed by its drawn size
   useScaledPlace(pop, at, s, 4);
   return (
@@ -78,6 +78,7 @@ export function GameMenu({ m, extra, mark }: { m: Match; extra?: ReactNode; mark
               </li>
             ))}
           </ul>
+          {share?.lines(m)}
         </div>,
         slatePopupLayer() ?? document.body,
       )}

@@ -3,7 +3,7 @@
 // first, and ◀ ▶ beside it step to the edition before / after. The pure parts (order, neighbours) are tested alone.
 
 import { useRef, useState } from 'react';
-import { useDismiss } from './Header';
+import { useDismiss } from './dismiss';
 
 export interface Edition<T extends string | number> { value: T; label: string; tip?: string }
 

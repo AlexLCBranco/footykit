@@ -3,6 +3,9 @@
 // shows only the selected matches, without the gaps of the ones left out (isolate()).
 
 import { CopyButton } from './Copy';
+import { useFooty } from './ctx';
+import { ActionLine } from './ShareMenu';
+import { copyText } from './share';
 import { useSelection, useSelectionDays, type SelectionStore } from './selection';
 import { spanLength, spanOf, ZOOM_MAX_DAYS, type ZoomSpan } from '../data/zoom';
 
@@ -23,6 +26,7 @@ export function SelectionStyle({ store }: { store: SelectionStore }) {
 export function SelectionBar({ store, target, zoom, dayOf }: { store: SelectionStore; target: () => HTMLElement | null; zoom?: (span: ZoomSpan) => void; dayOf?: (id: string) => string | undefined }) {
   const ids = useSelection(store);
   const touched = useSelectionDays(store);
+  const { share } = useFooty();
   const span = zoom ? spanOf([...touched, ...[...ids].flatMap((id) => dayOf?.(id) ?? [])]) : undefined;
   const n = ids.size;
   if (!n && !span) return null;
@@ -32,6 +36,7 @@ export function SelectionBar({ store, target, zoom, dayOf }: { store: SelectionS
     <div className="fk-selbar" role="toolbar" aria-label="Selected matches" data-testid="selection-bar" data-capture-exclude="true" data-no-marquee="true">
       <span className="fk-selbar-count" data-testid="selection-count">{n ? `${n} match${n === 1 ? '' : 'es'} selected` : `${len} days`}</span>
       {n > 0 && <CopyButton target={target} only={ids} label={`Copy the ${n} selected match${n === 1 ? '' : 'es'} as an image`} />}
+      {n > 0 && share && <span className="fk-selbar-link"><ActionLine role="button" text="Copy link" testId="selection-link" title="A link that opens this page with these matches outlined" run={() => copyText(share.page([...ids]))} /></span>}
       {span && zoom && (
         <button type="button" className="fk-btn fk-selbar-zoom" data-testid="zoom-days" data-days={len} disabled={tooLong}
           title={tooLong ? `You can zoom on ${ZOOM_MAX_DAYS} days at most. These are ${len} days, from the first to the last one you touched.` : `Show these ${len} days as big boxes, one box per day`}

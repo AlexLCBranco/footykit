@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { litPart, part, section, where, what } from './menu';
+import { litPart, part, section, where, what, copyView } from './menu';
 
 /** FK-39: tests never call Open-Meteo: every weather request gets the recorded answer (the Etihad's hours, per venue). */
 const OPEN_METEO = JSON.parse(readFileSync(join(import.meta.dirname, '../tests/fixtures/open-meteo.json'), 'utf8')) as unknown[];
@@ -359,8 +359,7 @@ test('FK-24: Team Calendar cells on calendarkit design: scaled content, pills, t
   await expect(bar.getByTestId('copy')).toHaveText('✓');
   // and the whole view
   await page.locator('.fk-team-header').click();
-  await page.getByTestId('top-bar').getByTestId('copy').click();
-  await expect(page.getByTestId('top-bar').getByTestId('copy')).toHaveText('✓');
+  await copyView(page);
   expect(errors).toEqual([]);
 });
 
@@ -906,8 +905,7 @@ test('FK-51: no copy button inside Slate cards; the day copy and the marquee cop
   await expect(cards.getByTestId('copy')).toHaveCount(0);
   await expect(page.locator('.fk-card button[aria-label^="Copy"]')).toHaveCount(0);
   // the day copy
-  await page.getByTestId('top-bar').getByTestId('copy').click();
-  await expect(page.getByTestId('top-bar').getByTestId('copy')).toHaveText('✓');
+  await copyView(page);
   // the marquee copy: drag over two cards from the empty space below the grid's left side
   const a = (await cards.nth(0).boundingBox())!, b = (await cards.nth(2).boundingBox())!;
   await page.mouse.move(a.x + 60, a.y + a.height - 4);
@@ -950,8 +948,7 @@ test('FK-52: Slate scores sit in one column on every card of the day, on screen 
       w.__fkCapture = [...root.querySelectorAll('[data-testid="slate-card"]')].flatMap((c) => [...c.querySelectorAll('[data-testid="card-score"]')].map((s) => s.getBoundingClientRect().left - c.getBoundingClientRect().left));
     }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
   });
-  await page.getByTestId('top-bar').getByTestId('copy').click();
-  await expect(page.getByTestId('top-bar').getByTestId('copy')).toHaveText('✓');
+  await copyView(page);
   const inCopy = await page.evaluate(() => (window as unknown as { __fkCapture?: number[] }).__fkCapture!);
   expect(inCopy.length).toBe(onScreen.length);
   expect(Math.max(...inCopy) - Math.min(...inCopy)).toBeLessThanOrEqual(1);
@@ -967,8 +964,7 @@ test('fix: a copy with a team that has no logo file still copies, the crest left
   await expect(page.getByTestId('date-text')).toContainText('Nov 8');
   // (the site answers a 404; vite preview answers index.html: neither is a picture, and either failed the whole copy)
   expect(await page.request.get('/football/logos/19288.png').then((r) => r.headers()['content-type'])).not.toMatch(/^image/);
-  await page.getByTestId('top-bar').getByTestId('copy').click();
-  await expect(page.getByTestId('top-bar').getByTestId('copy')).toHaveText('✓');
+  await copyView(page);
   expect(errors).toEqual([]);
 });
 
@@ -1027,8 +1023,7 @@ test('FK-49: month arrows beside the calendar: a month each, as the bar\'s arrow
   // never in a copy
   await expect(prev).toHaveAttribute('data-capture-exclude', 'true');
   await expect(next).toHaveAttribute('data-capture-exclude', 'true');
-  await page.getByTestId('top-bar').getByTestId('copy').click();
-  await expect(page.getByTestId('top-bar').getByTestId('copy')).toHaveText('✓');
+  await copyView(page);
   // the League view's Calendar has them too
   await page.goto('/football/?view=league&comp=eng.1&mode=cal');
   const week = () => page.getByTestId('league-week').getAttribute('data-week');

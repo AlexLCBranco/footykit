@@ -12,14 +12,6 @@ A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures
 
 From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go through stuff that should be translated to footykit". Claude chat listed what CalendarKit shipped since 2026-12-15 that footykit does not have; he took all of it ("fine with everything except 6", then, after a drawing of 6, "build it if it sucks we change it back imma save a few screenshots to compare"). For FK-152 to FK-161: the model is the CalendarKit item named in each (read its code on that repo's `main`, private build), with football's own data and words. Whatever footykit already has is skipped and named in the report.
 
-### FK-152 — Share: one button for a link or a picture
-**In short:** A "Share" button gives a link to, or a picture of, exactly what is on screen.
-**Batch:** C
-**Why (owner, 2026-12-29, note 8):** from CalendarKit; model CK-103.
-**What:** As CK-103, on every page of footykit: the link opens the same page, day, club, competition and view; the picture is what is on screen without the menus. The pages' own copy buttons stay.
-**Tests:** unit: the link for a Slate day, a club's calendar and a league table. e2e: the link reopens the same view; the picture is copied.
-**Estimate:** build ~60 min · suite ~10 min
-
 ### FK-153 — Right-click works everywhere
 **In short:** A right-click on any match, club or competition opens a small menu of what can be done with it.
 **Batch:** C

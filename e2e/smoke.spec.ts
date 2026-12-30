@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { part, where, what } from './menu';
+import { part, where, what, copyView } from './menu';
 
 /** FK-39: tests never call Open-Meteo: every weather request gets the recorded answer (the Etihad's hours, per venue). */
 const OPEN_METEO = JSON.parse(readFileSync(join(import.meta.dirname, '../tests/fixtures/open-meteo.json'), 'utf8')) as unknown[];
@@ -147,8 +147,7 @@ test('marquee selection: drag over two rows, copy only them; a click clears it',
     return { w: bmp.width, h: bmp.height };
   });
   // the whole day first
-  await page.getByTestId('top-bar').getByTestId('copy').click();
-  await expect(page.getByTestId('top-bar').getByTestId('copy')).toHaveText('✓');
+  await copyView(page);
   const whole = await imageSize();
   // the list's width (≤ 1220 CSS px at pixel ratio 4, FK-102, plus FK-134's rounds column), not the list plus the map column
   const roundCol = await page.getByTestId('day-list').evaluate((e) => parseFloat(getComputedStyle(e).getPropertyValue('--fk-round-col')) || 0);
