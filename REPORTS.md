@@ -2,6 +2,17 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30 — Batch E: FK-157
+
+**Built:** v0.163.1 FK-157: on the Slate each match is its own bigger card, its time and small marks on a rail at the left. Three across on your screen, two with notes. All a card showed is still there.
+**To go back:** one line, `SLATE_PAGE_CARDS` in `src/slate/layout.ts`: `true` is the new look, `false` the old one. I tried it: the old look comes back. Just say "change the Slate back".
+**The empty place in the last row:** a "This day" card: how many matches, first and last kick-off, which leagues and cups, old rivals, clubs without a rest. In CalendarKit the day's note goes there first, but footykit has no day note yet (FK-156 is not built). When it is, the note takes the first empty place. What the card says is my choice.
+**My choices:** league and cup Slates and My Slate have the new cards too. The small squares of last and next games did not grow: bigger ones cut names like "Real Madrid".
+**Not changed:** the gauntlet's Slate, and every picture you copy or save.
+**Checked automatically:** lint, typecheck, unit (1153), build, Playwright (356), all passed on the third full run, no waiting for another repo's check. The first two runs failed one speed test: the new Slate opened too slowly on a busy PC. Fixed: it now opens about as fast as the old one. The older tests that fixed the card's size now follow the new size. The build still prints its warning about big files.
+**By hand:** only the look: do you like it better than the old one?
+**Batches still waiting:** D (FK-156), F, G, H.
+
 ## 2026-12-30 — Batch D: FK-155
 
 **Built:** v0.162.0 FK-155: Slate has a new part, "Notes": every match you wrote on, newest first, by month. At the left you pick a league or cup, a club, a month, PRE / LIVE / POST, or type a word to find. A click on the day opens that day's Slate with the match outlined. A match with a note has a small yellow "N" on Slate cards (while the notes are hidden), in the calendars, lists, tables and the Grid: point at it to read the note, click it to change it.
