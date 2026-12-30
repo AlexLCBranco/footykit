@@ -2,6 +2,18 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30 — Batch F: FK-158, FK-159, FK-160
+
+**Built:** v0.164.0 FK-158: point at a club's name on a match and a window shows its three matches before and three after, by weekend and midweek, this match marked; a click on one opens that day. v0.165.0 FK-159: every match in a club's calendar has "↗"; a day's number opens that day's Slate. v0.166.0 FK-160: the Grid (below).
+**The Grid now:** pull the days left or right with the mouse. A played match says "W 2-1" on green, grey or red. Each day says how many matches it has, and a big day has its label. "Matches" sorts. Pointing at a match lights its two clubs' rows. The date box is never cut, also over New Year.
+**Already there, skipped:** every second row lighter (only the row under the pointer got stronger), and a coming match's time in the hover.
+**Not taken from CalendarKit's eight:** the TV and "4 games in 6 days" marks (NBA only). The Slate's "REST" and "5th" marks are words in a match's hover: a cell has no room for them.
+**Different from the spec:** the Grid's key is on top, on its own line over the days, not beside List / Calendar / Grid: with all the cup names it does not fit there.
+**My choices:** the club window opens after a short rest on the name (0.2 s), so moving down a list opens nothing. It is only where the name is on a match; league tables, brackets and the club names at the left of the Grid have no "this match", so no window. It is not in the gauntlet's Slate. The Grid's order goes back to A to Z after a reload.
+**Checked automatically:** lint, typecheck, unit (1161) and build passed, no waiting for another repo's check. Playwright: 368 of 369 passed; the one that failed was an older test looking for the club's full name in the old tooltip (it is in the new window now). I changed that test and ran its file again (49 passed), not the whole suite. The build still prints its warning about big files.
+**By hand:** only the feel: is the drag smooth, and does the club window open at the right moment.
+**Batches still waiting:** D (FK-156), G (FK-161), H (FK-162).
+
 ## 2026-12-30 — Batch E: FK-157
 
 **Built:** v0.163.1 FK-157: on the Slate each match is its own bigger card, its time and small marks on a rail at the left. Three across on your screen, two with notes. All a card showed is still there.

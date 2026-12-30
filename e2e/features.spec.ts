@@ -934,9 +934,15 @@ test('FK-52: Slate scores sit in one column on every card of the day, on screen 
   expect(Math.max(...onScreen) - Math.min(...onScreen)).toBeLessThanOrEqual(1);
   const names = await page.locator('.fk-card-team .fk-team-name').evaluateAll((els) => els.map((e) => e.textContent!.length));
   expect(Math.max(...names) - Math.min(...names)).toBeGreaterThan(4);
-  // a long name is cut with "…" and its full name is on hover
+  // a long name is cut with "…" and its full name is on hover (FK-158: the head of the club's window)
   const cut = await page.locator('.fk-card-team .fk-team-name').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).length);
-  expect(await page.locator('.fk-card-team').first().getAttribute('title')).toBeTruthy();
+  const club = page.locator('button.fk-card-team').first();
+  await club.hover();
+  const id = (await club.getAttribute('data-around'))!.split('|')[0]!;
+  const teams = ((await (await page.request.get('/football/data/snapshot.json')).json()) as { teams: Record<string, { name: string }> }).teams;
+  await expect(page.getByTestId('around-popup').locator('strong')).toHaveText(teams[id]!.name);
+  await page.mouse.move(5, 5);
+  await expect(page.getByTestId('around-popup')).toHaveCount(0);
   expect(cut).toBeGreaterThanOrEqual(0);
   // in the copy: the same check while the capture is drawn (the clone takes these computed boxes)
   await page.evaluate(() => {
