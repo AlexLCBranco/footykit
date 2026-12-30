@@ -2,6 +2,17 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30 — Batch C: FK-152, FK-153, FK-154
+
+**Built:** v0.159.0 FK-152: "Share" in the top bar gives a link to the page on screen, or a picture of it. v0.160.0 FK-153: a right-click on a match, a club or a competition opens a menu with what you can do with it. v0.161.0 FK-154: "Options" and "Key" in words; Options saves your notes in a file and brings them back; a line at the bottom says the time zone and when the data was updated. v0.161.1: a fix, see Checked.
+**My choices, FK-152:** one match's Share lines are in the Slate card's "⋯" and in the right-click menu, not on every list row (no room there). The site's name on pictures is off at first. A link does not carry simulator picks, notes, the focus or a table's round. A My Slate link opens the reader's own My Slate.
+**My choices, FK-153:** a right-click on a day, a note, a link, a text box or the empty page keeps the browser's own menu.
+**My choices, FK-154:** the Tags settings moved into Options. Key explains only the marks of the open page, in simpler words; pages with no marks (like Clubs) have no Key. The time of the data turns orange when it is older than 7 hours. If a match has a note here and in the file, the file's note stays.
+**Not the same as CalendarKit's file:** the notes file has CalendarKit's shape, so one tool can read both, but each app refuses the other's file.
+**Checked automatically:** lint, typecheck, unit (1137), build, Playwright (343), all passed, no waiting for another repo's check. The first full run found one fault: the new bottom line stopped a selection box from starting at the window's bottom edge. Fixed in v0.161.1, then the full check ran again. The build still prints its warning about big files.
+**By hand:** only the look of the menus.
+**Batches still waiting:** D, E, F, G, H.
+
 ## 2026-12-30 — Batch B: FK-150, FK-151
 
 **Built:** v0.157.0 FK-150: in a league's Home / Away table (or the top / bottom half one), a click on "Home", "Away" or a half puts the teams in that order; ▲▼ says how far each is from its real place; a second click brings the real table back. v0.158.0 FK-151: every last-5 and next-3 square says the opponent's place, like "BRE 7th", also on the Relegation page and in past seasons.
