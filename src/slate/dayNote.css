@@ -1,0 +1,93 @@
+/* FK-156 (calendarkit CK-196): the day's own note, one thin line across the grid under the header line, whatever its text:
+   a longer one ends in "…" (the whole text in its hover). While it is typed in, the line grows with the text, then scrolls
+   inside. At rest the line height is the line's whole height, so a second line lies outside it. */
+.fk-daynote {
+  --fk-dn-line: 20px;
+  --fk-dn-pad: 3px;
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0 -1px -1px 0;
+  border: 1px solid var(--fk-slate-line);
+  background: #12151b;
+  color: #c9ced8;
+  font-size: 14px;
+  line-height: var(--fk-dn-line);
+}
+/* among the big cards, and on a day without matches, it stands alone */
+.fk-slate-cards > .fk-daynote,
+.fk-daynote:not(.fk-slate > .fk-daynote) {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.fk-daynote:focus-within {
+  border-color: #5ec8ff;
+}
+.fk-daynote-grow {
+  display: block;
+  position: relative;
+  height: calc(var(--fk-dn-line) + 2 * var(--fk-dn-pad));
+  overflow: hidden;
+  cursor: text;
+}
+.fk-daynote:focus-within .fk-daynote-grow {
+  height: auto;
+  max-height: calc(12 * var(--fk-dn-line) + 2 * var(--fk-dn-pad));
+}
+.fk-daynote:focus-within .fk-daynote-grow::after {
+  content: attr(data-text);
+  visibility: hidden;
+}
+.fk-daynote-grow::after,
+.fk-daynote .fk-gnote-rich {
+  display: block;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: var(--fk-dn-pad) 10px;
+  font-size: inherit;
+  line-height: var(--fk-dn-line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  /* the same line breaks in the hidden copy and in the field, scrolling or not */
+  scrollbar-gutter: stable;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.fk-daynote .fk-gnote-rich {
+  position: absolute;
+  inset: 0;
+}
+.fk-daynote .fk-gnote-rich:focus {
+  outline: none;
+}
+.fk-daynote .fk-gnote-rich:not(:focus) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  padding: 0 10px;
+  line-height: calc(var(--fk-dn-line) + 2 * var(--fk-dn-pad));
+  overflow: hidden;
+}
+.fk-daynote[data-empty] .fk-daynote-grow::before {
+  content: attr(data-hint);
+  position: absolute;
+  inset: 0;
+  padding: var(--fk-dn-pad) 10px;
+  color: var(--fk-muted);
+  pointer-events: none;
+}
+/* in a picture (Copy.tsx): the whole text, or no note */
+.fk-daynote.fk-daynote-out {
+  display: none;
+}
+.fk-daynote.fk-daynote-copy .fk-daynote-grow {
+  height: auto;
+}
+.fk-daynote.fk-daynote-copy .fk-gnote-rich {
+  display: block;
+  position: static;
+  padding: 5px 10px;
+  line-height: var(--fk-dn-line);
+  overflow: visible;
+}

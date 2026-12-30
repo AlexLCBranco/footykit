@@ -1,11 +1,15 @@
 // FK-155 (calendarkit CK-107): the Notes page's list: every match with words in one of its three notes, newest first, by
-// month, and the page's filters. Pure: NotesPage.tsx draws what these return.
+// month, and the page's filters. A day's own note (FK-156) is an entry too, before its day's matches. Pure: NotesPage.tsx draws what these return.
 
-import { filledSlots, type GameNote, type NotesMap, type Slot } from '../slate/notes';
+import { filledSlots, isDayId, type GameNote, type NotesMap, type Slot } from '../slate/notes';
 import type { Model } from './model';
 import type { Match } from './snapshot';
 
-export interface NoteEntry { match: Match; day: string; note: GameNote }
+export interface MatchEntry { match: Match; day: string; note: GameNote }
+/** A day's own note: its text is the note's first one. */
+export interface DayEntry { match?: undefined; day: string; note: GameNote }
+export type NoteEntry = MatchEntry | DayEntry;
+export const entryId = (e: NoteEntry): string => e.match?.id ?? e.day;
 
 export interface NotesFilter {
   comp?: string;
@@ -16,33 +20,47 @@ export interface NotesFilter {
   query?: string;
 }
 
-/** The matches with a note, newest first; `gone`: how many notes are on matches the data no longer has (a past season's):
+/** The days and matches with a note, newest first; `gone`: how many notes are on matches the data no longer has (a past season's):
  * without the match there is no day or team to show. */
 export function noteEntries(notes: NotesMap, model: Model): { entries: NoteEntry[]; gone: number } {
   const ids = new Set(Object.keys(notes).filter((id) => filledSlots(notes[id]!).length));
-  const entries = model.snap.matches.filter((m) => ids.has(m.id)).map((match) => ({ match, day: model.dayOf(match), note: notes[match.id]! }));
-  entries.sort((a, b) => b.day.localeCompare(a.day) || Date.parse(b.match.t) - Date.parse(a.match.t) || b.match.id.localeCompare(a.match.id));
+  const entries: NoteEntry[] = model.snap.matches.filter((m) => ids.has(m.id)).map((match) => ({ match, day: model.dayOf(match), note: notes[match.id]! }));
+  for (const id of ids) if (isDayId(id)) entries.push({ day: id, note: notes[id]! });
+  entries.sort((a, b) => {
+    const day = b.day.localeCompare(a.day);
+    if (day || !a.match || !b.match) return day || (a.match ? 1 : -1);
+    return Date.parse(b.match.t) - Date.parse(a.match.t) || b.match.id.localeCompare(a.match.id);
+  });
   return { entries, gone: ids.size - entries.length };
 }
 
 const uniq = <T>(list: T[]) => [...new Set(list)];
 /** What each filter can be set to: only what has a note (months newest first). */
-export const noteComps = (entries: readonly NoteEntry[]) => uniq(entries.map((e) => e.match.c));
-export const noteTeams = (entries: readonly NoteEntry[]) => uniq(entries.flatMap((e) => [e.match.h, e.match.a]));
+export const noteComps = (entries: readonly NoteEntry[]) => uniq(entries.flatMap((e) => (e.match ? [e.match.c] : [])));
+export const noteTeams = (entries: readonly NoteEntry[]) => uniq(entries.flatMap((e) => (e.match ? [e.match.h, e.match.a] : [])));
 export const noteMonths = (entries: readonly NoteEntry[]) => uniq(entries.map((e) => e.day.slice(0, 7)));
+
+/** "3 matches", "2 days", "3 matches and 1 day": what the page or a file of notes holds. */
+export function countText(matches: number, days: number): string {
+  const m = `${matches} match${matches === 1 ? '' : 'es'}`, d = `${days} day${days === 1 ? '' : 's'}`;
+  return !days ? m : matches ? `${m} and ${d}` : d;
+}
 
 const needle = (query?: string) => query?.trim().toLowerCase() ?? '';
 
 /** The notes a match shows: the one picked, else every one with words. */
 export const shownSlots = (note: GameNote, slot?: Slot): Slot[] => filledSlots(note).filter((s) => !slot || s === slot);
 
-/** The entries that pass every filter set. `keep`: the match being written on stays whatever its words become. */
+/** The entries that pass every filter set; a day's own note has no league, no club and no PRE / LIVE / POST, so those three
+ * leave it out. `keep`: the match being written on stays whatever its words become. */
 export function filterNotes(entries: readonly NoteEntry[], f: NotesFilter, keep?: string): NoteEntry[] {
   const q = needle(f.query);
-  return entries.filter(({ match: m, day, note }) => {
-    if (m.id === keep) return true;
-    if (f.comp && m.c !== f.comp) return false;
-    if (f.team && m.h !== f.team && m.a !== f.team) return false;
+  return entries.filter((e) => {
+    const { match: m, day, note } = e;
+    if (entryId(e) === keep) return true;
+    if (!m && (f.comp || f.team || f.slot)) return false;
+    if (f.comp && m?.c !== f.comp) return false;
+    if (f.team && m?.h !== f.team && m?.a !== f.team) return false;
     if (f.month && !day.startsWith(f.month)) return false;
     return shownSlots(note, f.slot).some((s) => note[s].toLowerCase().includes(q));
   });

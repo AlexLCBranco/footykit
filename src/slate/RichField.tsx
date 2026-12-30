@@ -111,7 +111,7 @@ function StyleBar({ field, onApply }: { field: React.RefObject<HTMLDivElement | 
  * The field for one slot of a game's note. It is drawn from the note only when what it shows differs from it (another
  * tab's save, a slot switch, an import): typing never redraws it, so the caret stays.
  */
-export function RichField({ note, slot, onChange, label, fieldRef, onKeyDown, onBlur }: { note: GameNote; slot: Slot; /** the slot's new text and the note's new fmt */ onChange: (text: string, fmt: NoteFmt | undefined) => void; label: string; fieldRef?: Ref<HTMLDivElement>; onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void; onBlur?: () => void }) {
+export function RichField({ note, slot, onChange, label, testId = 'note-text', fieldRef, onKeyDown, onBlur }: { note: GameNote; slot: Slot; /** the slot's new text and the note's new fmt */ onChange: (text: string, fmt: NoteFmt | undefined) => void; label: string; testId?: string; fieldRef?: Ref<HTMLDivElement>; onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void; onBlur?: () => void }) {
   const el = useRef<HTMLDivElement | null>(null);
   const segs = segsFor(note[slot], note.fmt?.[slot]);
   const key = JSON.stringify(segs);
@@ -140,7 +140,7 @@ export function RichField({ note, slot, onChange, label, fieldRef, onKeyDown, on
       <div
         ref={setRef}
         className="fk-gnote-text fk-gnote-rich"
-        data-testid="note-text"
+        data-testid={testId}
         contentEditable
         suppressContentEditableWarning
         role="textbox"

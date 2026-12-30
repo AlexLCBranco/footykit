@@ -39,6 +39,13 @@ export async function pictureOf(from: HTMLElement, only?: ReadonlySet<string>, s
   const node = tight?.node ?? from;
   const restore: (() => void)[] = [];
   if (only) restore.push(isolate(node, only));
+  // FK-156: the day's note goes with the whole day's picture, all its words; not with a few matches', and not empty
+  const dayNote = node.querySelector<HTMLElement>('.fk-daynote');
+  if (dayNote) {
+    const cls = only || !dayNote.querySelector('.fk-gnote-rich')?.textContent?.trim() ? 'fk-daynote-out' : 'fk-daynote-copy';
+    dayNote.classList.add(cls);
+    restore.push(() => dayNote.classList.remove(cls));
+  }
   const cards = [...node.querySelectorAll<HTMLElement>(':scope > .fk-card')].filter((c) => c.style.display !== 'none');
   if (node.matches('.fk-slate') && cards.length > 1) {
     const r = cards[0]!.getBoundingClientRect();

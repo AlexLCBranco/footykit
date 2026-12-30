@@ -34,6 +34,7 @@ import { liveEditionOn } from '../data/edition';
 import { DateBlock, PageRows } from './PageRows';
 import { StandingsPopup, useSeriesPopup } from './Popups';
 import { Slate } from './Slate';
+import { DayNote } from '../slate/DayNote';
 import { SpotsLine } from './SpotsLine';
 import { SLATE_PAGE_CARDS } from '../slate/layout';
 import './slateCards.css';
@@ -249,6 +250,8 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   else if (page.view === 'rounds') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueRounds league={page.league ?? DEFAULT_LEAGUE} round={page.round} today={today} /></Suspense>;
   else if (page.view === 'grid') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><LeagueGrid league={page.league ?? DEFAULT_LEAGUE} start={page.day} today={today} onDay={(d) => onPage({ ...page, view: 'day', team: undefined, day: d })} onStart={(d) => onPage({ ...page, day: d })} /></Suspense>;
   else if (page.view === 'notes') view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><NotesPage filter={notesFilter} onFilter={setNotesFilter} matchHref={(m) => shareUrl(matchDaySearch(page, m, model))} onSlate={() => onPage(allMatchesPage(page, today))}
+    // FK-156: a day opened from its own note has the notes on show, else that note would not be there
+    onDay={(d) => { setShowNotes(true); onPage(allMatchesPage(page, d)); }} dayHref={(d) => shareUrl(shareSearch(allMatchesPage(page, d)))}
     onMatch={openMatchDay} /></Suspense>;
   else if (page.view === 'clubs') view = <ClubsPage onClub={(id) => onPage(teamClickPage(page, id, today, today))} />;
   else if (page.view !== 'slate' && page.view !== 'spots') view = <DayList key={page.day} day={page.day} width={width} />;
@@ -263,7 +266,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   const dayPicker = dayView || spots ? <DateBlock page={page} today={today} onPage={onDayPage} stepTo={stepTo} /> : undefined;
   const notesBar = { store: notes, onShow: setShowNotes, lead: dayPicker, under: !page.scomp && !mine && <SpotsLine model={model} day={page.day} focus={page.focus} onSpot={(f) => onPage(spotsPage(page, page.day, f))} /> };
   if (spots) view = <Suspense fallback={<div className="fk-muted" style={{ padding: 14 }}>Loading…</div>}><SpotsPage day={page.day} spot={page.spot} onSpot={(spot) => onPage({ ...page, spot }, true)} onDay={(day) => onDayPage({ ...page, day })} onMatch={openMatchDay} /></Suspense>;
-  if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} lookSwitch onDay={(d) => onDayPage({ ...page, day: d })} notesBar={notesBar} cards={SLATE_PAGE_CARDS} />;
+  if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} lookSwitch onDay={(d) => onDayPage({ ...page, day: d })} notesBar={notesBar} dayNote={showNotes && <DayNote store={notes} day={page.day} />} cards={SLATE_PAGE_CARDS} />;
   // FK-75: Today's and Clubs' controls sit in the header's tabs row; the other places keep their rows under the header
   const inHeader = controlsInHeader(page, width);
   const rows = (

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { keyOf } from '../src/components/PageKey';
 import { allMatchesPage, defaultPage, matchDayPage, notesPage, pageFromSearch, pageSearch, type Page } from '../src/components/page';
 import { buildModel } from '../src/data/model';
-import { filterNotes, groupByMonth, markHits, noteComps, noteEntries, noteMonths, noteTeams, shownSlots } from '../src/data/notesList';
+import { entryId, filterNotes, groupByMonth, markHits, noteComps, noteEntries, noteMonths, noteTeams, shownSlots, type NoteEntry } from '../src/data/notesList';
 import type { Snapshot } from '../src/data/snapshot';
 import { filledSlots, type GameNote, type NotesMap } from '../src/slate/notes';
 
@@ -26,7 +26,7 @@ const notes: NotesMap = {
   '999999999': note({ post: 'a match the data no longer has' }),
 };
 const { entries, gone } = noteEntries(notes, model);
-const ids = (l: readonly { match: { id: string } }[]) => l.map((e) => e.match.id);
+const ids = (l: readonly NoteEntry[]) => l.map(entryId);
 
 describe('the list', () => {
   it('has every match with words, newest first, and counts the notes with no match', () => {

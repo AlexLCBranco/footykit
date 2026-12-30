@@ -19,6 +19,7 @@ export { loadEdition as loadWorldCup } from '../data/worldcup';
 export { matchUrl } from '../data/snapshot';
 export {
   createNotesStore,
+  DAY_NOTES_KEY,
   EMPTY_NOTE,
   localNotesStore,
   mergeNotes,

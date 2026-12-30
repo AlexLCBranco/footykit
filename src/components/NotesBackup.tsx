@@ -3,11 +3,12 @@
 // tool reads both; `format` says which app's notes they are.
 
 import { useRef, useState } from 'react';
-import { exportFile, parseExport, type NotesMap, type NotesStore } from '../slate/notes';
+import { countText } from '../data/notesList';
+import { exportFile, isDayId, parseExport, type NotesMap, type NotesStore } from '../slate/notes';
 import { NoteMarksSwitch } from './NoteMark';
 import { download, pictureDay } from './share';
 
-const held = (notes: NotesMap) => { const n = Object.keys(notes).length; return `the notes of ${n} match${n === 1 ? '' : 'es'}`; };
+const held = (notes: NotesMap) => { const ids = Object.keys(notes), days = ids.filter(isDayId).length; return `the notes of ${countText(ids.length - days, days)}`; };
 
 export function NotesBackup({ store }: { store: NotesStore }) {
   const [said, setSaid] = useState<{ text: string; bad?: boolean }>();
@@ -37,7 +38,7 @@ export function NotesBackup({ store }: { store: NotesStore }) {
         <button type="button" className="fk-btn" data-testid="notes-import" title="Add the notes from a file you saved before" onClick={() => file.current?.click()}>Import notes</button>
         <input ref={file} type="file" accept="application/json,.json" hidden data-testid="notes-file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void load(f); }} />
       </span>
-      <span className="fk-muted">Export saves all your notes in a file. Import adds a file’s notes to the ones here. If a match has a note in both, the file’s note stays.</span>
+      <span className="fk-muted">Export saves all your notes in a file. Import adds a file’s notes to the ones here. If a match or a day has a note in both, the file’s note stays.</span>
       <span className={said?.bad ? 'fk-notes-bad' : undefined} role="status" data-testid="notes-message">{said?.text}</span>
     </div>
   );

@@ -106,6 +106,10 @@ doesn't know `marks` or `fmt` must keep them when it saves the note), the same r
 them; a note belongs to the match). The gauntlet's backup already saves and restores it: it exports every localStorage
 key and saves on any change, footykit's tab included.
 
+**A day's note (FK-156, v0.169.0)** — `localStorage["fk:notes:days:v1"]` (`DAY_NOTES_KEY`): `{ "2026-11-21": { "text": string,
+"fmt"?: Seg[] } }`. `localNotesStore()` has it under its date (`get('2026-11-21').pre`), so `all()` has dates among the match
+ids. `SlateDay` does not draw it; only footykit's own Slates do.
+
 **Must know**
 - At rest the part starts no timer and no animation frame (tested: tests/slate-part.test.tsx).
 - The part imports nothing from footykit's app shell (tested).

@@ -266,6 +266,9 @@
   gap: 8px;
   margin-top: 4px;
 }
+.fk-notes-slot-day {
+  grid-template-columns: minmax(0, 1fr);
+}
 .fk-notes-slot > .fk-note-label {
   padding-top: 6px;
 }
