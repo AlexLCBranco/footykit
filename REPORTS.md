@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30 — Batch B: FK-150, FK-151
+
+**Built:** v0.157.0 FK-150: in a league's Home / Away table (or the top / bottom half one), a click on "Home", "Away" or a half puts the teams in that order; ▲▼ says how far each is from its real place; a second click brings the real table back. v0.158.0 FK-151: every last-5 and next-3 square says the opponent's place, like "BRE 7th", also on the Relegation page and in past seasons.
+**Needs your eye (FK-151):** the wider table still fits beside the side panel. But in a window 870 high, the 20th team is cut off at the bottom: the 20 rows end about 900 down. It was the same before this change (the rows did not grow), and in a window 911 high all 20 show. I shrank nothing, as you asked. Picture: docs/backlog-img/FK-151-table.png. If your window cuts the last team, say so and the rows can get about 2 px less each.
+**Not confirmed by you yet (FK-151):** the place is the opponent's place in the table on screen, not on the day of that match.
+**My choices:** the line "Ranked by away games..." stands where the colour key was, so the table does not move. Picking "Main" or clicking a team's place elsewhere shows the real table. Past seasons have no Home / Away table, so there is nothing to rank there. The Champions League's and the cups' squares are a different kind and did not change.
+**Checked automatically:** lint, typecheck, unit (1122), build, Playwright (326), all passed, no waiting for another repo's check. New: fk150 and fk151, unit and e2e. The build still prints its warning about big files.
+**By hand:** only the look of the two pages.
+**Batches still waiting:** C, D, E, F, G, H.
+
 ## 2026-12-29 — Batch A: FK-149
 
 **Built:** v0.156.0 FK-149: footykit gives the gauntlet each cup's knockout bracket as plain data. Nothing changes on screen here. The gauntlet's GT-155 waited for this.
