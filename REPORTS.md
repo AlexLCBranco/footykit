@@ -2,6 +2,18 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30 — Batch H: FK-162
+
+**Built:** v0.168.0 FK-162: on the Slate a Premier League match says how many players of each club are injured, like "ARS 3 out". Point at it: who, why, when they should be back, and "Checked 3 hours ago". A club's Calendar and List have the same list under the club's name.
+**What I found, league by league:** Premier League: yes, the official Fantasy Premier League game's public data (free, no key; it also answers GitHub's job, 101 players today). LaLiga, Serie A, Bundesliga, Ligue 1, Brasileirão: no. ESPN has an injuries address for each of them, but the list is empty; its team lists call every player "active" and its match pages say nothing. I tried only ESPN for these five. They show nothing.
+**My choices:** the mark is only on matches still to be played in the next 7 days. A player who should be back by the match's day counts as "maybe", not "out". Banned players are left out (idea I-2), and the app says so; the same source has them for the Premier League, if you want them.
+**If the source is closed for a while** (around a round's deadline): the last news stays, with the time it was really checked, for 7 days at most. News older than a day is marked as old.
+**Where it is not:** the gauntlet's Slate, two clubs side by side, a zoomed stretch, and pictures.
+**Each summer:** the clubs that come up need their number in `config/injurySources.ts`; until then they show nothing and the job's log names them.
+**Checked automatically:** lint, typecheck, unit (1189), build and Playwright (378), all passed on the first full run, no waiting for another repo's check. The build still prints its warning about big files. This report went up in a second push, after the job on GitHub was seen working.
+**By hand:** only the look: is the list over a club's calendar useful or too long (Manchester United's is 4 lines today).
+**Batches still waiting:** D (FK-156).
+
 ## 2026-12-30 — Batch G: FK-161
 
 **Built:** v0.167.0 FK-161: over the Slate's cards one line, "Spots", counts the day's clubs: "2nd match this week", "Rested", "Cup match next", "Long trip". A click opens the new page Slate › Spots on those clubs. There each match is one card with its two clubs: what each played just before, what comes just after, and how far the trip is. Every rule is on the page in plain words with a real club as the example. "Next 7 days" names the clubs day by day; a click on a column's name sorts.
