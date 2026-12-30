@@ -2,7 +2,7 @@
 // design (FK-24: TeamMonthGrid.tsx, grid.css, game-card.css): a day number, then each match as a compact card scaled to
 // the cell. Free windows (no match in that midweek or weekend window) are tinted, FIFA windows marked by the day number.
 
-import { addDays, addMonths, isPlayed, kickoffTime, monthLabel, monthOf, mondayOf, resultFor, shortDay, weekdayShort, type Model } from '../data/model';
+import { addDays, addMonths, dayLabel, isPlayed, kickoffTime, monthLabel, monthOf, mondayOf, resultFor, shortDay, weekdayShort, type Model } from '../data/model';
 import { formAt, opponentLine } from '../data/form';
 import { neutralVenue } from '../data/neutral';
 import { BigDayLabel } from './BigDay';
@@ -10,7 +10,7 @@ import { isFreeWindowDay, windowOf } from '../data/windows';
 import { teamEvents, teamFifaOn } from '../data/eventFor';
 import { matchUrl, type Match } from '../data/snapshot';
 import { withLive } from '../data/live';
-import { CompMark, FormSquares, LeaguePos, MatchTime, SeriesChip, TeamLink, TeamLogo, tieNote } from './Bits';
+import { CompMark, FormSquares, LeaguePos, MatchLink, MatchTime, SeriesChip, TeamLink, TeamLogo, tieNote } from './Bits';
 import { leaguePosition } from '../data/position';
 import { streakAt } from '../data/streak';
 import { ordinal } from '../data/tags';
@@ -54,7 +54,11 @@ export function CellMatch({ m, team, day, oppLine, mark }: { m: Match; team: str
   return (
     <article className={`fk-cell-match${r ? ` fk-res-${r}` : ''}${neutral ? ' fk-neutral' : ''}${scored ? ' fk-cell-final' : ''}${mark ? ` fk-vs-${mark}` : ''}`} data-testid="cal-match" data-game-id={m.id} data-vs={mark} title={oppLine ? undefined : oppWords(model, m, opp, home ? 'a' : 'h').join('\n')}>
       {/* the kickoff on top, played or not (calendarkit's .ck-time); a live / off match shows its state */}
-      <a className="fk-cell-time" {...link} title="Search the match on Google">{isPlayed(m) ? <span className="fk-time">{m.tbd ? 'TBD' : kickoffTime(m.t, timeZone)}</span> : <MatchTime m={m} />}</a>
+      <div className="fk-cell-first">
+        <a className="fk-cell-time" {...link} title="Search the match on Google">{isPlayed(m) ? <span className="fk-time">{m.tbd ? 'TBD' : kickoffTime(m.t, timeZone)}</span> : <MatchTime m={m} />}</a>
+        {/* FK-159: the match's own link, on every match (the time and the score are links too, but don't look it) */}
+        <MatchLink m={m} />
+      </div>
       {noteMark?.(m)}
       <div className="fk-cell-line" data-testid="cal-line">
         <TeamLink id={team} day={day} match={m.id} logoSize={16} className={r === 'L' ? 'fk-loss' : ''} />
@@ -91,6 +95,14 @@ export function CellMatch({ m, team, day, oppLine, mark }: { m: Match; team: str
       )}
     </article>
   );
+}
+
+/** FK-159 (calendarkit CK-166): a club calendar's day number opens that day's Slate, every match of the day (days without a
+ * match of the club too); plain text where there is no such page (a host). */
+export function DayNumber({ day, className, children, testId = 'day-number' }: { day: string; className: string; children: ReactNode; testId?: string }) {
+  const { onBigDay } = useFooty();
+  if (!onBigDay) return <span className={className} data-testid={testId}>{children}</span>;
+  return <button type="button" className={`${className} fk-day-link`} data-testid={testId} title={`${dayLabel(day)}: see every match of this day`} onClick={(e) => { e.stopPropagation(); onBigDay(day); }}>{children}</button>;
 }
 
 /** FK-133: the opponent's result box and last 5, drawn like the club's own (`fk-cell-tags` children). */
@@ -220,7 +232,7 @@ export function TeamCalendar({ team, span, week, month, today, showFree = true, 
           return (
             <div key={d} className={`fk-cal-cell fk-win-${w.kind}${matches.length ? ' fk-cell-game' : ''}${past ? ' fk-cell-past' : ''}${free ? ' fk-free' : ''}${out ? ' fk-out' : ''}${d === today ? ' fk-today' : ''}${fifa ? ' fk-fifa' : ''}${hl ? ' fk-hl-window' : ''}`} data-day={d} data-hl={hl || undefined} role="gridcell" title={[free ? `Free ${w.kind === 'mid' ? 'midweek' : 'weekend'} window` : '', fifa?.label ?? ''].filter(Boolean).join('\n') || undefined}>
               <div className="fk-cal-date">
-                <span className="fk-daynum">{num}</span>
+                <DayNumber day={d} className="fk-daynum">{num}</DayNumber>
                 {matches.length > 0 && <span className="fk-cal-runs">{matches.map((x) => <RunLabel key={x.id} m={x} team={team} />)}</span>}
                 <BigDayLabel day={d} className="fk-bigday-cell" team={team} />
                 {fifa && <span className="fk-fifa-dot" aria-label={fifa.label}>FIFA</span>}

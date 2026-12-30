@@ -764,6 +764,28 @@ button.fk-chip:hover {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+/* FK-159: a cell's first line, the kick-off and the match's "↗" (no taller than the time was) */
+.fk-cell-first {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.fk-cell-first > .fk-ext {
+  font-size: 12px;
+  line-height: 1;
+}
+/* FK-159: a club calendar's day number is a way to that day */
+button.fk-day-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: inherit;
+  cursor: pointer;
+}
+button.fk-day-link:hover,
+button.fk-day-link:focus-visible {
+  text-decoration: underline;
+}
 .fk-cell-score:hover,
 .fk-cell-time:hover {
   color: var(--fk-link);
@@ -4041,7 +4063,7 @@ button.fk-pos-btn:focus-visible {
   white-space: nowrap;
   min-width: 0;
 }
-.fk-zoom-day {
+.fk-zoom-cell .fk-zoom-day {
   font-size: 12px;
   font-weight: 700;
 }

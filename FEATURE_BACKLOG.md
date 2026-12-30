@@ -20,14 +20,6 @@ From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go t
 **Tests:** e2e: a day's note stays on that day only and is back after a reload.
 **Estimate:** build ~30 min · suite ~10 min
 
-### FK-159 — Club calendar: "↗" on every match, and a day's number opens that day
-**In short:** In a club's calendar every match cell gets its "↗" link, and a click on a day's number opens that day's list of every match.
-**Batch:** F
-**Why (owner, 2026-12-29, note 8):** from CalendarKit; models CK-149 and CK-166.
-**What:** As CK-149: the "↗" opens the match where footykit's match links go. As CK-166: the day's number opens the Slate of that day.
-**Tests:** e2e: both clicks from a club's month.
-**Estimate:** build ~30 min · suite ~10 min
-
 ### FK-160 — The Grid: CalendarKit's fixes
 **In short:** The Leagues Grid gets what CalendarKit's Grid got since: every second row a shade lighter, dragging sideways to move the days, and its eight fixes.
 **Batch:** F

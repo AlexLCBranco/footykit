@@ -21,7 +21,7 @@ import { BigDayLabel } from './BigDay';
 import { FormSquares } from './Bits';
 import { useFooty } from './ctx';
 import { RunLabel } from './Runs';
-import { byDayFor, CellMatch } from './TeamCalendar';
+import { byDayFor, CellMatch, DayNumber } from './TeamCalendar';
 import { TeamHeader } from './TeamHeader';
 
 /** The cells' text: the largest scale (CSS zoom, 0.05 steps) at which every cell on show fits, between these. */
@@ -165,7 +165,7 @@ export function ZoomView({ team, span, today, onBack, backLabel, onMove }: { tea
               data-testid="zoom-cell" data-day={d} style={{ gridRow: row, gridColumn: col }} aria-current={d === today ? 'date' : undefined}>
               <div className="fk-zoom-in">
                 <span className="fk-zoom-dayline">
-                  <span className="fk-zoom-day" data-testid="zoom-day">{zoomDayHead(d)}</span>
+                  <DayNumber day={d} className="fk-zoom-day" testId="zoom-day">{zoomDayHead(d)}</DayNumber>
                   {d === today && <span className="fk-today-pill">Today</span>}
                   {matches.map((x) => <RunLabel key={x.id} m={x} team={team} />)}
                   <BigDayLabel day={d} className="fk-bigday-cell" team={team} />
