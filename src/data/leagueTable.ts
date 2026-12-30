@@ -35,15 +35,23 @@ function add(t: Tally, gf: number, ga: number, away: boolean) {
   if (away) t.awayGf += gf;
 }
 
+/** FK-150: a table of only some of each team's games (its home games, its games against the top half). */
+export interface Counted {
+  /** this match counts in `team`'s record */
+  game(team: string, m: Match): boolean;
+  /** the teams of `group` can be compared by their matches against each other (else head-to-head is skipped) */
+  h2h(group: readonly string[]): boolean;
+}
+
 /** Head-to-head among `group`: each team's tally over the group's matches against each other, and whether all
  * of them (home and away for every pair) are played. */
-export function headToHead(group: string[], played: Match[], all: Match[]): { tally: Map<string, Tally>; complete: boolean } {
+export function headToHead(group: string[], played: Match[], all: Match[], only?: Counted): { tally: Map<string, Tally>; complete: boolean } {
   const set = new Set(group);
   const tally = new Map(group.map((t) => [t, empty()]));
   for (const m of played) {
     if (!set.has(m.h) || !set.has(m.a)) continue;
-    add(tally.get(m.h)!, m.hs!, m.as!, false);
-    add(tally.get(m.a)!, m.as!, m.hs!, true);
+    if (!only || only.game(m.h, m)) add(tally.get(m.h)!, m.hs!, m.as!, false);
+    if (!only || only.game(m.a, m)) add(tally.get(m.a)!, m.as!, m.hs!, true);
   }
   const mutual = all.filter((m) => set.has(m.h) && set.has(m.a) && m.st !== 'can');
   const pairs = group.length * (group.length - 1); // each ordered pair meets once at home
@@ -79,13 +87,14 @@ export function leagueTable(snap: Pick<Snapshot, 'matches' | 'tables' | 'teams'>
 /** The ranking rules a table needs (a league's, or a CONMEBOL group's). */
 export type RankRules = Pick<LeagueRules, 'tiebreak' | 'h2hWhenPlayed' | 'h2hTwoOnly' | 'endOnly'>;
 
-/** A table of `members` from `all` their matches against each other (league or group), ranked by `rules`. */
-export function rankTable(members: string[], all: Match[], rules: RankRules, name: (t: string) => string): { rows: LeagueRow[]; complete: boolean } {
+/** A table of `members` from `all` their matches against each other (league or group), ranked by `rules`; `only`: by the
+ * points and tie-breakers of that part of each team's games (whether the season is over still looks at every match). */
+export function rankTable(members: string[], all: Match[], rules: RankRules, name: (t: string) => string, only?: Counted): { rows: LeagueRow[]; complete: boolean } {
   const played = all.filter(isPlayed);
   const tally = new Map(members.map((t) => [t, empty()]));
   for (const m of played) {
-    add(tally.get(m.h)!, m.hs!, m.as!, false);
-    add(tally.get(m.a)!, m.as!, m.hs!, true);
+    if (!only || only.game(m.h, m)) add(tally.get(m.h)!, m.hs!, m.as!, false);
+    if (!only || only.game(m.a, m)) add(tally.get(m.a)!, m.as!, m.hs!, true);
   }
   const complete = all.length > 0 && all.every((m) => isPlayed(m) || m.st === 'can');
   const criteria = [...rules.tiebreak, ...(complete ? rules.endOnly ?? [] : [])];
@@ -97,7 +106,8 @@ export function rankTable(members: string[], all: Match[], rules: RankRules, nam
     let h2h: Map<string, Tally> | undefined;
     if (c.startsWith('h2h')) {
       if (rules.h2hTwoOnly && group.length !== 2) return split(group, from + 1);
-      const hh = headToHead(group, played, all);
+      if (only && !only.h2h(group)) return split(group, from + 1);
+      const hh = headToHead(group, played, all, only);
       if (rules.h2hWhenPlayed && !hh.complete) return split(group, from + 1);
       h2h = hh.tally;
     }

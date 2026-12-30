@@ -12,19 +12,6 @@ A batch from the owner (2026-12-29, Claude chat, 27 numbered notes with pictures
 
 From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go through stuff that should be translated to footykit". Claude chat listed what CalendarKit shipped since 2026-12-15 that footykit does not have; he took all of it ("fine with everything except 6", then, after a drawing of 6, "build it if it sucks we change it back imma save a few screenshots to compare"). For FK-152 to FK-161: the model is the CalendarKit item named in each (read its code on that repo's `main`, private build), with football's own data and words. Whatever footykit already has is skipped and named in the report.
 
-### FK-150 — League table: rank it by home, away or half
-**In short:** In a league's Home / Away table, a click on "Home" or "Away" re-orders the whole table by that record and renumbers the places.
-**Batch:** B
-**Why (owner, 2026-12-29, note 13, picture of the Premier League's Home / Away table in overall order):** "there should be a system here where i get the dynamic standing for away games the standing placements should change if i select something here the standing have to be insnaely dynamic like that".
-**What:**
-1. Where: the "Home / Away" and "vs top / bottom half" sets of a league's table (`src/components/LeagueTablePage.tsx`, `src/data/leagueSplits.ts`). Today both list the teams in the overall order.
-2. A click on a group's heading ("Home", "Away", "vs top half", "vs bottom half") ranks the table by that record: points, then the league's own tie-breakers on that record's numbers. The heading is marked as the one ranked by; a click on it again goes back to the overall order.
-3. While ranked: the "#" column is the place in that ranking, with ▲▼ and a number beside it saying how far that is from the team's overall place ("▲6"). The zone bars (Champions League, relegation) are not drawn, since they belong to the real table; a line over the table says "Ranked by away games. Click Away again for the real table."
-4. It follows everything the table already follows: the "after N rounds" stepper, lit rows (FK-147), the edition picker.
-5. The ranking picked is in the address, so ← → and a reload keep it.
-**Tests:** unit: the order and the ▲▼ for home, away and each half, with a tie. e2e: click Away, the first row and its "#" change; click again, the real table is back; the stepper re-ranks it.
-**Estimate:** build ~60 min · suite ~10 min
-
 ### FK-151 — League table squares: the opponent's place
 **In short:** Each last-5 and next-3 square in a league's table says the opponent's place after its name, like "BRE 7th".
 **Batch:** B

@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-30
+- FK-150 — League table: rank it by home, away or half (v0.157.0) — In a league's Home / Away table (or the top / bottom half one), a click on "Home" or "Away" puts the teams in that order with new places, and ▲▼ says how far each one is from its real place; a second click brings the real table back.
+
 ## 2026-12-29
 - FK-149 — Cup brackets handed to the gauntlet (v0.156.0) — Nothing changes on screen here: footykit now gives the gauntlet the knockout bracket of 12 cups and of the World Cups, so its Bracket widget can show them.
 

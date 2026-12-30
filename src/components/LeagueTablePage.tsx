@@ -21,7 +21,7 @@ import { StakeTagsNow } from './Stakes';
 import { useFooty } from './ctx';
 import './ucl.css';
 import { SplitTable } from './SplitTable';
-import { countedMatches, LEAGUE_SETS, resultOf, setRecords, splitGames, topHalf, type LeagueSet, type Rec, type ResKey, type SplitKey } from '../data/leagueSplits';
+import { countedMatches, LEAGUE_SETS, rankedBy, resultOf, setOfRank, setRecords, splitGames, topHalf, type LeagueSet, type RankBy, type Rec, type ResKey, type SplitKey } from '../data/leagueSplits';
 import { useHoverPopup } from './hoverPopup';
 import { useLvMark } from './markCtx';
 import { rowMarked } from '../data/compContext';
@@ -156,9 +156,31 @@ function MoveCell({ mv, n }: { mv?: Move; n: number }) {
   );
 }
 
+/** FK-150: a ranked table's place against the real table's: green ▲6 = six places higher here, red ▼2, grey – */
+function RankMoveCell({ mv }: { mv?: Move }) {
+  if (!mv) return <td className="fk-lt-move" />;
+  const cls = mv.delta > 0 ? 'up' : mv.delta < 0 ? 'down' : 'same';
+  const d = Math.abs(mv.delta);
+  return (
+    <td className={`fk-lt-move fk-lt-move-${cls}`} title={`${ordinal(mv.was)} in the real table${d ? `: ${d} place${d === 1 ? '' : 's'} ${mv.delta > 0 ? 'higher' : 'lower'} here` : ', the same place as here'}`} data-testid="lt-rank-move" data-delta={mv.delta}>
+      {mv.delta > 0 ? `▲${d}` : mv.delta < 0 ? `▼${d}` : '–'}
+    </td>
+  );
+}
+
+/** FK-150: the record the table is ranked by (the page's, `Page.rank`); no `onRank`: the headings are plain words. */
+export interface RankProps { rank?: RankBy; onRank?: (by?: RankBy) => void }
+/** What the ranked table counts, and its heading's short name. */
+const RANK_WORDS: Record<RankBy, { games: string; name: string }> = {
+  home: { games: 'home games', name: 'Home' },
+  away: { games: 'away games', name: 'Away' },
+  top: { games: 'games against the top half', name: 'vs top half' },
+  bottom: { games: 'games against the bottom half', name: 'vs bottom half' },
+};
+
 const zoneAt = (zones: LeagueZone[], pos: number) => zones.find((z) => pos >= z.from && pos <= z.to);
 
-export default function LeagueTablePage({ league, today, onRace, lit, onLit }: LitProps & { league: LeagueSlug; today: string; /** FK-72: open this league's relegation race */ onRace?: () => void }) {
+export default function LeagueTablePage({ league, today, onRace, lit, onLit, rank, onRank }: LitProps & RankProps & { league: LeagueSlug; today: string; /** FK-72: open this league's relegation race */ onRace?: () => void }) {
   const { model } = useFooty();
   // FK-82: the League view's outline (a competition icon's click)
   const lvMark = useLvMark();
@@ -202,15 +224,20 @@ export default function LeagueTablePage({ league, today, onRace, lit, onLit }: L
     return cfg && { kind: cfg.kind, open: !!cfg.maybe, tip: `${cfg.label}${cfg.maybe ? `\nOnly ${cfg.maybe}` : ''}` };
   });
   // FK-81: the column set, and every record counted from the same matches as the table shown (rounds 1..n)
-  const [set, setSet] = useState<LeagueSet>('main');
+  const [setPick, setSetPick] = useState<LeagueSet>('main');
+  // FK-150: a ranked table shows the columns it is ranked by; other columns are the real order again
+  const set = rank ? setOfRank(rank) : setPick;
+  const setSet = (s: LeagueSet) => { setSetPick(s); if (rank && s !== set) onRank?.(undefined); };
+  const rankBy = (by: RankBy) => { setSetPick(setOfRank(by)); onRank?.(rank === by ? undefined : by); };
   const played = useMemo(() => countedMatches(model.snap, league, n, latest), [model, league, n, latest]);
   const order = useMemo(() => table.rows.map((r) => r.team), [table]);
   const top = useMemo(() => topHalf(order), [order]);
   // FK-147: the rows lit by a click
   const picks = useLitRows({ lit, onLit }, order);
+  const ranked = useMemo(() => (rank && !fresh ? rankedBy(model.snap, league, table.rows, n, latest, rank) : undefined), [model, league, table, n, latest, rank, fresh]);
   const recs = useMemo(() => (set === 'main' ? undefined : setRecords(order, played, set)), [order, played, set]);
   const half = Math.ceil(order.length / 2);
-  const groups: [SplitKey, SplitKey] = set === 'halves' ? ['top', 'bottom'] : ['home', 'away'];
+  const groups: [RankBy, RankBy] = set === 'halves' ? ['top', 'bottom'] : ['home', 'away'];
   const groupHead: Record<SplitKey, { label: string; tip: string }> = {
     all: { label: '', tip: '' },
     home: { label: 'Home', tip: 'Games at its own ground' },
@@ -239,27 +266,30 @@ export default function LeagueTablePage({ league, today, onRace, lit, onLit }: L
           {LEAGUE_SETS.map((s) => <button key={s.key} type="button" role="radio" aria-checked={s.key === set} className={s.key === set ? 'fk-chip-btn fk-chip-on' : 'fk-chip-btn'} title={s.tip} data-value={s.key} data-text={s.label} onClick={() => setSet(s.key)} data-testid="lt-set">{s.label}</button>)}
         </span>
         {onRace && <button type="button" className="fk-btn" onClick={onRace} title="Who is in the drop zone, who is close, and the games left" data-testid="lt-race">Relegation race</button>}
-        <span className="fk-ucl-key">
+        {ranked ? <span className="fk-lt-ranked" data-testid="lt-ranked">Ranked by {RANK_WORDS[rank!].games}. Click {RANK_WORDS[rank!].name} again for the real table.</span> : <span className="fk-ucl-key">
           {legend.map((z) => <span key={z.kind} className={`fk-ucl-zone-key fk-lz-${z.kind}`}>{z.label}</span>)}
           {rules.zones.some((z) => z.maybe) && <span className="fk-ucl-zone-key fk-lz-maybe-key">hatched: only with some outcomes</span>}
-        </span>
+        </span>}
       </div>
       <LeagueLeaders league={league} today={today} picked={picks.teams.length > 0 && <PickedBox league={league} teams={picks.teams} rows={table.rows} places={now.rows} when={when} today={today} />}>
       <SplitTable key={set} className="fk-table fk-ucl-table" testId="league-split" head={set === 'main' ? <tr>
             <th>#</th><th className="fk-lt-move" title="Places moved since the round before"></th><th className="fk-tl">Team</th><th title="Points">Pts</th><th title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th><th title="Goals scored">GF</th><th title="Goals let in">GA</th><th title="Goal difference: scored minus let in">GD</th>
             <th className="fk-tl" title="The last 5 league results and the next 3 league matches">Last 5 · next 3</th>
           </tr> : <>
-            <tr className="fk-lt-groups"><th colSpan={3} />{groups.map((g) => <th key={g} colSpan={7} className="fk-lt-gstart" title={groupHead[g].tip} data-testid="lt-group">{groupHead[g].label}</th>)}</tr>
-            <tr><th>#</th><th className="fk-lt-move" title="Places moved since the round before"></th><th className="fk-tl">Team</th>{REC_HEAD(true)}{REC_HEAD(true)}</tr>
-          </>} rows={table.rows.map((r, i) => {
-            const z = zones[i];
+            <tr className="fk-lt-groups"><th colSpan={3} />{groups.map((g) => <th key={g} colSpan={7} className="fk-lt-gstart" aria-sort={ranked && rank === g ? 'descending' : undefined} title={onRank && !fresh ? undefined : groupHead[g].tip} data-testid="lt-group">
+              {onRank && !fresh ? <button type="button" className={`fk-lt-rankby${rank === g ? ' fk-lt-rankby-on' : ''}`} aria-pressed={rank === g} title={`${groupHead[g].tip}\n${rank === g ? 'Click to go back to the real table' : 'Click to put the teams in order of these games only'}`} onClick={() => rankBy(g)} data-testid="lt-rank-by" data-by={g}>{groupHead[g].label}</button> : groupHead[g].label}
+            </th>)}</tr>
+            <tr><th>#</th><th className="fk-lt-move" title={ranked ? 'Places higher (▲) or lower (▼) than in the real table' : 'Places moved since the round before'}></th><th className="fk-tl">Team</th>{REC_HEAD(true)}{REC_HEAD(true)}</tr>
+          </>} rows={(ranked?.rows ?? table.rows).map((r, i) => {
+            // the zones belong to the real table's places
+            const z = ranked ? undefined : zones[i];
             const end = !!z && zones[i + 1]?.kind !== z.kind;
             const tip = [z?.tip ?? '', fresh ? 'No games yet: every team has 0 points' : r.level ? 'Level with another team on every rule the data allows (shared place)' : ''].filter(Boolean).join('\n');
             const pick = picks.row(r.team);
             return (
               <tr key={r.team} {...pick.props} className={`${z ? `fk-lz-${z.kind}` : ''}${z?.open ? ' fk-lz-maybe' : ''}${end ? ' fk-zone-end' : ''}${rowMarked(lvMark, r.team) ? ' fk-row-mark' : ''}${pick.className}`} data-testid="league-row" data-team={model.team(r.team).abbr} data-outline={rowMarked(lvMark, r.team) || undefined}>
                 <td className="fk-rank" title={tip || undefined}>{fresh ? '–' : r.rank}{!fresh && r.level && <span className="fk-ucl-eq">=</span>}</td>
-                <MoveCell mv={mvs?.get(r.team)} n={n} />
+                {ranked ? <RankMoveCell mv={ranked.moves.get(r.team)} /> : <MoveCell mv={mvs?.get(r.team)} n={n} />}
                 <td className="fk-tl fk-ucl-team"><TeamLink id={r.team} day={today} label="short" />{n >= latest && <StakeTagsNow league={league} team={r.team} />}</td>
                 {recs ? <>
                   <RecCells team={r.team} group={groups[0]} r={recs.get(r.team)![0]} />

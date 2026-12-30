@@ -622,6 +622,32 @@
 .fk-ucl-table .fk-lt-gstart {
   border-left: 1px solid var(--fk-border);
 }
+/* FK-150: a group's heading ranks the table by its record; the one ranked by is lit */
+.fk-lt-rankby {
+  border: 0;
+  padding: 0 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.fk-lt-rankby:hover,
+.fk-lt-rankby:focus-visible {
+  color: var(--fk-text);
+  background: var(--fk-surface-2);
+}
+.fk-lt-rankby-on,
+.fk-lt-rankby-on:hover {
+  color: var(--fk-accent);
+  text-decoration: underline solid 2px;
+}
+.fk-lt-ranked {
+  font-size: 13px;
+  color: var(--fk-accent);
+}
 /* the numbers that list their games on hover (a click pins the list), calendarkit CK-18 */
 .fk-lt-rec {
   cursor: pointer;
