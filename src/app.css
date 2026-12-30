@@ -72,6 +72,11 @@ body {
   line-height: 15px;
   white-space: nowrap;
   cursor: default;
+  /* a selection box can start on its empty part, as on any empty page (FK-132); only its words take the mouse */
+  pointer-events: none;
+}
+.app-footer > * {
+  pointer-events: auto;
 }
 .app-facts {
   overflow: hidden;
