@@ -32,7 +32,7 @@ A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures
 **Batch:** B
 **Why (owner, 2026-12-31, notes 21 and 22, "we gotta fix the view of all our websites on smaller screens and split screens man its fucking terrible", "focus on calendarkit for those"):** CalendarKit goes first (CK-201) and writes the rules down; this item is the same pass here.
 **What:**
-1. Blocked until CalendarKit's CK-201 is built: read its `docs/NARROW.md` on that repo's `main` and follow the same rules and widths (1280, 960, 720 px).
+1. Blocked until CalendarKit's CK-201 is built: read its `docs/NARROW.md` on that repo's `main` and follow the same rules and sizes (this site is private: the owner's screens only, by his standing rule written in that file).
 2. Every page: no sideways scroll, no text over other text, every control reachable.
 3. A Playwright walk at those widths fails on sideways overflow or overlapping boxes, in the full check.
 4. The report lists what each page drops at each width.
