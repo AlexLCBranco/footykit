@@ -7,7 +7,7 @@
 // same `SlateCard` the whole-day Slate is made of, with the same inputs, so there is one card code.
 
 import { compPageUrl } from '../data/compPage';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { Ctx, useFooty, type FootyCtx } from '../components/ctx';
 import { useSeriesPopup } from '../components/Popups';
 import { Slate, SLATE_VARS, SlateCard } from '../components/Slate';
@@ -15,9 +15,9 @@ import { useStreakPopup } from '../components/Streak';
 import { useLive } from '../components/useLive';
 import { EMPTY_LIVE, withLive } from '../data/live';
 import type { Model } from '../data/model';
-import { SLATE_CARD_WIDTH } from './layout';
+import { SLATE_CARD_WIDTH, slateWideVars } from './layout';
 import { findMatch } from './matches';
-import { EMPTY_NOTE, type SlateNotes } from './notes';
+import { localNotesStore, type SlateNotes } from './notes';
 import type { PicksStore } from './picks';
 import { pageWeatherStore, useMatchWeather } from './weather';
 import '../components/footy.css';
@@ -27,7 +27,8 @@ export interface SlateHostProps {
   data: Model;
   /** IANA zone for kickoff times and days; default: the browser's (must be the one `data` was built with) */
   timeZone?: string;
-  /** the matches' notes (localNotesStore()); none: info-only cards */
+  /** the matches' notes (localNotesStore()): a note box on every card; none: cards without the box. FK-163: those have the
+   *  eyes and the note in one line, read from and saved in localNotesStore() */
   notes?: SlateNotes;
   /** the address a team name opens in a new tab (teamCalendarUrl); none: team names are plain text */
   teamLink?: (teamId: string, day: string) => string;
@@ -89,7 +90,7 @@ function SlateFrame({ day, className, width, children, host }: { day: string; cl
 export function SlateDay({ day, width = 1840, ...host }: SlateDayProps) {
   return (
     <SlateFrame day={day} className="" width={width} host={host}>
-      {() => <Slate day={day} notes={host.notes ?? NO_NOTES} showNotes={!!host.notes} />}
+      {() => <Slate day={day} notes={host.notes ?? localNotesStore()} showNotes={!!host.notes} />}
     </SlateFrame>
   );
 }
@@ -97,20 +98,24 @@ export function SlateDay({ day, width = 1840, ...host }: SlateDayProps) {
 export interface SlateMatchCardProps extends SlateHostProps {
   /** the match (an id from `slateMatches`) */
   matchId: string;
-  /** the card's width (CSS px); default: the Slate's card width (561) without notes, the room it is given with notes */
+  /** the card's width (CSS px); default: the Slate's card width (561) without notes, the room it is given with notes.
+   *  FK-163: without notes a wider one is filled, the room going right of the game squares */
   width?: number;
+  /** FK-163: the person's bets on the match, one short line each ("Brighton G ×2 · won"), drawn right of the game squares
+   *  while notes are hidden: one beside each team, a third and later one behind "+1"; none: nothing */
+  bets?: readonly string[];
 }
 
 /** The card with the live layer merged in and its weather (asked for only when the host turned `weather` on). */
-function OneCard({ data, matchId, day, live, notes, now }: { data: Model; matchId: string; day: string; live: FootyCtx['live']; notes?: SlateNotes; now?: number }) {
+function OneCard({ data, matchId, day, live, notes, now, width, bets }: { width?: number; bets?: readonly string[]; data: Model; matchId: string; day: string; live: FootyCtx['live']; notes?: SlateNotes; now?: number }) {
   const { weather } = useFooty();
   const list = useMemo(() => { const m = findMatch(data, matchId); return m ? withLive([m], live) : []; }, [data, matchId, live]);
   const wx = useMatchWeather(list, weather, now);
   const m = list[0];
   if (!m) return null;
   return (
-    <div className={`fk-slate fk-slate-one${notes ? ' fk-slate-notes' : ''}`} style={SLATE_VARS}>
-      <SlateCard m={m} day={day} notes={notes} wx={wx.get(m.id)} />
+    <div className={`fk-slate fk-slate-one${notes ? ' fk-slate-notes' : ''}`} style={notes ? SLATE_VARS : { ...SLATE_VARS, ...slateWideVars(width) } as CSSProperties}>
+      <SlateCard m={m} day={day} notes={notes} store={localNotesStore()} bets={bets} wx={wx.get(m.id)} />
     </div>
   );
 }
@@ -120,20 +125,17 @@ function OneCard({ data, matchId, day, live, notes, now }: { data: Model; matchI
  * with `live`). Any match of the snapshot (FK-99: also one of a club that is not followed, picked on a league's or a
  * cup's Slate). Draws nothing for an id the snapshot does not have.
  */
-export function SlateMatchCard({ matchId, width, ...host }: SlateMatchCardProps) {
+export function SlateMatchCard({ matchId, width, bets, ...host }: SlateMatchCardProps) {
   const m = findMatch(host.data, matchId);
   // the card is drawn as on its own day in footykit (its "last games" and tags are worked out as of that day)
   const day = m ? host.data.dayOf(m) : '';
   if (!m) return null;
   return (
     <SlateFrame day={day} className=" fk-slate-single" width={width ?? (host.notes ? undefined : SLATE_CARD_WIDTH)} host={host}>
-      {(live) => <OneCard data={host.data} matchId={matchId} day={day} live={live} notes={host.notes} now={host.now} />}
+      {(live) => <OneCard data={host.data} matchId={matchId} day={day} live={live} notes={host.notes} now={host.now} width={width} bets={bets} />}
     </SlateFrame>
   );
 }
-
-/** Info-only cards: Slate never reads the store when notes are hidden. */
-const NO_NOTES: SlateNotes = { get: () => EMPTY_NOTE, set: () => undefined, flush: () => undefined, subscribe: () => () => undefined };
 
 /** A followed club's Team Calendar around `day`, for a host outside footykit (opened in a new tab). */
 export function teamCalendarUrl(teamId: string, day: string, base = '/football/'): string {

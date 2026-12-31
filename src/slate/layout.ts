@@ -40,6 +40,28 @@ export const SLATE_CARD_HEIGHT = SLATE_INFO_HEIGHT + SLATE_ROW_GAP + SLATE_VENUE
 export const SLATE_NOTE_GAP = 14;
 export const SLATE_NOTE_MIN = 300;
 
+/**
+ * FK-163: a card with a host's bets: they take the room right of the squares, before the price. In a card of the usual
+ * width that room comes from the names (149 → SLATE_BET_NAME), the streak and the small tags' column (a host's cards have
+ * no tags but the certain ones: with one on the card, its column stays, the second list); a wider card gives them more.
+ */
+export const SLATE_BET_NAME = 120;
+const betTracks = (tags: boolean) => {
+  const { at, logo, tags: tag, games, odds } = SLATE_ROW_TRACKS;
+  return [at, logo, SLATE_BET_NAME, 24, ...(tags ? [tag] : []), games].map((v) => `${v}px`).join(' ') + ` minmax(0, 1fr) ${odds}px`;
+};
+/** FK-163: one card alone (SlateMatchCard, notes hidden) in a wider place than the card: it fills it, the room going right
+ * of the squares. Nothing for the usual width or less. */
+export const slateWideVars = (width: number | undefined): Record<string, string> => {
+  if (!width || width <= SLATE_CARD_WIDTH) return {};
+  const { odds, ...rest } = SLATE_ROW_TRACKS;
+  return {
+    '--fk-slate-card-w': `${width}px`,
+    '--fk-slate-info': `${width - 2 * (SLATE_CARD_PAD + SLATE_CARD_BORDER)}px`,
+    '--fk-slate-tracks': `${Object.values(rest).map((v) => `${v}px`).join(' ')} minmax(${odds}px, 1fr)`,
+  };
+};
+
 /** The layout as CSS variables on the Slate grid. */
 export const slateVars = () => ({
   '--fk-slate-strip': `${SLATE_STRIP}px`,
@@ -52,6 +74,8 @@ export const slateVars = () => ({
   '--fk-slate-card-w': `${SLATE_CARD_WIDTH}px`,
   '--fk-slate-note-col': `${SLATE_CARD_WIDTH + SLATE_NOTE_GAP + SLATE_NOTE_MIN}px`,
   '--fk-slate-tracks': Object.values(SLATE_ROW_TRACKS).map((v) => `${v}px`).join(' '),
+  '--fk-slate-bet-tracks': betTracks(false),
+  '--fk-slate-bet-tracks-tags': betTracks(true),
 });
 
 /**

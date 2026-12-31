@@ -14,19 +14,6 @@ From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go t
 
 A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the footykit ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
-### FK-163 — Slate card without notes: eyes at the right, a place for bets, and the note on the bottom line
-**In short:** The small football Slate card (notes hidden) gets the eyes at its right edge, room for bets beside the game squares and a one-line note under the teams.
-**Batch:** A
-**Why (owner, 2026-12-31, notes 5 and 9, "WHERE ARE THEY EYES FOR THE FOOTBALL GAMES" and "this is what the combined slate should look like use the extra space with the smaller soccer cells to put something gimme some options"; of three drawings he picked C, bets on the right and the note on the bottom line):** the pictures showed the football Slate's small cards three across (FT, league, R18, "1/2", Spurs 11th 1, Brighton 3rd 1, "D1", the game squares, the stadium under them): empty to the right of the squares and to the right of the stadium's name, and no eyes. The eyes exist only with notes shown (FK-113).
-**What:**
-1. The eyes: on a card with notes hidden, the eyes of FK-113 sit at the card's right edge, on the first team's line, with the same menu and the same saved mark. The card's size does not change.
-2. A bets place: the card (and the slatekit build the gauntlet uses) takes an optional list of short lines to draw to the right of the game squares, one per team line, right-aligned before the eyes ("Brighton G ×2 · won"); a third and later line folds into "+2", opened on hover. FootyKit itself passes none: the gauntlet does (GT-164).
-3. The note: on the bottom line, after the stadium's name, the match's note in one line ("PRE ⇄" and the text, cut with "…" at the card's edge, whole on hover); a click opens the note to write, as the pencil does today. No note, nothing drawn.
-4. On the FootyKit site and in the Football Slate widget alike.
-**Chosen in Claude chat, not yet confirmed by the owner:** the "+2" fold from the third bet line; the note cut to one line.
-**Tests:** e2e: a card with notes hidden shows the eyes and saves a mark; with two bet lines passed it draws them; with a note it shows one line of it.
-**Estimate:** build ~50 min · suite as the repo's full check
-
 ### FK-164 — Narrow windows and split screen
 **In short:** Every page of FootyKit stays usable in a half-screen window.
 **Batch:** B

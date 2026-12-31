@@ -52,7 +52,16 @@ function NoteHead({ slot, onSwitch }: { slot: GameNote['shown']; onSwitch?: () =
   );
 }
 
-export function NoteBox({ store, gameId, label }: { store: SlateNotes; gameId: string; label: string }) {
+/** The caret into a note's field, after its words. */
+export function focusEnd(field: HTMLElement | null | undefined) {
+  if (!field) return;
+  field.focus({ preventScroll: true });
+  const sel = field.ownerDocument.getSelection();
+  sel?.selectAllChildren(field);
+  if (sel?.rangeCount) sel.collapseToEnd();
+}
+
+export function NoteBox({ store, gameId, label, marks = true }: { store: SlateNotes; gameId: string; label: string; /** FK-163: false on a card that has its eyes elsewhere */ marks?: boolean }) {
   const note = useSyncExternalStore(
     useCallback((fn: () => void) => store.subscribe(gameId, fn), [store, gameId]),
     () => store.get(gameId),
@@ -70,7 +79,7 @@ export function NoteBox({ store, gameId, label }: { store: SlateNotes; gameId: s
     <>
       <NoteHead slot={slot} onSwitch={() => store.set(gameId, { shown: nextSlot(slot) }, true)} />
       {/* FK-113: the match's marks, in the empty corner right above PRE ⇄ */}
-      <MarksSpot store={store} gameId={gameId} note={note} label={label} />
+      {marks && <MarksSpot store={store} gameId={gameId} note={note} label={label} />}
       <div className="fk-gnote" data-testid="note" data-slot={slot}>
         <span className="fk-gnote-grow" data-text={`${note[slot]} `}>
           <RichField note={note} slot={slot} fieldRef={field} label={`${SLOT_LABEL[slot]} note, ${label}`} onChange={onChange} onBlur={() => store.flush()} />

@@ -1,0 +1,139 @@
+/* FK-163: a Slate card with its note box hidden: the eyes at its right edge, the one-line note, a host's bets
+   (src/slate/CardSide.tsx, Slate.tsx). Sizes of the bets' columns: src/slate/layout.ts. */
+
+/* ---------- the eyes: over the prices' column, on the first team's line ---------- */
+.fk-card-venue {
+  position: relative;
+}
+/* --fk-eyes-up: from the stadium line's top up to the eyes' top. No price: the eyes stand in the middle of the team's
+   line; with one they go up to the card's edge and the price stands under them */
+.fk-card-eyes {
+  --fk-eyes-up: 60px;
+  position: absolute;
+  right: 0;
+  top: calc(-1 * var(--fk-eyes-up));
+  line-height: normal;
+  white-space: normal;
+}
+.fk-card:has([data-side='home'] .fk-card-odds:not(:empty)) .fk-card-eyes {
+  --fk-eyes-up: 70px;
+}
+.fk-slate-cards .fk-card-eyes {
+  --fk-eyes-up: 69px;
+  right: var(--fk-cards-pad);
+}
+.fk-slate-cards > .fk-card:has([data-side='home'] .fk-card-odds:not(:empty)) .fk-card-eyes {
+  --fk-eyes-up: 81px;
+}
+.fk-card:has(.fk-card-eyes) [data-side='home'] .fk-card-odds:not(:empty) {
+  align-self: end;
+  line-height: 14px;
+}
+.fk-card-eyes .fk-marks {
+  position: static;
+  transform: none;
+  height: 20px;
+  padding: 0;
+  border: 0;
+}
+.fk-card-eyes .fk-marks:is(:hover, :focus-visible, [aria-expanded='true']) {
+  outline: 1px solid var(--fk-border);
+}
+/* stay away and the one bet: at the end of the stadium line, under the eyes */
+.fk-side-marks {
+  flex: none;
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+}
+.fk-side-marks svg {
+  display: block;
+}
+
+/* ---------- the note in one line ---------- */
+.fk-note-line {
+  flex: 1 1 0;
+  min-width: 96px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fk-text);
+}
+.fk-note-line-slot {
+  flex: none;
+  color: var(--fk-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+.fk-root .fk-note-line button {
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+.fk-root .fk-note-line-switch:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.fk-root .fk-note-line .fk-note-line-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fk-root .fk-note-line button:not(:disabled):is(:hover, :focus-visible) {
+  color: var(--fk-link);
+  outline: none;
+}
+
+/* ---------- a host's bets: right of the squares, before the eyes and the price ---------- */
+.fk-card-rows {
+  flex: 1 1 auto;
+}
+.fk-card.fk-card-betted .fk-card-row {
+  grid-template-columns: var(--fk-slate-bet-tracks);
+}
+/* the small tags' column gives its room, unless one of the two teams has a certain tag ("Champs") */
+.fk-card-betted:not(:has(.fk-stake)) .fk-card-tags {
+  display: none;
+}
+.fk-card.fk-card-betted:has(.fk-stake) .fk-card-row {
+  grid-template-columns: var(--fk-slate-bet-tracks-tags);
+}
+.fk-card-bet {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  color: var(--fk-text);
+  font-size: 11px;
+  line-height: 13px;
+  text-align: right;
+}
+/* one line where there is room, else two small ones; longer ends in "…" */
+.fk-card-bet-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  overflow: hidden;
+}
+.fk-card-bet-more {
+  flex: none;
+  color: var(--fk-muted);
+  font-weight: 700;
+  cursor: help;
+}
+
+/* a card drawn inside a hover window (the gauntlet's) goes away with the pointer: nothing to click on it */
+.fk-pop :is(.fk-card-eyes, .fk-side-marks, .fk-note-line) {
+  display: none;
+}

@@ -6,14 +6,15 @@ import { compColorKey } from '../data/compColors';
 import { HaMark } from './HaMark';
 import { HeadPop } from './HeadPop';
 import type { Page } from './page';
+import { Eyes } from '../slate/MarksSpot';
 
-export type KeyPart = 'results' | 'cards' | 'rows' | 'cell' | 'star' | 'neutral' | 'series' | 'fifa' | 'odds' | 'injuries' | 'comps' | 'calendar' | 'bands' | 'squares' | 'moves' | 'grid' | 'legs' | 'sure' | 'settle' | 'tags' | 'note';
+export type KeyPart = 'results' | 'cards' | 'rows' | 'cell' | 'star' | 'neutral' | 'series' | 'fifa' | 'odds' | 'injuries' | 'comps' | 'calendar' | 'bands' | 'squares' | 'moves' | 'grid' | 'legs' | 'sure' | 'settle' | 'tags' | 'eyes' | 'note';
 
 const ROWS: KeyPart[] = ['results', 'rows', 'neutral', 'series', 'fifa', 'settle', 'tags', 'note'];
 /** The parts of page `p`'s key, in order; none: no Key button. */
 export function keyOf(p: Page): KeyPart[] {
   switch (p.view) {
-    case 'slate': return ['cards', 'comps', 'star', 'neutral', 'series', 'odds', 'injuries', 'sure', 'settle', 'tags', 'note'];
+    case 'slate': return ['cards', 'comps', 'star', 'neutral', 'series', 'odds', 'injuries', 'sure', 'settle', 'tags', 'eyes', 'note'];
     case 'spots': return ['neutral', 'series', 'fifa', 'note'];
     case 'day': case 'rounds': return ROWS;
     case 'league': return p.lmode === 'cal' ? ['rows', 'squares', 'sure', 'note'] : [...ROWS, 'squares', 'sure'];
@@ -78,6 +79,7 @@ const PARTS: Record<KeyPart, () => { head?: string; rows: Row[]; testId?: string
     [<><span className="fk-stake fk-stake-bad">Down</span> <span className="fk-stake fk-stake-bad">No 4</span></>, 'the team goes down, or can’t reach the top 4 any more'],
   ] }),
   settle: () => ({ rows: [[<span className="fk-chip fk-settle">⚑ Title</span>, 'this match can decide something. Point at it to see what.']] }),
+  eyes: () => ({ rows: [[<Eyes />, 'click the eyes on a card to mark the match: you will watch it, you watched it, stay away from it, or it is your one bet']] }),
   note: () => ({ rows: [[<span className="fk-note-mark fk-note-sample">N</span>, 'you wrote a note on this match. Point at it to read it, click it to change it.']] }),
   tags: () => ({ head: 'Tags beside a team (point at them for more)', rows: [
     [<span className="fk-tag fk-tag-cup">◂UCL</span>, 'what it played in the midweek or weekend before'],

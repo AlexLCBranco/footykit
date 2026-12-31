@@ -36,6 +36,17 @@ gauntlet is updated; names are only ever added without a bump.
   `gameMenu` out gets it; `gameMenu: false` hides it. Its pop-up lists, in calendarkit's order, the betting site's
   football page, then the home club's and the away club's injuries and suspensions.
 
+**The card without `notes` (FK-163, v0.170.0; for gauntlet GT-165).** A card (or `SlateDay`) drawn without `notes` has, with nothing
+to pass: the eyes at its right edge (the marks menu of a card with notes) and the match's note in one line after the
+stadium. Both read and save `localNotesStore()`. A click on that line opens the note box on the card, which is then
+taller until the note is left. All three are inside `.fk-card-venue`; a card inside a `.fk-pop` window draws none of them.
+- `bets?: readonly string[]` (`SlateMatchCard`) — short lines right of the game squares, before the eyes: the first beside
+  the home team, the second beside the away team, the rest behind "+n" (all of them in its hover). E.g.
+  `["Brighton G ×2 · won", "Brighton 2h G · lost"]`. Not drawn on a card with `notes`.
+- In the usual 561 px card a bet has about 66 px: two small lines of about 11 letters, longer ends in "…" (whole on
+  hover), and the names get 29 px less. Pass a `width` over 561 (from about 620) and the card fills it, the extra room going
+  to the bets.
+
 **My Slate (FK-99, v0.112.0; for gauntlet GT-33).** footykit's "My Slate" (FK-97) is the matches the person starred;
 a star belongs to the match and can be on any match of the snapshot (also a club that is not followed, starred on a
 league's or a cup's Slate).

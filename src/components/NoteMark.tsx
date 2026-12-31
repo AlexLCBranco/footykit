@@ -10,6 +10,7 @@ import { localPick } from '../data/localPick';
 import { dayLabel, isPlayed, type Model } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { filledSlots, localNotesStore, SLOT_LABEL, SLOT_WORDS, SLOTS, type GameNote, type Slot } from '../slate/notes';
+import { focusEnd } from '../slate/NoteBox';
 import { RichField, RichText } from '../slate/RichField';
 import type { NoteFmt } from '../slate/richNote';
 import { useFooty } from './ctx';
@@ -37,7 +38,7 @@ function useGameNote(id: string): GameNote {
 }
 
 // ---------- the page's one note window ----------
-interface Pop { m: Match; at: DOMRect; pinned: boolean }
+interface Pop { m: Match; at: DOMRect; pinned: boolean; /** FK-163: the note the caret goes to */ slot?: Slot }
 let pop: Pop | undefined;
 let closer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
@@ -54,12 +55,12 @@ export function closeNotes() {
 }
 
 /** Opens it for `m` beside `at`. Pinned (a click), it is no hover window any more: another one opening leaves it open. */
-export function openNotes(m: Match, at: DOMRect, pinned: boolean) {
+export function openNotes(m: Match, at: DOMRect, pinned: boolean, slot?: Slot) {
   clearTimeout(closer);
   if (pop?.pinned && !pinned) return;
   claimPopup(closeNotes);
   if (pinned) releasePopup(closeNotes);
-  setPop({ m, at, pinned });
+  setPop({ m, at, pinned, slot });
 }
 const leave = () => { clearTimeout(closer); if (pop && !pop.pinned) closer = setTimeout(closeNotes, HOVER_CLOSE_MS); };
 
@@ -89,15 +90,15 @@ const matchLine = (m: Match, model: Model) => {
   return `${model.team(m.h).short.trim()} ${scored ? `${m.hs} × ${m.as}` : '×'} ${model.team(m.a).short.trim()}`;
 };
 
-function PopBody({ m, pinned }: { m: Match; pinned: boolean }) {
+function PopBody({ m, pinned, slot }: { m: Match; pinned: boolean; slot?: Slot }) {
   const { model } = useFooty();
   const store = localNotesStore();
   const note = useGameNote(m.id);
   // pinned: a note opened to write in stays while the window is open, even with no words left
-  const [open, setOpen] = useState<Slot[]>(() => (pinned && !filledSlots(note).length ? ['pre'] : []));
+  const [open, setOpen] = useState<Slot[]>(() => (slot ? [slot] : pinned && !filledSlots(note).length ? ['pre'] : []));
   const [focus, setFocus] = useState<Slot | undefined>(open[0]);
   const fields = useRef(new Map<Slot, HTMLDivElement>());
-  useEffect(() => { if (focus) { fields.current.get(focus)?.focus(); setFocus(undefined); } }, [focus]);
+  useEffect(() => { if (focus) { focusEnd(fields.current.get(focus)); setFocus(undefined); } }, [focus]);
   const keep = (s: Slot) => setOpen((o) => (o.includes(s) ? o : [...o, s]));
   const filled = filledSlots(note);
   const shown = SLOTS.filter((s) => filled.includes(s) || (pinned && open.includes(s)));
@@ -149,7 +150,7 @@ export function NotePopHost({ page, onAll }: { page: string; onAll: () => void }
     <div ref={box} className="fk-pop fk-note-pop" role="dialog" aria-label="Your note" data-testid="note-pop" data-pinned={pinned || undefined} data-capture-exclude="true" data-no-marquee="true"
       onMouseEnter={() => clearTimeout(closer)} onMouseLeave={leave} onClick={(e) => e.stopPropagation()}>
       <span className="fk-note-pop-head"><b data-testid="note-pop-match">{matchLine(p.m, model)}</b> <span className="fk-muted">{dayLabel(model.dayOf(p.m))}</span></span>
-      <PopBody key={`${id} ${pinned}`} m={p.m} pinned={pinned} />
+      <PopBody key={`${id} ${pinned} ${p.slot ?? ''}`} m={p.m} pinned={pinned} slot={p.slot} />
       <span className="fk-note-pop-foot">
         {!pinned && <span className="fk-muted">Click the N to change it</span>}
         <button type="button" className="fk-note-link" data-testid="note-pop-all" onClick={() => { closeNotes(); onAll(); }}>All my notes</button>

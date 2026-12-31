@@ -8,6 +8,7 @@ import type { Model } from '../data/model';
 import type { Match } from '../data/snapshot';
 import type { TagKey, TagVariant } from './Tags';
 import type { WeatherStore } from '../slate/weather';
+import type { Slot } from '../slate/notes';
 import type { PicksStore } from '../slate/picks';
 import type { Focus } from '../data/focus';
 
@@ -51,6 +52,9 @@ export interface FootyCtx {
   share?: { page: (games?: readonly string[]) => string; match: (m: Match) => string; /** its lines in a Slate card's "⋯" (drawn by the app, so the Slate kit carries no copy code) */ lines: (m: Match) => ReactNode };
   /** FK-155: the small "N" on a match that has a note (the app; `small`: on a small square); unset = no marks */
   noteMark?: (m: Match, small?: boolean) => ReactNode;
+  /** FK-163: the one-line note of a Slate card was clicked: open that note to write (the app's note window); unset = the
+   * card opens its own note box */
+  onNote?: (m: Match, slot: Slot, at: DOMRect) => void;
   /** FK-162: the "3 out" chips of a match's clubs on its Slate card (the app); unset = none */
   injuryChips?: (m: Match) => ReactNode;
   /** FK-84: a big day's label (FK-159: or a club calendar's day number) was clicked: open that day's Slate (the app); unset = plain text */

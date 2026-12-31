@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-31
+- FK-163 — Slate card without notes: eyes at the right, a place for bets, and the note on the bottom line (v0.170.0) — With the notes hidden each Slate card has the eyes at its right edge and your note in one line after the stadium (click it to change it); the gauntlet can now put your bets beside the small squares.
+
 ## 2026-12-30
 - FK-156 — Slate: a note for the whole day (v0.169.0) — With the notes shown, a thin line above the matches takes a note about the whole day; it is on the Notes page as "The whole day", in Export notes, and in the whole day's picture.
 - FK-162 — Injury news for the Premier League (v0.168.0) — A Slate card in the next 7 days says how many players of each Premier League club are injured ("ARS 3 out"); point at it for who, why, when they should be back and when this was last checked; a club's Calendar and List have the same list. No free source was found for the other leagues, so they show nothing.

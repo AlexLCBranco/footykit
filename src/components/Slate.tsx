@@ -9,6 +9,8 @@
 // Weather (FK-39): the sky at kick-off in the second line's empty cell, the full forecast in the game pop-up.
 // FK-157: footykit's own Slate pages draw the same card as a separate, bigger one with the time on a rail (`cards`,
 // slateCards.css; the switch is SLATE_PAGE_CARDS in src/slate/layout.ts); only a class and the grid's columns differ.
+// FK-163: with the note boxes hidden: the eyes at the right edge, the note in one line after the stadium's name
+// (src/slate/CardSide.tsx), and a host's bets right of the squares.
 // Odds: ESPN's DraftKings lines (decimal), free, Slate only.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
@@ -22,6 +24,7 @@ import { groundChip, groundNote, groundText, groundTip, snapshotGrounds } from '
 import { neutralVenue } from '../data/neutral';
 import type { Match } from '../data/snapshot';
 import { HaSwitch } from './HaMark';
+import { CardEyes, NoteLine, NoteWriter } from '../slate/CardSide';
 import { NoteBox } from '../slate/NoteBox';
 import { SLOT_LABEL, SLOT_WORDS, SLOTS, type NotesStore, type SlateNotes } from '../slate/notes';
 import { slateCardsColumns, slateCardsVars, slateFreeCells, slateHeaderLabel, slateVars } from '../slate/layout';
@@ -60,7 +63,7 @@ function WeatherLines({ m, w }: { m: Match; w: Weather }) {
   );
 }
 
-function SideRow({ m, side, day, odds, wx }: { m: Match; side: 'a' | 'h'; day: string; odds?: number; wx?: Weather }) {
+function SideRow({ m, side, day, odds, wx, bet }: { /** FK-163: this line's bet, on a card that has any */ bet?: ReactNode; m: Match; side: 'a' | 'h'; day: string; odds?: number; wx?: Weather }) {
   const { model, gameMenu: menu } = useFooty();
   const id = side === 'h' ? m.h : m.a;
   const score = side === 'h' ? m.hs : m.as;
@@ -88,6 +91,7 @@ function SideRow({ m, side, day, odds, wx }: { m: Match; side: 'a' | 'h'; day: s
       {/* FK-79: a certain tag (champion, relegated, a place secured or lost) comes first, then the context tags */}
       <span className="fk-card-tags"><StakeTags m={m} team={id} compact /><TeamTags m={m} side={side} compact /></span>
       {model.followed.has(id) ? <FormGames m={m} teamId={id} /> : <LastFiveGames m={m} teamId={id} />}
+      {bet}
       <span className="fk-card-odds" data-testid="card-odds" title={odds ? `${model.team(id).name} to win (decimal)` : undefined}>{odds?.toFixed(2) ?? ''}</span>
     </div>
   );
@@ -95,16 +99,22 @@ function SideRow({ m, side, day, odds, wx }: { m: Match; side: 'a' | 'h'; day: s
 
 /** FK-73: the stadium and city under the team rows, and a chip when the home team isn't at its usual ground (how far
  * from it), or "Neutral ground". */
-function VenueLine({ m, mark }: { m: Match; /** FK-155: the note boxes are hidden: the "N" of a match with a note, at the line's end */ mark: boolean }) {
-  const { model, noteMark, injuryChips } = useFooty();
+function VenueLine({ m, mark, store, label, writing, onWrite }: { m: Match; /** FK-155: the note boxes are hidden: the "N" of a match with a note, at the line's end */ mark: boolean; /** FK-163: the note boxes are hidden: the eyes and the one-line note, from this store */ store?: SlateNotes; label: string; /** its note is open on the card */ writing: boolean; onWrite: () => void }) {
+  const { model, noteMark, injuryChips, onNote } = useFooty();
   const where = groundText(m);
   const note = groundNote(m, snapshotGrounds(model.snap.matches));
   return (
     <div className="fk-card-venue" data-testid="card-venue">
       <span className={`fk-card-venue-name${where ? '' : ' fk-muted'}`} data-testid="card-stadium" title={where ? `Where the match is played: ${where}` : 'The stadium has not been announced yet'}>{where ?? 'Stadium not known yet'}</span>
       {note && <span className={`fk-ground-chip fk-ground-${note.kind}`} data-testid="ground-chip" data-kind={note.kind} data-km={note.kind === 'moved' ? note.km : undefined} title={groundTip(note, m, model.team(m.h).name)}>{note.kind === 'moved' && '⚠ '}{groundChip(note)}</span>}
+      {store && !writing && <NoteLine store={store} gameId={m.id} label={label} onWrite={(slot, at) => {
+        if (onNote) return onNote(m, slot, at);
+        if (store.get(m.id).shown !== slot) store.set(m.id, { shown: slot }, true);
+        onWrite();
+      }} />}
       {injuryChips?.(m)}
       {mark && noteMark?.(m)}
+      {store && <CardEyes store={store} gameId={m.id} label={label} side={!writing} />}
     </div>
   );
 }
@@ -121,14 +131,28 @@ function PickStar({ store, m, label }: { store: PicksStore; m: Match; label: str
   );
 }
 
-export function SlateCard({ m, day, notes, wx }: { m: Match; day: string; notes?: SlateNotes; /** FK-39: the weather at kick-off */ wx?: Weather }) {
+/** FK-163: a host's bets on the match, one beside each team; the third and later ones behind "+1", in its hover. */
+function BetLine({ bets, i }: { bets: readonly string[]; i: 0 | 1 }) {
+  const more = i === 1 ? bets.slice(2) : [];
+  return (
+    <span className="fk-card-bet" data-testid="card-bet">
+      {bets[i] && <span className="fk-card-bet-text" title={bets[i]}>{bets[i]}</span>}
+      {more.length > 0 && <span className="fk-card-bet-more" data-testid="card-bet-more" title={more.join('\n')}>+{more.length}</span>}
+    </span>
+  );
+}
+
+export function SlateCard({ m, day, notes, store, bets, wx }: { m: Match; day: string; /** the note box under the card */ notes?: SlateNotes; /** FK-163: without the box: where the eyes and the one-line note are kept */ store?: SlateNotes; /** FK-163: short lines right of the squares (a host's; footykit passes none) */ bets?: readonly string[]; /** FK-39: the weather at kick-off */ wx?: Weather }) {
   const { model, live, picks } = useFooty();
   const o = live.odds.get(m.id);
   const tie = tieNote(m);
   const neutral = neutralVenue(m);
   const label = `${model.team(m.h).name} vs ${model.team(m.a).name}`;
+  const [writing, setWriting] = useState(false);
+  const own = notes ? undefined : store;
+  const betted = !notes && !!bets?.length;
   return (
-    <article className={`fk-card${neutral ? ' fk-neutral' : ''}${m.st === 'in' ? ' fk-card-live' : ''}`} data-match-id={m.id} data-game-id={m.id} data-comp={m.c} data-testid="slate-card" aria-label={label}>
+    <article className={`fk-card${neutral ? ' fk-neutral' : ''}${m.st === 'in' ? ' fk-card-live' : ''}${betted ? ' fk-card-betted' : ''}`} data-match-id={m.id} data-game-id={m.id} data-comp={m.c} data-testid="slate-card" aria-label={label}>
       <div className="fk-card-main">
         <div className="fk-card-strip">
           {/* FK-51: no per-card copy button; the day's copy and the marquee copy cover it */}
@@ -145,11 +169,12 @@ export function SlateCard({ m, day, notes, wx }: { m: Match; day: string; notes?
         </div>
         <div className="fk-card-rows">
           {/* FK-38: the home team first, the away team second */}
-          <SideRow m={m} side="h" day={day} odds={o?.h} wx={wx} />
-          <SideRow m={m} side="a" day={day} odds={o?.a} wx={wx} />
+          <SideRow m={m} side="h" day={day} odds={o?.h} wx={wx} bet={betted && <BetLine bets={bets} i={0} />} />
+          <SideRow m={m} side="a" day={day} odds={o?.a} wx={wx} bet={betted && <BetLine bets={bets} i={1} />} />
         </div>
       </div>
-      <VenueLine m={m} mark={!notes} />
+      <VenueLine m={m} mark={!notes} store={own} label={label} writing={writing} onWrite={() => setWriting(true)} />
+      {own && writing && <NoteWriter store={own} gameId={m.id} label={label} onDone={() => setWriting(false)} />}
       {notes && (
         <div className="fk-card-note">
           <NoteBox store={notes} gameId={m.id} label={label} />
@@ -337,7 +362,7 @@ export function Slate({ day, notes, showNotes, lookSwitch, comp, mine, onDay, no
     <div className={`fk-slate${showNotes ? ' fk-slate-notes' : ''}${cards ? ' fk-slate-cards' : ''}`} ref={ref} data-cols={cards ? cols : undefined} data-testid="slate" data-comp={comp} data-mine={mine || undefined} style={cards ? { ...SLATE_VARS, ...slateCardsVars(cols) } as CSSProperties : SLATE_VARS}>
       <div className="fk-slate-header"><SlateHeaderLabel day={day} comp={mine ? undefined : comp} mine={mine} />{lookSwitch && <PlaceSwitch />}{lookSwitch && <HaSwitch />}</div>
       {dayNote}
-      {shown.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} wx={wx.get(m.id)} />)}
+      {shown.map((m) => <SlateCard key={m.id} m={m} day={day} notes={showNotes ? notes : undefined} store={notes} wx={wx.get(m.id)} />)}
       {free > 0 && <DayCard list={list} day={day} span={free} comp={mine ? undefined : comp} />}
     </div>,
   );

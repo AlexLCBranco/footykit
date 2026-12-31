@@ -15,7 +15,7 @@ import { KeyButton } from './PageKey';
 import { NotesBackup } from './NotesBackup';
 import { useRightClick } from './RightClickMenu';
 import { DayList } from './DayList';
-import { NoteMark, NotePopHost } from './NoteMark';
+import { openNotes, NoteMark, NotePopHost } from './NoteMark';
 import type { NotesFilter } from '../data/notesList';
 import { inFocus } from '../data/focus';
 import { pickedDays, stepDay } from '../data/slateDays';
@@ -192,6 +192,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
     onRules: (comp, day) => setRulesOn({ comp, edition: liveEditionOn(comp, day, model.snap) }),
     onPlayer: (id) => onPage(playerPage(page, id)),
     noteMark: (m, small) => <NoteMark m={m} small={small} />,
+    onNote: (m, slot, at) => openNotes(m, at, true, slot),
     injuryChips: (m) => <InjuryChips m={m} />,
     share: {
       // a League's List with no round picked shows the round being played: the link names it, so it stays that round

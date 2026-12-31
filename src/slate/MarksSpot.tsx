@@ -25,10 +25,10 @@ const GOLD = '#f4b740';
     planned-live look, drawn very faint (CSS). Our own drawing (no emoji: the same everywhere, in images too). */
 export type EyesState = 'none' | 'will-live' | 'will-rec' | 'watched-live' | 'watched-rec';
 export const eyesState = (watched: boolean, recorded: boolean, faint = false): EyesState => (faint ? 'none' : `${watched ? 'watched' : 'will'}-${recorded ? 'rec' : 'live'}`);
-export function Eyes({ watched = false, recorded = false, letters, faint = false, big = false }: { watched?: boolean; recorded?: boolean; letters?: string; faint?: boolean; /** FK-127 (calendarkit CK-72): the card's spot draws them 24 px tall (40 × 24) instead of 18; the menu keeps 18 */ big?: boolean }) {
+export function Eyes({ watched = false, recorded = false, letters, faint = false, big = false }: { watched?: boolean; recorded?: boolean; letters?: string; faint?: boolean; /** FK-127 (calendarkit CK-72): the card's spot draws them 24 px tall (40 × 24) instead of 18; the menu keeps 18. FK-163: 'edge' = 34 × 20, the width of the prices' column */ big?: boolean | 'edge' }) {
   const c = recorded ? RED : INK;
   return (
-    <svg className={`fk-mark-eyes${faint ? ' fk-mark-faint' : ''}`} viewBox="0 0 30 18" width={big ? 40 : 30} height={big ? 24 : 18} aria-hidden="true" data-mark="eyes" data-state={eyesState(watched, recorded, faint)} data-watched={watched || undefined} data-recorded={recorded || undefined} data-letters={letters}>
+    <svg className={`fk-mark-eyes${faint ? ' fk-mark-faint' : ''}`} viewBox="0 0 30 18" width={big === 'edge' ? 34 : big ? 40 : 30} height={big === 'edge' ? 20 : big ? 24 : 18} aria-hidden="true" data-mark="eyes" data-state={eyesState(watched, recorded, faint)} data-watched={watched || undefined} data-recorded={recorded || undefined} data-letters={letters}>
       {/* two tall eyes leaning together: planned = open outlines, the pupils glancing up and to the side; watched = filled, the pupils dark */}
       <ellipse cx="8.5" cy="8" rx="5.2" ry="6.6" fill={watched ? c : 'none'} stroke={c} strokeWidth={watched ? 1.4 : 1.7} />
       <ellipse cx="19.5" cy="8" rx="5.2" ry="6.6" fill={watched ? c : 'none'} stroke={c} strokeWidth={watched ? 1.4 : 1.7} />
@@ -49,16 +49,16 @@ export function Eyes({ watched = false, recorded = false, letters, faint = false
 }
 
 /** Stay away: a crossed circle, red. */
-export const AwayIcon = () => (
-  <svg className="fk-mark-away" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" data-mark="away">
+export const AwayIcon = ({ size = 18 }: { size?: number }) => (
+  <svg className="fk-mark-away" viewBox="0 0 18 18" width={size} height={size} aria-hidden="true" data-mark="away">
     <circle cx="9" cy="9" r="6.6" fill="none" stroke={RED} strokeWidth="2" />
     <path d="M4.4 13.6 L13.6 4.4" fill="none" stroke={RED} strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 
 /** The one bet: a target. */
-export const BetIcon = () => (
-  <svg className="fk-mark-bet" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" data-mark="bet">
+export const BetIcon = ({ size = 18 }: { size?: number }) => (
+  <svg className="fk-mark-bet" viewBox="0 0 18 18" width={size} height={size} aria-hidden="true" data-mark="bet">
     <circle cx="9" cy="9" r="7" fill="none" stroke={GOLD} strokeWidth="1.6" />
     <circle cx="9" cy="9" r="4" fill="none" stroke={GOLD} strokeWidth="1.6" />
     <circle cx="9" cy="9" r="1.4" fill={GOLD} />
@@ -87,6 +87,13 @@ export function MarkIcons({ marks }: { marks?: readonly string[] }) {
   );
 }
 
+/** FK-163: the set marks that are not the eyes (stay away, the one bet), small, for the card's bottom line; none: nothing. */
+export function SideMarks({ marks }: { marks?: readonly string[] }) {
+  const icons = markIcons(marks).filter((i) => i.kind !== 'eyes');
+  if (!icons.length) return null;
+  return <span className="fk-side-marks" data-testid="side-marks" title={markWords(marks)}>{icons.map((i, k) => (i.kind === 'away' ? <AwayIcon key={k} size={14} /> : <BetIcon key={k} size={14} />))}</span>;
+}
+
 /** A mark's icon in the menu. */
 function MenuIcon({ m }: { m: MarkDef }) {
   if (m.group === 'watch') return <Eyes watched={m.watched} recorded={m.recorded} />;
@@ -98,13 +105,14 @@ function MenuIcon({ m }: { m: MarkDef }) {
 const MENU_W = 236;
 
 /** The card's spot and its menu. */
-export function MarksSpot({ store, gameId, note, label }: { store: SlateNotes; gameId: string; note: GameNote; label: string }) {
+export function MarksSpot({ store, gameId, note, label, eyesOnly = false }: { store: SlateNotes; gameId: string; note: GameNote; label: string; /** FK-163: the card's right edge has room for the eyes alone (the other marks: SideMarks) */ eyesOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<CSSProperties>();
   const spot = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const marks = note.marks ?? [];
   const words = markWords(marks);
+  const eyes = eyesOnly ? markIcons(marks).find((i) => i.kind === 'eyes') : undefined;
   const set = (next: string[]) => store.set(gameId, { marks: next.length ? next : undefined }, true);
   // under the spot, its right edge on the spot's, kept inside the window (above the spot when there's no room below).
   // FK-117 (gauntlet GT-41, calendarkit CK-67): drawn at --slate-pop-scale (FK-116; none = 1). A host's whiteboard
@@ -167,7 +175,7 @@ export function MarksSpot({ store, gameId, note, label }: { store: SlateNotes; g
         type="button"
         className="fk-marks"
         data-testid="marks-spot"
-        data-capture-exclude={marks.length ? undefined : 'true'}
+        data-capture-exclude={(eyesOnly ? eyes : marks.length) ? undefined : 'true'}
         data-marks={marks.join(' ') || undefined}
         data-away={marks.includes('stay-away') || undefined}
         title={words || 'Mark this match: watch it, stay away, the one bet'}
@@ -176,7 +184,7 @@ export function MarksSpot({ store, gameId, note, label }: { store: SlateNotes; g
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        {marks.length ? <MarkIcons marks={marks} /> : <Eyes faint big />}
+        {eyesOnly ? <Eyes {...(eyes?.kind === 'eyes' ? { watched: eyes.watched, recorded: eyes.recorded, letters: eyes.letters } : { faint: true })} big="edge" /> : marks.length ? <MarkIcons marks={marks} /> : <Eyes faint big />}
       </button>
       {open && inLayer(
         <div ref={menu} className="fk-marks-menu" role="dialog" aria-label={`Marks for ${label}`} data-testid="marks-menu" data-capture-exclude="true" style={pos ?? { visibility: 'hidden', left: 0, top: 0, width: MENU_W }}>
