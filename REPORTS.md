@@ -2,6 +2,15 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-31 — Batch B: nothing built
+
+**Built:** nothing. The version stays v0.170.0.
+**Left:** FK-164 (narrow windows and split screen). Its text says to wait for CalendarKit's CK-201, and that one is still planned: it is not in CalendarKit's built list, and the file with the sizes and rules to follow (`docs/NARROW.md`) does not exist yet.
+**Changed:** the wait was only written in the item's text, so BacklogKit offered the item as ready. FK-164 now has the line `Blocked: waits for calendarkit CK-201`. It unblocks itself once CK-201 ships.
+**Checked automatically:** only the list check; no app code changed, so the full check did not run.
+**By hand:** nothing.
+**Batches still waiting:** B (FK-164), blocked. Build CalendarKit's CK-201 first.
+
 ## 2026-12-31 — Batch A: FK-163
 
 **Built:** v0.170.0 FK-163: on a Slate card with the notes hidden, the eyes are at the right edge, on the first team's line (same menu, same saved mark). Your note is in one line after the stadium: point at it for all the words, click it to change it. The card's size is the same.

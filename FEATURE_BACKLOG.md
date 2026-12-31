@@ -17,6 +17,7 @@ A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures
 ### FK-164 — Narrow windows and split screen
 **In short:** Every page of FootyKit stays usable in a half-screen window.
 **Batch:** B
+Blocked: waits for calendarkit CK-201
 **Why (owner, 2026-12-31, notes 21 and 22, "we gotta fix the view of all our websites on smaller screens and split screens man its fucking terrible", "focus on calendarkit for those"):** CalendarKit goes first (CK-201) and writes the rules down; this item is the same pass here.
 **What:**
 1. Blocked until CalendarKit's CK-201 is built: read its `docs/NARROW.md` on that repo's `main` and follow the same rules and sizes (this site is private: the owner's screens only, by his standing rule written in that file).
