@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-31 — Batch A: FK-163
+
+**Built:** v0.170.0 FK-163: on a Slate card with the notes hidden, the eyes are at the right edge, on the first team's line (same menu, same saved mark). Your note is in one line after the stadium: point at it for all the words, click it to change it. The card's size is the same.
+**In the gauntlet:** the Football Slate widget gets the eyes and the note line by itself. The combined Slate stays as it is until GT-165 is built.
+**Bets:** the place is ready, but nothing shows until the gauntlet sends them. In a card of today's width a bet takes two small lines and the names get a little less room; in a wider card (from about 620) it is one line. The item says GT-164 sends them; in the gauntlet's backlog it is GT-165.
+**My choices:** when a match has prices, the first price moves down a little and the eyes stand over it. "Stay away" and "the one bet" show at the end of the bottom line, under the eyes. ⇄ goes only to notes that have words. The note line is never in a picture. The yellow "N" stays. "Key" explains the eyes.
+**Checked automatically:** lint, typecheck, unit (1201), build and Playwright (388), all passed on the first full run, no waiting for another repo's check. Not tried inside the gauntlet itself, only with the same kit on an empty page.
+**By hand:** only the look: eyes without a mark are very faint until you point at the card (your rule from FK-131). Are they easy enough to find?
+**Batches still waiting:** B (FK-164), blocked: it waits for CalendarKit's CK-201.
+
 ## 2026-12-30 — Batch D: FK-156
 
 **Built:** v0.169.0 FK-156: on the Slate, click "Show notes": a thin line above the matches takes a note about the whole day. One note per day. It is on the Notes page as "The whole day", before that day's matches, and goes with Export and Import.
