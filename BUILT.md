@@ -4,8 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
-## 2026-12-31
+## 2027-01-01
 - FK-164 — Narrow windows and split screen (v0.171.0) — Every page fits your small monitor, half of the big screen and half of the small one: nothing goes off the side, no name is cut, and in the smallest one the page's switches are behind a "View" button.
+
+## 2026-12-31
 - FK-163 — Slate card without notes: eyes at the right, a place for bets, and the note on the bottom line (v0.170.0) — With the notes hidden each Slate card has the eyes at its right edge and your note in one line after the stadium (click it to change it); the gauntlet can now put your bets beside the small squares.
 
 ## 2026-12-30

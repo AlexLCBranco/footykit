@@ -2,6 +2,18 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2027-01-01 — Batch B: FK-164
+
+**Built:** v0.171.0 FK-164: every page fits your small monitor (1280), half of the big screen (960) and half of the small one (640). Nothing goes off the side, no text lies over other text, no team's name is cut, and the header stays two lines. It was waiting for CalendarKit's CK-201, which shipped (v1.235.0), so it unblocked itself.
+**What goes at 1280:** the Grid shows the clubs' three letters; a club's List shows the competition as its logo; the World Cup bracket's right half goes under its left; the Champions League's last weeks lose "Last 5".
+**What also goes at 960:** in rows of matches, the competition's name, last five and streak; in tables, goals and last five; two clubs go one under the other.
+**What also goes at 640:** the page's switches and All / Europe / South America are behind a new "View" button; the rest chips; W-D-L in tables; brackets show a round under the other. In the Champions League's last weeks only the latest matches stay. Page by page: `docs/NARROW.md`.
+**My choices:** the steps are FootyKit's own (1571, 1271, 944), because its tables stop fitting earlier than CalendarKit's. The phone layout now starts under 630 wide (was 700). A picture you copy from a narrow window has the narrow look.
+**Checked automatically:** lint, typecheck, unit (1203), build and Playwright (392) passed. The new check opens every page at 8 window sizes. Two older tests were changed to the new behaviour: the World Cup bracket folds instead of scrolling sideways, and Tools keeps its switches in the header from 760 wide (was 700).
+**What went wrong on the way:** the first Playwright runs did not count. One used a test server I had left on; others ran past the 10 minutes, partly because bettracker's tests were running too (I waited 8 and 3 min for its check). The good run took 10.0 minutes, right at the limit: the next new tests will push it over.
+**By hand:** only the look: at 640, is the "View" button easy enough to find?
+**Batches still waiting:** none.
+
 ## 2026-12-31 — Batch B: nothing built
 
 **Built:** nothing. The version stays v0.170.0.
