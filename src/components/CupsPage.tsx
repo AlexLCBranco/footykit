@@ -98,7 +98,7 @@ function GroupTable({ g, cfg, today }: { g: CupGroup; cfg: CupConfig; today: str
             <tr key={r.team} className={`${z ? `fk-lz-${z.kind}` : ''}${rowMarked(lvMark, r.team) ? ' fk-row-mark' : ''}`} data-team={r.team} data-outline={rowMarked(lvMark, r.team) || undefined}>
               <td className="fk-rank" title={[z?.label, r.level ? 'Level on every rule the data allows (shared place)' : ''].filter(Boolean).join('\n') || undefined}>{r.rank}{r.level && <span className="fk-ucl-eq">=</span>}</td>
               <td className="fk-tl fk-ucl-team"><TeamLink id={r.team} day={today} label="short" /></td>
-              <td>{r.p}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td>
+              <td>{r.p}</td><td className="fk-c-wdl">{r.w}</td><td className="fk-c-wdl">{r.d}</td><td className="fk-c-wdl">{r.l}</td>
               <td>{r.gf}-{r.ga}</td>
               <td className="fk-pts">{r.pts}</td>
               <td className="fk-tl"><span className="fk-cup-squares">{mine.map((m) => <Square key={m.id} m={m} team={r.team} today={today} />)}</span></td>

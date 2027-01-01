@@ -278,7 +278,7 @@ export default function LeagueTablePage({ league, today, onRace, lit, onLit, ran
       </div>
       <LeagueLeaders league={league} today={today} picked={picks.teams.length > 0 && <PickedBox league={league} teams={picks.teams} rows={table.rows} places={now.rows} when={when} today={today} />}>
       <SplitTable key={set} className="fk-table fk-ucl-table" testId="league-split" head={set === 'main' ? <tr>
-            <th>#</th><th className="fk-lt-move" title="Places moved since the round before"></th><th className="fk-tl">Team</th><th title="Points">Pts</th><th title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th><th title="Goals scored">GF</th><th title="Goals let in">GA</th><th title="Goal difference: scored minus let in">GD</th>
+            <th>#</th><th className="fk-lt-move" title="Places moved since the round before"></th><th className="fk-tl">Team</th><th title="Points">Pts</th><th title="Played">P</th><th className="fk-c-wdl" title="Won">W</th><th className="fk-c-wdl" title="Drawn">D</th><th className="fk-c-wdl" title="Lost">L</th><th className="fk-c-goals" title="Goals scored">GF</th><th className="fk-c-goals" title="Goals let in">GA</th><th title="Goal difference: scored minus let in">GD</th>
             <th className="fk-tl" title="The last 5 league results and the next 3 league matches">Last 5 · next 3</th>
           </tr> : <>
             <tr className="fk-lt-groups"><th colSpan={3} />{groups.map((g) => <th key={g} colSpan={7} className="fk-lt-gstart" aria-sort={ranked && rank === g ? 'descending' : undefined} title={onRank && !fresh ? undefined : groupHead[g].tip} data-testid="lt-group">
@@ -302,10 +302,10 @@ export default function LeagueTablePage({ league, today, onRace, lit, onLit, ran
                 </> : <>
                   <td className="fk-pts" data-testid="pts">{r.pts}</td>
                   <td><RecNum team={r.team} group="all" res="p">{r.p}</RecNum></td>
-                  <td><RecNum team={r.team} group="all" res="w">{r.w}</RecNum></td>
-                  <td><RecNum team={r.team} group="all" res="d">{r.d}</RecNum></td>
-                  <td><RecNum team={r.team} group="all" res="l">{r.l}</RecNum></td>
-                  <td>{r.gf}</td><td>{r.ga}</td>
+                  <td className="fk-c-wdl"><RecNum team={r.team} group="all" res="w">{r.w}</RecNum></td>
+                  <td className="fk-c-wdl"><RecNum team={r.team} group="all" res="d">{r.d}</RecNum></td>
+                  <td className="fk-c-wdl"><RecNum team={r.team} group="all" res="l">{r.l}</RecNum></td>
+                  <td className="fk-c-goals">{r.gf}</td><td className="fk-c-goals">{r.ga}</td>
                   <td>{r.gd > 0 ? `+${r.gd}` : r.gd < 0 ? `−${-r.gd}` : 0}</td>
                   <td className="fk-tl">
                     <span className="fk-lt-squares">

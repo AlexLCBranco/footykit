@@ -121,16 +121,18 @@ test('2026 bracket at 1920 wide: fills the width, no sideways scroll, no text un
   expect(errors).toEqual([]);
 });
 
-test('a narrow window scrolls the bracket sideways instead of shrinking its text', async ({ page }) => {
+// FK-164: it scrolled sideways here
+test('a narrow window folds the bracket: nothing sideways, its text as big as ever', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 800 });
   await open(page, '?view=wc&year=2026&how=bracket');
   await ready(page, 2026);
   const geo = await page.getByTestId('wc-bracket').evaluate((b) => {
     const sc = b.parentElement!;
     const sizes = [...b.querySelectorAll<HTMLElement>('*')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize));
-    return { scrollW: sc.scrollWidth, clientW: sc.clientWidth, minFont: Math.min(...sizes), zoom: getComputedStyle(b).zoom };
+    return { scrollW: sc.scrollWidth, clientW: sc.clientWidth, minFont: Math.min(...sizes), zoom: getComputedStyle(b).zoom, look: b.dataset.look };
   });
-  expect(geo.scrollW).toBeGreaterThan(geo.clientW);
+  expect(geo.look).toBe('fold');
+  expect(geo.scrollW).toBeLessThanOrEqual(geo.clientW);
   expect(geo.minFont).toBeGreaterThanOrEqual(12);
   expect(geo.zoom).toBe('1');
 });

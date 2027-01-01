@@ -73,12 +73,12 @@ function LeagueSeason({ s }: { s: HistSeason }) {
     <>
       {!official && <p className="fk-muted" data-testid="hist-computed">ESPN has no standings for {s.label}: the table is worked out from its results with today's tiebreak rules.</p>}
       <table className="fk-table fk-ucl-table" data-testid="hist-table">
-        <thead><tr><th>#</th><th className="fk-tl">Team</th><th>Pts</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th className="fk-tl">Last 5</th></tr></thead>
+        <thead><tr><th>#</th><th className="fk-tl">Team</th><th>Pts</th><th>P</th><th className="fk-c-wdl">W</th><th className="fk-c-wdl">D</th><th className="fk-c-wdl">L</th><th className="fk-c-goals">GF</th><th className="fk-c-goals">GA</th><th>GD</th><th className="fk-tl">Last 5</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.team} data-testid="hist-row" data-team={r.team} title={r.zone || undefined} style={r.zc ? { boxShadow: `inset 3px 0 0 #${r.zc.replace('#', '')}` } : undefined}>
               <td className="fk-rank">{r.rank}</td><td className="fk-tl fk-ucl-team">{team(r.team)}</td><td className="fk-pts">{r.pts}</td>
-              <td>{r.p}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td><td>{r.gf}</td><td>{r.ga}</td><td>{r.gd > 0 ? `+${r.gd}` : r.gd < 0 ? `−${-r.gd}` : 0}</td>
+              <td>{r.p}</td><td className="fk-c-wdl">{r.w}</td><td className="fk-c-wdl">{r.d}</td><td className="fk-c-wdl">{r.l}</td><td className="fk-c-goals">{r.gf}</td><td className="fk-c-goals">{r.ga}</td><td>{r.gd > 0 ? `+${r.gd}` : r.gd < 0 ? `−${-r.gd}` : 0}</td>
               <td className="fk-tl"><Squares s={s} team={r.team} placeOf={placeOf} /></td>
             </tr>
           ))}

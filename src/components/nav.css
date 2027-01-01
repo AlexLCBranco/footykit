@@ -446,7 +446,7 @@
 
 
 /* ---------- narrow windows (phones): every place still visible, nothing in a hamburger ---------- */
-@media (max-width: 700px) {
+@media (max-width: 629px) {
   /* three lines: back / forward and the icon buttons, the main sections, the parts */
   .fk-header {
     --fk-header-h: 134px;
@@ -590,7 +590,7 @@
     font-size: 12px;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 629px) {
   .fk-header {
     --fk-header-h: 170px;
   }

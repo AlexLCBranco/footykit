@@ -71,10 +71,10 @@ export default function RelegationPage({ league, today, onTable, lit, onLit }: L
               <tr>
                 <th title="Place in the league table">#</th>
                 <th className="fk-tl">Team</th>
-                <th className="fk-tl" title="In the drop zone, in the play-off place, or close above the drop zone">Where it stands</th>
+                <th className="fk-tl fk-rel-status" title="In the drop zone, in the play-off place, or close above the drop zone">Where it stands</th>
                 <th title="Points">Points</th>
                 <th className="fk-tl" title="In the drop zone: how many points behind the last safe team. Above it: how many points ahead of the drop zone.">Gap</th>
-                <th title="League games this team still has to play">Games left</th>
+                <th className="fk-rel-left" title="League games this team still has to play">Games left</th>
                 {/* FK-72 / IDEAS I-15: the odds column goes here (each team's odds of going down), once the odds API exists */}
                 <th className="fk-tl" title="The last 5 league results and the next 3 league games">Last 5 · next 3</th>
               </tr>
@@ -87,7 +87,7 @@ export default function RelegationPage({ league, today, onTable, lit, onLit }: L
                   <td className={`fk-tl fk-rel-status fk-rel-${r.status}`} data-testid="rel-status">{statusText(r.status, race.complete)}</td>
                   <td className="fk-pts" data-testid="rel-pts">{r.pts}</td>
                   <td className="fk-tl" data-testid="rel-gap" data-gap={r.gap}>{gapText(r)}</td>
-                  <td data-testid="rel-left">{r.left}</td>
+                  <td className="fk-rel-left" data-testid="rel-left">{r.left}</td>
                   <td className="fk-tl">
                     <span className="fk-lt-squares">
                       {Array.from({ length: 5 - r.row.last.length }, (_, k) => <span key={`e${k}`} />)}

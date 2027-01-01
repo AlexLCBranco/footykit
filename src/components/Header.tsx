@@ -12,6 +12,7 @@ import { fitParts, searchEntries, searchFind, SECTIONS, sectionOf, sectionTarget
 import { defaultPage, type Page } from './page';
 import { FocusMore, FocusSwitch } from './FocusSwitch';
 import { moreText } from '../data/focus';
+import { HeadPop } from './HeadPop';
 import './nav.css';
 
 export interface History { back?: string; forward?: string; onBack: () => void; onForward: () => void }
@@ -161,11 +162,12 @@ function GoAnywhere({ page, today, onPage }: { page: Page; today: string; onPage
   );
 }
 
-export function Header({ page, today, history, onPage, end, controls }: { page: Page; today: string; history: History; onPage: (p: Page) => void; end: ReactNode; /** the page's controls, at the right of the second row (FK-75) */ controls?: ReactNode }) {
+export function Header({ page, today, history, onPage, end, controls, view }: { page: Page; today: string; history: History; onPage: (p: Page) => void; end: ReactNode; /** the page's controls, at the right of the second row (FK-75) */ controls?: ReactNode; /** FK-164: a narrow window: the Focus and these controls are behind "View" */ view?: ReactNode }) {
   const { model } = useFooty();
   const section = sectionOf(page);
   const items = useMemo(() => subItems(page, model, today), [page, model, today]);
   const hidden = useMemo(() => subHidden(page, model, today), [page, model, today]);
+  const focus = <FocusSwitch value={page.focus} onChange={(f) => onPage({ ...page, focus: f })} />;
   return (
     <header className="fk-header" data-testid="top-bar" data-capture-exclude="true">
       <div className="fk-head-row">
@@ -191,7 +193,7 @@ export function Header({ page, today, history, onPage, end, controls }: { page: 
           ))}
         </nav>
         <span className="fk-head-end">
-          <FocusSwitch value={page.focus} onChange={(focus) => onPage({ ...page, focus })} />
+          {!view && focus}
           <GoAnywhere page={page} today={today} onPage={onPage} />
           {end}
         </span>
@@ -199,6 +201,12 @@ export function Header({ page, today, history, onPage, end, controls }: { page: 
       <div className="fk-where-row">
         <Parts items={items} hidden={hidden} onPage={onPage} />
         {controls}
+        {view && (
+          <HeadPop word="View" wide title="Change what this page shows" testId="view-button" icon={<path d="M2 4h12M4.5 8h7M7 12h2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />}>
+            {view}
+            <div className="fk-prow"><span className="fk-prow-label">Show</span>{focus}</div>
+          </HeadPop>
+        )}
       </div>
     </header>
   );

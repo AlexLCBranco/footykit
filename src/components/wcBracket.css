@@ -1,5 +1,5 @@
 /* ---------- FK-69: the World Cup bracket of match cards joined by lines (WcBracket.tsx) ---------- */
-/* full page width; below the width its columns need, it scrolls sideways rather than shrink its text under 12px */
+/* full page width; below the width its columns need it is folded or stacked (data-look, WcBracket.tsx), never under 12px */
 .fk-bk-scroll {
   overflow-x: auto;
   padding-bottom: 6px;
@@ -13,6 +13,7 @@
 .fk-bk {
   position: relative;
   display: grid;
+  grid-template-columns: var(--fk-bk-wide);
   gap: 0 22px;
   align-items: stretch;
   font-size: 12px;
@@ -235,6 +236,7 @@ a.fk-bk-line2:hover {
 .fk-poster-grid {
   position: relative;
   display: grid;
+  grid-template-columns: var(--fk-bk-wide);
   gap: 0 18px;
   align-items: stretch;
 }
@@ -336,4 +338,62 @@ a.fk-bk-line2:hover {
   display: flex;
   padding-left: 2px;
   margin-top: 0;
+}
+
+/* ---------- FK-164: the bracket in a window too narrow for its two sides (bracketLook in WcBracket.tsx) ---------- */
+/* fold: the right side under the left one, both towards the final, which stands between them at the right */
+.fk-bk[data-look='fold'] {
+  grid-template-columns: repeat(var(--fk-bk-rounds), minmax(0, 1fr)) minmax(190px, 1.2fr);
+  gap: 18px 16px;
+}
+.fk-poster-grid[data-look='fold'] {
+  grid-template-columns: repeat(var(--fk-bk-rounds), minmax(0, 1fr)) minmax(150px, 1.3fr);
+  gap: 18px 14px;
+}
+[data-look='fold'] > .fk-bk-col,
+[data-look='fold'] > .fk-poster-col {
+  grid-column: var(--fk-bk-round);
+  grid-row: var(--fk-bk-half);
+}
+[data-look='fold'] > .fk-bk-final,
+[data-look='fold'] > .fk-poster-champion {
+  grid-row: 1 / span 2;
+}
+/* stack: a round under the other, its matches side by side; no lines */
+.fk-bk[data-look='stack'],
+.fk-poster-grid[data-look='stack'] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+[data-look='stack'] > .fk-bk-lines {
+  display: none;
+}
+[data-look='stack'] > .fk-bk-col,
+[data-look='stack'] > .fk-poster-col {
+  order: var(--fk-bk-order);
+}
+[data-look='stack'] .fk-bk-ties {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+[data-look='stack'] > .fk-poster-col:not(.fk-poster-champion) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 4px 8px;
+}
+[data-look='stack'] .fk-bk-slot {
+  padding: 0;
+  align-items: stretch;
+}
+[data-look='stack'] .fk-bk-third {
+  margin-top: 0;
+}
+[data-look='stack'] .fk-poster-right .fk-poster-slot {
+  justify-content: flex-start;
+}
+/* a round's second half goes on under its first one, without its name again */
+[data-look='stack'] > .fk-bk-right > .fk-bk-title {
+  display: none;
 }

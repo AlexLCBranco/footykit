@@ -3,7 +3,7 @@
 // weather at kick-off when the match was under the sky, and a Watch button where there is a video. The champion's path
 // is drawn in the accent colour. FK-70: the same shape as a poster of flag tiles (teams, not matches), copied as an image.
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { peekVenues, peekVideos, scoreText, wcMatchUrl, wcVideoTip, wcVideoUrl, type KoColumn, type KoTie, type WcEdition } from '../data/worldcup';
 import { feeds, onChampionPath, posterColumns, posterFeeds, slotId, type PosterTile, type Slot } from '../data/wcBracket';
 import { flagOf, flagUrl } from '../data/wcFlags';
@@ -93,6 +93,45 @@ function useLines(key: unknown) {
   return { box, svg };
 }
 
+/**
+ * FK-164: how a two-sided bracket is laid out in the room it has: 'wide' = its two sides meet at the final in the middle;
+ * 'fold' = the right side goes under the left one, both towards the final at the right; 'stack' = a round under the other,
+ * no lines. Never sideways, never smaller text.
+ */
+export type BracketLook = 'wide' | 'fold' | 'stack';
+/** In the folded look a column may be a little narrower than in the wide one. */
+const FOLD_COL = 150;
+export function bracketLook(room: number, cols: number, colW: number, finalW: number, gap: number): BracketLook {
+  const rounds = (cols - 1) / 2;
+  if ((cols - 1) * (gap + colW) + finalW <= room) return 'wide';
+  return rounds * (gap + Math.min(colW, FOLD_COL)) + finalW <= room ? 'fold' : 'stack';
+}
+
+function useLook(cols: number, colW: number, finalW: number, gap: number) {
+  const room = useRef<HTMLDivElement>(null);
+  const [look, setLook] = useState<BracketLook>('wide');
+  useLayoutEffect(() => {
+    const el = room.current;
+    if (!el) return;
+    const fit = () => {
+      const w = el.clientWidth;
+      // no layout (the unit tests' DOM): the wide one
+      setLook(w ? bracketLook(w, cols, colW, finalW, gap) : 'wide');
+    };
+    fit();
+    if (typeof ResizeObserver !== 'function') return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [cols, colW, finalW, gap]);
+  return { room, look };
+}
+/** A column's place in the folded and stacked looks (wcBracket.css): its round from the outside in, and its side. */
+const place = (ci: number, n: number) => {
+  const mid = (n - 1) / 2, round = Math.min(ci, n - 1 - ci);
+  return { '--fk-bk-round': round + 1, '--fk-bk-half': ci > mid ? 2 : 1, '--fk-bk-order': round * 2 + (ci > mid ? 1 : 0) } as CSSProperties;
+};
+
 /** Where a card sits and what it feeds, as attributes the lines are drawn from. */
 const wire = (slot: Slot, to: Slot | undefined, champ: boolean) => ({ 'data-slot': slotId(slot), 'data-feeds': to ? slotId(to) : undefined, 'data-champ': champ ? '1' : undefined });
 
@@ -158,12 +197,13 @@ export function EmptyCard({ label, tip, wiring }: { label: string; tip?: string;
 /** The bracket of match cards. `cols`: twoSided(bracket). */
 export function CardBracket({ ed, cols, third, onTeam }: { ed: WcEdition; cols: KoColumn[]; third?: KoTie; onTeam: (c: string) => void }) {
   const { box, svg } = useLines(ed);
+  const { room, look } = useLook(cols.length, 168, 210, 22);
   return (
-    <div className="fk-bk-scroll">
-      <div className="fk-bk" ref={box} data-testid="wc-bracket" style={{ gridTemplateColumns: cols.map((c) => (c.side === 'final' ? 'minmax(210px, 1.3fr)' : 'minmax(168px, 1fr)')).join(' ') }}>
+    <div className="fk-bk-scroll" ref={room}>
+      <div className="fk-bk" ref={box} data-testid="wc-bracket" data-look={look} style={{ '--fk-bk-rounds': (cols.length - 1) / 2, '--fk-bk-wide': cols.map((c) => (c.side === 'final' ? 'minmax(210px, 1.3fr)' : 'minmax(168px, 1fr)')).join(' ') } as CSSProperties}>
         {svg}
         {cols.map((c, ci) => (
-          <div key={`${c.side}-${c.stage}`} className={`fk-bk-col fk-bk-${c.side}`} data-testid="wc-ko-col" data-side={c.side} data-stage={c.stage}>
+          <div key={`${c.side}-${c.stage}`} style={place(ci, cols.length)} className={`fk-bk-col fk-bk-${c.side}`} data-testid="wc-ko-col" data-side={c.side} data-stage={c.stage}>
             <div className="fk-ko-col-title fk-bk-title" title={STAGE_TIP[c.stage]}>{c.stage}</div>
             <div className="fk-bk-ties">
               {c.ties.map((t, ri) => {
@@ -204,14 +244,15 @@ export function Poster({ ed, cols }: { ed: WcEdition; cols: KoColumn[] }) {
   const pcs = posterColumns(cols);
   const { box, svg } = useLines(ed);
   const depth = (i: number) => Math.min(i, pcs.length - 1 - i);
+  const { room, look } = useLook(pcs.length, 118, 150, 18);
   return (
-    <div className="fk-bk-scroll">
+    <div className="fk-bk-scroll" ref={room}>
       <div className="fk-poster" data-testid="wc-poster">
         <h3 className="fk-poster-title" data-testid="wc-poster-title">World Cup {ed.year}</h3>
-        <div className="fk-poster-grid" ref={box} style={{ gridTemplateColumns: pcs.map((c) => (c.champion ? 'minmax(150px, 1.4fr)' : 'minmax(118px, 1fr)')).join(' ') }}>
+        <div className="fk-poster-grid" ref={box} data-look={look} style={{ '--fk-bk-rounds': (pcs.length - 1) / 2, '--fk-bk-wide': pcs.map((c) => (c.champion ? 'minmax(150px, 1.4fr)' : 'minmax(118px, 1fr)')).join(' ') } as CSSProperties}>
           {svg}
           {pcs.map((c, ci) => (
-            <div key={ci} className={`fk-poster-col fk-poster-${c.side} fk-poster-d${depth(ci)}${c.champion ? ' fk-poster-champion' : ''}`} data-testid="wc-poster-col" data-stage={c.stage}>
+            <div key={ci} style={place(ci, pcs.length)} className={`fk-poster-col fk-poster-${c.side} fk-poster-d${depth(ci)}${c.champion ? ' fk-poster-champion' : ''}`} data-testid="wc-poster-col" data-stage={c.stage}>
               {c.champion && <div className="fk-poster-trophy" aria-hidden="true">🏆</div>}
               {c.tiles.map((tile, ri) => {
                 const slot = { col: ci, row: ri };

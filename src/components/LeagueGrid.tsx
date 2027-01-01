@@ -71,7 +71,7 @@ function GridGame({ m, team }: { m: Match; team: string }) {
       href={matchUrl(m, model)} target="_blank" rel="noopener noreferrer" draggable={false} title={gridTip(m, model, timeZone, team)} data-testid="grid-game" data-match={m.id} data-comp={m.c} data-result={res?.r}>
       {!neutralVenue(m) && <HaMark home={home} />}
       {res && <b className="fk-grid-score">{res.text}</b>}
-      <span className={`fk-grid-opp${res && opp.length > LONG_NAME ? ' fk-grid-long' : ''}`}>{opp}</span>
+      <span className={`fk-grid-opp${res && opp.length > LONG_NAME ? ' fk-grid-long' : ''}`} data-abbr={model.team(home ? m.a : m.h).abbr}>{opp}</span>
       {noteMark?.(m, true)}
     </a>
   );
@@ -143,7 +143,7 @@ export default function LeagueGrid({ league, start, today, onDay, onStart }: { l
             {days.map((d, i) => (
               <div key={d} role="columnheader" className={`fk-grid-day fk-grid-${windowOf(d).kind}${edge(i)}${d === today ? ' fk-grid-today' : ''}`} data-testid={edge(i) ? undefined : 'grid-day'} data-day={d} data-window={windowOf(d).kind}>
                 <button type="button" className="fk-grid-date" onClick={() => onDay(d)} title={`Open ${dayLabel(d)} in Matches`}>
-                  {weekdayShort(d)} <span className="fk-muted">{shortDay(d)}</span>
+                  {weekdayShort(d)} <span className="fk-muted"><span className="fk-grid-mon" data-again={(i > 0 && !d.endsWith('-01')) || undefined}>{shortDay(d).replace(/\d+$/, '')}</span>{Number(d.slice(8))}</span>
                   <small data-testid={edge(i) ? undefined : 'grid-day-n'}>{counts[i] ? `${counts[i]} match${counts[i] === 1 ? '' : 'es'}` : ''}</small>
                 </button>
                 <BigDayLabel day={d} comp={league} />

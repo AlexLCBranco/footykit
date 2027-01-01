@@ -1,0 +1,490 @@
+/* FK-164: every page in a smaller window (docs/NARROW.md): a small monitor, half a big screen, half a small one. The order
+   in which a page gives way: empty space, then the secondary things (each is in a hover or on another page), then the
+   columns. Never a team's name, the time, the score. Under 630 px it is the phone layout (nav.css). The sizes are
+   calendarkit's (its CK-201); the steps lie where FootyKit's own pages stop fitting: 1571, 1271, 944. Each rule starts at
+   .fk-root, so it beats a page's own styles, which load later (the pages are separate chunks). */
+
+/* ---------- a page without switches of its own: no empty row ---------- */
+.fk-root .fk-prows:not(:has(.fk-prows-line > *)) {
+  display: none;
+}
+
+/* ---------- a small monitor ---------- */
+@media (min-width: 630px) and (max-width: 1571px) {
+  /* a match in a calendar cell goes on in a second line, whole */
+  .fk-root .fk-cal .fk-cell-line {
+    flex-wrap: wrap;
+    row-gap: 1px;
+  }
+  /* two clubs: the month is in the page's title already */
+  .fk-root .fk-compare-side .fk-team-period,
+  .fk-root .fk-compare-side .fk-team-header-key {
+    display: none;
+  }
+  .fk-root .fk-compare-side .fk-team-header {
+    gap: 8px;
+  }
+  /* the grid's dates: the day under its weekday */
+  .fk-root .fk-grid-row.fk-grid-head {
+    height: auto;
+    min-height: 62px;
+  }
+  .fk-root .fk-grid-date > .fk-muted {
+    display: block;
+    line-height: 14px;
+  }
+  .fk-root .fk-wc-sim-grid {
+    grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
+  }
+  .fk-root .fk-wc-sim-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fk-root .fk-wc-sim-bracket .fk-ko-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+  .fk-root .fk-wc-sim-bracket .fk-ko-legs a,
+  .fk-root .fk-wc-sim .fk-wc-name {
+    white-space: normal;
+  }
+  /* a club's List: the competition is its logo and round, so the names stay whole */
+  .fk-root .fk-teamlist {
+    --fk-comp-col: 26px;
+  }
+  .fk-root .fk-teamlist .fk-tl-row .fk-comp-name {
+    display: none;
+  }
+  .fk-root .fk-spots-table.fk-spots-single {
+    --fk-spots-cols: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.7fr) minmax(0, 0.9fr);
+  }
+  .fk-root .fk-wi-cols.fk-wi-ko {
+    grid-template-columns: minmax(0, 620px) minmax(0, 1fr);
+  }
+  /* the league phase's last weeks: "Stakes" comes in, the last five go (the boxes beside say the same) */
+  .fk-root .fk-ucl-table:has(.fk-ucl-stakes) .fk-c-last5 {
+    display: none;
+  }
+  .fk-root .fk-cup-groups {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 710px), 1fr));
+  }
+  /* the grid: the clubs' letters (the name is in the hover) */
+  .fk-root .fk-grid-opp {
+    flex: none;
+    overflow: visible;
+    font-size: 0;
+  }
+  .fk-root .fk-grid-opp::after {
+    content: attr(data-abbr);
+    font-size: 11px;
+  }
+}
+
+/* ---------- half a big screen ---------- */
+@media (min-width: 630px) and (max-width: 1271px) {
+  /* rows of matches: the competition is its logo and round (its name is in the hover); no last five, no streak */
+  .fk-root .fk-daylist,
+  .fk-root .fk-teamlist,
+  .fk-root .fk-lv-day,
+  .fk-root .fk-rounds {
+    --fk-comp-col: 26px;
+  }
+  .fk-root .fk-row .fk-comp-name,
+  .fk-root .fk-row .fk-form,
+  .fk-root .fk-row .fk-streak,
+  .fk-root .fk-tl-row .fk-tl-rec {
+    display: none;
+  }
+  .fk-root .fk-row .fk-line {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 70px;
+  }
+  .fk-root .fk-row .fk-tie {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fk-root .fk-row-end {
+    width: 96px;
+  }
+  /* a club's List: whole names instead of the tags and the run's name (the club's Calendar has both) */
+  .fk-root .fk-tl-row .fk-tags,
+  .fk-root .fk-tl-row .fk-run-label {
+    display: none;
+  }
+
+  .fk-root .fk-c-goals,
+  .fk-root .fk-c-last5,
+  .fk-root .fk-usq-place {
+    display: none;
+  }
+  .fk-root .fk-lt-squares {
+    grid-template-columns: repeat(5, 50px) 6px repeat(3, 50px);
+  }
+  .fk-root .fk-ucl {
+    --fk-usq-w: 54px !important;
+  }
+  .fk-root .fk-ucl-squares .fk-usq-opp {
+    padding: 0 0 0 8px;
+  }
+  .fk-root .fk-ucl:has(.fk-ucl-stakes) {
+    --fk-usq-w: 40px !important;
+  }
+  .fk-root .fk-ucl:has(.fk-ucl-stakes) .fk-usq-opp {
+    font-size: 10px;
+    letter-spacing: -0.05em;
+  }
+  .fk-root .fk-ucl-table:has(.fk-ucl-stakes) .fk-c-wdl {
+    display: none;
+  }
+  .fk-root .fk-ucl-table td.fk-ucl-stakes {
+    white-space: normal;
+  }
+  .fk-root .fk-stake {
+    white-space: nowrap;
+  }
+
+  /* Spots: the club gets more room; one club a card, its name on a line of its own */
+  .fk-root .fk-spots-table {
+    --fk-spots-rail: 100px;
+    --fk-spots-cols: minmax(0, 1.6fr) minmax(0, 1.6fr) minmax(0, 1.6fr) minmax(0, 0.9fr);
+  }
+  .fk-root .fk-spots-table.fk-spots-single {
+    --fk-spots-cols: minmax(0, 1.6fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+  .fk-root .fk-spots-single .fk-spots-head > :nth-child(1) {
+    grid-row: 1 / 3;
+  }
+  .fk-root .fk-spots-single .fk-spots-head > :nth-child(3) {
+    grid-column: 3 / -1;
+  }
+  .fk-root .fk-spots-single .fk-spots-row > :nth-child(2) {
+    grid-column: 2 / -1;
+  }
+
+  .fk-root .fk-slate-cards .fk-card-team .fk-team-name {
+    font-size: 16px;
+  }
+
+  .fk-root .fk-compare-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* the grid: a star for a big day (the hover says which) */
+  .fk-root .fk-grid-date > small {
+    display: none;
+  }
+  .fk-root .fk-grid-day > .fk-bigday,
+  .fk-root .fk-compare-side .fk-bigday-cell {
+    padding: 0 4px;
+    border: 0;
+    font-size: 0;
+  }
+  .fk-root .fk-grid-day > .fk-bigday::before,
+  .fk-root .fk-compare-side .fk-bigday-cell::before {
+    content: '★';
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  /* simulators: the matches beside the table, the knockout places under them */
+  .fk-root .fk-wi-cols {
+    grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+  }
+  .fk-root .fk-wi-league .fk-wi-cols {
+    grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+  }
+  .fk-root .fk-wi-cols > .fk-wi-bracket {
+    grid-column: 1 / -1;
+    max-height: none;
+    overflow: visible;
+  }
+  .fk-root .fk-wi-cols.fk-wi-ko,
+  .fk-root .fk-wc-sim-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fk-root .fk-wc-sim-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fk-root .fk-wc-sim-bracket {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .fk-root .fk-ko-grid:not(.fk-ko-fit) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+/* ---------- half a small screen ---------- */
+@media (min-width: 630px) and (max-width: 944px) {
+  .fk-root .fk-sections {
+    justify-content: flex-start;
+  }
+  .fk-root .fk-view-btn {
+    align-self: center;
+    height: 28px;
+  }
+  .fk-root .fk-view-btn .fk-head-text {
+    display: inline;
+  }
+  .fk-root .fk-head-pop.fk-view-pop {
+    width: min(590px, calc(100vw - 48px));
+    overflow: visible;
+  }
+
+  /* the day strip: three weeks still, a star for a big day */
+  .fk-root .fk-strip {
+    grid-template-columns: repeat(21, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .fk-root .fk-strip-wd {
+    font-size: 10px;
+    letter-spacing: -0.03em;
+  }
+  .fk-root .fk-tl-row .fk-bigday-line {
+    margin-left: 0;
+  }
+  .fk-root .fk-strip .fk-bigday-strip {
+    padding: 0;
+    border: 0;
+    font-size: 0;
+  }
+  .fk-root .fk-strip .fk-bigday-strip::before {
+    content: '★';
+    font-size: 12px;
+  }
+
+  .fk-root .fk-row {
+    gap: 6px;
+    grid-template-columns: 56px calc(var(--fk-comp-col) + var(--fk-round-col, 0px)) minmax(0, 1fr) auto;
+  }
+  .fk-root .fk-row .fk-tags,
+  .fk-root .fk-row .fk-derby,
+  .fk-root .fk-row .fk-tie {
+    display: none;
+  }
+  .fk-root .fk-row .fk-line {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 16px;
+    column-gap: 6px;
+  }
+  .fk-root .fk-row-end {
+    width: 62px;
+  }
+  /* a club's List: the day, the time and the competition on one line, the match under them */
+  .fk-root .fk-tl-row {
+    grid-template-columns: var(--fk-date-col) 56px minmax(0, 1fr) auto;
+  }
+  .fk-root .fk-tl-row > .fk-line {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .fk-root .fk-tl-row > .fk-row-end {
+    grid-column: 4;
+  }
+  .fk-root .fk-zoom-muted {
+    white-space: normal;
+  }
+
+  .fk-root .fk-c-wdl,
+  .fk-root .fk-lt[data-set='main'] .fk-lt-move {
+    display: none;
+  }
+  .fk-root .fk-ucl-table:has(.fk-ucl-stakes) :is(th, td),
+  .fk-root .fk-lt:not([data-set='main']) .fk-ucl-table :is(th, td) {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .fk-root .fk-lt-squares {
+    grid-template-columns: repeat(5, 38px) 4px repeat(3, 38px);
+    gap: 1px;
+  }
+  .fk-root .fk-ucl {
+    --fk-usq-w: 38px !important;
+  }
+  .fk-root .fk-ucl-table:has(.fk-ucl-stakes) .fk-c-p {
+    display: none;
+  }
+  .fk-root .fk-ucl-table .fk-stake {
+    margin-right: 2px;
+    padding: 1px 4px;
+  }
+  /* the recent players under the player */
+  .fk-root .fk-player {
+    flex-direction: column;
+    gap: 24px;
+  }
+  .fk-root .fk-pl-main {
+    flex: none;
+    width: 100%;
+  }
+  .fk-root .fk-pl-list {
+    max-width: calc(100vw - 80px);
+  }
+  /* the league phase's last weeks: the first matchdays make room for "Can finish" and "Stakes" */
+  .fk-root .fk-ucl:has(.fk-ucl-range) .fk-ucl-squares {
+    grid-template-columns: repeat(5, 38px);
+  }
+  .fk-root .fk-ucl:has(.fk-ucl-range) .fk-ucl-squares > :nth-child(-n + 3) {
+    display: none;
+  }
+  .fk-root .fk-ucl:has(.fk-ucl-stakes) {
+    --fk-usq-w: 38px !important;
+  }
+  .fk-root .fk-ucl:has(.fk-ucl-stakes) .fk-ucl-squares {
+    grid-template-columns: repeat(3, 38px);
+  }
+  .fk-root .fk-ucl:has(.fk-ucl-stakes) .fk-ucl-squares > :nth-child(-n + 5) {
+    display: none;
+  }
+  /* a note's mark: the corner over the letters, clear of the date */
+  .fk-root .fk-usq .fk-note-small {
+    top: 0;
+    right: 0;
+    bottom: auto;
+    width: 7px;
+    height: 8px;
+    font-size: 6px;
+    line-height: 6px;
+  }
+  .fk-root .fk-stake-tags {
+    display: block;
+    margin: 2px 0 0 26px;
+  }
+  .fk-root .fk-stake-tags > * {
+    margin-left: 0;
+  }
+
+  .fk-root .fk-spots-rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fk-root .fk-spots-table:not(.fk-spots-single) {
+    --fk-spots-rail: 84px;
+    --fk-spots-cols: minmax(0, 1.6fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+  .fk-root .fk-spots-table.fk-spots-single {
+    --fk-spots-rail: 84px;
+  }
+  .fk-root .fk-spots-table:not(.fk-spots-single) .fk-spots-head > :nth-child(1) {
+    grid-row: 1 / 3;
+  }
+  .fk-root .fk-spots-table:not(.fk-spots-single) .fk-spots-head > :nth-child(2) {
+    grid-column: 2 / -1;
+  }
+  .fk-root .fk-spots-table:not(.fk-spots-single) .fk-spots-row > :nth-child(1) {
+    grid-column: 1 / -1;
+  }
+  .fk-root .fk-ucl-squares {
+    gap: 1px;
+  }
+  .fk-root .fk-usq {
+    font-size: 10px;
+    letter-spacing: -0.03em;
+  }
+  .fk-root .fk-ucl .fk-usq-opp {
+    font-size: 10px;
+    letter-spacing: -0.05em;
+  }
+  .fk-root .fk-ucl-team {
+    min-width: 116px;
+    white-space: normal;
+  }
+  .fk-root .fk-rel-left,
+  .fk-root .fk-rel-status {
+    display: none;
+  }
+  .fk-root .fk-rel-table :is(th, td) {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .fk-root .fk-cup-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fk-root .fk-cup-squares {
+    grid-template-columns: repeat(6, 48px);
+  }
+  .fk-root .fk-ucl-key {
+    flex-wrap: wrap;
+  }
+  .fk-root .fk-ucl-pots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fk-root .fk-team-header {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .fk-root .fk-cal .fk-cell-line .fk-logo {
+    display: none;
+  }
+
+  .fk-root .fk-lv-week {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .fk-root .fk-vs-row {
+    grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .fk-root .fk-grid {
+    --fk-grid-row-h: 32px;
+  }
+  .fk-root .fk-grid-row {
+    grid-template-columns: 112px minmax(0, 1fr) 46px;
+  }
+  .fk-root .fk-grid-row > .fk-grid-n {
+    font-size: 11px;
+  }
+  .fk-root .fk-grid-game,
+  .fk-root .fk-grid-game:has(.fk-grid-score) {
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 0 2px;
+    padding: 0;
+    font-size: 10px;
+    line-height: 11px;
+  }
+  .fk-root .fk-grid-opp::after {
+    font-size: 10px;
+  }
+  .fk-root .fk-grid-head .fk-grid-date {
+    padding: 0 1px;
+    font-size: 10px;
+    letter-spacing: -0.03em;
+  }
+  /* the month is said once: on the first day and on a month's 1st */
+  .fk-root .fk-grid-mon[data-again] {
+    display: none;
+  }
+  .fk-root .fk-grid-club .fk-team {
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .fk-root .fk-wi-cols,
+  .fk-root .fk-wi-league .fk-wi-cols,
+  .fk-root .fk-wc-sim-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* knockouts: a round under the other, its matches side by side */
+  .fk-root .fk-ko-grid,
+  .fk-root .fk-ko-grid:not(.fk-ko-fit),
+  .fk-root .fk-wc-sim-bracket .fk-ko-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .fk-root .fk-ko-grid .fk-ko-col-ties,
+  .fk-root .fk-wc-sim-bracket .fk-ko-col-ties,
+  .fk-root .fk-ko-col:not(:has(.fk-ko-col-ties)) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    align-items: start;
+    gap: 8px;
+    height: auto;
+  }
+  .fk-root .fk-ko-col:not(:has(.fk-ko-col-ties)) > .fk-ko-col-title {
+    grid-column: 1 / -1;
+  }
+}

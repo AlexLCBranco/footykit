@@ -162,10 +162,10 @@ export default function UclPage({ comp = UCL, today, tab: askedTab = 'table', on
       {tab === 'pots' ? <Pots today={today} spec={spec} /> : <>
       <WithRail rail={now.length ? <UclRail comp={comp} now={now} today={today} pic={pic} pinned={!!pinned && shown === pinned} armed={armed} other={other} onUnpin={unpin} onCompare={() => setArmed((a) => !a)} onEndCompare={() => { setSecond(null); setArmed(false); }} /> : null}>
       <SplitTable className="fk-table fk-ucl-table" onMouseLeave={leaveTable} testId="ucl-split" head={<tr>
-            <th>#</th><th className="fk-tl">Team</th><th title="Points">Pts</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th>
-            <th className="fk-tl">Last 5</th><th className="fk-tl" title={`Each team's ${table.games} games, first to last. A box with a date is a game still to play. Hover a box to see the other team's ${spec.pots ? 'pot and its ' : ''}place now.`}>Matches</th>
-            {showRange && <th title="The best and the worst place each team can still end the league phase in (counting points only)" data-testid="ucl-range-head">Can finish</th>}
-            {showStakes && <th className="fk-tl" title="What is settled, and what the next match can settle (points only: a claim holds whatever else happens)">Stakes</th>}
+            <th>#</th><th className="fk-tl">Team</th><th title="Points">Pts</th><th className="fk-c-p">P</th><th className="fk-c-wdl">W</th><th className="fk-c-wdl">D</th><th className="fk-c-wdl">L</th><th className="fk-c-goals">GF</th><th className="fk-c-goals">GA</th><th>GD</th>
+            <th className="fk-tl fk-c-last5">Last 5</th><th className="fk-tl" title={`Each team's ${table.games} games, first to last. A box with a date is a game still to play. Hover a box to see the other team's ${spec.pots ? 'pot and its ' : ''}place now.`}>Matches</th>
+            {showRange && <th className="fk-ucl-range" title="The best and the worst place each team can still end the league phase in (counting points only)" data-testid="ucl-range-head">Can finish</th>}
+            {showStakes && <th className="fk-tl fk-ucl-stakes" title="What is settled, and what the next match can settle (points only: a claim holds whatever else happens)">Stakes</th>}
           </tr>} rows={table.rows.map((r, i) => {
             const pos = i + 1;
             const zone = zoneOf(pos, zones);
@@ -180,11 +180,11 @@ export default function UclPage({ comp = UCL, today, tab: askedTab = 'table', on
                 <td className="fk-tl fk-ucl-team" title={r.pot ? `${model.team(r.team).name} · pot ${r.pot}` : model.team(r.team).name}>
                   <TeamLink id={r.team} day={today} label="short" />
                 </td>
-                <td className="fk-pts" data-testid="pts">{r.pts}</td><td>{r.p}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td><td>{r.gf}</td><td>{r.ga}</td>
+                <td className="fk-pts" data-testid="pts">{r.pts}</td><td className="fk-c-p">{r.p}</td><td className="fk-c-wdl">{r.w}</td><td className="fk-c-wdl">{r.d}</td><td className="fk-c-wdl">{r.l}</td><td className="fk-c-goals">{r.gf}</td><td className="fk-c-goals">{r.ga}</td>
                 <td>{r.gd > 0 ? `+${r.gd}` : r.gd < 0 ? `−${-r.gd}` : 0}</td>
-                <td className="fk-tl"><span className="fk-form fk-form-plain" title="Last 5 league-phase results">{Array.from({ length: 5 }, (_, k) => { const x = r.last5[k - (5 - r.last5.length)]; return <span key={k} className={`fk-form-sq${x ? ` fk-form-${x}` : ''}`} />; })}</span></td>
+                <td className="fk-tl fk-c-last5"><span className="fk-form fk-form-plain" title="Last 5 league-phase results">{Array.from({ length: 5 }, (_, k) => { const x = r.last5[k - (5 - r.last5.length)]; return <span key={k} className={`fk-form-sq${x ? ` fk-form-${x}` : ''}`} />; })}</span></td>
                 <td className="fk-tl"><span className="fk-ucl-squares">{r.slots.map((s) => <Square key={s.m.id} s={s} team={r.team} today={today} place={ranks.get(s.opp)} />)}</span></td>
-                {showRange && <td><CanFinish {...finishRange(table, r.team)} zones={zones} /></td>}
+                {showRange && <td className="fk-ucl-range"><CanFinish {...finishRange(table, r.team)} zones={zones} /></td>}
                 {showStakes && <td className="fk-tl fk-ucl-stakes">{stakes.get(r.team)!.map((c) => <span key={c.text} className={`fk-stake fk-stake-${c.kind}`} title={c.tip} data-testid="ucl-stake">{c.text}</span>)}</td>}
               </tr>
             );

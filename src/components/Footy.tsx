@@ -28,7 +28,7 @@ import { ZoomView } from './ZoomView';
 import type { LeagueSlug } from '../../config/season';
 import { ClubsPage } from './ClubsPage';
 import { Header, type History } from './Header';
-import { compName, controlsInHeader, dayChangePage, rulesTargetOf, tablesPage } from './nav';
+import { behindView, compName, controlsInHeader, dayChangePage, rulesTargetOf, tablesPage } from './nav';
 import type { RulesTarget } from './RulesBox';
 import { liveEditionOn } from '../data/edition';
 import { DateBlock, PageRows } from './PageRows';
@@ -54,6 +54,7 @@ import type { Match } from '../data/snapshot';
 import { addDays, addMonths } from '../data/model';
 import './footy.css';
 import './leagueGrid.css';
+import './narrow.css';
 
 // the Champions League page is its own chunk: the day views never download it
 const UclPage = lazy(() => import('./UclPage'));
@@ -270,8 +271,9 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   if (page.view === 'slate') view = <Slate key={mine ? '*mine' : page.scomp ?? ''} day={page.day} comp={page.scomp} mine={mine} notes={notes} showNotes={showNotes} lookSwitch onDay={(d) => onDayPage({ ...page, day: d })} notesBar={notesBar} dayNote={showNotes && <DayNote store={notes} day={page.day} />} cards={SLATE_PAGE_CARDS} />;
   // FK-75: Today's and Clubs' controls sit in the header's tabs row; the other places keep their rows under the header
   const inHeader = controlsInHeader(page, width);
+  const viewButton = behindView(width);
   const rows = (
-    <PageRows page={page} today={today} onPage={onDayPage} stepTo={stepTo} inHeader={inHeader} rules={pageRules && { on: rulesOn === 'page', toggle: () => setRulesOn(rulesOn === 'page' ? undefined : 'page') }} extra={<>
+    <PageRows page={page} today={today} onPage={onDayPage} stepTo={stepTo} inHeader={inHeader && !viewButton} rules={pageRules && { on: rulesOn === 'page', toggle: () => setRulesOn(rulesOn === 'page' ? undefined : 'page') }} extra={<>
       {page.view === 'list' && page.team && (
         <label className="fk-check" title="A quiet row for each day without a match between the club's first and last match (until a reload)"><input type="checkbox" checked={showRest} onChange={(e) => setShowRest(e.target.checked)} data-testid="show-rest" aria-label="Rest days" /> Rest days</label>
       )}
@@ -280,7 +282,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
   return (
     <Ctx.Provider value={ctx}>
       <div ref={rootRef} className="fk-root" style={{ width }} data-testid="footy" onMouseOver={(e) => { streak.onOver(e); around.handlers.onMouseOver(e); injuries.handlers.onMouseOver(e); }} onFocus={(e) => { streak.onOver(e); around.handlers.onFocus(e); injuries.handlers.onFocus(e); }} onMouseLeave={() => { streak.onLeave(); around.handlers.onMouseLeave(); injuries.handlers.onMouseLeave(); }} onContextMenu={rightClick.onContextMenu}>
-        <Header page={page} today={today} history={history} onPage={onPage} controls={inHeader ? rows : undefined}
+        <Header page={page} today={today} history={history} onPage={onPage} controls={inHeader && !viewButton ? rows : undefined} view={viewButton ? rows : undefined}
           end={<>
             <ShareMenu pictures={page.view !== 'notes'} target={captureTarget} name={pagePart(page, model)} extras={copyDay ? { [GAUNTLET_DAY_TYPE]: gauntletDayText(copyDay.day, copyDay.what) } : undefined} />
             <button type="button" className="fk-icon-btn" title="Quick standings" aria-label="Quick standings" onClick={() => setStandings(standings ? null : { team: page.team })} data-testid="standings-button">
@@ -294,7 +296,7 @@ export function Footy({ model, page, today, now, timeZone, width, history, onPag
             </HeadPop>
             <KeyButton page={page} />
           </>} />
-        {!inHeader && rows}
+        {!inHeader && !viewButton && rows}
         {/* the strip counts every followed club's matches: not shown on one competition's Slate (FK-95) */}
         {page.view === 'day' || spots ? (
           <div className="fk-day-row">

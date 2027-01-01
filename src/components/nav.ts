@@ -56,6 +56,9 @@ export function whereOf(p: Page): Where {
  */
 export const HEADER_CONTROLS_MIN: Record<Section, number> = { slate: 1200, matches: 1320, leagues: 1300, tables: 1300, tools: 700 };
 export const controlsInHeader = (p: Page, width: number): boolean => width >= HEADER_CONTROLS_MIN[sectionOf(p)];
+/** FK-164: in half a small screen the page's switches and the Focus are behind one "View" button (a phone keeps its rows). */
+export const VIEW_BUTTON = { from: 580, under: 760 };
+export const behindView = (width: number): boolean => width >= VIEW_BUTTON.from && width < VIEW_BUTTON.under;
 
 /** FK-75: what the league / competition boxes list, in the order the buttons they replaced had. */
 export const leagueOptions = (model: Model) => LEAGUE_SLUGS.map((x) => ({ value: x as string, name: model.comp(x).name }));

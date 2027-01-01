@@ -14,15 +14,3 @@ From CalendarKit (note 8): "we made a lot of changes to calendarkit so lets go t
 
 A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures of his live apps; the footykit ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
 
-### FK-164 — Narrow windows and split screen
-**In short:** Every page of FootyKit stays usable in a half-screen window.
-**Batch:** B
-Blocked: waits for calendarkit CK-201
-**Why (owner, 2026-12-31, notes 21 and 22, "we gotta fix the view of all our websites on smaller screens and split screens man its fucking terrible", "focus on calendarkit for those"):** CalendarKit goes first (CK-201) and writes the rules down; this item is the same pass here.
-**What:**
-1. Blocked until CalendarKit's CK-201 is built: read its `docs/NARROW.md` on that repo's `main` and follow the same rules and sizes (this site is private: the owner's screens only, by his standing rule written in that file).
-2. Every page: no sideways scroll, no text over other text, every control reachable.
-3. A Playwright walk at those widths fails on sideways overflow or overlapping boxes, in the full check.
-4. The report lists what each page drops at each width.
-**Tests:** e2e: the overflow walk.
-**Estimate:** build ~90 min · suite as the repo's full check

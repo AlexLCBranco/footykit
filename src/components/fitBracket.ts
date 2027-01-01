@@ -6,6 +6,10 @@ import { useLayoutEffect, useRef } from 'react';
 export const FIT_MIN = 0.6;
 export const FIT_MAX = 3;
 export const FIT_MARGIN = 12;
+/** FK-164: in a window under this (half a screen) only the width makes it smaller: the page scrolls down instead of
+ * shrinking the words; under the second the rounds stand one under the other (narrow.css) at their own size. */
+export const FIT_HALF = 1272;
+export const FIT_SLIM = 945;
 
 /**
  * FK-54: the knockout bracket as big as the first screen allows — CSS zoom (text and crests grow with the cells) to the
@@ -25,7 +29,8 @@ export function useFitBracket(on: boolean, key: unknown) {
       el.classList.remove('fk-ko-measure');
       const width = el.parentElement!.clientWidth;
       const height = window.innerHeight - (r.top + window.scrollY) - FIT_MARGIN;
-      const z = Math.max(FIT_MIN, Math.min(FIT_MAX, width / r.width, height / r.height));
+      const half = window.innerWidth < FIT_HALF, tall = height / r.height;
+      const z = window.innerWidth < FIT_SLIM && window.innerWidth >= 630 ? 1 : Math.max(FIT_MIN, Math.min(FIT_MAX, width / r.width, half ? Math.max(1, tall) : tall));
       el.style.zoom = String(Math.floor(z * 100) / 100);
       el.dataset.zoom = el.style.zoom;
     };

@@ -149,7 +149,7 @@ export function GroupBox({ ed, t, adv, onTeam, res, thirdsIn, status, onMatchups
   return (
     <table className="fk-table fk-ucl-table fk-wc-group" data-testid="wc-group" data-group={t.group.name}>
       <caption title={STAGE_TIP[t.group.stage]}>{t.group.name}</caption>
-      <thead><tr><Th k="#" /><th className="fk-tl">Team</th><Th k="Pts" /><Th k="P" /><Th k="W" /><Th k="D" /><Th k="L" /><Th k="Goals" /><th className="fk-tl" title="Each match: the opponent and the score; hover one for its details, click it to search it">Matches</th>{status && <th className="fk-tl" title="Through or Out is shown only when nothing in the matches left can change it">For sure?</th>}{onMatchups && <th />}</tr></thead>
+      <thead><tr><Th k="#" /><th className="fk-tl">Team</th><Th k="Pts" /><Th k="P" /><Th k="W" className="fk-c-wdl" /><Th k="D" className="fk-c-wdl" /><Th k="L" className="fk-c-wdl" /><Th k="Goals" /><th className="fk-tl" title="Each match: the opponent and the score; hover one for its details, click it to search it">Matches</th>{status && <th className="fk-tl" title="Through or Out is shown only when nothing in the matches left can change it">For sure?</th>}{onMatchups && <th />}</tr></thead>
       <tbody>
         {t.rows.map((r) => {
           const through = adv.has(r.team);
@@ -159,7 +159,7 @@ export function GroupBox({ ed, t, adv, onTeam, res, thirdsIn, status, onMatchups
             <tr key={r.team} className={`fk-wc-rowlink${through ? (third ? ' fk-lz-uclq' : ' fk-lz-ucl') : ''}`} onClick={rowClick(() => onTeam(r.team))} data-testid="wc-row" data-team={r.team} data-through={through || undefined}>
               <td className="fk-rank" title={[through ? (third ? 'Through as one of the best third-placed teams' : 'Through') : '', r.level ? 'Level on every rule the data has (fair play / lots decided)' : ''].filter(Boolean).join('\n') || undefined}>{r.rank}{r.level && <span className="fk-ucl-eq">=</span>}</td>
               <td className="fk-tl fk-ucl-team"><Team ed={ed} code={r.team} onTeam={onTeam} /></td>
-              <td className="fk-pts">{r.pts}</td><td>{r.p}</td><td>{r.w}</td><td>{r.d}</td><td>{r.l}</td><td>{r.gf}–{r.ga}</td>
+              <td className="fk-pts">{r.pts}</td><td>{r.p}</td><td className="fk-c-wdl">{r.w}</td><td className="fk-c-wdl">{r.d}</td><td className="fk-c-wdl">{r.l}</td><td>{r.gf}–{r.ga}</td>
               <td className="fk-tl"><span className="fk-wc-squares" style={{ gridTemplateColumns: `repeat(${n}, 56px)` }}>{mine.map((m) => { const x = res ? res(m) : m; return x ? <Square key={m.n} ed={ed} m={m} team={r.team} res={x} /> : <span key={m.n} className="fk-usq fk-usq-next" title={status ? 'Not played yet at this point' : 'No result picked'}>–</span>; })}</span></td>
               {status && <td className="fk-tl"><StatusChip s={status.get(r.team) ?? 'open'} /></td>}
               {onMatchups && <td><WhoButton ed={ed} team={r.team} onMatchups={onMatchups} /></td>}
