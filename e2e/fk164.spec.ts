@@ -4,17 +4,20 @@ import { expect, test } from '@playwright/test';
 import { misfits } from './fit';
 import { openPage, PAGES, start } from './fk164-pages';
 
-const SIZES: [number, number[]][] = [[1280, [890, 650]], [1366, [890]], [1536, [890]], [960, [870, 650]], [640, [870, 650]]];
+// Each page is opened once per list and resized through it: opening is what takes the time.
+const SIZES: Record<string, [number, number][]> = {
+  'the small monitor and up': [[1280, 890], [1280, 650], [1366, 890], [1536, 890]],
+  'half of each screen': [[960, 870], [960, 650], [640, 870], [640, 650]],
+};
 
-for (const [width, heights] of SIZES)
-  test(`FK-164: every page fits a window ${width} wide, ${heights.join(' and ')} high`, async ({ page }) => {
-    test.setTimeout(240_000);
-    await start(page, width, heights[0]!);
+for (const [windows, sizes] of Object.entries(SIZES))
+  test(`FK-164: every page fits: ${windows}`, async ({ page }) => {
+    test.setTimeout(300_000);
+    await start(page, ...sizes[0]!);
     for (const [name, p] of Object.entries(PAGES)) {
-      // a page is opened once and made lower: opening is what takes the time
-      await page.setViewportSize({ width, height: heights[0]! });
+      await page.setViewportSize({ width: sizes[0]![0], height: sizes[0]![1] });
       await openPage(page, p);
-      for (const height of heights) {
+      for (const [width, height] of sizes) {
         await page.setViewportSize({ width, height });
         await expect.configure({ soft: true }).poll(() => misfits(page), { message: `${name} at ${width} x ${height}`, timeout: 6_000 }).toEqual([]);
       }
