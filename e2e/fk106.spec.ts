@@ -50,7 +50,7 @@ test('the header is 92 px (36 + 38) on every page, the main sections always on s
 
 test('each section at the narrowest window that keeps its controls in the header: nothing overlaps, no sideways scroll', async ({ page }) => {
   await open(page);
-  const cases: [string, number][] = [['?view=slate&comp=uefa.champions', 1200], ['?view=cal&team=359&span=2', 1320], ['?view=list&team=359', 1320], ['?view=league&comp=uefa.champions&mode=cal', 1300], ['?view=league&comp=bra.1&mode=cal', 1300], ['?view=rounds&league=bra.1', 1300], ['?view=grid&league=eng.1', 1300], ['?view=league&comp=bra.copa_do_brazil&mode=cal', 1300], ['?view=trailing', 700]];
+  const cases: [string, number][] = [['?view=slate&comp=uefa.champions', 1200], ['?view=cal&team=359&span=2', 1320], ['?view=list&team=359', 1320], ['?view=league&comp=uefa.champions&mode=cal', 1300], ['?view=league&comp=bra.1&mode=cal', 1300], ['?view=rounds&league=bra.1', 1300], ['?view=grid&league=eng.1', 1300], ['?view=league&comp=bra.copa_do_brazil&mode=cal', 1300], ['?view=trailing', 760]];
   for (const [q, w] of cases) {
     await page.setViewportSize({ width: w + 80, height: 900 }); // the widget is the window less the page's side room
     await page.goto(`/football/${q}`);

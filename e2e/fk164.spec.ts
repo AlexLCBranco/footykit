@@ -4,15 +4,20 @@ import { expect, test } from '@playwright/test';
 import { misfits } from './fit';
 import { openPage, PAGES, start } from './fk164-pages';
 
-const SIZES: [number, number][] = [[1280, 890], [1280, 650], [1366, 890], [1536, 890], [960, 870], [960, 650], [640, 870], [640, 650]];
+const SIZES: [number, number[]][] = [[1280, [890, 650]], [1366, [890]], [1536, [890]], [960, [870, 650]], [640, [870, 650]]];
 
-for (const [width, height] of SIZES)
-  test(`FK-164: every page fits a ${width} x ${height} window`, async ({ page }) => {
+for (const [width, heights] of SIZES)
+  test(`FK-164: every page fits a window ${width} wide, ${heights.join(' and ')} high`, async ({ page }) => {
     test.setTimeout(240_000);
-    await start(page, width, height);
+    await start(page, width, heights[0]!);
     for (const [name, p] of Object.entries(PAGES)) {
+      // a page is opened once and made lower: opening is what takes the time
+      await page.setViewportSize({ width, height: heights[0]! });
       await openPage(page, p);
-      await expect.configure({ soft: true }).poll(() => misfits(page), { message: `${name} at ${width} x ${height}`, timeout: 6_000 }).toEqual([]);
+      for (const height of heights) {
+        await page.setViewportSize({ width, height });
+        await expect.configure({ soft: true }).poll(() => misfits(page), { message: `${name} at ${width} x ${height}`, timeout: 6_000 }).toEqual([]);
+      }
     }
   });
 
