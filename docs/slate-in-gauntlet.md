@@ -84,7 +84,11 @@ already loaded (no request).
 **Hover windows (FK-108, v0.119.0; for gauntlet GT-30).** The cards' hover windows (streak, season series, competition,
 game links) are one at a time across every card of the page: a window opening closes the one open at once, in the same
 render, whichever card it belongs to.
-- `closeSlatePopups()` — closes the open hover window now (after a pan or a zoom), without waiting for its own 100 ms
+- **When and where (FK-165, v0.172.0; the numbers are bettracker BT-371's).** A window opens once the mouse has rested 300 ms on its
+  chip, and stands beside the host's `.gs-slate` when there is free room in the browser's window, else clear of the
+  card's `.gs-sport-cell` and of the cells next to it. A host that renames those two classes must tell footykit
+  (`LISTS` in src/components/hoverRule.ts). `closeSlatePopups()` also stops a window that is about to open.
+- `closeSlatePopups()` — closes the open hover window now (after a pan or a zoom), without waiting for its own
   close. A season series pinned by a click is not a hover window: it stays (Escape or a click outside closes it).
 - `setSlatePopupLayer(el)` — draws every window in `el` (the season series too, which is otherwise drawn inside its
   card): fixed to the window, so an item over the Slate never covers them. `null`, or an element no longer on the

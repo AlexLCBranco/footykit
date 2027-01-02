@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildModel } from '../src/data/model';
 import type { Snapshot } from '../src/data/snapshot';
+import { REST_MS } from '../src/components/hoverRule';
 import { closeSlatePopups, setSlatePopupLayer, SlateDay, SlateMatchCard, slateMatches } from '../src/slate/kit';
 
 const snap = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures/snapshot.json'), 'utf8')) as Snapshot;
@@ -18,8 +19,14 @@ const NOW = Date.parse('2026-11-21T15:00:00Z');
 
 const popups = () => document.querySelectorAll('[data-testid="streak-popup"], [data-testid="series-popup"], [data-testid="comp-popup"]');
 
-beforeEach(() => vi.useFakeTimers()); // a window's own close timer never runs: only what the kit closes at once counts
+beforeEach(() => vi.useFakeTimers()); // the clock moves only while the mouse rests: only what the kit closes at once counts
 afterEach(() => { act(() => closeSlatePopups()); setSlatePopupLayer(null); cleanup(); vi.useRealTimers(); document.body.innerHTML = ''; });
+
+/** The mouse goes on the chip and rests there (FK-165). */
+const rest = {
+  mouseEnter: (el: Element) => { fireEvent.mouseEnter(el); act(() => { vi.advanceTimersByTime(REST_MS); }); },
+  mouseOver: (el: Element) => { fireEvent.mouseOver(el); act(() => { vi.advanceTimersByTime(REST_MS); }); },
+};
 
 /** Every match of the day as its own card (the gauntlet's whiteboard draws one SlateMatchCard per item). */
 function cards() {
@@ -29,7 +36,7 @@ function cards() {
 describe('the kit\'s hover windows', () => {
   it('closeSlatePopups closes an open streak window at once, without waiting for its timer', () => {
     render(<SlateDay data={data} day={DAY} timeZone={TZ} now={NOW} />);
-    fireEvent.mouseOver(screen.getAllByTestId('streak')[0]!);
+    rest.mouseOver(screen.getAllByTestId('streak')[0]!);
     expect(screen.getAllByTestId('streak-popup')).toHaveLength(1);
     act(() => closeSlatePopups());
     expect(popups()).toHaveLength(0);
@@ -37,11 +44,11 @@ describe('the kit\'s hover windows', () => {
 
   it('closeSlatePopups closes a hovered season series and a competition window too', () => {
     render(<SlateDay data={data} day={DAY} timeZone={TZ} now={NOW} />);
-    fireEvent.mouseEnter(screen.getAllByTestId('series-chip')[0]!);
+    rest.mouseEnter(screen.getAllByTestId('series-chip')[0]!);
     expect(screen.getAllByTestId('series-popup')).toHaveLength(1);
     act(() => closeSlatePopups());
     expect(popups()).toHaveLength(0);
-    fireEvent.mouseEnter(screen.getAllByTestId('comp-mark')[0]!);
+    rest.mouseEnter(screen.getAllByTestId('comp-mark')[0]!);
     expect(screen.getAllByTestId('comp-popup')).toHaveLength(1);
     act(() => closeSlatePopups());
     expect(popups()).toHaveLength(0);
@@ -59,13 +66,15 @@ describe('the kit\'s hover windows', () => {
     const streaks = screen.getAllByTestId('streak');
     const a = streaks[0]!, b = streaks.find((s) => s.closest('[data-testid="slate-match"]') !== a.closest('[data-testid="slate-match"]'))!;
     fireEvent.mouseOver(a);
-    fireEvent.mouseOver(b); // the pointer is on the second card before the first card's leave
+    expect(popups()).toHaveLength(0); // FK-165: passing by opens nothing
+    rest.mouseOver(a);
+    rest.mouseOver(b); // the pointer is on the second card before the first card's leave
     expect(popups()).toHaveLength(1);
     const series = screen.getAllByTestId('series-chip')[0]!;
-    fireEvent.mouseEnter(series);
+    rest.mouseEnter(series);
     expect(popups()).toHaveLength(1);
     expect(screen.getAllByTestId('series-popup')).toHaveLength(1);
-    fireEvent.mouseEnter(screen.getAllByTestId('comp-mark').find((c) => c.closest('[data-testid="slate-match"]') !== series.closest('[data-testid="slate-match"]'))!);
+    rest.mouseEnter(screen.getAllByTestId('comp-mark').find((c) => c.closest('[data-testid="slate-match"]') !== series.closest('[data-testid="slate-match"]'))!);
     expect(popups()).toHaveLength(1);
     expect(screen.getAllByTestId('comp-popup')).toHaveLength(1);
   });
@@ -75,22 +84,22 @@ describe('the kit\'s hover windows', () => {
     setSlatePopupLayer(layer);
     cards();
     const chip = screen.getAllByTestId('series-chip')[0]!;
-    fireEvent.mouseEnter(chip);
+    rest.mouseEnter(chip);
     const series = screen.getByTestId('series-popup');
     expect(layer.contains(series)).toBe(true);
     expect(chip.closest('[data-testid="slate-match"]')!.contains(series)).toBe(false);
     act(() => closeSlatePopups());
-    fireEvent.mouseOver(screen.getAllByTestId('streak')[0]!);
+    rest.mouseOver(screen.getAllByTestId('streak')[0]!);
     expect(layer.contains(screen.getByTestId('streak-popup'))).toBe(true);
     act(() => closeSlatePopups());
-    fireEvent.mouseEnter(screen.getAllByTestId('comp-mark')[0]!);
+    rest.mouseEnter(screen.getAllByTestId('comp-mark')[0]!);
     expect(layer.contains(screen.getByTestId('comp-popup'))).toBe(true);
   });
 
   it('no layer given: the season series is drawn inside its card, as before', () => {
     cards();
     const chip = screen.getAllByTestId('series-chip')[0]!;
-    fireEvent.mouseEnter(chip);
+    rest.mouseEnter(chip);
     expect(chip.closest('[data-testid="slate-match"]')!.contains(screen.getByTestId('series-popup'))).toBe(true);
   });
 });

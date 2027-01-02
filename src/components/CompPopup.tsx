@@ -9,7 +9,8 @@ import { compContext } from '../data/compContext';
 import { isPlayed, shortDay } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
-import { popPlace, popScaleStyle, slatePopupLayer } from './popupGate';
+import { putHover, type HoverAnchor } from './hoverRule';
+import { popScaleStyle, slatePopupLayer } from './popupGate';
 
 const LEG = ['', '1st leg', '2nd leg'];
 
@@ -45,17 +46,11 @@ export function CompPopupBody({ m }: { m: Match }) {
   );
 }
 
-/** The pop-up beside the icon `at` (its rectangle when hovered): below it, above it when there is no room below. */
-export function CompPopup({ m, at, label, hint, scale = 1 }: { m: Match; at: DOMRect; label: string; hint?: string; /** FK-116: the host's --slate-pop-scale */ scale?: number }) {
+/** The pop-up of the icon `at`, in its place (FK-165, hoverRule.ts). */
+export function CompPopup({ m, at, label, hint, scale = 1 }: { m: Match; at: HoverAnchor; label: string; hint?: string; /** FK-116: the host's --slate-pop-scale */ scale?: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    // FK-116: placed by its drawn size (its size times the scale)
-    const { left, top } = popPlace(at, at.left, el.offsetWidth * scale, el.offsetHeight * scale);
-    el.style.left = `${left}px`;
-    el.style.top = `${top}px`;
-  });
+  // FK-116: placed by its drawn size (its size times the scale)
+  useLayoutEffect(() => putHover(ref.current, at, scale));
   return createPortal(
     <div ref={ref} className="fk-pop fk-cc-pop" role="tooltip" data-testid="comp-popup" data-capture-exclude="true" data-no-marquee="true" style={popScaleStyle(scale)}>
       <div className="fk-cc-label" data-testid="comp-popup-label">{label}</div>

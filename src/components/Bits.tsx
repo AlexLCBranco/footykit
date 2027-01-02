@@ -23,7 +23,8 @@ import { CompPopup } from './CompPopup';
 import { isLeagueViewComp } from './page';
 import { hasCompPage } from '../data/compPage';
 import { useFooty } from './ctx';
-import { claimPopup, popScale, releasePopup } from './popupGate';
+import { byKeyboard, createHoverGate, hoverAnchor, type HoverAnchor } from './hoverRule';
+import { popScale } from './popupGate';
 import { DerbyTag, TeamTags } from './Tags';
 import { StreakChip } from './Streak';
 
@@ -57,17 +58,20 @@ export function CrestText({ text, title, team }: { text: string; title?: string;
 }
 
 /** Name and/or logo of a team, a link to its Team Calendar. `label`: abbr (default), short or full name. `match`: the match
- * the name is on: pointing at it shows the club's matches around that one (FK-158, ClubAround.tsx; the app only). */
+ * the name is on: three dots after the name show the club's matches around that one (FK-158, ClubAround.tsx; the app
+ * only). FK-165: the dots, never the name. */
 export function TeamLink({ id, day, label = 'abbr', logo = 'before', logoSize, className = '', match }: { id: string; day: string; match?: string; label?: 'abbr' | 'short' | 'name' | 'none'; logo?: 'before' | 'after' | 'none'; logoSize?: number; className?: string }) {
   const { model, onTeam, teamHref } = useFooty();
   const t = model.team(id);
   const followed = model.followed.has(id);
   const text = label === 'abbr' ? t.abbr : label === 'short' ? t.short : label === 'name' ? t.name : '';
+  const dots = match && text && followed && onTeam;
   const img = logo !== 'none' && <TeamLogo id={id} size={logoSize} />;
   const content = (
     <>
       {logo === 'before' && img}
       {text && <span className="fk-team-name">{text}</span>}
+      {dots && <span className="fk-around-dots" data-around={`${id}|${match}`} data-testid="around-dots" data-capture-exclude="true" title="" aria-hidden="true"><i /><i /><i /></span>}
       {logo === 'after' && img}
     </>
   );
@@ -81,7 +85,7 @@ export function TeamLink({ id, day, label = 'abbr', logo = 'before', logoSize, c
     );
   }
   return (
-    <button type="button" className={`fk-team fk-team-link ${className}`} {...(match ? { 'data-around': `${id}|${match}`, title: '', 'aria-label': text ? undefined : `${t.name} — open its calendar` } : { title: `${t.name} — open its calendar` })} data-team={t.abbr} data-rc-team={id} onClick={(e) => { e.stopPropagation(); onTeam!(id, day); }}>
+    <button type="button" className={`fk-team fk-team-link ${className}`} title={`${t.name} — open its calendar`} data-team={t.abbr} data-rc-team={id} onClick={(e) => { e.stopPropagation(); onTeam!(id, day); }}>
       {content}
     </button>
   );
@@ -103,10 +107,10 @@ export function CompMark({ m, showName = false, to = 'league', round: roundChip 
   const chip = !showName && !!round;
   // FK-46: a click opens the League view on this competition and the match's day (competitions it has)
   // FK-82: the hover pop-up (label, then the table or tie) instead of the browser's tooltip; gone as the pointer leaves
-  const [hover, setHover] = useState<{ at: DOMRect; s: number }>();
-  // FK-108: the page's one-window gate closes it at once when another window opens
-  const [close] = useState(() => { const c = () => { releasePopup(c); setHover(undefined); }; return c; });
-  useEffect(() => () => releasePopup(close), [close]);
+  const [hover, setHover] = useState<{ at: HoverAnchor; s: number }>();
+  const [gate] = useState(() => createHoverGate(() => null, () => setHover(undefined)));
+  const { close } = gate;
+  useEffect(() => close, [close]);
   // FK-82: a click also tells the League view which rows or tie to outline
   const href = to === 'page' && !onCompPage ? compHref?.(slug) : undefined;
   const open = to === 'page'
@@ -123,38 +127,40 @@ export function CompMark({ m, showName = false, to = 'league', round: roundChip 
   }, [rulesKey, onRules, slug, model, m, close]);
   const hint = onRules ? [clickHint, `Press R: how the ${c.name} works (the rules)`].filter(Boolean).join('\n') : clickHint;
   const title = hint ? `${label}\n${hint}` : label;
-  const hoverProps = { onMouseEnter: (e: MouseEvent<HTMLElement>) => { claimPopup(close); setHover({ at: e.currentTarget.getBoundingClientRect(), s: popScale(e.currentTarget) }); }, onMouseLeave: close };
+  const hoverProps = { onMouseEnter: (e: MouseEvent<HTMLElement>) => { const el = e.currentTarget; gate.rest(el, () => setHover({ at: hoverAnchor(el), s: popScale(el) })); }, onMouseLeave: close };
+  // FK-165: in a row the logo alone opens it: the name's column is mostly empty space
+  const onMark = showName || (!open && !chip);
   const pop = hover && <CompPopup m={m} at={hover.at} scale={hover.s} label={label} hint={hint} />;
   const mark = (
-    <span className={`fk-comp fk-comp-${c.kind}`} data-rc-comp={slug} data-comp={showName ? undefined : c.code} data-testid={showName ? undefined : 'comp-mark'} {...(showName || open || chip ? {} : hoverProps)}>
+    <span className={`fk-comp fk-comp-${c.kind}`} data-rc-comp={slug} data-comp={showName ? undefined : c.code} data-testid={showName ? undefined : 'comp-mark'} {...(onMark ? hoverProps : {})}>
       {failed ? <span className="fk-comp-code">{c.code}</span> : <img src={compLogoUrl(slug)} alt={c.code} width={16} height={16} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
-      {!showName && !open && !chip && pop}
+      {onMark && pop}
     </span>
   );
   const inner = showName
-    ? <>{mark}<span className="fk-comp-name" data-testid="comp-name">{c.name}</span>
+    ? <>{mark}<span className="fk-comp-name" data-testid="comp-name" title={label}>{c.name}</span>
       <span className="fk-comp-round" data-testid="comp-round" data-round-full={round?.full} data-round-short={round?.short}>
         {round && <><span className="fk-round-full">{round.full}</span><span className="fk-round-short">{round.short}</span></>}
       </span></>
     : chip ? <>{mark}<span className="fk-comp-round-chip" data-testid="comp-round">{round.short}</span></> : mark;
   if (href) {
     return (
-      <a className={`fk-comp-btn${showName ? ' fk-comp-named' : chip ? ' fk-comp-chipped' : ''}`} href={href} target="_blank" rel="noopener noreferrer" aria-label={title} data-comp={c.code} data-testid="comp-link" draggable={false} onClick={open} {...hoverProps}>
+      <a className={`fk-comp-btn${showName ? ' fk-comp-named' : chip ? ' fk-comp-chipped' : ''}`} href={href} target="_blank" rel="noopener noreferrer" aria-label={title} data-comp={c.code} data-testid="comp-link" draggable={false} onClick={open} {...(onMark ? {} : hoverProps)}>
         {inner}
-        {pop}
+        {!onMark && pop}
       </a>
     );
   }
   if (open) {
     return (
-      <button type="button" className={`fk-comp-btn${showName ? ' fk-comp-named' : chip ? ' fk-comp-chipped' : ''}`} aria-label={title} data-comp={c.code} data-rc-comp={slug} data-testid="comp-link" onClick={open} {...hoverProps}>
+      <button type="button" className={`fk-comp-btn${showName ? ' fk-comp-named' : chip ? ' fk-comp-chipped' : ''}`} aria-label={title} data-comp={c.code} data-rc-comp={slug} data-testid="comp-link" onClick={open} {...(onMark ? {} : hoverProps)}>
         {inner}
-        {pop}
+        {!onMark && pop}
       </button>
     );
   }
   if (!showName && !chip) return mark;
-  return <span className={`fk-comp-named${chip ? ' fk-comp-chipped' : ''}`} aria-label={title} data-comp={c.code} data-rc-comp={slug} {...hoverProps}>{inner}{pop}</span>;
+  return <span className={`fk-comp-named${chip ? ' fk-comp-chipped' : ''}`} aria-label={title} data-comp={c.code} data-rc-comp={slug} {...(onMark ? {} : hoverProps)}>{inner}{!onMark && pop}</span>;
 }
 
 const RESULT_TEXT = { W: 'win', D: 'draw', L: 'defeat' } as const;
@@ -445,12 +451,12 @@ export function SeriesChip({ m }: { m: Match }) {
   const meetings = seasonSeries(model, a, b);
   if (meetings.length < 2) return null;
   const k = meetings.findIndex((x) => x.m.id === m.id) + 1;
-  // FK-37: hovering (or focusing) the chip opens the season series, like calendarkit's chip; a click pins it
-  const open = (el: HTMLElement, hover: boolean) => onSeries(a, b, el, m.id, hover);
+  // FK-37: resting on the chip (or focusing it) opens the season series, like calendarkit's chip; a click pins it
+  const open = (el: HTMLElement, hover?: 'rest' | 'now') => onSeries(a, b, el, m.id, hover);
   return (
     <button type="button" className="fk-chip fk-series-chip" data-testid="series-chip" title={`Meeting ${k} of ${meetings.length} this season — hover for all of them, click to keep it open`}
-      onMouseEnter={(e) => open(e.currentTarget, true)} onMouseLeave={() => onSeriesLeave?.()} onFocus={(e) => open(e.currentTarget, true)} onBlur={() => onSeriesLeave?.()}
-      onClick={(e) => { e.stopPropagation(); open(e.currentTarget, false); }}>
+      onMouseEnter={(e) => open(e.currentTarget, 'rest')} onMouseLeave={() => onSeriesLeave?.()} onFocus={(e) => { if (byKeyboard(e.currentTarget)) open(e.currentTarget, 'now'); }} onBlur={() => onSeriesLeave?.()}
+      onClick={(e) => { e.stopPropagation(); open(e.currentTarget); }}>
       {k}/{meetings.length}
     </button>
   );

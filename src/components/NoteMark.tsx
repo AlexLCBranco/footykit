@@ -1,7 +1,7 @@
 // FK-155 (calendarkit CK-106): the note mark: a small yellow "N" on a match that has a note, wherever the match is drawn
 // (the Slate's cards while the note boxes are hidden, calendars, lists, table squares, the Grid). Three dots beside the N say
 // which of the three notes have words; a small square has room for the N alone. It never makes its card, cell or row
-// bigger. Pointing at it shows the notes; a click keeps the window open and the words can be changed there: the same
+// bigger. Resting on it shows the notes (FK-165, hoverRule.ts); a click keeps the window open and the words can be changed there: the same
 // store as the Slate, so an edit shows everywhere. Views draw it through `ctx.noteMark`, so the Slate kit carries none of
 // this. Never in a picture (data-capture-exclude).
 
@@ -14,8 +14,8 @@ import { focusEnd } from '../slate/NoteBox';
 import { RichField, RichText } from '../slate/RichField';
 import type { NoteFmt } from '../slate/richNote';
 import { useFooty } from './ctx';
-import { HOVER_CLOSE_MS } from './hoverPopup';
-import { claimPopup, popPlace, releasePopup } from './popupGate';
+import { byKeyboard, createHoverGate, hoverAnchor, putHover, type HoverAnchor } from './hoverRule';
+import { popPlace } from './popupGate';
 import './notes.css';
 
 /** Options → "Show an N on matches with a note": on unless turned off. */
@@ -38,48 +38,47 @@ function useGameNote(id: string): GameNote {
 }
 
 // ---------- the page's one note window ----------
-interface Pop { m: Match; at: DOMRect; pinned: boolean; /** FK-163: the note the caret goes to */ slot?: Slot }
+interface Pop { m: Match; /** the mark it opened from, or where the words clicked on are */ at: HoverAnchor | DOMRect; pinned: boolean; /** FK-163: the note the caret goes to */ slot?: Slot }
 let pop: Pop | undefined;
-let closer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 const setPop = (p: Pop | undefined) => { pop = p; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
-/** Closes the note window; what was typed is saved. */
-export function closeNotes() {
-  clearTimeout(closer);
-  if (!pop) return;
-  localNotesStore().flush();
-  releasePopup(closeNotes);
-  setPop(undefined);
-}
+let popBox: () => Element | null = () => null;
+const gate = createHoverGate(() => popBox(), () => { localNotesStore().flush(); setPop(undefined); });
 
-/** Opens it for `m` beside `at`. Pinned (a click), it is no hover window any more: another one opening leaves it open. */
-export function openNotes(m: Match, at: DOMRect, pinned: boolean, slot?: Slot) {
-  clearTimeout(closer);
-  if (pop?.pinned && !pinned) return;
-  claimPopup(closeNotes);
-  if (pinned) releasePopup(closeNotes);
-  setPop({ m, at, pinned, slot });
+/** Closes the note window; what was typed is saved. */
+export const closeNotes = gate.close;
+
+/** Opens it for `m` and keeps it open (a click). */
+export function openNotes(m: Match, at: HoverAnchor | DOMRect, slot?: Slot) {
+  gate.now(() => setPop({ m, at, pinned: true, slot }));
+  gate.pin();
 }
-const leave = () => { clearTimeout(closer); if (pop && !pop.pinned) closer = setTimeout(closeNotes, HOVER_CLOSE_MS); };
 
 export function NoteMark({ m, small = false }: { m: Match; /** a small square: the N alone, in its corner */ small?: boolean }) {
   const filled = filledSlots(useGameNote(m.id));
   const on = marksPick.use() === 'on';
   if (!on || !filled.length) return null;
-  const hover = (e: { currentTarget: Element }) => openNotes(m, e.currentTarget.getBoundingClientRect(), false);
+  const hover = (e: { currentTarget: Element; type: string }) => {
+    const el = e.currentTarget;
+    const show = () => setPop({ m, at: hoverAnchor(el), pinned: false });
+    if (gate.pinned) return;
+    if (e.type === 'focus') { if (byKeyboard(el)) gate.now(show); }
+    else if (pop?.m.id === m.id) gate.keep();
+    else gate.rest(el, show);
+  };
   // the mark sits in links and rows that have a click of their own
   const pin = (e: MouseEvent | KeyboardEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (pop?.pinned && pop.m.id === m.id) closeNotes();
-    else openNotes(m, e.currentTarget.getBoundingClientRect(), true);
+    else openNotes(m, hoverAnchor(e.currentTarget));
   };
   return (
     <span className={`fk-note-mark${small ? ' fk-note-small' : ''}`} data-testid="note-mark" data-note={m.id} data-filled={filled.join(' ')} data-capture-exclude="true" data-no-marquee="true"
       role="button" tabIndex={0} aria-label={`Your note: ${filled.map((s) => SLOT_LABEL[s]).join(', ')}`} title=""
-      onMouseEnter={hover} onMouseLeave={leave} onFocus={hover} onBlur={leave} onClick={pin} onDoubleClick={(e) => e.stopPropagation()} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && pin(e)}>
+      onMouseEnter={hover} onMouseLeave={gate.leave} onFocus={hover} onBlur={gate.leave} onClick={pin} onDoubleClick={(e) => e.stopPropagation()} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && pin(e)}>
       N{!small && <span className="fk-note-dots" aria-hidden="true">{SLOTS.map((s) => <i key={s} data-on={filled.includes(s) || undefined} />)}</span>}
     </span>
   );
@@ -127,10 +126,12 @@ export function NotePopHost({ page, onAll }: { page: string; onAll: () => void }
   const { model } = useFooty();
   const p = useSyncExternalStore(subscribe, () => pop, () => undefined);
   const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { popBox = () => box.current; return () => { popBox = () => null; }; }, []);
   useEffect(() => closeNotes, [page]);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el || !p) return;
+    if ('chip' in p.at) return putHover(el, p.at);
     const { left, top } = popPlace(p.at, p.at.left + p.at.width / 2 - el.offsetWidth / 2, el.offsetWidth, el.offsetHeight);
     Object.assign(el.style, { left: `${left}px`, top: `${top}px` });
   }, [p]);
@@ -148,7 +149,7 @@ export function NotePopHost({ page, onAll }: { page: string; onAll: () => void }
   if (!p) return null;
   return (
     <div ref={box} className="fk-pop fk-note-pop" role="dialog" aria-label="Your note" data-testid="note-pop" data-pinned={pinned || undefined} data-capture-exclude="true" data-no-marquee="true"
-      onMouseEnter={() => clearTimeout(closer)} onMouseLeave={leave} onClick={(e) => e.stopPropagation()}>
+      onMouseEnter={gate.keep} onMouseLeave={gate.leave} onClick={(e) => e.stopPropagation()}>
       <span className="fk-note-pop-head"><b data-testid="note-pop-match">{matchLine(p.m, model)}</b> <span className="fk-muted">{dayLabel(model.dayOf(p.m))}</span></span>
       <PopBody key={`${id} ${pinned} ${p.slot ?? ''}`} m={p.m} pinned={pinned} slot={p.slot} />
       <span className="fk-note-pop-foot">

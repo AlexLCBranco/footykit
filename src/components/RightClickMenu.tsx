@@ -42,7 +42,7 @@ function matchLines(m: Match, el: HTMLElement, c: FootyCtx): Line[] {
     ...(c.onLeague && isLeagueViewComp(m.c) ? [{ id: 'comp', text: `Open the ${model.comp(m.c).name}`, go: () => c.onLeague!(m.c, day, markFor(model.snap, m)) }] : []),
     ...[m.h, m.a].flatMap((id, i) => (c.onTeam && model.followed.has(id) ? [{ id: i ? 'away' : 'home', text: `Open ${model.team(id).short.trim()}’s calendar`, go: () => c.onTeam!(id, day) }] : [])),
     // FK-155: the note's window beside the match (a first note is written from here); the Notes page shows the words itself
-    ...(c.noteMark && !el.closest('.fk-notes-page') ? [{ id: 'note', text: filledSlots(localNotesStore().get(m.id)).length ? 'Open your note' : 'Write a note', go: () => openNotes(m, el.getBoundingClientRect(), true) }] : []),
+    ...(c.noteMark && !el.closest('.fk-notes-page') ? [{ id: 'note', text: filledSlots(localNotesStore().get(m.id)).length ? 'Open your note' : 'Write a note', go: () => openNotes(m, el.getBoundingClientRect()) }] : []),
     ...(picture ? [{ id: 'copy-picture', text: 'Copy as a picture', copy: () => copyNode(picture) }] : []),
     { id: 'copy-text', text: 'Copy as text', copy: () => copyText(matchText(m, model, c.timeZone)) },
     ...(c.share ? [{ id: 'copy-link', text: 'Copy link to this match’s day', copy: () => copyText(c.share!.match(m)) }] : []),

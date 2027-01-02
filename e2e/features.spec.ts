@@ -781,7 +781,7 @@ test('FK-46: a competition icon says the round on hover and opens the League vie
   const errors = await open(page, '?view=list&team=382&on=2026-11-21');
   const icon = page.locator('[data-testid="team-row"][data-game-id="401879233"]').getByTestId('comp-link'); // Man City v Fulham
   // FK-82: the label is the hover pop-up's first line (no browser tooltip any more)
-  await icon.hover();
+  await icon.locator('.fk-comp').hover();
   await expect(page.getByTestId('comp-popup-label')).toHaveText(/^Premier League · Round \d+$/);
   await icon.click();
   await expect(page).toHaveURL(/view=league&comp=eng\.1/);
@@ -934,15 +934,12 @@ test('FK-52: Slate scores sit in one column on every card of the day, on screen 
   expect(Math.max(...onScreen) - Math.min(...onScreen)).toBeLessThanOrEqual(1);
   const names = await page.locator('.fk-card-team .fk-team-name').evaluateAll((els) => els.map((e) => e.textContent!.length));
   expect(Math.max(...names) - Math.min(...names)).toBeGreaterThan(4);
-  // a long name is cut with "…" and its full name is on hover (FK-158: the head of the club's window)
+  // a long name is cut with "…" and its full name is on hover (FK-165: no window opens from a name)
   const cut = await page.locator('.fk-card-team .fk-team-name').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).length);
   const club = page.locator('button.fk-card-team').first();
-  await club.hover();
-  const id = (await club.getAttribute('data-around'))!.split('|')[0]!;
+  const id = (await club.getAttribute('data-rc-team'))!;
   const teams = ((await (await page.request.get('/football/data/snapshot.json')).json()) as { teams: Record<string, { name: string }> }).teams;
-  await expect(page.getByTestId('around-popup').locator('strong')).toHaveText(teams[id]!.name);
-  await page.mouse.move(5, 5);
-  await expect(page.getByTestId('around-popup')).toHaveCount(0);
+  await expect(club).toHaveAttribute('title', `${teams[id]!.name} — open its calendar`);
   expect(cut).toBeGreaterThanOrEqual(0);
   // in the copy: the same check while the capture is drawn (the clone takes these computed boxes)
   await page.evaluate(() => {

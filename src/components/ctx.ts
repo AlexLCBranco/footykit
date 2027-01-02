@@ -29,7 +29,7 @@ export interface FootyCtx {
   /** FK-110: the address a competition's name or mark opens in a new tab (the Slate kit's hosts) */
   compHref?: (comp: string) => string | undefined;
   /** open the season series popup of two teams */
-  onSeries: (a: string, b: string, anchor: HTMLElement, current?: string, hover?: boolean) => void;
+  onSeries: (a: string, b: string, anchor: HTMLElement, current?: string, /** by the mouse, once it has rested on the chip, or by the keyboard, at once; neither: a click keeps it open */ hover?: 'rest' | 'now') => void;
   /** FK-37: the pointer left the chip (a hover-opened popup closes shortly unless the pointer is in it) */
   onSeriesLeave?: () => void;
   /** FK-46: a competition icon was clicked: open the League view on `comp` and `day` (the app); unset = not clickable */

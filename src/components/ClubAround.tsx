@@ -1,8 +1,8 @@
-// FK-158 (calendarkit CK-170): pointing at a club's name on a match opens the club's matches around that one: three
+// FK-158 (calendarkit CK-170): the three dots after a club's name on a match open the club's matches around that one: three
 // before, this one marked, three after, in every competition, under their weekend or midweek; a midweek or weekend
 // without a match is a dashed slot between them. A click on a square opens that match's day. The name's own click stays
-// the club's calendar. A name carries data-around="<teamId>|<matchId>" (TeamLink's `match`). No request: the schedule is
-// loaded. It opens after a short rest on the name, so a pointer on its way down a list opens nothing.
+// the club's calendar. The dots carry data-around="<teamId>|<matchId>" (TeamLink's `match`; FK-165: the name itself opens
+// nothing). No request: the schedule is loaded.
 
 import { type CSSProperties } from 'react';
 import { clubAround } from '../data/clubAround';
@@ -16,9 +16,6 @@ import { statusText, TeamLogo } from './Bits';
 import type { FootyCtx } from './ctx';
 import { useHoverPopup } from './hoverPopup';
 import './clubAround.css';
-
-/** How long the pointer rests on a name before its window opens (ms). */
-export const AROUND_OPEN_MS = 200;
 
 type Data = Pick<FootyCtx, 'model' | 'live' | 'timeZone'>;
 
@@ -80,7 +77,6 @@ export function useClubAround(ctx: Data, onMatch: (m: Match) => void) {
       const [team, matchId] = value.split('|');
       return <ClubAround team={team!} matchId={matchId!} ctx={ctx} onMatch={(m) => { close(); onMatch(m); }} />;
     },
-    // on a Slate card the home club is the first line: its window goes over it, so neither covers the other club
-    { className: 'fk-around-pop', label: 'The matches around this one', testId: 'around-popup', delay: AROUND_OPEN_MS, above: (el) => !!el.closest('.fk-card-row[data-side="home"]') },
+    { className: 'fk-around-pop', label: 'The matches around this one', testId: 'around-popup' },
   );
 }

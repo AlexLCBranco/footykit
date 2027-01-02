@@ -2,7 +2,7 @@
 // two-leg tie) and the quick standings (movable by its header, resizable by its edges and corners, place remembered
 // in localStorage `fk:stpop:v1`, "↺" resets; like calendarkit's).
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { shortDay } from '../data/model';
 import { neutralVenue } from '../data/neutral';
 import { meetingWinner, seasonSeries, seriesStatus, type Meeting } from '../data/series';
@@ -14,52 +14,43 @@ import type { Model } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
 import { EDGES, useFloatBox } from './floatBox';
-import { claimPopup, popScale, popScaleStyle, releasePopup, slatePopupLayer } from './popupGate';
+import { createHoverGate, hoverAnchor, putHover, type HoverAnchor } from './hoverRule';
+import { popScale, popScaleStyle, slatePopupLayer } from './popupGate';
 import { createPortal } from 'react-dom';
 import { SplitTable } from './SplitTable';
 
 /** The season series popup: where, the chip that opened it (its match outlined). */
-export interface SeriesOpen { a: string; b: string; x: number; y: number; /** the chip's top: the popup goes above it when there is no room below */ top?: number; current?: string; /** opened by hovering the chip (FK-37): closes when the pointer leaves */ hover?: boolean; /** FK-116: the host's --slate-pop-scale */ s?: number }
-
-/** FK-37: how long the series popup stays after the pointer leaves the chip and the popup (calendarkit CK-6). */
-export const SERIES_CLOSE_MS = 100;
+export interface SeriesOpen { a: string; b: string; at: HoverAnchor; current?: string; /** opened by hovering the chip (FK-37): closes when the pointer leaves */ hover?: boolean; /** FK-116: the host's --slate-pop-scale */ s?: number }
 
 /**
  * The season series popup's state for a widget (the app, the Slate part): `onSeries` opens it — on hover (FK-37,
- * calendarkit's chip popup: it stays while the pointer is on the chip or in the popup, closes SERIES_CLOSE_MS after
- * it leaves both) or pinned by a click (stays until Escape or a click outside); `onSeriesLeave` is the chip's leave.
- * No timer at rest: only the short close delay after the pointer leaves.
+ * by the hover rule, FK-165: it stays while the pointer is on the chip or in the popup) or pinned by a click (stays
+ * until Escape or a click outside); `onSeriesLeave` is the chip's leave.
  */
-export function useSeriesPopup(): { onSeries: (a: string, b: string, el: HTMLElement, current?: string, hover?: boolean) => void; onSeriesLeave: () => void; node: ReactNode } {
+export function useSeriesPopup(): { onSeries: (a: string, b: string, el: HTMLElement, current?: string, hover?: 'rest' | 'now') => void; onSeriesLeave: () => void; node: ReactNode } {
   const [open, setOpen] = useState<SeriesOpen | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const hover = useRef(false);
-  // FK-108: a hover window holds the page's one-window gate (another window opening closes it at once); a pinned one
-  // does not
-  const [close] = useState(() => { const c = () => { clearTimeout(timer.current); hover.current = false; releasePopup(c); setOpen(null); }; return c; });
-  const stay = useCallback(() => clearTimeout(timer.current), []);
-  const leave = useCallback(() => {
-    clearTimeout(timer.current);
-    if (hover.current) timer.current = setTimeout(close, SERIES_CLOSE_MS);
-  }, [close]);
-  const onSeries = useCallback((a: string, b: string, el: HTMLElement, current?: string, byHover = false) => {
-    clearTimeout(timer.current);
+  const box = useRef<HTMLDivElement>(null);
+  const shown = useRef<HTMLElement>(undefined);
+  const [gate] = useState(() => createHoverGate(() => box.current, () => { shown.current = undefined; setOpen(null); }));
+  const { close } = gate;
+  const onSeries = useCallback((a: string, b: string, el: HTMLElement, current?: string, hover?: 'rest' | 'now') => {
+    const show = () => { shown.current = el; setOpen({ a, b, at: hoverAnchor(el), current, hover: !!hover, s: popScale(el) }); };
     // a click pins the popup a hover opened; a hover never unpins a clicked one
-    if (byHover && open && !hover.current && open.a === a && open.b === b && open.current === current) return;
-    hover.current = byHover;
-    if (byHover) claimPopup(close); else releasePopup(close);
-    const r = el.getBoundingClientRect();
-    setOpen({ a, b, x: r.left, y: r.bottom, top: r.top, current, hover: byHover, s: popScale(el) });
-  }, [open, close]);
-  useEffect(() => () => { clearTimeout(timer.current); releasePopup(close); }, [close]);
+    if (!hover) { gate.now(show); gate.pin(); return; }
+    if (gate.pinned) return;
+    if (hover === 'now') gate.now(show);
+    else if (shown.current === el) gate.keep();
+    else gate.rest(el, show);
+  }, [gate]);
+  useEffect(() => close, [close]);
   // FK-108: in the host's layer when it gave one (an item over the cards never covers it), else inside the widget
   const node = useMemo(() => {
     if (!open) return null;
-    const pop = <SeriesPopup open={open} onClose={close} onEnter={stay} onLeave={leave} />;
+    const pop = <SeriesPopup open={open} onClose={close} onEnter={gate.keep} onLeave={gate.leave} box={box} />;
     const layer = slatePopupLayer();
     return layer ? createPortal(pop, layer) : pop;
-  }, [open, close, stay, leave]);
-  return { onSeries, onSeriesLeave: leave, node };
+  }, [open, close, gate]);
+  return { onSeries, onSeriesLeave: gate.leave, node };
 }
 
 /** FK-78: an earlier season's meetings, loaded on the first ◀ (never before: the site must not get slower). */
@@ -108,23 +99,21 @@ function MeetingCard({ m, current, tie, past, compName, year }: { m: Match; curr
  * the winner and score; the date; the match that opened it outlined). A card searches the match on Google.
  * FK-78: ◀ season ▶ in the header shows the two seasons before (every competition with free past data, loaded on the
  * first ◀); a past knockout meeting is drawn in its own colour, with its tie's line and "View tie" (History, FK-64). */
-export function SeriesPopup({ open, onClose, onEnter, onLeave }: { open: SeriesOpen; onClose: () => void; onEnter?: () => void; onLeave?: () => void }) {
+export function SeriesPopup({ open, onClose, onEnter, onLeave, box: ref }: { open: SeriesOpen; onClose: () => void; onEnter: () => void; onLeave: () => void; box: RefObject<HTMLDivElement | null> }) {
   const { model, onTeam, onHistory } = useFooty();
-  const ref = useRef<HTMLDivElement>(null);
   const [back, setBack] = useState(0);
-  // FK-78: never off the window: below the chip when it fits, else above it, else pinned to the window's bottom
-  const [size, setSize] = useState({ w: 0, h: 0 });
   // FK-116: drawn at the host's --slate-pop-scale, placed by its drawn size
   const s = open.s ?? 1;
   const past = usePastSeason(model, open.a, open.b, back);
-  useLayoutEffect(() => setSize({ w: ref.current?.offsetWidth ?? 0, h: ref.current?.offsetHeight ?? 0 }), [back, past, open]);
+  // FK-78: another season is another size: placed again
+  useLayoutEffect(() => putHover(ref.current, open.at, s), [ref, back, past, open, s]);
   useEffect(() => {
     const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) onClose(); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('pointerdown', away);
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
-  }, [onClose]);
+  }, [onClose, ref]);
   const meetings = seasonSeries(model, open.a, open.b);
   const pastList = typeof past === 'object' ? past.meetings : undefined;
   const ta = model.team(open.a), tb = model.team(open.b);
@@ -140,7 +129,7 @@ export function SeriesPopup({ open, onClose, onEnter, onLeave }: { open: SeriesO
   const ties = pastList ? pastTies(pastList) : [];
   const compName = (slug: string) => model.comp(slug).name;
   return (
-    <div ref={ref} className="fk-pop fk-series-pop" role="dialog" aria-label={`${ta.abbr} – ${tb.abbr}, ${seasonName}`} data-testid="series-popup" data-hover={open.hover || undefined} onMouseEnter={onEnter} onMouseLeave={onLeave} style={{ left: Math.max(8, Math.min(open.x, innerWidth - size.w * s - 8)), top: popupTop(open, size.h * s), ...popScaleStyle(s, '720px') }}>
+    <div ref={ref} className="fk-pop fk-series-pop" role="dialog" aria-label={`${ta.abbr} – ${tb.abbr}, ${seasonName}`} data-testid="series-popup" data-hover={open.hover || undefined} onMouseEnter={onEnter} onMouseLeave={onLeave} style={popScaleStyle(s, '720px')}>
       <div className="fk-series-head">
         <span className="fk-series-title">{name(open.a)} – {name(open.b)}<span data-testid="series-count">{shownCount === undefined ? '' : ` · ${shownCount} meeting${shownCount === 1 ? '' : 's'}`}</span></span>
         <span className="fk-series-seasons" role="group" aria-label="Season">
@@ -171,13 +160,6 @@ export function SeriesPopup({ open, onClose, onEnter, onLeave }: { open: SeriesO
     </div>
   );
 }
-
-/** Below the chip if it fits; else above it if that fits; else as low as the window allows (never above its top). */
-export const popupTop = (open: Pick<SeriesOpen, 'y' | 'top'>, height: number, winH = innerHeight): number => {
-  if (open.y + 6 + height <= winH - 8) return open.y + 6;
-  if (open.top !== undefined && open.top - 6 - height >= 8) return open.top - 6 - height;
-  return Math.max(8, winH - 8 - height);
-};
 
 /** This season's name, as the clubs' league says it ("2026" in Brazil, "2026-27" in Europe). */
 const calendarThisSeason = (model: Model, a: string, b: string) => pastSeason(model, a, b, 0).label;

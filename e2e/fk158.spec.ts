@@ -1,4 +1,5 @@
-// FK-158: pointing at a club's name on a match opens its matches around that one; a square opens that match's day.
+// FK-158: the dots after a club's name on a match open its matches around that one; a square opens that match's day.
+// FK-165: the dots, never the name, and clear of the whole card (fk165.spec.ts has the rule).
 import { expect, test, type Page } from '@playwright/test';
 
 test.use({ viewport: { width: 1900, height: 870 } });
@@ -18,8 +19,9 @@ test('a Slate card\'s club: seven matches, this one marked, never over the other
   // Man City × Fulham, Nov 21; City also plays in the Champions League
   const card = page.locator('[data-testid="slate-card"][data-game-id="401879233"]');
   const name = (side: string) => card.locator(`[data-side="${side}"] .fk-card-team`);
+  const dots = (side: string) => name(side).getByTestId('around-dots');
   for (const side of ['home', 'away']) {
-    await name(side).hover();
+    await dots(side).hover();
     await expect(pop).toBeVisible();
     await expect(pop.locator('[data-testid="around-match"][aria-current="true"]')).toHaveAttribute('data-match', '401879233');
     const [p, other] = [(await pop.boundingBox())!, (await name(side === 'home' ? 'away' : 'home').boundingBox())!];
@@ -29,7 +31,7 @@ test('a Slate card\'s club: seven matches, this one marked, never over the other
     await page.mouse.move(5, 860);
     await expect(pop).toHaveCount(0);
   }
-  await name('home').hover();
+  await dots('home').hover();
   await expect(pop.getByTestId('around-match')).toHaveCount(7);
   expect(await pop.locator('[data-comp="uefa.champions"]').count()).toBeGreaterThan(0);
   // into the window and on a square: it stays, and the click opens that day with the match outlined
@@ -45,7 +47,7 @@ test('a Slate card\'s club: seven matches, this one marked, never over the other
   await page.goBack();
   await expect(card).toBeVisible();
   // Esc closes; the name's own click is still the club's calendar
-  await name('home').hover();
+  await dots('home').hover();
   await expect(pop).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(pop).toHaveCount(0);

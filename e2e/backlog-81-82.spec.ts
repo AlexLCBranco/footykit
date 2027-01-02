@@ -82,7 +82,7 @@ test('FK-81: switch column sets, hover a home record to list its games as links,
 /** Hover a Team List row's competition icon (Palmeiras' list) and return the pop-up. */
 async function hoverComp(page: Page, gameId: string) {
   const icon = page.locator(`[data-testid="team-row"][data-game-id="${gameId}"]`).getByTestId('comp-link');
-  await icon.hover();
+  await icon.locator('.fk-comp').hover();
   const pop = page.getByTestId('comp-popup');
   await expect(pop).toBeVisible();
   return { icon, pop };
@@ -93,7 +93,7 @@ test('FK-82: a competition icon\'s hover names the competition (no table since F
   // page instead, e2e/fk110.spec.ts)
   const errors = await open(page, '?view=list&team=382&on=2026-11-21');
   const icon = page.locator('[data-testid="team-row"][data-game-id="401879233"]').getByTestId('comp-link');
-  await icon.hover();
+  await icon.locator('.fk-comp').hover();
   const pop = page.getByTestId('comp-popup');
   await expect(pop.getByTestId('comp-popup-label')).toHaveText(/^Premier League · Round \d+$/);
   await expect(pop).toContainText('Click: Premier League in the League view');

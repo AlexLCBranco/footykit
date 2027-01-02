@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildModel } from '../src/data/model';
 import type { Snapshot } from '../src/data/snapshot';
+import { REST_MS } from '../src/components/hoverRule';
 import { popPlace, popScale, popScaleStyle } from '../src/components/popupGate';
 import { closeSlatePopups, setSlatePopupLayer, SlateDay } from '../src/slate/kit';
 
@@ -18,6 +19,12 @@ const NOW = Date.parse('2026-11-21T15:00:00Z');
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => { act(() => closeSlatePopups()); setSlatePopupLayer(null); cleanup(); vi.useRealTimers(); document.body.innerHTML = ''; });
+
+/** The mouse goes on the chip and rests there (FK-165). */
+const rest = {
+  mouseEnter: (el: Element) => { fireEvent.mouseEnter(el); act(() => { vi.advanceTimersByTime(REST_MS); }); },
+  mouseOver: (el: Element) => { fireEvent.mouseOver(el); act(() => { vi.advanceTimersByTime(REST_MS); }); },
+};
 
 describe('popScale', () => {
   it('reads --slate-pop-scale; none, 0, negative or not a number is 1', () => {
@@ -62,23 +69,23 @@ describe('the windows at a scale', () => {
     const icon = screen.getAllByTestId('comp-mark')[0]!;
     const mark = icon.closest<HTMLElement>('.fk-comp-chipped') ?? icon;
     mark.style.setProperty('--slate-pop-scale', '0.5');
-    fireEvent.mouseEnter(mark);
+    rest.mouseEnter(mark);
     const comp = screen.getByTestId('comp-popup');
     expect(layer.contains(comp)).toBe(true);
     expect(comp.style.transform).toBe('scale(0.5)');
     act(() => closeSlatePopups());
     const streak = screen.getAllByTestId('streak')[0]!;
     streak.style.setProperty('--slate-pop-scale', '1.5');
-    fireEvent.mouseOver(streak);
+    rest.mouseOver(streak);
     expect(screen.getByTestId('streak-popup').style.transform).toBe('scale(1.5)');
   });
 
   it('without the property nothing is scaled', () => {
     render(<SlateDay data={data} day={DAY} timeZone={TZ} now={NOW} />);
-    fireEvent.mouseEnter(screen.getAllByTestId('comp-mark')[0]!);
+    rest.mouseEnter(screen.getAllByTestId('comp-mark')[0]!);
     expect(screen.getByTestId('comp-popup').style.transform).toBe('');
     act(() => closeSlatePopups());
-    fireEvent.mouseEnter(screen.getAllByTestId('series-chip')[0]!);
+    rest.mouseEnter(screen.getAllByTestId('series-chip')[0]!);
     expect(screen.getByTestId('series-popup').style.transform).toBe('');
   });
 });

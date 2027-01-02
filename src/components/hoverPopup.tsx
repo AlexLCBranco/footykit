@@ -1,73 +1,36 @@
-// A hover pop-up over any element carrying `attr` (calendarkit's src/slate/hoverPopup.tsx): below the element (above
-// when there is no room), it stays while the pointer is on the element or on the pop-up — so its links can be
-// clicked — and closes HOVER_CLOSE_MS after the pointer leaves both, or on Escape. With `pin`, a click on the element
-// pins it: it stays until Escape, a click outside it, or another click on the element. Never in a copied image
-// (data-capture-exclude). No timer at rest. Whether it is open is kept in a ref as well as in state: a fast sweep fires
-// the next mouseover before React re-renders, and a handler reading only the state would never schedule the close.
-// Used by the league tables' records (FK-81) and the competition icons' tables (FK-82).
+// A hover pop-up over any element carrying `attr` (calendarkit's src/slate/hoverPopup.tsx). When it opens and closes and
+// where it stands: hoverRule.ts (FK-165). It stays while the pointer is on the element or on the pop-up, so its links can
+// be clicked; Escape closes it. With `pin`, a click on the element pins it: it stays until Escape, a click outside it, or
+// another click on the element. Never in a copied image (data-capture-exclude).
+// Used by the league tables' records (FK-81), a club's matches around one (FK-158) and the injury news (FK-162).
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
-import { claimPopup, releasePopup } from './popupGate';
+import { byKeyboard, createHoverGate, hoverAnchor, putHover, type HoverAnchor } from './hoverRule';
 
-/** How long the pop-up stays after the pointer leaves the element and the pop-up (the trip into it). */
-export const HOVER_CLOSE_MS = 100;
-
-export function useHoverPopup(attr: string, render: (value: string, close: () => void) => ReactNode, box: { className: string; label: string; testId: string; pin?: boolean; /** FK-158: opens once the pointer has rested this long on the element (ms), and closes the page's other hover windows (popupGate) */ delay?: number; /** FK-158: over the element first, where there is room */ above?: (el: Element) => boolean }) {
-  const [open, setOpen] = useState<{ value: string; x: number; top: number; bottom: number; above?: boolean }>();
+export function useHoverPopup(attr: string, render: (value: string, close: () => void) => ReactNode, box: { className: string; label: string; testId: string; pin?: boolean }) {
+  const [open, setOpen] = useState<{ value: string; el: Element; anchor: HoverAnchor }>();
   const ref = useRef<HTMLDivElement>(null);
-  const closer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const opener = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const isOpen = useRef(false);
-  const pinned = useRef(false);
   const [isPinned, setPinned] = useState(false);
-  const [close] = useState(() => () => {
-    clearTimeout(closer.current);
-    clearTimeout(opener.current);
-    releasePopup(close);
-    if (!isOpen.current) return;
-    isOpen.current = false;
-    pinned.current = false;
-    setPinned(false);
-    setOpen(undefined);
-  });
-  const keep = () => { clearTimeout(closer.current); clearTimeout(opener.current); };
-  const later = () => {
-    keep();
-    if (pinned.current) return;
-    if (isOpen.current) closer.current = setTimeout(close, HOVER_CLOSE_MS);
-  };
-  const show = (el: Element) => {
-    keep();
-    if (!el.isConnected) return;
-    if (box.delay) claimPopup(close);
-    isOpen.current = true;
-    const r = el.getBoundingClientRect();
-    const value = el.getAttribute(attr)!;
-    setOpen((o) => (o && o.value === value && o.top === r.top && o.x === r.left + r.width / 2 ? o : { value, x: r.left + r.width / 2, top: r.top, bottom: r.bottom, above: box.above?.(el) }));
-  };
+  const [gate] = useState(() => createHoverGate(() => ref.current, () => { setPinned(false); setOpen(undefined); }));
+  const { close, keep, leave } = gate;
+  const show = (el: Element) => () => setOpen({ value: el.getAttribute(attr)!, el, anchor: hoverAnchor(el) });
   const over = (e: SyntheticEvent) => {
     const t = e.target as Element;
     if (ref.current?.contains(t)) return keep();
     const el = t.closest?.(`[${attr}]`);
-    if (!el) return later();
-    // pinned: another element's pop-up waits for the pin to end
-    if (pinned.current && el.getAttribute(attr) !== open?.value) return;
-    if (!box.delay || (isOpen.current && el.getAttribute(attr) === open?.value)) return show(el);
-    // a click's own focus opens nothing: the click goes to another page
-    if (e.type === 'focus' && !el.matches(':focus-visible')) return;
-    later();
-    opener.current = setTimeout(() => show(el), box.delay);
+    if (!el) return leave();
+    if (gate.open && open?.el === el) return keep();
+    gate.rest(el, show(el));
   };
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || !open) return;
-    const w = el.offsetWidth;
-    el.style.left = `${Math.max(8, Math.min(open.x - w / 2, window.innerWidth - w - 8))}px`;
-    const below = open.bottom + 6;
-    const over = open.top - el.offsetHeight - 6;
-    if (open.above && over >= 4) el.style.top = `${over}px`;
-    else el.style.top = `${below + el.offsetHeight <= window.innerHeight - 4 ? below : Math.max(4, over)}px`;
-  });
+  const focus = (e: SyntheticEvent) => {
+    const t = e.target as Element;
+    if (ref.current?.contains(t)) return keep();
+    // a button whose chip is inside it (a club's name and its dots) has the focus for it
+    const el = t.closest?.(`[${attr}]`) ?? (t.matches?.('button') ? t.querySelector(`[${attr}]`) : null);
+    if (!el) return leave();
+    if (byKeyboard(t) && !gate.pinned) gate.now(show(el));
+  };
+  useLayoutEffect(() => putHover(ref.current, open?.anchor));
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && close();
@@ -88,9 +51,9 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
     if (!box.pin) return;
     const el = (e.target as Element).closest?.(`[${attr}]`);
     if (!el || ref.current?.contains(e.target as Node)) return;
-    if (pinned.current && open?.value === el.getAttribute(attr)) return close();
-    show(el);
-    pinned.current = true;
+    if (gate.pinned && open?.value === el.getAttribute(attr)) return close();
+    gate.now(show(el));
+    gate.pin();
     setPinned(true);
   };
   useEffect(() => close, [close]);
@@ -99,12 +62,12 @@ export function useHoverPopup(attr: string, render: (value: string, close: () =>
     close,
     handlers: {
       onMouseOver: over,
-      onFocus: (e: SyntheticEvent) => ((e.target as Element).closest?.(`[${attr}]`) || ref.current?.contains(e.target as Node) ? over(e) : undefined),
-      onMouseLeave: later,
+      onFocus: focus,
+      onMouseLeave: leave,
       onClick: click,
     },
     node: content && (
-      <div ref={ref} className={`fk-pop fk-hover-pop ${box.className}`} role="dialog" aria-label={box.label} data-testid={box.testId} data-pinned={isPinned || undefined} data-capture-exclude="true" data-no-marquee="true" onMouseEnter={keep} onMouseLeave={later}>
+      <div ref={ref} className={`fk-pop fk-hover-pop ${box.className}`} role="dialog" aria-label={box.label} data-testid={box.testId} data-pinned={isPinned || undefined} data-capture-exclude="true" data-no-marquee="true" onMouseEnter={keep} onMouseLeave={leave}>
         {content}
       </div>
     ),

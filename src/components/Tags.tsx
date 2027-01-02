@@ -1,9 +1,9 @@
 // Context tags next to each team (Phase 3), in three display variants to compare in real use (the bar's "Tags"
 // switch): chips (every tag as a short text chip), rail (a three-cell window strip plus small marks) and alerts (only
-// what stands out). Hovering a team's tags opens the detailed popup; the derby flag is one per match. The logic lives
+// what stands out). Resting on a team's tags opens the detailed popup; the derby flag is one per match. The logic lives
 // in src/data/tags.ts; this file only draws it.
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { compInfo } from '../../config/competitions';
 import { RELEGATION, Z4R_RULE } from '../../config/relegation';
@@ -13,7 +13,8 @@ import { aliveCount, firstLegScore, matchTags, ordinal, slotKind, slotMatch, STR
 import { windowEnd, type WindowSlot } from '../data/windows';
 import { z4Text } from '../data/z4r';
 import { useFooty } from './ctx';
-import { popScale, popScaleStyle, useScaledPlace } from './popupGate';
+import { createHoverGate, hoverAnchor, putHover, type HoverAnchor } from './hoverRule';
+import { popScale, popScaleStyle, slatePopupLayer } from './popupGate';
 
 export type TagVariant = 'chips' | 'rail' | 'alerts' | 'off';
 /** FK-34: the Tags setting in plain words, with what each choice shows (the saved values in fk:tags:v1 are unchanged). */
@@ -146,21 +147,18 @@ function Rail({ s, hidden }: { s: SideTags; hidden: ReadonlySet<TagKey> }) {
   );
 }
 
-function Popup({ model, m, s, opp, at, scale }: { model: Model; m: Match; s: SideTags; opp: SideTags; at: DOMRect; /** FK-116: the host's --slate-pop-scale */ scale: number }) {
+function Popup({ model, m, s, opp, at, scale }: { model: Model; m: Match; s: SideTags; opp: SideTags; at: HoverAnchor; /** FK-116: the host's --slate-pop-scale */ scale: number }) {
   const t = model.team(s.team);
   const derby = matchTags(model, m).derby;
   const line = (head: string, body: ReactNode) => <div className="fk-tagpop-line"><span className="fk-pop-head">{head}</span><span>{body}</span></div>;
   const alive = s.alive?.filter((x) => x.status !== 'out') ?? [];
   const out = s.alive?.filter((x) => x.status === 'out') ?? [];
   const z = s.z4;
-  const left = Math.min(at.left, window.innerWidth - 400);
-  const below = at.bottom + 300 < window.innerHeight;
-  const style = { ...(below ? { left, top: at.bottom + 6 } : { left, bottom: window.innerHeight - at.top + 6 }), ...popScaleStyle(scale) };
   // FK-116: drawn at the host's --slate-pop-scale, measured and placed by its drawn size
   const ref = useRef<HTMLDivElement>(null);
-  useScaledPlace(ref, at, scale, 6);
+  useLayoutEffect(() => putHover(ref.current, at, scale));
   return createPortal(
-    <div ref={ref} className="fk-pop fk-tagpop" style={style} data-capture-exclude="true" data-testid="tag-popup" role="tooltip">
+    <div ref={ref} className="fk-pop fk-tagpop" style={popScaleStyle(scale)} data-capture-exclude="true" data-testid="tag-popup" role="tooltip">
       <strong>{t.name}</strong>
       {line(`Previous window · ${windowName(s.prev)}`, slotLines(model, s.prev, s.team))}
       {line(`Next window · ${windowName(s.next)}`, slotLines(model, s.next, s.team))}
@@ -181,7 +179,7 @@ function Popup({ model, m, s, opp, at, scale }: { model: Model; m: Match; s: Sid
       {derby && line('Derby', derby.name)}
       <span className="fk-muted fk-pop-foot">Windows: midweek Tue–Thu, weekend Fri–Mon. Standings going into the match.</span>
     </div>,
-    document.body,
+    slatePopupLayer() ?? document.body,
   );
 }
 
@@ -189,7 +187,9 @@ function Popup({ model, m, s, opp, at, scale }: { model: Model; m: Match; s: Sid
  * FK-35): All tags shows the highlights only; the popup still has everything. */
 export function TeamTags({ m, side, align = 'start', compact = false, only }: { m: Match; side: 'a' | 'h'; align?: 'start' | 'end'; compact?: boolean; /** FK-80: only these tags (as chips, whatever the variant) */ only?: TagKey[] }) {
   const { model, tags: variant, hiddenTags: hidden = DEFAULT_HIDDEN } = useFooty();
-  const [at, setAt] = useState<{ r: DOMRect; s: number }>();
+  const [at, setAt] = useState<{ anchor: HoverAnchor; s: number }>();
+  const [gate] = useState(() => createHoverGate(() => null, () => setAt(undefined)));
+  useEffect(() => gate.close, [gate]);
   if (!variant || variant === 'off') return null;
   const all = matchTags(model, m);
   const s = side === 'a' ? all.a : all.h, opp = side === 'a' ? all.h : all.a;
@@ -202,9 +202,9 @@ export function TeamTags({ m, side, align = 'start', compact = false, only }: { 
   }
   return (
     <span className={`fk-tags fk-tags-${variant} fk-tags-${align}`} data-testid="team-tags" data-variant={variant}
-      onMouseEnter={(e) => setAt({ r: e.currentTarget.getBoundingClientRect(), s: popScale(e.currentTarget) })} onMouseLeave={() => setAt(undefined)}>
+      onMouseEnter={(e) => { const el = e.currentTarget; gate.rest(el, () => setAt({ anchor: hoverAnchor(el), s: popScale(el) })); }} onMouseLeave={gate.close}>
       {body}
-      {at && <Popup model={model} m={m} s={s} opp={opp} at={at.r} scale={at.s} />}
+      {at && <Popup model={model} m={m} s={s} opp={opp} at={at.anchor} scale={at.s} />}
     </span>
   );
 }

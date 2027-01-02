@@ -1,4 +1,41 @@
 /* FK-158: a club's matches around one (ClubAround.tsx). */
+/* FK-165: three faint dots after the name open it, one over the other. In a tight place they give up their room before the
+   name does: a name is never cut for them. The pointer's target (::before) stays wider than they are */
+.fk-around-dots {
+  position: relative;
+  flex: 0 1000000 8px;
+  min-width: 3px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  gap: 2px;
+  height: 14px;
+  margin: 0 -3px 0 -5px;
+  color: var(--fk-muted);
+  cursor: help;
+}
+.fk-around-dots::before {
+  content: '';
+  position: absolute;
+  inset: -1px calc(50% - 6px);
+  border-radius: 3px;
+}
+.fk-around-dots > i {
+  flex: none;
+  position: relative;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.fk-around-dots:hover {
+  color: var(--fk-text);
+}
+.fk-around-dots:hover::before {
+  background: var(--fk-border);
+}
 .fk-pop.fk-around-pop {
   width: max-content;
   max-width: calc(100vw - 16px);

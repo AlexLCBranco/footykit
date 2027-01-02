@@ -81,5 +81,5 @@ export function useInjuryPopup({ model, timeZone }: Pick<FootyCtx, 'model' | 'ti
     const m = model.snap.matches.find((g) => g.id === id);
     const x = m && clubInjuries(model, team, model.dayOf(m));
     return x ? <><strong>{model.team(team).name}</strong><Lists x={x} timeZone={timeZone} /></> : null;
-  }, { className: 'fk-inj-pop', label: 'Injured players', testId: 'injuries-popup', delay: 80 });
+  }, { className: 'fk-inj-pop', label: 'Injured players', testId: 'injuries-popup' });
 }

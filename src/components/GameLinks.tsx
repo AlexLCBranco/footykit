@@ -2,18 +2,17 @@
 // betting in the app: each club's suspensions and injuries page (Transfermarkt, config/injuryLinks.ts) and the betting
 // site's football section (a link to one match's props needs the site's own event id, which ESPN doesn't give).
 // The button sits in the first row's empty "@" cell, so the card keeps calendarkit's size; it is never in a copy.
-// The pop-up opens on hover or focus (and a click, for touch), stays while the pointer is on the button or in it,
-// closes CLOSE_MS after the pointer leaves and on Escape (calendarkit CK-6); it starts no timer at rest.
+// The pop-up opens by the hover rule (FK-165, hoverRule.ts) or a click, stays while the pointer is on the button or in it,
+// and closes on Escape.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { BETTING_FOOTBALL_URL, TRANSFERMARKT } from '../../config/injuryLinks';
 import type { Model } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
-import { claimPopup, popScale, popScaleStyle, releasePopup, slatePopupLayer, useScaledPlace } from './popupGate';
-
-const CLOSE_MS = 100;
+import { byKeyboard, createHoverGate, hoverAnchor, putHover, type HoverAnchor } from './hoverRule';
+import { popScale, popScaleStyle, slatePopupLayer } from './popupGate';
 
 /** A club's suspensions and injuries page: its Transfermarkt page, else Transfermarkt's search for its name. */
 export function injuryLink(model: Model, teamId: string): { url: string; exact: boolean } {
@@ -36,39 +35,34 @@ export function gameLinks(model: Model, m: Match): { label: string; url: string;
 /** The card's game button ("⋯") and its pop-up. `extra`: more lines on top of the links (the weather, FK-39). */
 export function GameMenu({ m, extra, mark }: { m: Match; extra?: ReactNode; mark?: ReactNode }) {
   const { model, share } = useFooty();
-  const [at, setAt] = useState<DOMRect>();
+  const [at, setAt] = useState<HoverAnchor>();
   const [s, setS] = useState(1);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const btn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
-  // FK-108: the page's one-window gate closes it at once when another window opens
-  const [close] = useState(() => { const c = () => { clearTimeout(timer.current); releasePopup(c); setAt(undefined); }; return c; });
-  const open = () => { clearTimeout(timer.current); claimPopup(close); setS(popScale(btn.current)); setAt(btn.current!.getBoundingClientRect()); };
-  const leave = () => { clearTimeout(timer.current); timer.current = setTimeout(close, CLOSE_MS); };
-  const stay = () => clearTimeout(timer.current);
+  const [gate] = useState(() => createHoverGate(() => pop.current, () => setAt(undefined)));
+  const { close } = gate;
+  const show = () => { setS(popScale(btn.current)); setAt(hoverAnchor(btn.current!)); };
   useEffect(() => {
     if (!at) return;
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', esc);
     return () => document.removeEventListener('keydown', esc);
   }, [at, close]);
-  useEffect(() => () => { clearTimeout(timer.current); releasePopup(close); }, [close]);
+  useEffect(() => close, [close]);
   const label = `${model.team(m.h).name} vs ${model.team(m.a).name}`;
   const width = 320;
-  const left = at ? Math.max(8, Math.min(at.left, innerWidth - width - 8)) : 0;
-  const below = at ? at.bottom + (share ? 240 : 160) < innerHeight : true;
   // FK-116: drawn at the host's --slate-pop-scale, measured and placed by its drawn size
-  useScaledPlace(pop, at, s, 4);
+  useLayoutEffect(() => putHover(pop.current, at, s));
   return (
     <>
       <button ref={btn} type="button" className="fk-game-menu" data-testid="game-menu" data-capture-exclude="true" aria-haspopup="dialog" aria-expanded={!!at}
-        aria-label={`Links for ${label}: injuries, odds and props`} onMouseEnter={open} onMouseLeave={leave} onFocus={open} onBlur={leave}
-        onClick={(e) => { e.stopPropagation(); if (at) close(); else open(); }}>
+        aria-label={`Links for ${label}: injuries, odds and props`} onMouseEnter={(e) => (at ? gate.keep() : gate.rest(e.currentTarget, show))} onMouseLeave={gate.leave} onFocus={(e) => { if (byKeyboard(e.currentTarget)) gate.now(show); }} onBlur={gate.leave}
+        onClick={(e) => { e.stopPropagation(); if (at) close(); else gate.now(show); }}>
         {mark ?? '⋯'}
       </button>
       {at && createPortal(
         <div ref={pop} className="fk-pop fk-game-links-pop" role="dialog" aria-label={`Links for ${label}`} data-testid="game-links-popup" data-capture-exclude="true"
-          style={{ left, width, ...(below ? { top: at.bottom + 4 } : { bottom: innerHeight - at.top + 4 }), ...popScaleStyle(s) }} onMouseEnter={stay} onMouseLeave={leave}>
+          style={{ width, ...popScaleStyle(s) }} onMouseEnter={gate.keep} onMouseLeave={gate.leave}>
           <strong className="fk-game-links-title">{label}</strong>
           {extra}
           <ul className="fk-game-links">

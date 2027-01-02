@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2027-01-01
+- FK-165 — Popups open beside the Slate, after a pause (v0.172.0) — A popup opens only after the mouse rests 0.3 s on its own chip, and never over the card or row you are on or the ones next to it; a club's matches around this one now open from the three small dots after its name.
 - FK-164 — Narrow windows and split screen (v0.171.0) — Every page fits your small monitor, half of the big screen and half of the small one: nothing goes off the side, no name is cut, and in the smallest one the page's switches are behind a "View" button.
 
 ## 2026-12-31

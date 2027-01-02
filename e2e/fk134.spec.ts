@@ -58,7 +58,7 @@ for (const [w, h, mode] of [[1920, 1080, 'full'], [1366, 768, 'short']] as const
     const after = await measure(page);
     expect(before).toEqual(after.heights);
     // the hover says the round in words
-    await page.locator('[data-testid="match-row"][data-comp="CDB"] [data-testid="comp-link"]').hover();
+    await page.locator('[data-testid="match-row"][data-comp="CDB"] [data-testid="comp-link"] .fk-comp').hover();
     await expect(page.getByTestId('comp-popup-label')).toHaveText('Copa do Brasil · Semi-final, 2nd leg');
     expect(errors).toEqual([]);
   });

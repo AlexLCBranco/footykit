@@ -1,7 +1,7 @@
 // FK-116 (gauntlet GT-39, calendarkit CK-66): a host draws a Slate small or big on its whiteboard and sets the CSS custom
 // property --slate-pop-scale; every hover window of a football card (the streak, the season series, the competition,
-// the game links, the team tags) is then drawn at that scale, still inside the browser's window and beside what was
-// hovered. Without the property nothing changes. Run on the site's own Slate, the property set on the Slate by the test.
+// the game links, the team tags) is then drawn at that scale, still inside the browser's window and clear of the
+// card. Without the property nothing changes. Run on the site's own Slate, the property set on the Slate by the test.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const NOW = '2026-11-21T15:00:00Z';
@@ -53,9 +53,10 @@ test('every card window is half as wide and tall at 0.5, beside what was hovered
     const half = await hoverBox(page, anchor(page), pop);
     expect(Math.abs(half.box.w / plain.box.w - 0.5), `${name}: half as wide`).toBeLessThan(0.01);
     expect(Math.abs(half.box.h / plain.box.h - 0.5), `${name}: half as tall`).toBeLessThan(0.01);
-    // still beside what was hovered: its near edge within a few pixels of the anchor's
-    const gapBelow = half.box.y - (half.at.y + half.at.height), gapAbove = half.at.y - half.box.bottom;
-    expect(Math.min(Math.abs(gapBelow), Math.abs(gapAbove)), `${name}: beside what was hovered`).toBeLessThan(10);
+    // FK-165: placed by its drawn size too: just past the card and the one next to it, never over them
+    const [x, y] = [Math.max(half.box.x - half.at.x - half.at.width, half.at.x - half.box.right), Math.max(half.box.y - half.at.y - half.at.height, half.at.y - half.box.bottom)];
+    expect(Math.max(x, y), `${name}: not over the card`).toBeGreaterThan(10);
+    expect(Math.max(y, 0), `${name}: near what was hovered`).toBeLessThan(250);
     await setScale(page, 1);
     const one = await hoverBox(page, anchor(page), pop);
     expect(one.box, `${name}: 1 is the same as no property`).toEqual(plain.box);

@@ -1,14 +1,26 @@
-import { useLayoutEffect, type RefObject } from 'react';
-
 // FK-108 (gauntlet GT-30): one hover window open at a time across every card of the page (streak, season series,
 // competition, game links), the way calendarkit's kit does it (its src/slate/popupGate.ts, same names): a hook that
 // opens a window claims the gate, which closes the window open before it at once, in the same render; never two open.
 // A host (the gauntlet's whiteboard) also gets a "close now" (closeSlatePopups: after a pan or zoom, without waiting
-// for a window's own 100 ms close) and can give the layer the windows are drawn in (setSlatePopupLayer), so an item over
+// for a window's own close) and can give the layer the windows are drawn in (setSlatePopupLayer), so an item over
 // the cards never covers them. Without a layer the windows are drawn where they always were.
 
 let active: (() => void) | undefined;
 let layer: HTMLElement | null = null;
+/** FK-165: the window that opens once the mouse has rested on its chip; there is one mouse, so one at a time. */
+let resting: { of: () => void; timer: ReturnType<typeof setTimeout> } | undefined;
+
+/** `open` runs after `ms`, unless cancelRest(close), closeSlatePopups or another chip comes first. */
+export function restPopup(close: () => void, open: () => void, ms: number): void {
+  clearTimeout(resting?.timer);
+  resting = { of: close, timer: setTimeout(() => { resting = undefined; open(); }, ms) };
+}
+
+export function cancelRest(close: () => void): void {
+  if (resting?.of !== close) return;
+  clearTimeout(resting.timer);
+  resting = undefined;
+}
 
 /** `close` (a hook's own, stable) now holds the gate; the window holding it before closes. */
 export function claimPopup(close: () => void): void {
@@ -21,9 +33,11 @@ export function releasePopup(close: () => void): void {
   if (active === close) active = undefined;
 }
 
-/** Closes the open hover window now, whichever card's it is. A season series pinned by a click stays (it is not a
+/** Closes the open hover window now, whichever card's it is, and the one about to open. A season series pinned by a click stays (it is not a
  *  hover window: Escape or a click outside closes it). */
 export function closeSlatePopups(): void {
+  clearTimeout(resting?.timer);
+  resting = undefined;
   const close = active;
   active = undefined;
   close?.();
@@ -67,15 +81,4 @@ export function popPlace(at: { top: number; bottom: number }, x: number, w: numb
   const below = at.bottom + gap;
   const top = below + h <= winH - margin ? below : at.top - gap - h >= margin ? at.top - gap - h : Math.max(margin, winH - margin - h);
   return { left, top };
-}
-
-/** A window that guesses its height when drawn at full size (the game links, the team tags): drawn at another scale
- *  it is measured and placed by popPlace instead (gap 4 px under or over `at`), so it always fits the window. */
-export function useScaledPlace(ref: RefObject<HTMLElement | null>, at: DOMRect | undefined, s: number, gap: number): void {
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || !at || s === 1) return;
-    const { left, top } = popPlace(at, at.left, el.offsetWidth * s, el.offsetHeight * s, gap);
-    Object.assign(el.style, { left: `${left}px`, top: `${top}px`, bottom: 'auto', transformOrigin: '0 0' });
-  });
 }

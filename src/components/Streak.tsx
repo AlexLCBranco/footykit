@@ -1,5 +1,5 @@
 // FK-50: calendarkit's streak chip and popup (src/slate/streakPopup.tsx there) with draws: "W3" green, "D2" grey,
-// "L1" red; hovering (or focusing) it opens the games of the streak, newest first — date, "vs" / "@", the opponent's
+// "L1" red; resting on it (or focusing it) opens the games of the streak, newest first — date, "vs" / "@", the opponent's
 // crest and name, the result and score, "(pens)" for a shootout (counted as a draw) — each game its Google search
 // (new tab). The popup stays while the pointer is on the chip or in it, closes a moment after it leaves both and on
 // Escape; never in a copy. FK-102: every team, not only the followed clubs (the snapshot job reads every other team's
@@ -14,10 +14,8 @@ import { noResults, noResultsText } from '../data/form';
 import { streakAt, streakGames } from '../data/streak';
 import { TeamLogo } from './Bits';
 import { useFooty } from './ctx';
-import { claimPopup, popScale, popScaleStyle, releasePopup, slatePopupLayer } from './popupGate';
-
-/** How long the popup stays after the pointer leaves the chip and the popup (calendarkit's grace). */
-export const STREAK_CLOSE_MS = 100;
+import { byKeyboard, createHoverGate, hoverAnchor, putHover, type HoverAnchor } from './hoverRule';
+import { popScale, popScaleStyle, slatePopupLayer } from './popupGate';
 
 const WORD = { W: ['win', 'wins'], D: ['draw', 'draws'], L: ['defeat', 'defeats'] } as const;
 
@@ -64,46 +62,29 @@ function StreakList({ teamId, matchId }: { teamId: string; matchId?: string }) {
 
 /** The widget's one streak popup: put `onOver` (mouseover and focus) and `onLeave` on the wrapper, render `node` inside it. */
 export function useStreakPopup(): { onOver: (e: SyntheticEvent) => void; onLeave: () => void; node: ReactNode } {
-  const [open, setOpen] = useState<{ value: string; x: number; top: number; bottom: number; s: number }>();
+  const [open, setOpen] = useState<{ value: string; el: Element; anchor: HoverAnchor; s: number }>();
   const ref = useRef<HTMLDivElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const isOpen = useRef(false);
-  // FK-108: the page's one-window gate closes it at once when another window opens
-  const [close] = useState(() => { const c = () => { clearTimeout(timer.current); isOpen.current = false; releasePopup(c); setOpen(undefined); }; return c; });
+  const [gate] = useState(() => createHoverGate(() => ref.current, () => setOpen(undefined)));
+  const { close, leave: onLeave } = gate;
   const onOver = (e: SyntheticEvent) => {
     const t = e.target as Element;
-    if (ref.current?.contains(t)) return clearTimeout(timer.current);
+    if (ref.current?.contains(t)) return gate.keep();
     const el = t.closest?.('[data-streak]');
-    clearTimeout(timer.current);
-    if (!el) {
-      if (isOpen.current) timer.current = setTimeout(close, STREAK_CLOSE_MS);
-      return;
-    }
-    isOpen.current = true;
-    claimPopup(close);
-    const r = el.getBoundingClientRect();
-    const value = el.getAttribute('data-streak')!;
+    if (!el) return onLeave();
     // FK-116: drawn at the host's --slate-pop-scale
-    const s = popScale(el);
-    setOpen((o) => (o && o.value === value && o.top === r.top && o.s === s ? o : { value, x: r.left + r.width / 2, top: r.top, bottom: r.bottom, s }));
+    const show = () => setOpen({ value: el.getAttribute('data-streak')!, el, anchor: hoverAnchor(el), s: popScale(el) });
+    if (e.type === 'focus') { if (byKeyboard(t)) gate.now(show); return; }
+    if (gate.open && open?.el === el) return gate.keep();
+    gate.rest(el, show);
   };
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || !open) return;
-    // FK-116: placed by its drawn size (its size times the scale)
-    const w = el.offsetWidth * open.s, h = el.offsetHeight * open.s;
-    el.style.left = `${Math.max(8, Math.min(open.x - w / 2, innerWidth - w - 8))}px`;
-    const below = open.bottom + 6;
-    el.style.top = `${below + h <= innerHeight - 4 ? below : Math.max(4, open.top - h - 6)}px`;
-  });
+  useLayoutEffect(() => putHover(ref.current, open?.anchor, open?.s));
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, [open, close]);
-  useEffect(() => () => { clearTimeout(timer.current); releasePopup(close); }, [close]);
-  const onLeave = () => { clearTimeout(timer.current); if (isOpen.current) timer.current = setTimeout(close, STREAK_CLOSE_MS); };
+  useEffect(() => close, [close]);
   const [team, matchId] = open?.value.split('|') ?? [];
   const node = open && createPortal(
     <div ref={ref} className="fk-pop fk-series-pop fk-streak-pop" role="dialog" aria-label="Streak" data-testid="streak-popup" data-capture-exclude="true" style={popScaleStyle(open.s)}
