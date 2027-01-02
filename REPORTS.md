@@ -2,6 +2,19 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2027-01-02 — Batch A: FK-166, FK-167, FK-168
+
+**Built:** v0.173.0 FK-166: a "FotMob" button on a player's page, under "Ratings and games" (Brasileirão players and one-name players too). It opens the first search result, so it can be another player.
+v0.174.0 FK-167: "See more: FotMob ↗" on every league and cup page, right under its "Source:" line (also on the relegation page and the Champions League's Pots). It opens that competition's stats.
+v0.175.0 FK-168: a "FotMob ↗" button in a club's header, and "<club>: FotMob" after each club's injuries in the Slate's "⋯". The right-click menu of a match has the same two lines, because it uses the same list.
+**Clubs:** all 116 names in your list matched one club each. Botafogo, Chapecoense, Internacional and Remo have no number, so no link.
+**No page, so no link:** the Copa do Nordeste, the four state leagues, the super cups, the Club World Cup and the three qualifying rounds have no page of their own in FootyKit. Their FotMob numbers are in the file, ready.
+**Also changed:** in half of the big screen the new button pushed the club header 2 px off the side; its gaps are now smaller and a long club name puts the dates on a second line.
+**Checked automatically:** lint, typecheck, unit (1217), list check, build and Playwright (400) passed. I ran Playwright in two halves (3.5 + 5.9 min), because in one go it was at the 10-minute limit last time.
+**Not checked:** no FotMob address was opened by me; they are the ones read in your Chrome. Bukayo Saka's search was never tried.
+**By hand:** press FotMob on Saka's page once, and see that it opens Saka (a search site blocks automatic browsers).
+**Batches still waiting:** B (FK-169, FK-170), C (FK-171), D (FK-172), E (FK-173, FK-174), F (FK-175, FK-176, FK-178), G (FK-177), and FK-179.
+
 ## 2027-01-01 — Batch A: FK-165
 
 **Built:** v0.172.0 FK-165: a popup opens only after the mouse rests 0.3 s on its own chip. It opens beside the list when there is room (Today's list, the league tables). On the Slate and the calendars there is none, so it opens past your card or day and the ones next to it. It stays open while you move the mouse towards it.
