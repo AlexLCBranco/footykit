@@ -220,12 +220,16 @@ A batch from the owner (2027-01-02, Claude chat, 31 numbered notes with pictures
 
 ### FK-179 — One page per league: its matches and its table together
 **In short:** Leagues and Tables become one page per league: the round's matches at the left, the table with its scorers and assists at the right.
-Blocked: does the drawing of the merged page get your yes? (owner, 2027-01-02, asked yes, draw it first, or no: "b", draw it first)
+**Answered (2027-01-02):** merge Leagues and Tables into one page per league, and do you want it drawn first? → "b" (draw it first); shown the drawing on LaLiga, Round 18, he said "yes"
 **Why (owner, 2027-01-02, note 12, "the list pages are looking a little empty here we gotta figure out the leagues tab dynamic with the leagues tab lets talk it through it cant be too similar like maybe its better if we just combined them somehow theres a lot that goes in here"):** the picture showed Leagues › LaLiga › List, Round 18: ten match rows about 1250 px wide, the right third of the window and the whole bottom half empty, with Tables as its own section in the menu.
-**What (Claude chat's proposal, not talked through yet):**
-1. A league's page has the round's matches at the left (the List of today, a little narrower) and that league's table at the right with its scorers and assists (FK-121). Calendar and Grid stay as views of the left side.
-2. The menu's top row loses Tables: Slate, Matches, Leagues, Tools.
-3. A cup's page: its matches at the left, its table or bracket at the right.
-4. Every link that went to a Tables page goes to the league's page with the table in view.
-**Tests:** to be written with the answer.
+**What (the drawing he said yes to):**
+1. A league's page has three parts side by side. Left (about 640 px): the round's matches, the List of today without its "LaLiga" and "R18" columns, since the page's title says both; time, both clubs with streak, last 5 and place, the "1/2" mark and the link stay. Middle (about 500 px): the table in a short form: place, team, points, played, won, drawn, lost, goal difference, last 5. Right: the goals and the assists lists (FK-121), one over the other.
+2. Over the table, a switch "Short | Full table". "Full table" is today's Tables page for that league (the last 5 and next 3 squares, Main / Home-Away / vs top-bottom half) across the whole page in place of the three parts; "Short" comes back. The switch is remembered per league.
+3. Pointing at a match lights its two clubs' rows in the table. A click on a club's row does what it does on the Tables page today (picks it; FK-176's lists follow).
+4. Calendar and Grid stay as views of the page's left side; with one of them open the table and lists give way to it, as the Grid needs the width.
+5. The menu's top row loses Tables: Slate, Matches, Leagues, Tools. Every link and address that went to a league's Tables page opens the league's page on "Full table". What else lives under Tables today (the cups' tables, Relegation race, Trailing and the like): say in the report where each one is reached from after the change; none may become unreachable.
+6. A cup's page: its matches at the left, its table or bracket at the right, by the same rule.
+7. On a window too narrow for the three parts (`FK-164`'s sizes), the lists go under the table first, then the table under the matches.
+**Chosen in Claude chat, not yet confirmed by the owner:** the widths; the switch remembered per league; steps 4 and 7 (the drawing showed the List on a wide window only).
+**Tests:** e2e: a league's page shows the matches, the short table and the two lists without a sideways scroll at 1920; "Full table" shows the squares and comes back; an old Tables address lands on the league's page; no page of the old Tables section is unreachable. @size where the project has it.
 **Estimate:** build ~3 h · suite ~10 min
