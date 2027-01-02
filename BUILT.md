@@ -4,6 +4,9 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2027-01-02
+- FK-166 — Player page: a FotMob button under "Ratings and games" (v0.173.0) — A player's page has a "FotMob" button that opens his page there (a rating for every game, his shots, his value), for Brasileirão players too; it opens the first search result, so it can be another player.
+
 ## 2027-01-01
 - FK-165 — Popups open beside the Slate, after a pause (v0.172.0) — A popup opens only after the mouse rests 0.3 s on its own chip, and never over the card or row you are on or the ones next to it; a club's matches around this one now open from the three small dots after its name.
 - FK-164 — Narrow windows and split screen (v0.171.0) — Every page fits your small monitor, half of the big screen and half of the small one: nothing goes off the side, no name is cut, and in the smallest one the page's switches are behind a "View" button.

@@ -3,7 +3,7 @@
 // on the page. Run by hand or on demand, never in CI (it calls the sites themselves).
 // Usage: npm run check-sites [-- --player "Bukayo Saka|Arsenal|eng.1"] [--samples] [--headed]
 // Some sites refuse automated browsers ("Just a moment…", "Attention Required", a 403 or 429): the report says so, and
-// such a site is not proven either way.
+// such a site is not proven either way. A site marked `checkedByHand` is not opened: the report repeats what was found by hand.
 
 import { chromium } from '@playwright/test';
 import { PLAYER_SITES } from '../config/playerSites.ts';
@@ -25,6 +25,7 @@ for (const spec of players) {
   console.log(`\n${name} (${club}, ${league})`);
   for (const s of PLAYER_SITES) {
     if (!shown.has(s.id)) { console.log(`  ${s.name.padEnd(14)} not shown for him (league or one-name rule)`); continue; }
+    if (s.checkedByHand) { console.log(`  ${s.name.padEnd(14)} checked by hand\n${' '.repeat(17)}${s.checked}`); continue; }
     const href = s.url({ name, club, league, espnId: '0' });
     try {
       const r = await page.goto(href, { waitUntil: 'domcontentloaded', timeout: 25_000 });

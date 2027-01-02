@@ -7,7 +7,7 @@ test('FK-139: a Premier League player gets every group with its sites; a Brasile
   await page.goto('/football/?view=player&id=280555');
   await expect(page.getByTestId('player-card').getByRole('heading')).toHaveText('Bukayo Saka');
   const groups = page.getByTestId('site-group');
-  await expect(groups.locator('.fk-pl-links-head')).toHaveText(['Career and transfers:', 'Stats:', 'Watch:', 'Read:']);
+  await expect(groups.locator('.fk-pl-links-head')).toHaveText(['Career and transfers:', 'Ratings and games:', 'Stats:', 'Watch:', 'Read:']);
   const tm = page.locator('[data-testid="site-link"][data-site="transfermarkt"]');
   await expect(tm).toHaveText('Transfermarkt');
   await expect(tm).toHaveAttribute('href', 'https://www.transfermarkt.com/schnellsuche/ergebnis/schnellsuche?query=Bukayo+Saka');
@@ -18,9 +18,13 @@ test('FK-139: a Premier League player gets every group with its sites; a Brasile
   await page.goto('/football/?view=player&id=215388');
   await expect(page.getByTestId('player-card').getByRole('heading')).toHaveText('Agustín Rossi');
   await expect(page.locator('[data-site="statmuse"]')).toHaveCount(0);
-  await expect(page.locator('[data-testid="site-link"]')).toHaveText(['Transfermarkt', 'YouTube', 'Wikipedia']);
+  await expect(page.locator('[data-testid="site-link"]')).toHaveText(['Transfermarkt', 'FotMob', 'YouTube', 'Wikipedia']);
+  // FK-166: the first result of a search limited to fotmob.com, in a new tab
+  const fm = page.locator('[data-testid="site-link"][data-site="fotmob"]');
+  await expect(fm).toHaveAttribute('href', 'https://duckduckgo.com/?q=!ducky+site%3Afotmob.com+Agust%C3%ADn+Rossi+Flamengo');
+  await expect(fm).toHaveAttribute('target', '_blank');
 
   await page.goto('/football/?view=player&id=278802');
   await expect(page.getByTestId('player-card').getByRole('heading')).toHaveText('Andrew');
-  await expect(page.locator('[data-testid="site-link"]')).toHaveText(['YouTube']);
+  await expect(page.locator('[data-testid="site-link"]')).toHaveText(['FotMob', 'YouTube']);
 });

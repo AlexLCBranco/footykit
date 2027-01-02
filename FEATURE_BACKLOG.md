@@ -18,20 +18,6 @@ A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures
 
 A batch from Claude chat (2027-01-02, a deep dive on FotMob, https://www.fotmob.com, read in the owner's Chrome, logged out). The owner's words are in quotes. No part of footykit knows a FotMob id today (it holds ESPN's ids only), so each item says where its ids come from.
 
-### FK-166 — Player page: a FotMob button under "Ratings and games"
-**In short:** A player's page gains a "FotMob" button that opens his FotMob page: a rating for every game he played, his season shot map, his transfer value and his career, for Brasileirão players too.
-**Batch:** A
-**Why (owner, 2027-01-02, Claude chat, the deep dive on FotMob; to the three links Claude chat said it would build: "whatever u suggest"):** FotMob (FotMob AS, Bergen, Norway; free, no account) has a page for every player with nothing locked, and it covers the Brasileirão, the Libertadores and the state leagues as deeply as Europe. FK-139 left it out on 2026-12-18 only because its automated check was refused by DuckDuckGo (REPORTS.md, Batch O: "Dropped, not proven"); the "Ratings and games" group has had no site since.
-**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out):** `https://www.fotmob.com/players/616528` opened Agustín Rossi's page (the name part of the address is optional): height, age, foot, country, transfer value and its chart, contract end, career, a line per match with his rating, season shot map, heatmap and traits. A player's address needs FotMob's own number: `/players/agustin-rossi` and `/players/0/agustin-rossi` opened nothing. FotMob's search cannot be linked: the header box found "Agustin Rossi" but the address does not change, "Rossi Flamengo" gave "No results", and `/search?q=Andrew` landed on the home page with the word in the match filter. The first-result search does reach him: `https://duckduckgo.com/?q=!ducky+site%3Afotmob.com+Agust%C3%ADn+Rossi+Flamengo` landed on `/players/616528/agustin-rossi`, and the same with "Andrew Flamengo" landed on `/pt-BR/players/958283/andrew`, who is the Andrew in Flamengo's squad on FotMob (958283). Bukayo Saka was not tried.
-**What:**
-1. One entry in `config/playerSites.ts`: id `fotmob`, name "FotMob", group `ratings`, reach `first`, address `firstResult('fotmob.com', p)` (name and club), every league, also for a player known by one name (no `fullNameOnly`).
-2. Its hover's first line: "a rating for every game he played, his shots and his value". The rest of the hover as the other `first` sites would say it: it opens the first result of a search, which can be another player.
-3. Its `checked` line is the hand check above, with its date, because `npm run check-sites` cannot prove it: DuckDuckGo refuses the automated browser. The check script must not fail or drop the entry for that reason; it says "checked by hand" for it.
-4. A link only: nothing of FotMob is read or drawn by the app (idea I-25).
-**Chosen in Claude chat, not yet confirmed by the owner:** the button goes in "Ratings and games" and not in "Stats". It is shown for one-name players too, on the strength of the one check on Andrew.
-**Tests:** unit: the entry's address for Rossi, Saka and Andrew is the first-result address with name and club; the group "Ratings and games" is drawn once it has a site. e2e: the button is on a player's page with that address.
-**Estimate:** build ~20 min · suite ~10 min
-
 ### FK-167 — A competition's page: a link to its FotMob stats
 **In short:** Every league and cup page gains a "FotMob" link that opens that competition's stats on FotMob: its leaders in goals, expected goals, ratings and about 70 other lists.
 **Batch:** A

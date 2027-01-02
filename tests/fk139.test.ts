@@ -15,6 +15,7 @@ describe('FK-139 the addresses, for the three sample players', () => {
   it('Agustín Rossi (Brasileirão)', () => {
     expect(flat(rossi, 'Flamengo')).toEqual({
       transfermarkt: 'https://www.transfermarkt.com/schnellsuche/ergebnis/schnellsuche?query=Agust%C3%ADn+Rossi',
+      fotmob: 'https://duckduckgo.com/?q=!ducky+site%3Afotmob.com+Agust%C3%ADn+Rossi+Flamengo',
       youtube: 'https://www.youtube.com/results?search_query=Agust%C3%ADn+Rossi+Flamengo+highlights',
       wikipedia: 'https://en.wikipedia.org/w/index.php?search=Agust%C3%ADn+Rossi+Flamengo+footballer',
     });
@@ -22,6 +23,7 @@ describe('FK-139 the addresses, for the three sample players', () => {
   it('Bukayo Saka (Premier League): the five-league site too', () => {
     expect(flat(saka, 'Arsenal')).toEqual({
       transfermarkt: 'https://www.transfermarkt.com/schnellsuche/ergebnis/schnellsuche?query=Bukayo+Saka',
+      fotmob: 'https://duckduckgo.com/?q=!ducky+site%3Afotmob.com+Bukayo+Saka+Arsenal',
       statmuse: 'https://www.statmuse.com/fc/ask?q=Bukayo+Saka+stats+this+season',
       youtube: 'https://www.youtube.com/results?search_query=Bukayo+Saka+Arsenal+highlights',
       wikipedia: 'https://en.wikipedia.org/w/index.php?search=Bukayo+Saka+Arsenal+footballer',
@@ -30,7 +32,10 @@ describe('FK-139 the addresses, for the three sample players', () => {
   it('Andrew (one name): only the sites that find him by it', () => {
     expect(oneName('Andrew')).toBe(true);
     expect(oneName('Agustín Rossi')).toBe(false);
-    expect(flat(andrew, 'Flamengo')).toEqual({ youtube: 'https://www.youtube.com/results?search_query=Andrew+Flamengo+highlights' });
+    expect(flat(andrew, 'Flamengo')).toEqual({
+      fotmob: 'https://duckduckgo.com/?q=!ducky+site%3Afotmob.com+Andrew+Flamengo',
+      youtube: 'https://www.youtube.com/results?search_query=Andrew+Flamengo+highlights',
+    });
   });
 });
 
@@ -50,8 +55,10 @@ describe('FK-139 which sites show', () => {
     const added: PlayerSite = { id: 'sofascore', name: 'Sofascore', group: 'ratings', what: 'his rating in every game', reach: 'first', url: (p) => firstResult('sofascore.com', p), checked: '' };
     const groups = siteLinks(saka, 'Arsenal', [...PLAYER_SITES, added]);
     expect(groups.map((g) => g.label)).toEqual(['Career and transfers', 'Ratings and games', 'Stats', 'Watch', 'Read']);
-    expect(groups[1]!.links[0]).toMatchObject({ name: 'Sofascore', href: 'https://duckduckgo.com/?q=!ducky+site%3Asofascore.com+Bukayo+Saka+Arsenal' });
-    expect(siteLinks(saka, 'Arsenal').map((g) => g.group)).toEqual(['career', 'stats', 'watch', 'read']);
+    expect(groups[1]!.links[1]).toMatchObject({ name: 'Sofascore', href: 'https://duckduckgo.com/?q=!ducky+site%3Asofascore.com+Bukayo+Saka+Arsenal' });
+    expect(siteLinks(saka, 'Arsenal').map((g) => g.group)).toEqual(['career', 'ratings', 'stats', 'watch', 'read']);
+    // FK-166: the group shows because it has a site, and not without one
+    expect(siteLinks(saka, 'Arsenal', PLAYER_SITES.filter((s) => s.group !== 'ratings')).map((g) => g.group)).toEqual(['career', 'stats', 'watch', 'read']);
     expect(SITE_GROUPS.map((g) => g[1])).toEqual(['Career and transfers', 'Ratings and games', 'Stats', 'How he plays', 'Watch', 'Read']);
   });
   it('every site in the file says what you get, how it reaches him and what its check found', () => {
@@ -64,6 +71,11 @@ describe('FK-139 which sites show', () => {
 });
 
 describe('FK-139 the hover lines', () => {
+  it('FK-166: FotMob says what you get and that it can be another player', () => {
+    const fm = PLAYER_SITES.find((s) => s.id === 'fotmob')!;
+    expect(siteTip(fm, 'Andrew')).toBe('FotMob: a rating for every game he played, his shots and his value.\nOpens the first search result for his name. It can be the wrong player.');
+    expect(fm.checkedByHand).toBe(true);
+  });
   it('what you get, then how the address reaches him', () => {
     const tm = PLAYER_SITES.find((s) => s.id === 'transfermarkt')!;
     expect(siteTip(tm, 'Bukayo Saka')).toBe('Transfermarkt: every club he played for, his contract, his value.\nOpens a search for Bukayo Saka.');

@@ -34,6 +34,8 @@ export interface PlayerSite {
   leagues?: string[];
   /** left off for a player known by one name ("Andrew"): the check found the address does not reach him */
   fullNameOnly?: boolean;
+  /** `npm run check-sites` can't prove it (its automated browser is refused on the way): a person opened it, see `checked` */
+  checkedByHand?: true;
   /** what `npm run check-sites` found (date, and for each sample player where the address landed) */
   checked: string;
 }
@@ -51,6 +53,12 @@ export const PLAYER_SITES: PlayerSite[] = [
     what: 'every club he played for, his contract, his value',
     url: (p) => `https://www.transfermarkt.com/schnellsuche/ergebnis/schnellsuche?query=${q(p.name)}`,
     checked: '2026-12-18: Rossi and Saka are in the results with their clubs; "Andrew" gives a long list without Flamengo\'s Andrew on it (with the club added, no result at all)',
+  },
+  {
+    id: 'fotmob', name: 'FotMob', group: 'ratings', reach: 'first', checkedByHand: true,
+    what: 'a rating for every game he played, his shots and his value',
+    url: (p) => firstResult('fotmob.com', p),
+    checked: '2027-01-02: by hand in Chrome, logged out: Rossi → /players/616528/agustin-rossi; Andrew → /pt-BR/players/958283/andrew (Flamengo\'s Andrew); Saka not tried. DuckDuckGo refuses the automated browser, and FotMob\'s own search has no address to link to',
   },
   {
     id: 'statmuse', name: 'StatMuse', group: 'stats', reach: 'search', leagues: FIVE_LEAGUES,
