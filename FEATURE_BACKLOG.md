@@ -110,3 +110,19 @@ A batch from Claude chat (2027-01-02, a deep dive on ClubElo, https://clubelo.co
 **Chosen in Claude chat, not yet confirmed by the owner:** six leagues only. Where the link stands on the page is the builder's choice among the page's existing outside links, the same place as FK-167's.
 **Tests:** unit: each of the six league slugs has a code and no other slug has one; the address for bra.1. e2e: the link is on a league's page with its address and is not on a cup's page.
 **Estimate:** build ~20 min · suite ~10 min
+
+A batch from Claude chat (2027-01-02, a deep dive on FBref, https://fbref.com, read in the owner's Chrome, logged out). The owner's words are in quotes. FBref (Sports Reference LLC) is free with ads; in its 2026-27 pages it has the basic numbers only (goals, shots, cards, minutes), no expected goals. Its data-use page quotes its terms: no content of the site may be used to prompt an AI model, and no automated reading that slows the site. So the owner said: "drop whatever needs u inflicting or fucking with the terms clause". This item is a plain link and needs nothing more read from the site; everything else about FBref is in IDEAS.md (I-30 to I-35).
+
+### FK-171 — Player page: an FBref button under "Stats"
+**In short:** A player's page gains an "FBref" button that opens his FBref page: his numbers season by season for every club he played for, Brasileirão and Série B seasons too.
+**Batch:** C
+**Why (owner, 2027-01-02, Claude chat, the deep dive on FBref; to what Claude chat said it would build: "drop whatever needs u inflicting or fucking with the terms clause that may fuck me in the ass"):** the "Stats" group has StatMuse only, and StatMuse covers the five big European leagues. FBref has a career table for Brasileirão players as well. FK-139 left it out on 2026-12-18 only because Cloudflare blocked the automated check (REPORTS.md, Batch O: "Dropped, not proven").
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out):** FBref's own search takes the name in the address and, when the name is one player's, lands on his page: `https://fbref.com/en/search/search.fcgi?search=Bukayo+Saka` landed on `/en/players/bc7dc64d/Bukayo-Saka` and `?search=Agust%C3%ADn+Rossi` on `/en/players/ef223e5f/Agustin-Rossi` (career tables by season, match logs, and for Saka his last 5 matches and wages). `?search=Andrew` gave a list of more than 100 players, and `?search=Andrew+Flamengo` gave "Found 0 hits": the club must not be added to the name. Its robots.txt shuts only `GPTBot` and `AhrefsBot` out by name and leaves `/search/` open to everyone.
+**What:**
+1. One entry in `config/playerSites.ts`: id `fbref`, name "FBref", group `stats`, reach `search`, `fullNameOnly: true`, every league, address `https://fbref.com/en/search/search.fcgi?search=<name>` built with the file's own `q()` (the name only, never the club).
+2. Its hover's first line: "his numbers season by season, for every club he played for". The rest of the hover as the other `search` sites say it.
+3. Its `checked` line is the hand check above, with its date. `npm run check-sites` must never open FBref: its terms forbid automated reading and Cloudflare blocked it on 2026-12-18. The script says "checked by hand" for this entry and neither fails nor drops it.
+4. A link only: nothing of FBref is read, stored or drawn by the app (idea I-35), and no FBref id is kept anywhere.
+**Chosen in Claude chat, not yet confirmed by the owner:** the button goes in "Stats", after StatMuse. It is hidden for a player known by one name, on the strength of the one check on Andrew.
+**Tests:** unit: the entry's address for Saka and Rossi is the search address with the name only; the entry is left off for Andrew; `check-sites` skips it with "checked by hand". e2e: the button is on a full-name player's page with that address. No test opens fbref.com.
+**Estimate:** build ~20 min · suite ~10 min
