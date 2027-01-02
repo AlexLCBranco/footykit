@@ -140,3 +140,92 @@ A batch from Claude chat (2027-01-02, a deep dive on FBref, https://fbref.com, r
 **Chosen in Claude chat, not yet confirmed by the owner:** the button goes in "Ratings and games", after FotMob once FK-166 is built. It is shown for one-name players too, because the search for "Andrew" put the Flamengo one first in its list. The owner's "ok" was taken as "whatever you suggest".
 **Tests:** unit: the entry's address for Saka, Rossi and Andrew is the search address with the name only; `check-sites` skips it with "checked by hand". e2e: the button is on a player's page with that address. No test opens whoscored.com.
 **Estimate:** build ~20 min · suite ~10 min
+
+A batch from the owner (2027-01-02, Claude chat, 31 numbered notes with pictures of his live apps; the footykit ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+### FK-173 — Meetings pop-up: smaller squares, crest at the left
+**In short:** Each meeting in the "3 meetings" pop-up is a square less than half as tall: the crest at the left, two lines at the right.
+**Batch:** E
+**Why (owner, 2027-01-02, note 3, "why is every square here this big with 3 lines it can be smaller gimme new options with visuals"; shown three drawings he answered "3. c"):** the picture showed "HUL – SUN · 3 meetings": three squares about 112 px tall, each with a crest on top and "SUN × HUL", "SUN", "1–0", "Sep 8" stacked under it, and the competition's small coloured square in the corner.
+**What:**
+1. A square is about 112 × 50 px: the crest (20 px) at the left; at the right, line 1 the match ("SUN 1–0" with the winner in bold for a played one, "SUN × HUL" for one to come), line 2 the date.
+2. The competition's coloured square moves to the bottom-right corner. Today's match keeps its blue outline.
+3. Everything else in the pop-up is as it is: the title, the season arrows, "SUN leads 1–0", the click on a square.
+4. It reaches the gauntlet's football Slate through the package.
+**Tests:** e2e: a square's height is under 60 px and it says the score and the date. No text is cut.
+**Estimate:** build ~25 min · suite ~10 min
+
+### FK-174 — Grid: every match says its day
+**In short:** In Leagues › Grid each match box starts with its day ("Wed Itabirito"), and a thin line separates one day from the next.
+**Batch:** E
+**Why (owner, 2027-01-02, note 11, "i think the days here gotta be separated slightly i shouldnt have to be counting and guessing spaces for the weekend stretch gimme some options with visuals"; of the first drawings, which separated weekends from midweeks: "i can diferenciate midweek and weekend windows what i cant do is say with confidence what day of the week a cell is im having to guess by the space inside of the thing"; of the second round: "11 d"):** the picture showed the Grid of Jan 1 to Jan 14 for the 20 Brasileirão clubs: day names only in the header, and match boxes far down the page with nothing to say which day they are on.
+**What:**
+1. Every match box starts with its day in three letters, bold and a little lighter than the name: "Wed Itabirito", "Sat Capivariano". A played match keeps its result after the name.
+2. A thin vertical line between every two days, the whole height of the grid.
+3. The weekend and midweek tints stay as they are.
+4. A name that no longer fits is cut at the end as today; the day is never cut.
+**Tests:** e2e: a match box's text starts with its column's day; the lines are there. Dragging the days still works.
+**Estimate:** build ~25 min · suite ~10 min
+
+### FK-175 — A competition's page says how far the next and the last game are
+**In short:** A league's or cup's page says "Starts in 25 days", "Next game in 3 days" and "Last game 2 days ago" next to its round.
+**Batch:** F
+**Why (owner, 2027-01-02, note 10, "i need a label here saying " competition starts in whatever days" and or "next game in whatever days" and or "last game in whatever days""):** the picture showed the Brasileirão 2027 table with every number at 0 and only "No games played yet. Round 1 is on Jan 27" beside the round arrows.
+**What:**
+1. Where: the line with the round arrows, on every league's and cup's page.
+2. Before the first game: "Starts in 25 days · Jan 27". On a day with a game: "Games today". Between games: "Next game in 3 days · Sat Jan 9" and "Last game 2 days ago · Mon Jan 4", both. After the last game: "Ended 12 days ago · Dec 6".
+3. Days are counted in the app's own day and time zone. "in 1 day" reads "tomorrow", "1 day ago" reads "yesterday".
+4. The sentence that is there today ("No games played yet. Round 1 is on Jan 27") gives way to these.
+**Chosen in Claude chat, not yet confirmed by the owner:** between games both "next" and "last" show together; his words allowed either.
+**Tests:** unit: the words for before, today, between and after, with the day counts. e2e: the Brasileirão 2027 page before its first game.
+**Estimate:** build ~30 min · suite ~10 min
+
+### FK-176 — Top scorers and assists follow the clubs picked in the table
+**In short:** Pick a club in a league's table and the goals and assists lists at the right become that club's players; pick none and they are the league's again.
+**Batch:** F
+**Why (owner, 2027-01-02, note 5, "if i have a team or teams selected i should get that teams goal and assist leaders so it that side should be dynamic"):** the picture showed the Premier League table with Man City picked ("1 picked", its next league games at the right) and, under them, the league's ten top scorers and ten assist makers, not Man City's.
+**What:**
+1. First read where FK-121's lists come from (the snapshot) and say in the report whether it holds each club's own players or only the league's top ten.
+2. One club picked: "Man City: goals" and "Man City: assists", its players in league games only, up to ten each.
+3. Two or more picked: one goals list and one assists list of those clubs' players together, each with his club's crest.
+4. None picked: the league's lists, as today.
+5. If the snapshot has only the league's top ten, the snapshot job asks the same source for each club's players. Where the source has none for a competition, the box says "No player numbers for this club" and the league's lists stay under it. Never a number that was not read.
+**Chosen in Claude chat, not yet confirmed by the owner:** with two or more clubs, one mixed list and not a list per club.
+**Tests:** unit: the lists for no pick, one club, two clubs. e2e: picking a club changes the two titles and the names.
+**Estimate:** build ~60 min · suite ~10 min
+
+### FK-178 — "Copy picture" for a table with its leaders, and for the Grid
+**In short:** Share can copy a league's table together with its scorers and assists, and the Grid as you see it.
+**Batch:** F
+**Why (owner, 2027-01-02, note 28, "actually a share option for most places makes sense make me a list with places where u think it makes sense"; Claude chat's list for footykit was a table with its leaders and the Grid, and he took nothing off it):** the header already has a Share button (`src/components/ShareMenu.tsx`, "Copy picture").
+**What:**
+1. First read what Share copies on a Tables page and on Leagues › Grid today, and say so in the report. Build only what is missing.
+2. A table's picture has the table and the goals and assists lists beside it, with the league's name and the round.
+3. The Grid's picture is the days on screen, with the key.
+**Chosen in Claude chat, not yet confirmed by the owner:** the two places (his answer to the list was silence, not a yes).
+**Tests:** e2e: Share on a table and on the Grid ends with "Copied".
+**Estimate:** build ~40 min · suite ~10 min
+
+### FK-177 — Rules of the four state leagues
+**In short:** Carioca, Paulista, Mineiro and Gaúcho get their "Rules" box, written from each federation's own rule book.
+**Batch:** G
+**Why (owner, 2027-01-02, note 6, "do we have the actual rules for all these bullshit estadual leagues on footikit for br"):** read on 2027-01-02: `config/rules.ts` has the five European leagues, the Brasileirão (2026 and 2027), the Champions, Europa and Conference League, the Libertadores and the Sudamericana (2026 and 2027), the 2026 World Cup and the FA Cup. It has nothing for `bra.camp.carioca`, `bra.camp.paulista`, `bra.camp.mineiro` and `bra.camp.gaucho`, so their Rules box says the season is not written.
+**What:**
+1. For each of the four, find the 2027 rule book on its federation's own site (FERJ, FPF, FMF, FGF) and write its entry in `config/rules.ts` in the usual order, with the source's address and the day it was read.
+2. Only what the rule book says. A line that could not be confirmed is marked unsure (`maybe`), and a rule book that cannot be found means no entry: the box goes on saying so. Never from memory or from a news article alone.
+3. These leagues change format almost every year: the entry says in its first line how this year's works (groups, who plays whom, who goes through, who goes down).
+4. The report lists every other competition of `config/competitions.ts` that still has no rules, so the owner can ask for them.
+**Tests:** unit: the four entries pass the checks every entry passes (order, sources, a checked day).
+**Estimate:** build ~90 min · suite ~10 min
+
+### FK-179 — One page per league: its matches and its table together
+**In short:** Leagues and Tables become one page per league: the round's matches at the left, the table with its scorers and assists at the right.
+Blocked: merge Leagues and Tables into one page per league (matches at the left, table and leaders at the right), and do you want it drawn first?
+**Why (owner, 2027-01-02, note 12, "the list pages are looking a little empty here we gotta figure out the leagues tab dynamic with the leagues tab lets talk it through it cant be too similar like maybe its better if we just combined them somehow theres a lot that goes in here"):** the picture showed Leagues › LaLiga › List, Round 18: ten match rows about 1250 px wide, the right third of the window and the whole bottom half empty, with Tables as its own section in the menu.
+**What (Claude chat's proposal, not talked through yet):**
+1. A league's page has the round's matches at the left (the List of today, a little narrower) and that league's table at the right with its scorers and assists (FK-121). Calendar and Grid stay as views of the left side.
+2. The menu's top row loses Tables: Slate, Matches, Leagues, Tools.
+3. A cup's page: its matches at the left, its table or bracket at the right.
+4. Every link that went to a Tables page goes to the league's page with the table in view.
+**Tests:** to be written with the answer.
+**Estimate:** build ~3 h · suite ~10 min
