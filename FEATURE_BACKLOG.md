@@ -18,21 +18,6 @@ A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures
 
 A batch from Claude chat (2027-01-02, a deep dive on FotMob, https://www.fotmob.com, read in the owner's Chrome, logged out). The owner's words are in quotes. No part of footykit knows a FotMob id today (it holds ESPN's ids only), so each item says where its ids come from.
 
-### FK-167 — A competition's page: a link to its FotMob stats
-**In short:** Every league and cup page gains a "FotMob" link that opens that competition's stats on FotMob: its leaders in goals, expected goals, ratings and about 70 other lists.
-**Batch:** A
-**Why (owner, 2027-01-02, Claude chat, the deep dive on FotMob: "whatever u suggest"):** footykit shows top scorers and assists (FK-121); FotMob has the rest for free, and for the Brazilian and South American competitions too, which StatMuse and Understat do not cover.
-**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out):** `https://www.fotmob.com/leagues/268` opened the Brasileirão and `https://www.fotmob.com/leagues/45/stats` opened the Libertadores' stats page (the name part of the address is optional). All 36 competitions of `config/competitions.ts` exist there; their numbers were read from the site's "All leagues" menu, each page opened once: eng.1 47, esp.1 87, ita.1 55, ger.1 54, fra.1 53, bra.1 268, eng.fa 132, eng.league_cup 133, esp.copa_del_rey 138, ita.coppa_italia 141, ger.dfb_pokal 209, fra.coupe_de_france 134, bra.copa_do_brazil 9067, bra.copa_do_nordeste 9429, uefa.champions 42, uefa.champions_qual 10611, uefa.europa 73, uefa.europa_qual 10613, uefa.europa.conf 10216, uefa.europa.conf_qual 10615, conmebol.libertadores 45, conmebol.sudamericana 299, bra.camp.carioca 10272, bra.camp.paulista 10244, bra.camp.mineiro 10273, bra.camp.gaucho 10274, eng.charity 247, esp.super_cup 139, ita.super_cup 222, ger.super_cup 8924, fra.super_cup 207, bra.supercopa_do_brazil 10077, uefa.super_cup 74, conmebol.recopa 491, fifa.intercontinental_cup 10703, fifa.cwc 78. How deep each goes, by its newest season's stat lists: expected goals, expected assists and ratings for the six leagues, the six European national cups, the Champions League and its qualifying, the Europa and Conference Leagues, the Libertadores, the Paulista, the Club World Cup, the DFL-Supercup and the Supercopa do Brasil; ratings without expected goals for the Copa do Brasil, the Sudamericana, the Carioca, Mineiro, Gaúcho, the Intercontinental Cup and the UEFA Super Cup; only 6 to 10 lists for the Copa do Nordeste, the Europa and Conference qualifying and the Recopa; no stats tab for the Community Shield and the Supercopa de España; the Supercoppa's and the Trophée des Champions' stats could not be read.
-**What:**
-1. A new table of FotMob's competition numbers by footykit's competition slug, the 36 above, in `config/` (one place; the source and date written on it as `config/injuryLinks.ts` does).
-2. On a competition's page, a link "FotMob ↗" to `https://www.fotmob.com/leagues/<number>/stats`, in a new tab. Hover: "FotMob: this competition's leaders in goals, expected goals, ratings and more."
-3. For the Community Shield and the Supercopa de España the link goes to `https://www.fotmob.com/leagues/<number>` (no stats page there) and the hover says "FotMob: this competition's matches."
-4. A competition with no number in the table (a new slug in the feeds) gets no link.
-5. A link only: nothing of FotMob is read or drawn by the app (idea I-25).
-**Chosen in Claude chat, not yet confirmed by the owner:** the link opens the Stats tab and not the competition's overview. Where it stands on the page is the builder's choice among the page's existing outside links (the "Source:" line of a league's table is one), the same place on every kind of competition page.
-**Tests:** unit: every slug of `COMPETITIONS` has a number; the address for bra.1 and for eng.charity. e2e: the link is on a league page and on a cup page with its address.
-**Estimate:** build ~30 min · suite ~10 min
-
 ### FK-168 — A club: a link to its FotMob page
 **In short:** A club's page and the Slate's "⋯" links gain "FotMob", which opens that club on FotMob: its squad, form, next and last match and its players' numbers.
 **Batch:** A

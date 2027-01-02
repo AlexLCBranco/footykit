@@ -20,6 +20,7 @@ import { SquarePlace } from './SquarePlace';
 import { haWords } from '../data/homeAway';
 import { StakeTagsNow } from './Stakes';
 import { useFooty } from './ctx';
+import { FotmobCompLine } from './FotmobLink';
 import './ucl.css';
 import { SplitTable } from './SplitTable';
 import { countedMatches, LEAGUE_SETS, rankedBy, resultOf, setOfRank, setRecords, splitGames, topHalf, type LeagueSet, type RankBy, type Rec, type ResKey, type SplitKey } from '../data/leagueSplits';
@@ -334,6 +335,7 @@ export default function LeagueTablePage({ league, today, onRace, lit, onLit, ran
           <ol>{rules.tiebreakText.map((t) => <li key={t}>{t}</li>)}</ol>
           <p>Teams still level on every rule FootyKit can apply (cards, fair play and lots aren't in the data) share a place (=).</p>
           <p className="fk-ucl-src">Source: <a href={rules.source} target="_blank" rel="noopener noreferrer">Wikipedia, {comp.name}</a>{league === 'bra.1' && <> · <a href={BRA_TIEBREAK_SOURCE} target="_blank" rel="noopener noreferrer">CBF, equal on points</a></>}</p>
+          <FotmobCompLine comp={league} />
         </section>
       </div>
     </div>

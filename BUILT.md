@@ -5,6 +5,7 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2027-01-02
+- FK-167 — A competition's page: a link to its FotMob stats (v0.174.0) — Every league and cup page has "See more: FotMob" right under its Source line; it opens that competition's leaders in goals, expected goals, ratings and more.
 - FK-166 — Player page: a FotMob button under "Ratings and games" (v0.173.0) — A player's page has a "FotMob" button that opens his page there (a rating for every game, his shots, his value), for Brasileirão players too; it opens the first search result, so it can be another player.
 
 ## 2027-01-01

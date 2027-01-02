@@ -14,6 +14,7 @@ import { TeamLink } from './Bits';
 import { HaMark } from './HaMark';
 import { haWords } from '../data/homeAway';
 import { useFooty } from './ctx';
+import { FotmobCompLine } from './FotmobLink';
 import { useLvMark } from './markCtx';
 import { rowMarked } from '../data/compContext';
 import { ifEndedNow, uclBracketOf, UclKnockout } from './UclKnockout';
@@ -87,6 +88,7 @@ function Pots({ today, spec }: { today: string; spec: LpSpec }) {
       </div>
       <p className="fk-muted">Each team plays two teams of each pot, one at home and one away.</p>
       <p className="fk-ucl-src">Source: <a href={spec.potsSource} target="_blank" rel="noopener noreferrer">Wikipedia, 2026–27 league phase</a></p>
+      <FotmobCompLine comp={spec.slug} />
     </div>
   );
 }
@@ -207,6 +209,7 @@ export default function UclPage({ comp = UCL, today, tab: askedTab = 'table', on
           <ol>{spec.tiebreakers.map((t) => <li key={t}>{t}</li>)}</ol>
           <p>During the league phase the table uses 1–5 and shows teams still level as sharing a place (=); after the last matchday it uses 1–8. Places decided by 9–10 are marked, not guessed.</p>
           <p className="fk-ucl-src">Source: <a href={spec.tiebreakersSource} target="_blank" rel="noopener noreferrer">UEFA regulations 2026/27, Art. 18</a></p>
+          <FotmobCompLine comp={comp} />
         </section>
         {!spec.pots && <section data-testid="ucl-missing">
           <h3>Not shown here</h3>

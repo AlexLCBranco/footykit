@@ -17,6 +17,7 @@ import { haWords } from '../data/homeAway';
 import { CupSimBar, CupSimCtx, CupSimWaiting, simTieOf, useCupSim, useCupSimState } from './CupSim';
 import type { SimRound } from '../data/cupSim';
 import { useFooty } from './ctx';
+import { FotmobCompLine } from './FotmobLink';
 import { useLvMark } from './markCtx';
 import { rowMarked, tieMarked } from '../data/compContext';
 import './ucl.css';
@@ -170,6 +171,7 @@ function DomesticCupPage({ cfg, today, fit, simOn }: { cfg: DomesticCup; today: 
           <ul>{cfg.rules.map((x) => <li key={x}>{x}</li>)}</ul>
           <p>Rounds come from ESPN as they are drawn; the bracket orders each round's ties beside the tie they feed.</p>
           <p className="fk-ucl-src">Source: <a href={cfg.source} target="_blank" rel="noopener noreferrer">Wikipedia, {model.comp(cfg.slug).name}</a></p>
+          <FotmobCompLine comp={cfg.slug} />
         </section>
       </div>
     </div>
@@ -263,6 +265,7 @@ function ContinentalCupPage({ cup, year, today, fit, simOn }: { cup: string; yea
           <p>{cfg.tieText}</p>
           <p>ESPN has the ties but not the bracket's letters: FootyKit orders the bracket from them, each tie beside the one it feeds.</p>
           <p className="fk-ucl-src">Sources: {cfg.sources.map((s, i) => <a key={s} href={s} target="_blank" rel="noopener noreferrer" style={{ marginRight: 8 }}>{i ? 'final stages' : 'group stage'} (Wikipedia)</a>)}</p>
+          <FotmobCompLine comp={cfg.slug} />
         </section>
       </div>}
     </div>
@@ -285,6 +288,7 @@ function NotKnownRules({ cfg, year }: { cfg: CupConfig; year: number }) {
         <ul>{[...cfg.plain.groups, ...cfg.plain.places].map((x) => <li key={x}>{x}</li>)}</ul>
         <p data-testid="cup-rules-unknown">FootyKit does not know {cfg.notKnown === 'all' ? `the ${year} rules` : `the other ${year} rules`} yet: who is higher when two teams have the same points in a group, what each place gets, and who plays who after the groups. Rules can change from one year to the next, so the old ones are not shown here.</p>
         <p className="fk-ucl-src">Sources: {cfg.sources.map((s) => <a key={s} href={s} target="_blank" rel="noopener noreferrer" style={{ marginRight: 8 }}>{decodeURIComponent(s.split('/').pop()!).replace(/_/g, ' ')} (Wikipedia)</a>)}</p>
+        <FotmobCompLine comp={cfg.slug} />
       </section>
     </div>
   );

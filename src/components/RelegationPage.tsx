@@ -14,6 +14,7 @@ import { leagueTable } from '../data/leagueTable';
 import { opponentPlaces } from '../data/position';
 import { TeamLink } from './Bits';
 import { useFooty } from './ctx';
+import { FotmobCompLine } from './FotmobLink';
 import { BesideTable } from './LeagueLeaders';
 import { Square } from './LeagueTablePage';
 import { PickedBox, PickedCount, useLitRows, type LitProps } from './PickedTeams';
@@ -57,6 +58,7 @@ export default function RelegationPage({ league, today, onTable, lit, onLit }: L
           <h3>Who is on this page</h3>
           {rules.listed.map((t) => <p key={t}>{t}</p>)}
           <p className="fk-ucl-src">Source: <a href={rules.source} target="_blank" rel="noopener noreferrer">Wikipedia, {comp.name}</a></p>
+          <FotmobCompLine comp={league} />
         </section>
       </div>
 
