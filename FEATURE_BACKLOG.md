@@ -202,7 +202,7 @@ A batch from the owner (2027-01-02, Claude chat, 31 numbered notes with pictures
 1. First read what Share copies on a Tables page and on Leagues › Grid today, and say so in the report. Build only what is missing.
 2. A table's picture has the table and the goals and assists lists beside it, with the league's name and the round.
 3. The Grid's picture is the days on screen, with the key.
-**Chosen in Claude chat, not yet confirmed by the owner:** the two places (his answer to the list was silence, not a yes).
+**Confirmed (owner, 2027-01-02, read the list back):** "keep all".
 **Tests:** e2e: Share on a table and on the Grid ends with "Copied".
 **Estimate:** build ~40 min · suite ~10 min
 
@@ -220,7 +220,7 @@ A batch from the owner (2027-01-02, Claude chat, 31 numbered notes with pictures
 
 ### FK-179 — One page per league: its matches and its table together
 **In short:** Leagues and Tables become one page per league: the round's matches at the left, the table with its scorers and assists at the right.
-Blocked: merge Leagues and Tables into one page per league (matches at the left, table and leaders at the right), and do you want it drawn first?
+Blocked: does the drawing of the merged page get your yes? (owner, 2027-01-02, asked yes, draw it first, or no: "b", draw it first)
 **Why (owner, 2027-01-02, note 12, "the list pages are looking a little empty here we gotta figure out the leagues tab dynamic with the leagues tab lets talk it through it cant be too similar like maybe its better if we just combined them somehow theres a lot that goes in here"):** the picture showed Leagues › LaLiga › List, Round 18: ten match rows about 1250 px wide, the right third of the window and the whole bottom half empty, with Tables as its own section in the menu.
 **What (Claude chat's proposal, not talked through yet):**
 1. A league's page has the round's matches at the left (the List of today, a little narrower) and that league's table at the right with its scorers and assists (FK-121). Calendar and Grid stay as views of the left side.
