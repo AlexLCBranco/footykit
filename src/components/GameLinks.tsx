@@ -8,6 +8,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { BETTING_FOOTBALL_URL, TRANSFERMARKT } from '../../config/injuryLinks';
+import { fotmobClub } from '../../config/fotmob';
 import type { Model } from '../data/model';
 import type { Match } from '../data/snapshot';
 import { useFooty } from './ctx';
@@ -22,14 +23,19 @@ export function injuryLink(model: Model, teamId: string): { url: string; exact: 
 }
 
 /** The pop-up's links, in calendarkit's order (FK-122: its Slate's "⋯" lists player props first, then each team as the
- * card's rows go): the betting site's football page, the home club's injuries, the away club's. calendarkit's last line,
+ * card's rows go): the betting site's football page, the home club's injuries and its FotMob matches (FK-168; only a club
+ * with a FotMob number), then the away club's. calendarkit's last line,
  * the NBA's official injury report, has no football twin: no league publishes one list for all its clubs. */
-export function gameLinks(model: Model, m: Match): { label: string; url: string; testId: string }[] {
+export function gameLinks(model: Model, m: Match): { label: string; url: string; testId: string; tip?: string }[] {
   const team = (id: string) => {
     const l = injuryLink(model, id);
-    return { label: `${model.team(id).short}: injuries & suspensions${l.exact ? '' : ' (search)'}`, url: l.url, testId: 'injury-link' };
+    const fm = fotmobClub(id, 'fixtures');
+    return [
+      { label: `${model.team(id).short}: injuries & suspensions${l.exact ? '' : ' (search)'}`, url: l.url, testId: 'injury-link' },
+      ...(fm ? [{ label: `${model.team(id).short}: FotMob`, url: fm, testId: 'fotmob-link', tip: "FotMob: this club's matches. Open the next one to see who may play and who is hurt." }] : []),
+    ];
   };
-  return [{ label: 'Match odds & player props (FanDuel soccer)', url: BETTING_FOOTBALL_URL, testId: 'props-link' }, team(m.h), team(m.a)];
+  return [{ label: 'Match odds & player props (FanDuel soccer)', url: BETTING_FOOTBALL_URL, testId: 'props-link' }, ...team(m.h), ...team(m.a)];
 }
 
 /** The card's game button ("⋯") and its pop-up. `extra`: more lines on top of the links (the weather, FK-39). */
@@ -68,7 +74,7 @@ export function GameMenu({ m, extra, mark }: { m: Match; extra?: ReactNode; mark
           <ul className="fk-game-links">
             {gameLinks(model, m).map((l) => (
               <li key={l.label}>
-                <a className="fk-game-link" href={l.url} target="_blank" rel="noopener noreferrer" data-testid={l.testId}>{l.label} ↗</a>
+                <a className="fk-game-link" href={l.url} target="_blank" rel="noopener noreferrer" title={l.tip} data-testid={l.testId}>{l.label} ↗</a>
               </li>
             ))}
           </ul>

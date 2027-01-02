@@ -31,7 +31,14 @@ describe('injury links (FK-40)', () => {
   it('a match (FK-122: calendarkit\'s order): the betting site\'s football page, then the home club, the away club', () => {
     const m = snap.matches.find((x) => x.h === '382' && x.a === '370')!; // Man City v Fulham
     const links = gameLinks(model, m);
-    expect(links.map((l) => l.label)).toEqual(['Match odds & player props (FanDuel soccer)', 'Man City: injuries & suspensions', 'Fulham: injuries & suspensions']);
+    expect(links.map((l) => l.label)).toEqual(['Match odds & player props (FanDuel soccer)', 'Man City: injuries & suspensions', 'Man City: FotMob', 'Fulham: injuries & suspensions', 'Fulham: FotMob']);
+    expect(links[2]!.url).toBe('https://www.fotmob.com/teams/8456/fixtures'); // FK-168
+    expect(links[4]!.url).toBe('https://www.fotmob.com/teams/9879/fixtures');
     expect(links[0]!.url).toBe(BETTING_FOOTBALL_URL);
+  });
+  it('FK-168: a club with no FotMob number has no FotMob line', () => {
+    const m = snap.matches.find((x) => x.h === '6086' || x.a === '6086')!; // Botafogo
+    expect(gameLinks(model, m).filter((l) => l.testId === 'fotmob-link').map((l) => l.url).join()).not.toContain('undefined');
+    expect(gameLinks(model, m).some((l) => l.label === `${model.team('6086').short}: FotMob`)).toBe(false);
   });
 });

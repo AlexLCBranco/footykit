@@ -209,7 +209,8 @@ test('FK-122: the kit\'s card has the "⋯" game button by default, as calendark
   await btn.hover();
   const pop = page.getByTestId('game-links-popup');
   await expect(pop).toBeVisible();
-  await expect(pop.locator('a')).toHaveCount(3);
+  const fotmob = await pop.getByTestId('fotmob-link').count(); // FK-168: only the clubs with a FotMob number
+  await expect(pop.locator('a')).toHaveCount(3 + fotmob);
   await expect(pop.locator('a').nth(0)).toHaveAttribute('data-testid', 'props-link');
   await expect(pop.getByTestId('injury-link')).toHaveCount(2);
   await page.mouse.move(5, 5);

@@ -19,13 +19,13 @@ async function openMenu(page: Page) {
   await btn.hover();
   const pop = page.getByTestId('game-links-popup');
   await expect(pop).toBeVisible();
-  await expect(pop.locator('a')).toHaveCount(3);
+  await expect(pop.locator('a')).toHaveCount(5);
   return { pop, errors };
 }
 
 test('FK-122: "⋯" opens and lists the entries in calendarkit\'s order', async ({ page }) => {
   const { pop, errors } = await openMenu(page);
-  await expect(pop.locator('a')).toHaveText(['Match odds & player props (FanDuel soccer) ↗', 'Man City: injuries & suspensions ↗', 'Fulham: injuries & suspensions ↗']);
+  await expect(pop.locator('a')).toHaveText(['Match odds & player props (FanDuel soccer) ↗', 'Man City: injuries & suspensions ↗', 'Man City: FotMob ↗', 'Fulham: injuries & suspensions ↗', 'Fulham: FotMob ↗']);
   expect(errors).toEqual([]);
 });
 
@@ -44,9 +44,9 @@ test("FK-122 entry 2: the home club's injuries, in a new tab", async ({ page }) 
   await expect(a).toHaveAttribute('target', '_blank');
 });
 
-test("FK-122 entry 3: the away club's injuries, in a new tab", async ({ page }) => {
+test("FK-122 entry 4: the away club's injuries, in a new tab", async ({ page }) => {
   const { pop } = await openMenu(page);
-  const a = pop.locator('a').nth(2);
+  const a = pop.locator('a').nth(3);
   await expect(a).toHaveAttribute('href', 'https://www.transfermarkt.com/-/sperrenundverletzungen/verein/931');
   await expect(a).toHaveAttribute('target', '_blank');
 });

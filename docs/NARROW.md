@@ -50,7 +50,7 @@ Each column adds to the one before it. What is dropped is in a hover or on the p
 | Spots | nothing | sorted by club: a club takes two lines | always two lines a club; the four rules two by two |
 | Notes, Trailing, Clubs | nothing | nothing | nothing |
 | A club, list | the competition's name | the record on that day, the rest chips, the run's name (its Calendar has both) | a match takes two lines |
-| A club, calendar | a long match goes on in a second line | nothing more | the small logos in the cells |
+| A club, calendar | a long match goes on in a second line | a long club name puts the dates on a second line | the small logos in the cells |
 | Two clubs | the month's name (the page says it) | one club under the other; a big day is a ★ | nothing more |
 | Leagues, calendar week | nothing | nothing | four days in a row, then three |
 | Leagues, Grid | the clubs' letters instead of names (under 1572) | a big day is a ★ | the month is said once |

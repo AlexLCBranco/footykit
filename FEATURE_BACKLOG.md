@@ -18,30 +18,6 @@ A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures
 
 A batch from Claude chat (2027-01-02, a deep dive on FotMob, https://www.fotmob.com, read in the owner's Chrome, logged out). The owner's words are in quotes. No part of footykit knows a FotMob id today (it holds ESPN's ids only), so each item says where its ids come from.
 
-### FK-168 — A club: a link to its FotMob page
-**In short:** A club's page and the Slate's "⋯" links gain "FotMob", which opens that club on FotMob: its squad, form, next and last match and its players' numbers.
-**Batch:** A
-**Why (owner, 2027-01-02, Claude chat, the deep dive on FotMob: "whatever u suggest"):** from a club's FotMob page the next match is one click away, and that match page has what no free link of footykit's gives before a game: the predicted lineups and the injured and suspended players with the date each is expected back (read on Brighton v Manchester United of 2027-01-02). A straight link to the match itself is not possible (idea I-24).
-**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out):** `https://www.fotmob.com/teams/9770` opened Flamengo and `/teams/10204` opened Brighton (the name part of the address is optional); tabs Overview, Table, Fixtures, Squad, Stats, Transfers, History. Clubs' numbers, read from each league's table on the site (Brasileirão: the 2027 table; the others: 2026/2027):
-- bra.1: 10273 Athletico Paranaense, 10272 Atlético-MG, 7877 Bahia, 9808 Corinthians, 9767 Coritiba, 9781 Cruzeiro, 9770 Flamengo, 9863 Fluminense, 8287 Fortaleza, 9769 Grêmio, 10274 Juventude, 163782 Mirassol, 581838 Novorizontino, 10283 Palmeiras, 109705 RB Bragantino, 8514 Santos, 10277 São Paulo, 10276 Vasco da Gama, 109706 Vila Nova, 7733 Vitória
-- eng.1: 8678 AFC Bournemouth, 9825 Arsenal, 10252 Aston Villa, 9937 Brentford, 10204 Brighton & Hove Albion, 8455 Chelsea, 8669 Coventry City, 9826 Crystal Palace, 8668 Everton, 9879 Fulham, 8667 Hull City, 9902 Ipswich Town, 8463 Leeds United, 8650 Liverpool, 8456 Manchester City, 10260 Manchester United, 10261 Newcastle United, 10203 Nottingham Forest, 8472 Sunderland, 8586 Tottenham Hotspur
-- esp.1: 8315 Athletic Club, 9906 Atlético Madrid, 8634 Barcelona, 9910 Celta Vigo, 9783 Deportivo A Coruña, 9866 Deportivo Alavés, 10268 Elche, 8558 Espanyol, 8305 Getafe, 8581 Levante, 9864 Málaga, 8371 Osasuna, 8696 Racing Santander, 8370 Rayo Vallecano, 8603 Real Betis, 8633 Real Madrid, 8560 Real Sociedad, 8302 Sevilla, 10267 Valencia, 10205 Villarreal
-- ita.1: 8524 Atalanta, 9857 Bologna, 8529 Cagliari, 10171 Como, 8535 Fiorentina, 9891 Frosinone, 10233 Genoa, 8636 Inter, 9885 Juventus, 8543 Lazio, 9888 Lecce, 8564 Milan, 6504 Monza, 9875 Napoli, 10167 Parma, 8686 Roma, 7943 Sassuolo, 9804 Torino, 8600 Udinese, 7881 Venezia
-- ger.1: 8722 1. FC Köln, 8406 Augsburg, 8178 Bayer Leverkusen, 9823 Bayern München, 9789 Borussia Dortmund, 9788 Borussia Mönchengladbach, 9810 Eintracht Frankfurt, 8232 Elversberg, 8358 Freiburg, 9790 Hamburger SV, 8226 Hoffenheim, 9905 Mainz 05, 8460 Paderborn, 178475 RB Leipzig, 10189 Schalke 04, 8149 Union Berlin, 10269 VfB Stuttgart, 8697 Werder Bremen
-- fra.1: 8121 Angers, 8583 Auxerre, 8521 Brest, 9746 Le Havre, 8682 Le Mans, 8588 Lens, 8639 Lille, 8689 Lorient, 9748 Lyon, 8592 Marseille, 9829 Monaco, 9831 Nice, 6379 Paris FC, 9847 Paris Saint-Germain, 9851 Rennes, 9848 Strasbourg, 9941 Toulouse, 10242 Troyes
-
-FotMob's numbers for clubs and for competitions are separate lists that overlap (10272 is Atlético-MG as a club and the Carioca as a competition), so the two tables must never be mixed.
-**What:**
-1. A new table in `config/`, ESPN team id → FotMob club number, made from the lists above by matching each name to the club of that league in footykit's data (source and date written on it, as `config/injuryLinks.ts` does). A name that matches no club of that league, or two, is left out and named in the report: never guessed.
-2. A club's page: a link "FotMob ↗" to `https://www.fotmob.com/teams/<number>`, in a new tab. Hover: "FotMob: this club's squad, form and next match, with the predicted lineup."
-3. The Slate card's "⋯" (`src/components/GameLinks.tsx`): after each club's Transfermarkt line, "FotMob" to `https://www.fotmob.com/teams/<number>/fixtures`, whose list leads to the match itself.
-4. A club with no number (a cup opponent footykit does not follow, a club relegated before the lists above were read) gets no FotMob link: unlike Transfermarkt there is no search address to fall back on (FK-166's "Read in a browser").
-5. The Brasileirão's list is the 2027 table, read before that season began: the clubs of the 2026 season that went down are not in it and get no link until they are added.
-6. A link only: nothing of FotMob is read or drawn by the app (idea I-25).
-**Chosen in Claude chat, not yet confirmed by the owner:** the Slate's link opens the club's Fixtures tab and the club page's link its Overview. Clubs are matched by name at build time rather than by a hand-written ESPN id list in this spec, because Claude chat did not read ESPN's ids beside FotMob's.
-**Tests:** unit: every club of the six leagues' current tables in footykit's data has a number or is named in the table's own "no match" list; no number appears twice; the address for Flamengo. e2e: the link is on a club's page and in a Slate card's "⋯" with its address; a club without a number shows none.
-**Estimate:** build ~45 min · suite ~10 min
-
 A batch from Claude chat (2027-01-02, a deep dive on ClubElo, https://clubelo.com, read in the owner's Chrome, logged out). The owner's words are in quotes. ClubElo rates every club's strength with one number (Elo) and works out from it each club's chance to win its coming games; it is free, has no account and no paid part, no player pages, no match pages and no search. No part of footykit knows a ClubElo address today (it holds ESPN's ids only), so each item says where its addresses come from.
 
 ### FK-169 — A club: a link to its ClubElo page

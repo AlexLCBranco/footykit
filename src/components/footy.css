@@ -3523,6 +3523,9 @@ a.fk-comp-btn,
   cursor: pointer;
   white-space: nowrap;
 }
+a.fk-team-header-chip {
+  text-decoration: none;
+}
 .fk-team-header-chip:hover {
   border-color: var(--fk-accent, #4c9aff);
 }

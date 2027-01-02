@@ -5,6 +5,7 @@
 // table with the club's row outlined, the record opens the club's List.
 
 import { useEffect, useState } from 'react';
+import { fotmobClub } from '../../config/fotmob';
 import { teamLogoUrl } from '../address';
 import { monthLabel } from '../data/model';
 import { leaguePosition } from '../data/position';
@@ -49,6 +50,7 @@ export function TeamHeader({ team, period, compare = true }: { team: string; per
   const p = leaguePosition(model, team);
   const name = model.team(team).name;
   const league = p && model.comp(p.league).name;
+  const fotmob = fotmobClub(team); // FK-168
   return (
     <div className="fk-team-header" data-testid="team-header">
       <span className="fk-logo-backing" aria-hidden="true">
@@ -69,6 +71,8 @@ Click: see all of ${name}'s matches in a list.`}>
           </button>
         </span>
       )}
+      {fotmob && <a className="fk-team-header-chip" href={fotmob} target="_blank" rel="noopener noreferrer" data-testid="team-fotmob" data-capture-exclude="true"
+        title="FotMob: this club's squad, form and next match, with the predicted lineup.">FotMob ↗</a>}
       {compare && onCompare && <CompareWith team={team} onCompare={(other) => onCompare(team, other, '')} />}
       <span className="fk-team-period" data-testid="team-period">{period}</span>
     </div>

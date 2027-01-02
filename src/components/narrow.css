@@ -81,6 +81,11 @@
 
 /* ---------- half a big screen ---------- */
 @media (min-width: 630px) and (max-width: 1271px) {
+  /* FK-168: a club's header has one more button; a long name's period goes on a second line */
+  .fk-root .fk-team-header {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
   /* rows of matches: the competition is its logo and round (its name is in the hover); no last five, no streak */
   .fk-root .fk-daylist,
   .fk-root .fk-teamlist,
