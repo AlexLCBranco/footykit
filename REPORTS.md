@@ -2,6 +2,19 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2027-01-01 — Batch A: FK-165
+
+**Built:** v0.172.0 FK-165: a popup opens only after the mouse rests 0.3 s on its own chip. It opens beside the list when there is room (Today's list, the league tables). On the Slate and the calendars there is none, so it opens past your card or day and the ones next to it. It stays open while you move the mouse towards it.
+**What already followed each rule (9 popups read):** Place: none. Pause: only a club's matches (0.2 s) and injuries (0.08 s) waited at all. Own chip only: streak, season series, injuries, "⋯" links, the note's N, the tags and the numbers in league tables did; a club's matches (opened from its name) and the competition (opened from its whole column) did not.
+**What you will notice:** a club's matches now open from three small dots after its name (explained under "Key"); the name only opens the calendar. In a list row, the competition's popup opens from its logo alone. A click still keeps the season series, a note and a table's games open.
+**In a small window** there can be no place clear of the neighbours: then it keeps clear of your own card only, or as near to that as fits.
+**Not changed:** the browser's own small grey hints, and the Champions League side panel and the travel map, which follow the row you point at but cover nothing.
+**In the gauntlet:** its football cards get the same rule by themselves (beside the widget, or clear of the next cards). That was tested with a small copy of its layout, not on the gauntlet itself.
+**Checked automatically:** lint, typecheck, unit (1208), list check, build and Playwright (396) passed. Older tests that opened a popup from a name or expected it right under its chip were changed to the new rule. The Playwright run took 9.7 of its 10 minutes: the next new tests may push it over.
+**The cut-off session:** it had left nothing behind; this was built from the start.
+**By hand:** only the feel: is 0.3 s right, and are the three dots easy enough to hit?
+**Batches still waiting:** none.
+
 ## 2027-01-01 — Batch B: FK-164
 
 **Built:** v0.171.0 FK-164: every page fits your small monitor (1280), half of the big screen (960) and half of the small one (640). Nothing goes off the side, no text lies over other text, no team's name is cut, and the header stays two lines. It was waiting for CalendarKit's CK-201, which shipped (v1.235.0), so it unblocked itself.
